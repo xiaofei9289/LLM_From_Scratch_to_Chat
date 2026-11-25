@@ -67,6 +67,8 @@ flowchart TD
 uv run --no-sync python -m pytest Test/ -v
 ```
 
+以上为冻结时的历史命令；当前 Test 已按 Phase 分目录，如需单独复验 Phase A，使用 `uv run --no-sync python -m pytest Test/test_phase_A/ -v`。以下数字保留为历史验收记录，不代表本次目录调整后的新结果。
+
 Windows / Python 3.12.13 / pytest 9.2.0 实际结果：`140 passed in 6.27s`。
 
 | 测试文件 | 通过数量 |

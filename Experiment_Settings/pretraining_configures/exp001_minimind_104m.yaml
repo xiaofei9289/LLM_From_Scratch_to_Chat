@@ -1,0 +1,25 @@
+# EXP001：对标 MiniMind2（约 104M）
+# 自研 GPT：104,030,976 个可训练参数（当前模型配置）
+# B03–B06 完成后再补充 corpus、tokenizer、data、training 等配置。
+experiment_name: exp001_minimind_104m
+
+model:
+  vocab_size: 6400
+  context_length: 512  # 候选值，等待语料长度分布验证
+
+  d_model: 768
+  n_layers: 16
+
+  n_heads: 8
+  n_kv_heads: 2       # GQA，head_dim = 96
+  qk_norm_scale: 1.0
+
+  mlp_type: swiglu
+  d_ff: 2048
+
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+
+  tie_weights: true
+  use_residual_scaling: false
+  use_embedding_residual: false

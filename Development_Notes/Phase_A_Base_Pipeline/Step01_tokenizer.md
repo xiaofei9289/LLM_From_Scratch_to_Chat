@@ -257,10 +257,10 @@ Ready for Step01 Tokenizer testing.
 
 **验证目的：** 使用人工语料、固定预期值、自动断言及朴素 BPE 参考实现，验证核心算法及训练、编解码、产物的一致性。
 
-测试文件：[test_step01_tokenizer.py](../../Test/test_step01_tokenizer.py)
+测试文件：[test_step01_tokenizer.py](../../Test/test_phase_A/test_step01_tokenizer.py)
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step01_tokenizer.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step01_tokenizer.py -v
 ```
 
 | 测试阶段 | 用例数 | 实际结果 | 耗时 |

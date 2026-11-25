@@ -1,0 +1,25 @@
+# EXP002：对标 sh-lee/nanochat-d12-base（185.60M）
+# 自研 GPT：184,830,720 个可训练参数（当前模型配置）
+# B03–B06 完成后再补充 corpus、tokenizer、data、training 等配置。
+experiment_name: exp002_nanochat_185m
+
+model:
+  vocab_size: 65536
+  context_length: 2048
+
+  d_model: 768
+  n_layers: 12
+
+  n_heads: 6
+  n_kv_heads: 3       # GQA，head_dim = 128
+  qk_norm_scale: 1.0
+
+  mlp_type: swiglu
+  d_ff: 4096
+
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+
+  tie_weights: true
+  use_residual_scaling: false
+  use_embedding_residual: false

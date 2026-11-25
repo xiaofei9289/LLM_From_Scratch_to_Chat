@@ -134,7 +134,7 @@ uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_
 ### 4.2 / 4.3 Automated Tests — 37/37
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step05_inference.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step05_inference.py -v
 ```
 
 实际：37 passed in 2.46s，无跳过。基础 5 项，扩展 32 项。
@@ -305,7 +305,7 @@ Workflow 记录 Distinct-1（不同 Token 数/总 Token 数）、Distinct-2（�
 ## 5. 复验文件与阶段性结论
 
 ```text
-Test/test_step05_inference.py
+Test/test_phase_A/test_step05_inference.py
 Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
 Workflows/Phase_A_Base_Pipeline/step05_inference/
     workflow01_verify_loading.py
@@ -334,7 +334,7 @@ Step00–05 历史分阶段累计为 32 + 50 + 71 + 95 + 124 + 223 = 595 项检�
 
 ### 5.1 当前实现的限制与后续工作
 
-- 首先冻结已验收核心实现，保存 Git 提交号及真实配置、产物版本；在最终仓库上执行整体回归（包括已有 `Test/test_end_to_end.py`），确认最终文件组合，而非仅累计阶段结果。
+- 首先冻结已验收核心实现，保存 Git 提交号及真实配置、产物版本；在最终仓库上执行整体回归（包括已有 `Test/test_phase_A/test_end_to_end.py`），确认最终文件组合，而非仅累计阶段结果。
 - 若目标是改善 Base Model 质量，使用更充足且干净的语料、更合理的模型规模与训练预算，保持固定验证集与统一生成评估。单独建立新训练实验；不要将 200 步验收任务直接当成质量达标的正式模型，也不要随意改变严格 Resume Training 的原调度配置。
 - 若目标是从 Base Model 走向 Chat，后续需要明确对话模板、特殊 Token、SFT 数据格式、回答区域 Loss Mask、对话能力评估等。当前的特殊 Token 存在不等于训练过对话能力。
 - 若目标是部署及性能优化，后续再验证更大模型、长上下文、混合精度、显存占用、Profiler、不同 Prompt 批处理、服务并发、Cache 管理和端到端用户延迟。现阶段不为极小模型的性能结果引入不必要的复杂实现。

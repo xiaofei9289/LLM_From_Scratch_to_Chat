@@ -1,0 +1,71 @@
+"""B05 YAML 候选模型配置验收，无需正式语料或 GPU。"""
+
+from dataclasses import asdict
+from pathlib import Path
+
+import pytest
+import torch
+
+from Experiment_Settings.config_loader.config_loader import (
+    build_model_config,
+    load_experiment,
+)
+from Step03_model.model00_configure.model00_config import BaseModelConfig
+from Step03_model.model03_GPT_model.gpt_model import GPT
+
+
+CONFIG_DIR = (
+    Path(__file__).resolve().parents[2]
+    / "Experiment_Settings"
+    / "pretraining_configures"
+)
+
+
+@pytest.mark.parametrize(
+    "name, dimensions, expected_parameters",
+    [
+        ("exp001_minimind_104m", (6400, 512, 768, 16, 8, 2, 2048), 104_030_976),
+        ("exp002_nanochat_185m", (65536, 2048, 768, 12, 6, 3, 4096), 184_830_720),
+    ],
+    ids=["EXP001", "EXP002"],
+)
+def test_model_config(name, dimensions, expected_parameters):
+    # 使用正式 YAML 和实际 Loader，而不是测试中自行创建模型配置。
+    settings = load_experiment(CONFIG_DIR / f"{name}.yaml")
+    assert settings["experiment_name"] == name
+    config = build_model_config(settings)
+
+    assert (
+        config.vocab_size, config.context_length, config.d_model,
+        config.n_layers, config.n_heads, config.n_kv_heads, config.d_ff,
+    ) == dimensions
+    assert config.mlp_type == "swiglu"
+    assert config.tie_weights is True
+    assert config.qk_norm_scale == 1.0
+    assert config.norm_eps == 1e-5
+    assert config.rope_theta == 10000.0
+    assert config.use_residual_scaling is False
+    assert config.use_embedding_residual is False
+
+    # 每次构建独立对象；可通过 Checkpoint 使用的字段字典恢复。
+    assert build_model_config(settings) is not config
+    assert BaseModelConfig(**asdict(config)) == config
+
+    # Meta Device 仅验证结构和张量形状，不分配真实模型权重。
+    with torch.device("meta"):
+        model = GPT(config)
+        input_ids = torch.empty((1, config.context_length), dtype=torch.long)
+        logits = model(input_ids)
+
+    assert len(model.blocks) == config.n_layers
+    assert model.lm_head.weight is model.embedding.embedding.weight
+    assert logits.shape == (1, config.context_length, config.vocab_size)
+    assert sum(p.numel() for p in model.parameters() if p.requires_grad) == expected_parameters
+
+
+def test_load_experiment_requires_mapping(tmp_path):
+    # Loader 应拒绝不是字典的 YAML。
+    path = tmp_path / "invalid.yaml"
+    path.write_text("- invalid\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="mapping"):
+        load_experiment(path)

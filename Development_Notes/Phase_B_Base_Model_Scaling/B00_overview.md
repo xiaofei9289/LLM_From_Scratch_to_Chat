@@ -1,10 +1,11 @@
 # Phase B — Base Model Scaling：实验总体设计
 
 > 更新日期：2026-11-25
-> 状态：实验路线及候选模型配置已确定，尚未开展正式训练。
+> 状态：两组实验及新参考对象、候选架构已确定；权重身份、资源可行性与最终训练配置待核验，尚未正式训练。
 > 前置阶段：Phase A — Base Pipeline Implementation（已完成）。
-> 参考版本：MiniMind3、Nanochat Miniseries v1 d12（2026-01-07）。
-> 本文档取代此前 26M/64M、84M/546M、d12 186M/d20 561M 等候选实验路线。
+> 参考版本：MiniMind2、sh-lee/nanochat-d12-base（185.60M，社区复现）。
+> 本文档采用最终方案 C：MiniMind2 104M 替代 MiniMind3 64M；保留 sh-lee Nanochat d12 对照，原 Miniseries v1 d12 135M / 1.08B 路线仍已取消。不增加第三组实验。
+> 本次更新基准：`LLM_From_Scratch_to_Chat_20261125_211951.zip`（保留此前 Step02 跨文档采样修正，采用 YAML 配置与本地/云端分工；实验路线和模型规模不变）。
 
 ## 1. Phase B 的目的
 
@@ -21,8 +22,8 @@ Phase B 不再以实现更多模型功能为主要目标，而是使用已经验
 | 实验 | 自研模型 | 参考对象 | 预训练语料 | 目的 |
 |---|---|---|---|---|
 | EXP000（已完成） | Verification Model，0.14M | 自身工程基线 | WikiText-2 子集 | 证明流水线正确性 |
-| EXP001 | MyModel-MiniMind，约 63.91M | MiniMind3，约 64M | MiniMind `pretrain_t2t` | 建立中文为主的语言能力对比基线 |
-| EXP002 | MyModel-Nanochat，约 131.35M | Nanochat Miniseries v1 d12，约 135M | FineWeb-Edu | 建立英文为主的语言能力对比基线 |
+| EXP001 | MyModel-MiniMind，约 104.03M | MiniMind2，约 104M | MiniMind `pretrain_hq.jsonl` | 建立中文为主的语言能力对比基线 |
+| EXP002 | MyModel-Nanochat，约 184.83M | sh-lee Nanochat d12，约 185.60M | FineWeb-Edu | 建立英文为主的语言能力对比基线 |
 
 仅 EXP001、EXP002 是本轮新增正式实验；EXP000 保留为已完成的工程基线。两个实验各自从随机初始化开始，不继承 EXP000 的模型权重，也不默认由 EXP001 继续训练得到 EXP002。
 
@@ -31,15 +32,15 @@ Nanochat 经典 d20、1B+ 以及更多中间规模均不纳入本轮必选范围
 ```mermaid
 flowchart TD
     A[Phase A: Step00–05 + 0.14M 工程验证] --> B[Phase B: 冻结核心架构与两组实验目标]
-    B --> C[EXP001: MiniMind3 对照]
+    B --> C[EXP001: MiniMind2 对照]
     B --> D[EXP002: Nanochat d12 对照]
     C --> C1[MiniMind 语料 + 自研 BPE 6400]
-    D --> D1[FineWeb-Edu + 自研 BPE 32768]
-    C1 --> C2[独立 Dataset + 自研 GPT 63.91M]
-    D1 --> D2[独立 Dataset + 自研 GPT 131.35M]
+    D --> D1[FineWeb-Edu + 自研 BPE 65536]
+    C1 --> C2[独立 Dataset + 自研 GPT 104.03M]
+    D1 --> D2[独立 Dataset + 自研 GPT 184.83M]
     C2 --> C3[Pilot + 正式预训练]
     D2 --> D3[Pilot + 正式预训练]
-    C3 --> C4[与 MiniMind3 Base Model 对比]
+    C3 --> C4[与 MiniMind2 Base Model 对比]
     D3 --> D4[与 Nanochat d12 Base Model 对比]
     C4 --> E[Base Model Quality Evaluation]
     D4 --> E
@@ -65,38 +66,51 @@ flowchart TD
 
 保持核心架构不变不等于所有超参数保持不变。两组实验允许不同词表、层数、注意力头数、FFN 宽度、训练长度与训练预算。若 Pilot 发现现有实现无法支撑真实规模训练，应先记录具体瓶颈，独立评估修复或性能改进方案，并经回归验证；不把改动默认为本次设计的一部分。
 
-## 4. EXP001 — MiniMind3 对照实验
+## 4. EXP001 — MiniMind2 对照实验
 
 ### 4.1 目的与参考资源
 
-使用 MiniMind3 的预训练语料训练自己的小型中文 Base Model，并在相近参数量下比较语言预测、生成能力、编码效率与训练效率。
+采用 MiniMind2 的传统 SwiGLU 参数预算（FFN = 8/3 × hidden size = 2048），保留自研核心架构。使用其预训练语料训练自己的中文 Base Model，并在相近参数量下比较语言预测、生成能力、编码效率与训练效率。
 
-- 参考模型：MiniMind3 Dense，标称 64M；只比较 Base Model，不混入经过 SFT 的权重。
-- 参考权重候选：[pretrain_768.pth](https://huggingface.co/jingyaogong/minimind-3-pytorch/blob/main/pretrain_768.pth)。
-- [官方项目](https://github.com/jingyaogong/minimind)；[模型配置](https://huggingface.co/jingyaogong/minimind-3)；[数据集](https://huggingface.co/datasets/jingyaogong/minimind_dataset)。
-- 数据：`pretrain_t2t`，具体完整版/子集、文件名、数据 revision、权重对应的数据版本和训练量待 B03/B06 核对。
+- 参考模型：MiniMind2 Dense，标称 104M；只比较 Base Model，不混入经过 SFT 的权重。
+- 参考权重候选：[pretrain_768.pth](https://huggingface.co/jingyaogong/MiniMind2-Pytorch/blob/3ae695f97f30e1ec3feef26eafd8b8d5b594e315/pretrain_768.pth)。
+- [官方项目](https://github.com/jingyaogong/minimind)；[模型配置](https://huggingface.co/jingyaogong/MiniMind2/blob/main/config.json)；[数据集](https://huggingface.co/datasets/jingyaogong/minimind_dataset)。
+- 数据：`pretrain_hq.jsonl`。据 [MiniMind2 版本说明](https://huggingface.co/jingyaogong/MiniMind2/blob/main/README.md)，该预训练文件约 1.6GB，以短中文文本为主，原文字符长度通常小于 512；公开的约 4B Tokens 为系列多阶段训练的总体描述，不能作为该 Base Checkpoint 的预训练预算。数据文件实际可下载 revision、哈希、权重对应的历史源码及训练量待 B03/B06 核对。
 
 ### 4.2 模型配置
 
-| 参数 | MiniMind3（已选参考配置） | MyModel-MiniMind |
+| 参数 | MiniMind2（已选参考配置） | MyModel-MiniMind |
 |---|---:|---:|
 | Architecture | Dense | Dense |
 | `vocab_size` | 6400 | 6400 |
+| `context_length` | 实际预训练长度待核实 | 512（候选） |
 | `d_model` | 768 | 768 |
-| `n_layers` | 8 | 8 |
+| `n_layers` | 16 | 16 |
 | `n_heads` | 8 | 8 |
-| `n_kv_heads` | 4 | 4 |
+| `n_kv_heads` | 2 | 2 |
 | `head_dim` | 96 | 96 |
-| `d_ff` | 2432 | 2432 |
+| `d_ff` | 2048 | 2048 |
+| FFN Expansion Ratio | 8/3 | 8/3 |
 | MLP | SwiGLU | SwiGLU |
 | Attention | GQA | GQA |
 | Weight Tying | True | True |
-| QK Norm / RMSNorm / RoPE | 官方实现 | 自研实现 |
-| Parameters | 约 64M | 63,910,656（理论值） |
+| QK Norm | 参考历史实现待核对 | 自研实现 |
+| RMSNorm / RoPE | 官方实现 | 自研实现 |
+| Parameters | 约 104M | 104,030,976（理论值） |
 
 ### 4.3 训练与验收
 
-目标是尽可能对齐参考模型的实际预训练数据范围和训练量，而不是机械设定 20 Tokens/Parameter。Context Length、有效训练 Token 数、Epoch、截断方式、Padding 和参考权重对应的运行配置待核对。训练自己的词表后必须记录实际 vocabulary size，再核对模型配置。
+目标是尽可能对齐参考模型的实际预训练数据范围和训练量，而不是机械设定 20 Tokens/Parameter。自研 Context Length 暂定 512；参考模型配置中的最大位置长度 32768 不等于历史预训练长度。有效训练 Token 数、Epoch、截断方式、Padding 和参考权重对应的运行配置待核对。训练自己的词表后必须记录实际 vocabulary size，再核对模型配置。
+
+**短文档与训练样本构建：** 当前 Step02 已支持跨文档采样，不要求单篇文档达到 `context_length + 1` 个 Tokens。具体流程如下：
+
+- `dataset.py` 调用 `data01_preparation.py` 分批编码非空文档，为每篇文档添加 BOS（当前入口未添加 EOS），分别写入 Train / Val 的二进制语料。
+- `data04_index_builder.py` 依据 Document Index 的文档顺序建立逻辑 Token Stream，按全局 Token 位置构建 Sample Index；若该顺序下共有 N 个 Tokens、Context Length 为 T，则完整样本数为 `(N - 1) // T`（N 至少为 T + 1 时）。
+- `data05_get_dataset.py` 根据 Sample Index 跨文档读取 T + 1 个 Tokens，并通过一位错位构造长度均为 T 的 X / Y。文档边界的 BOS 不等于 Attention 隔离；当前采样不为每篇文档单独重置上下文。
+
+例如，三篇编码后各有 200 Tokens 的文档，按索引顺序形成 600 Tokens 的逻辑序列。当 T = 512 时，可构造 1 个完整训练样本（513 Tokens，X 为第 1–512 个 Tokens，Y 为第 2–513 个 Tokens）。剩余 87 个 Token 不能单独组成下一个完整样本。短文档不会仅因长度不足 513 Tokens 而被丢弃。
+
+B03/B04 仍须检查实际编码后的文档长度分布、BOS/EOS 处理、各 split 的有效 Token 数、样本数与覆盖率，并记录末尾不足一个完整样本的剩余位置、跨文档边界及与参考模型截断/Padding 策略的差异。若利用率不足或边界处理不符合实验目标，先记录并评审数据组织或上下文方案，不默认改变核心实现。
 
 评价重点：同一独立中文评估文本上的 BPB、固定中文续写 Prompt 的生成质量、自身训练 Loss/PPL 曲线，以及计算资源允许时的效率对比。
 
@@ -104,45 +118,53 @@ flowchart TD
 
 ### 5.1 目的与参考资源
 
-使用 Nanochat 的 FineWeb-Edu 语料训练自研英文 Base Model，在接近 135M 的参数预算下保留自己的 GQA、SwiGLU、Weight Tying，比较两套完整系统的语言能力。
+选择 [sh-lee/nanochat-d12-base](https://huggingface.co/sh-lee/nanochat-d12-base)（社区使用 Nanochat 实现训练的 Base Model，非 Karpathy 本人发布的权重），替代原 Miniseries v1 d12。选择依据是公开权重、训练配置、源码身份及评价记录较齐全，能够规划直接实测对照，而不只是历史指标引用。
 
-- 参考版本：2026-01-07 Miniseries v1 d12，不使用不断变化的 master 作为实验基准。
-- [官方 Miniseries v1 报告](https://github.com/karpathy/nanochat/discussions/420)。
-- 同日候选源码：[e8c30c3](https://github.com/karpathy/nanochat/tree/e8c30c3b199b7a9f04016110080537d3c589712d)，尚未证实为该训练运行的精确 Commit。
-- [FineWeb-Edu 数据分片候选](https://huggingface.co/datasets/karpathy/fineweb-edu-shuffle)，历史数据 revision、分片、顺序及验证集需与报告核对，不默认与其他 Nanochat 版本的数据完全相同。
-- 参考 Base Model checkpoint 的公开可下载性仍待确认。
+- 源码：Nanochat `d6d86cb`（2025 年 10 月）及发布者提供的 `course_patch.diff`；完整 Commit 和仓库 revision 待锁定。
+- 参考文件：`base_checkpoints/d12/model_007080.pt`、`base_checkpoints/d12/meta_007080.json`、`tokenizer/tokenizer.pkl`、`tokenizer/token_bytes.pt`、`course_patch.diff`。
+- 训练语料：[karpathy/fineweb-edu-100b-shuffle](https://huggingface.co/datasets/karpathy/fineweb-edu-100b-shuffle)；准确 revision、训练及验证分片、文档顺序待 B03 核实。
+- 权重许可 MIT；语料需保留 FineWeb-Edu 的归属及适用条款。当前仅核查发布者模型卡，未下载或加载权重、未复评指标。
+- 参考模型用对应源码与 Tokenizer 独立加载；不通过自研 Loader 强行加载不同结构的权重。下载后记录完整 revision、文件哈希、配置、评估代码版本，并核验有限 logits 与原生 `scripts.base_eval` 的运行结果。pickle 等序列化文件仅在核验可信来源后加载。
 
 ### 5.2 模型配置
 
-| 参数 | Nanochat d12（所选参考方案） | MyModel-Nanochat |
+| 参数 | sh-lee Nanochat d12 | MyModel-Nanochat |
 |---|---:|---:|
 | Architecture | Dense | Dense |
-| `vocab_size` | 32768 | 32768 |
+| `vocab_size` | 65536 | 65536 |
+| `context_length` | 2048 | 2048（候选） |
 | `d_model` | 768 | 768 |
 | `n_layers` | 12 | 12 |
 | `n_heads` | 6 | 6 |
 | `n_kv_heads` | 6 | 3 |
 | `head_dim` | 128 | 128 |
-| `d_ff` | 3072 | 3072 |
+| `d_ff` | 3072 | 4096 |
 | MLP | ReLU² | SwiGLU |
 | Attention | MHA | GQA |
 | Weight Tying | False | True |
-| QK Norm / RMSNorm / RoPE | 官方实现 | 自研实现 |
-| Parameters | 约 135M | 131,353,344（理论值） |
+| QK Norm / RMSNorm / RoPE | 参考实现 | 自研实现 |
+| Parameters | 185,597,952（发布者记录） | 184,830,720（理论值） |
 
-保留自研架构后，参数量比标称 135M 低约 2.7%，不为了消除这点差异额外修改 FFN。官方 135M 为标称值，精确参考参数统计仍应与选定历史运行对齐。
+EXP002 继续采用匹配总参数预算的配置：GQA 和 Weight Tying 减少参数，将部分预算重新分配给 SwiGLU MLP。标准 ReLU² 有两个投影矩阵，SwiGLU 有三个；若 FFN 同为 3072，自研模型约 156.52M；若 MLP 参数量对齐（FFN 2048），自研模型约 128.21M；FFN 4096 时约 184.83M，比参考模型少 767,232 个参数（约 0.41%）。因此不同时强制 MLP 参数量和 FFN Dimension 一致。这是参数分配策略差异，并非单组件消融；总参数量接近不代表计算量或非 Embedding 参数量接近。
 
 ### 5.3 训练与验收
 
-按前序核验记录，官方 d12 报告的预算为 1.08B Tokens，Validation BPB 为 0.9825，CORE Score 为 0.1059。以上属于历史报告参考值，正式实验应归档原始报告及指标口径。
+| 项目 | 参考训练记录 | 自研候选目标 |
+|---|---|---|
+| Training Tokens | 3,711,959,040 | 尽量对齐 3,711,959,040 |
+| Global Tokens per Step | 524288 | B06 确定 |
+| Training Steps | 7080 | 按有效 Token 预算计算 |
+| Optimizer | Muon + AdamW | 自研 Muon + AdamW |
+| Precision | BF16 | 当前核心 FP32；B02/B07 判断是否需要独立混合精度改进 |
+| Hardware / Time | 2 × A100 80GB PCIe，约 3.6 h | 待 B02/B07 实测 |
+| Validation BPB | 0.9149 | 同集复评 |
+| CORE（22 tasks） | 0.1240 | 对齐该历史源码的评估协议后复评 |
 
-候选目标：累计训练 1.08B Tokens，Context Length 2048（在 B03/B06 对齐历史训练设置后确认）。尽量匹配原始数据分布，同时记录实际预测 Token 数、处理字节数和训练计算量。
-
-如果能够获取官方 Base Model，则在同一独立评估文本上重新计算 BPB 并比较生成结果；如果不能获取，不将自己评估出的 BPB 与不同验证集上的官方数值直接视为严格对照。可以引用报告作为历史参考，并注明不可直接复现的部分；是否另行训练官方基准不属于本轮必选任务。
+来源：2026-11-25 查阅的上述发布者模型卡；数值是发布者日志记录，不是本项目实测结果。匹配预算是目标而非硬件可行性结论，不直接照搬参考 Batch Size、Steps 或耗时。若预算不可行，先记录并提出修订，不擅自减少训练量或更换模型。相同 Token 数不等于相同原始文本暴露量，记录有效预测位置、累计 UTF-8 字节、计算量与重复暴露。BPB 和 CORE 必须在对应评估协议下比较；历史分数不是新测试集的及格线。直接权重对照是首选，若加载或同集复评失败，先解决或明确降级并记录限制。
 
 ## 6. 两个自研模型的参数量推导
 
-按目前可读取的 `20261125_142809` 源码，使用无 Bias 的 GQA、SwiGLU、共享 Embedding/LM Head、每层两个可学习 RMSNorm、最终一个 RMSNorm；QK Norm 无可学习缩放参数，关闭两个可选 Residual Optimization。
+按 `LLM_From_Scratch_to_Chat_20261125_204148.zip` 中的源码，使用无 Bias 的 GQA、SwiGLU、共享 Embedding/LM Head、每层两个可学习 RMSNorm、最终一个 RMSNorm；QK Norm 无可学习缩放参数，关闭两个可选 Residual Optimization。
 
 令 V 为词表大小、D 为隐藏维度、L 为层数、F 为 FFN 宽度、r 为 KV Heads / Query Heads。
 
@@ -153,13 +175,13 @@ flowchart TD
 
 | 参数组成 | EXP001 | EXP002 |
 |---|---:|---:|
-| Embedding / LM Head | 4,915,200 | 25,165,824 |
-| Attention | 14,155,776 | 21,233,664 |
-| MLP | 44,826,624 | 84,934,656 |
-| RMSNorm | 13,056 | 19,200 |
-| **Total** | **63,910,656** | **131,353,344** |
+| Embedding / LM Head | 4,915,200 | 50,331,648 |
+| Attention | 23,592,960 | 21,233,664 |
+| MLP | 75,497,472 | 113,246,208 |
+| RMSNorm | 25,344 | 19,200 |
+| **Total** | **104,030,976** | **184,830,720** |
 
-公式仅适用于上述配置。本次文档以读取到的旧版模型源码计算，不冒充最新 `20261125_161919` 冻结版上的运行验证；B05 应以实际冻结源码及 `sum(p.numel() for p in model.parameters() if p.requires_grad)` 重新确认最终参数量。
+公式仅适用于上述配置；此前对当前候选配置进行验证时，从源码归档解包，在 PyTorch 2.10.0+cpu 的 meta device 上按 EXP001 context=512、EXP002 context=2048 实例化两份 GPT，使用默认 norm_eps、rope_theta、qk_norm_scale 并关闭可选残差优化，参数统计与表中完全一致（不分配实际模型权重，不代表训练可行性）。B05 仍应以实际训练词表、配置及 `sum(p.numel() for p in model.parameters() if p.requires_grad)` 重新确认最终参数量。
 
 ## 7. 对照实验的公平性原则
 
@@ -172,7 +194,7 @@ flowchart TD
 | Training Loss / Validation PPL | 观察单模型趋势；不同 Tokenizer 的 PPL 不直接横比 |
 | BPB | 使用相同原始文本、统一边界/特殊 Token 处理及预测覆盖口径 |
 | Generation Quality | 固定未见 Prompt、停止规则、采样协议、随机种子及输出限制 |
-| CORE | Nanochat 对照组使用相同任务、数据版本、few-shot 设置及归一化方式；MiniMind 中文组另定匹配任务 |
+| CORE | Nanochat 对照组使用 d6d86cb 对应评估实现、相同任务、数据版本、few-shot 设置及归一化方式；MiniMind 中文组另定匹配任务 |
 | Training Budget | 同时记录有效预测 Token 数、数据字节量、优化器更新次数、训练 FLOPs |
 | Training Efficiency | 记录硬件、精度、Batch、实际吞吐、耗时与是否含评估；不同硬件速度不归因为架构优势 |
 
@@ -185,17 +207,21 @@ BPB = 参与评分的总负对数似然（自然对数） / (ln(2) × 对应原�
 | 编号 | 任务 | 前因与目的 | 输出 / 完成条件 | 状态 |
 |---|---|---|---|---|
 | B00 | Overview | 确定为何做两组实验，避免无目的 Scaling | 本文档及更新后的 Roadmap | 路线已确定 |
-| B01 | Model Capability Target | 先明确能力和参考版本，才能选择匹配数据和指标 | 中文/英文目标、参考对象、评估协议及成功标准 | 下一步 |
-| B02 | Hardware & Compute Budget | 目标规模已确定，计算预算用于实施而非随意改变规模 | 资源、吞吐估算、正式训练可行性 | 待实施 |
-| B03 | Corpus Selection | 语料决定语言能力与可比性 | 数据 revision、分片、划分、格式及身份记录 | 待实施 |
-| B04 | Tokenizer Design | 原文需先转换成各模型可理解的 Token IDs | 两份独立 BPE、词表实际大小、编码效率 | 待实施 |
-| B05 | Model Scaling | 词表与 Context Length 决定部分模型参数及训练接口 | 两份最终 Model Config、实际参数统计 | 候选配置已确定 |
+| B01 | Model Capability Target | 先明确能力和参考版本，才能选择匹配数据和指标 | 中文/英文目标、参考对象、评估协议及成功标准 | 设计文档已整理，具体协议待冻结 |
+| B02 | Hardware & Compute Budget | 目标规模已确定，计算预算用于实施而非随意改变规模 | 资源、吞吐估算、正式训练可行性 | 设计完成，待云端实测 |
+| B03 | Corpus Selection | 语料决定语言能力与可比性 | 数据 revision、分片、划分、格式及身份记录 | 设计完成，完整准备留到云端 |
+| B04 | Tokenizer Design | 原文需先转换成各模型可理解的 Token IDs | 两份独立 BPE、词表实际大小、编码效率 | 设计完成，正式训练留到云端 |
+| B05 | Model Scaling | 词表与 Context Length 决定部分模型参数及训练接口 | 两份最终 Model Config、实际参数统计 | YAML 候选已实现，待本地复验及云端词表核验 |
 | B06 | Training Configuration | 有效训练量和优化策略决定学习过程 | Token Budget、Batch、LR、精度、Seed、Checkpoint 策略 | 待实施 |
-| B07 | Pilot Training | 工程验证不等于真实规模稳定性 | 各实验短跑、显存/吞吐、Loss、续训和推理检查 | 待实施 |
+| B07 | Pilot Training | 工程验证不等于真实规模稳定性 | B07-A 本地功能验证；B07-B 云端真实规模短跑、显存/吞吐、Loss、续训和推理检查 | 待实施 |
 | B08 | Base Model Pretraining | Pilot 通过后才投入正式训练 | 两组独立 Base Model Checkpoint、训练日志 | 待实施 |
 | B09 | Model Quality Evaluation | 完成训练不代表语言能力达标 | 两组对比报告、能力边界、SFT 候选模型决策 | 待实施 |
 
 B01–B06 是设计准备阶段，可按依赖关系交叉推进；B07 是正式训练前的验收门槛。B08 可按可用资源分别执行两组实验，B09 既需要训练中的定期验证，也需要完成后的独立评估。
+
+### 8.1 本地与云端实施分工
+
+当前本地电脑只负责设计、代码开发和小规模验证：B00–B06 候选配置、B07-A Local Pilot、Cloud Readiness & Git Freeze。完整语料下载/统计/划分、正式 Tokenizer 训练、完整 Dataset Preparation 均暂缓到云端；云端核对实际词表和有效 Token 预算后完成 B07-B，冻结正式配置，再执行 B08/B09。B01 质量阈值在正式训练前校准并冻结。此分工不改变两组实验数量、目标架构或验收标准，也不将设计完成视作正式产物验收通过。
 
 ## 9. 文件组织与实验产物
 
@@ -203,9 +229,15 @@ B01–B06 是设计准备阶段，可按依赖关系交叉推进；B07 是正式
 
 ```text
 Experiment_Settings/
-└── pretraining/
-    ├── exp001_minimind_64m.py
-    └── exp002_nanochat_131m.py
+├── config_loader/
+│   └── config_loader.py
+└── pretraining_configures/
+    ├── exp001_minimind_104m.yaml
+    └── exp002_nanochat_185m.yaml
+Test/
+├── test_phase_A/
+└── test_phase_B/
+    └── test_phaseb01_model_configs.py
 Workflows/
 └── Phase_B_Base_Model_Scaling/
     ├── workflow01_train_tokenizer.py
@@ -228,8 +260,8 @@ Development_Notes/
     ├── B09_model_quality_evaluation.md
     └── Experiments/
         ├── EXP000_verification_baseline.md
-        ├── EXP001_minimind_64m.md
-        └── EXP002_nanochat_131m.md
+        ├── EXP001_minimind_104m.md
+        └── EXP002_nanochat_185m.md
 ```
 
 Workflow 按任务复用，使用不同实验配置执行，不复制两套核心实现。每组独立保存 Tokenizer、Dataset 版本、Model Config、Training Config、训练日志、Checkpoint、评估结果及参考模型身份。每次正式 Run 使用独立产物目录；EXP001 与 EXP002 不共享不兼容的词表、索引或 Checkpoint。
@@ -240,6 +272,6 @@ Workflow 按任务复用，使用不同实验配置执行，不复制两套核�
 - 分别建立语言能力与参考项目差距的实测报告；对于不可获取的参考权重或数据，明确报告对比限制。
 - 依据 B01 预先确定的能力目标，至少有一个合格的 Base Model 可以进入 SFT；不强制要求所有指标超过参考模型。
 - 如果某组未达标，记录原因、结果和下一步决策，不用更换评估标准掩盖差距。
-- Phase C 依据目标语言及能力选择 Base Model；不默认两个模型都必须进行 SFT，也不默认英文 131M 比中文 64M 更适合所有任务。
+- Phase C 依据目标语言及能力选择 Base Model；不默认两个模型都必须进行 SFT，也不默认英文 185M 比中文 104M 更适合所有任务。
 
-**当前下一步：B01 — Model Capability Target。** 锁定参考对象、能力边界、公开权重及评估协议，再进入语料、Tokenizer 和训练配置的细化。本文不宣布训练已经完成，也不确认尚未取得的参考权重、数据 revision 或官方精确训练预算。
+**当前下一步：完成 B05 本地复验后进入 B06 — Training Configuration。** B01 能力目标及评估设计见 [B01_model_capability_target.md](B01_model_capability_target.md)。参考权重下载、加载与复评、语料 revision、最终阈值及训练预算的可行性仍待落实；不宣布正式训练完成。

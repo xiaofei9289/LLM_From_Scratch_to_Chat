@@ -227,12 +227,12 @@ Ready for Step00 Corpus testing.
 
 #### 测试文件
 
-[Test/test_step00_corpus.py](../../Test/test_step00_corpus.py)
+[Test/test_phase_A/test_step00_corpus.py](../../Test/test_phase_A/test_step00_corpus.py)
 
 #### 执行命令
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step00_corpus.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step00_corpus.py -v
 ```
 
 #### 测试演进记录
@@ -389,7 +389,7 @@ Corpus 成功处理真实 Parquet 语料，完成文档读取、数据划分及�
 | --- | --- | --- | --- |
 | 环境脚本 ROOT 路径定位 | 脚本移动至 Workflows 的二级子目录，原有定位只到 Workflows | `check_environment.py` 使用 `Path(__file__).resolve().parents[2]` | 重命名前项目环境检查通过，正确识别项目根目录 |
 | 环境验证与模块导入分别执行 | 需要重复执行命令 | 合并到 `check_environment.py`，先检查环境，再检查四个核心模块 | 17/17 passed |
-| 初始自动化测试覆盖不足 | 原有 3 项未覆盖 Parquet、哈希划分独立验证及下载相关逻辑 | 扩展 `Test/test_step00_corpus.py` 至 10 项 | 10/10 passed · 0.31s |
+| 初始自动化测试覆盖不足 | 原有 3 项未覆盖 Parquet、哈希划分独立验证及下载相关逻辑 | 扩展 `Test/test_phase_A/test_step00_corpus.py` 至 10 项 | 10/10 passed · 0.31s |
 | 缺少真实语料功能验证 | 人工语料与模拟 HTTP 不足以验证真实语料的完整处理流程 | 新增 `workflow01_verify_corpus.py`，使用 WikiText-2 Parquet 验证 | 5/5 passed · 4.43s |
 
 以上改进均属于 2026-11-25 的开发与验收过程。目前最终运行日志未显示待修复的 Corpus 功能测试失败项。目录重命名后的完整就绪验证记录仍可补充；核心代码未因上述验证工具改进而要求修改。

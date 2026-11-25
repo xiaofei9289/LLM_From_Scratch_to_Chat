@@ -149,7 +149,7 @@ uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_
 ### 5.2 Automated Tests
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step02_data.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step02_data.py -v
 ```
 
 | 演进 | 实际结果 | 耗时 |

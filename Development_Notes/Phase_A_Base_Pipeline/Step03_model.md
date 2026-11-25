@@ -230,10 +230,10 @@ uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_
 
 ### 5.2 Automated Tests（基础 + 扩展）
 
-测试文件：[test_step03_model.py](../../Test/test_step03_model.py)。最终版保留基础 5 项并新增 25 项；不重复统计基础版。测试主要使用人工 Tensor 与小型模型，不依赖真实语料。
+测试文件：[test_step03_model.py](../../Test/test_phase_A/test_step03_model.py)。最终版保留基础 5 项并新增 25 项；不重复统计基础版。测试主要使用人工 Tensor 与小型模型，不依赖真实语料。
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step03_model.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step03_model.py -v
 ```
 
 | 测试函数 | 参数化用例数 | 实际结果 |
@@ -352,7 +352,7 @@ Functional Verification: PASSED
 ## 6. 产物与复验
 
 ```text
-Test/test_step03_model.py
+Test/test_phase_A/test_step03_model.py
 Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
 Workflows/Phase_A_Base_Pipeline/step03_model/workflow01_verify_model.py
 Development_Notes/Phase_A_Base_Pipeline/Step03_model.md
@@ -373,4 +373,4 @@ Development_Notes/Phase_A_Base_Pipeline/Step03_model.md
 
 尚未验证的范围包括：实际规模长序列与显存压力、CUDA 混合精度端到端训练、不同 SDPA 后端的性能/兼容性、分布式训练、参数更新及收敛、严格 Checkpoint 续训、生成质量、超窗缓存策略及多请求调度。这些不属于本次 95 项检查的通过结论。
 
-下一阶段 Step04 需要验证项目 Loss、Optimizer（Muon/AdamW 等适用配置）、Scheduler、Trainer、Evaluator、Checkpoint、参数更新、恢复训练及真实小规模预训练。优先复用现有 `Test/test_step04_training.py`；根据实际源码扩展 Readiness Check，不修改已验收的核心模型以满足测试。
+下一阶段 Step04 需要验证项目 Loss、Optimizer（Muon/AdamW 等适用配置）、Scheduler、Trainer、Evaluator、Checkpoint、参数更新、恢复训练及真实小规模预训练。优先复用现有 `Test/test_phase_A/test_step04_training.py`；根据实际源码扩展 Readiness Check，不修改已验收的核心模型以满足测试。

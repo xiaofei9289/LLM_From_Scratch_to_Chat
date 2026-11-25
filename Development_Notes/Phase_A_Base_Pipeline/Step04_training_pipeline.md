@@ -133,7 +133,7 @@ uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_
 ### 4.2 / 4.3 Automated Tests
 
 ```powershell
-uv run --no-sync python -m pytest Test/test_step04_training.py -v
+uv run --no-sync python -m pytest Test/test_phase_A/test_step04_training.py -v
 ```
 
 | 测试范围 | 用例数 |
@@ -281,7 +281,7 @@ outputs/verification/step04/v002/
 
 ```text
 Step04_training_pipeline/pipeline05_checkpoint.py  # RNG 修复版
-Test/test_step04_training.py                       # 33 项测试
+Test/test_phase_A/test_step04_training.py                       # 33 项测试
 Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
 Workflows/Phase_A_Base_Pipeline/step04_training/workflow01_verify_overfit.py
 Workflows/Phase_A_Base_Pipeline/step04_training/workflow02_verify_resume.py

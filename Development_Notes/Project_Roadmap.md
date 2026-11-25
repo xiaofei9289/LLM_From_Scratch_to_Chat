@@ -2,8 +2,8 @@
 
 > 更新日期：2026-11-25
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
-> 当前进度：Phase A 已完成；Phase B 已确定两组正式 Benchmark 实验，尚未开始正式训练。
-> 路线参考：Stanford CS336、MiniMind3、Nanochat Miniseries v1 d12；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
+> 当前进度：Phase A 已完成；Phase B 两组正式实验及候选架构已确定，B00–B04 设计已整理，B05 YAML 候选配置已实现，待本地复验后进入 B06；尚未开始正式训练。
+> 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
 
 ## 1. 项目的最终目标
 
@@ -27,7 +27,7 @@
 - 一套覆盖模块、端到端功能和模型能力的测试与评估体系。
 - 完整的开发笔记、实验记录、质量报告和 Git 里程碑。
 
-这里的目标是独立实现、训练和评估可实际运行的小型 Chat Model。Phase B 以 MiniMind3（64M）与 Nanochat Miniseries v1 d12（135M）为系统级对照，评估自研系统的能力差距，不预设一定达到或超过参考模型，也不将 Nanochat d20 或更大规模列为本轮必选目标。
+这里的目标是独立实现、训练和评估可实际运行的小型 Chat Model。Phase B 以 MiniMind2（104M）与 sh-lee Nanochat d12（185.60M）为系统级对照，评估自研系统的能力差距，不预设一定达到或超过参考模型，也不将 Nanochat d20 或更大规模列为本轮必选目标。
 
 ### 1.3 设计原则
 
@@ -140,12 +140,12 @@ Phase A 证明的是系统能够学习、保存、恢复并生成文本，而不
 | 实验 | 自研模型规模 | 参考对象 | 预训练语料 | 状态 |
 |---|---:|---|---|---|
 | EXP000 | 0.14M | 自身工程基线 | WikiText-2 子集 | 已完成 |
-| EXP001 | 63.91M | MiniMind3（64M） | MiniMind `pretrain_t2t` | 待训练 |
-| EXP002 | 131.35M | Nanochat Miniseries v1 d12（135M） | FineWeb-Edu | 待训练 |
+| EXP001 | 104.03M | MiniMind2（104M） | MiniMind `pretrain_hq.jsonl` | 待训练 |
+| EXP002 | 184.83M | sh-lee Nanochat d12（185.60M） | FineWeb-Edu | 待训练 |
 
-两个新模型各自随机初始化，使用各自训练的 BPE（词表目标分别为 6,400 / 32,768）。不增加其他必选模型规模，不复刻 Nanochat 的 MHA、ReLU² 与非共享权重，也不开展额外消融实验。具体配置、参考版本及待核实事项见 [B00_overview.md](Phase_B_Base_Model_Scaling/B00_overview.md)。
+两个新模型各自随机初始化，使用各自训练的 BPE（词表目标分别为 6,400 / 65,536）。不增加其他必选模型规模，不复刻 Nanochat 的 MHA、ReLU² 与非共享权重，也不开展额外消融实验。EXP002 采用 FFN 4096 匹配总参数预算，训练目标 3.712B Tokens（可行性待验证）。EXP001 采用 MiniMind2 的 16 层、768 hidden size、8 Q / 2 KV heads 与经典 SwiGLU FFN 2048（8/3 倍），Context Length 512 为候选，实际训练 Token 预算待核实；EXP002 维持 2048 上下文。具体配置、参考版本及待核实事项见 [B00_overview.md](Phase_B_Base_Model_Scaling/B00_overview.md) 与 [B01_model_capability_target.md](Phase_B_Base_Model_Scaling/B01_model_capability_target.md)。
 
-此前 5M/15M/30M、26M/64M、84M/546M 等候选路线均由本方案替代。经典 d20 仅保留为未来可选研究方向。
+此前 5M/15M/30M、26M/64M、84M/546M 及 MiniMind3 64M 对照等候选路线均由本方案替代。经典 d20 仅保留为未来可选研究方向。
 
 ### 4.2 设计逻辑与实施步骤
 
@@ -153,11 +153,11 @@ Phase A 证明的是系统能够学习、保存、恢复并生成文本，而不
 |---|---|---|---|
 | B.1 | Model Capability Target | 已选参考规模后，明确目标语言、参考模型与评估口径 | 能力边界、Benchmark 协议 |
 | B.2 | Hardware & Compute Budget | 显存、吞吐及可接受训练时间限定可行实验 | 资源预算及候选配置范围 |
-| B.3 | Corpus Selection | 模型学习的知识和语言模式来自训练数据 | 语料选择、Train/Val/Test 划分与版本 |
+| B.3 | Corpus Selection | 模型学习的知识和语言模式来自训练数据 | 语料选择、Train/Val/Calibration/Test 划分与版本 |
 | B.4 | Tokenizer Design | 词表改变编码效率、序列长度、Embedding 参数和输出空间 | 词表及 Tokenizer 训练方案 |
 | B.5 | Model Scaling | 落实两组已选架构配置，核对冻结源码及实际词表 | 两份 Model Config、精确参数量 |
 | B.6 | Training Configuration | 参数初始化后需要充分且稳定的有效训练 | Batch、LR、Token Budget、精度等 |
-| B.7 | Pilot Training | 理论估算无法替代实测显存、吞吐和稳定性 | 小规模试跑结果及配置修订 |
+| B.7 | Pilot Training | 功能正确性与真实规模资源可行性需分别验证 | B07-A 本地功能验证、B07-B 云端性能与稳定性验收 |
 | B.8 | Base Model Pretraining | 用确认的配置进行正式预训练 | 独立运行目录、Checkpoint、指标 |
 | B.9 | Base Model Quality Evaluation | Loss 降低并不必然意味着生成质量达标 | 定量与定性评估、能力结论 |
 
@@ -167,7 +167,7 @@ flowchart TD
     A --> C[选择训练语料]
     C --> D[Tokenizer 设计]
     D --> E[Dataset 与 Context Length]
-    B --> F[落实 64M / 131M 候选模型配置]
+    B --> F[落实 104M / 185M 候选模型配置]
     D --> F
     E --> G[训练配置与 Token Budget]
     F --> G
@@ -183,10 +183,14 @@ flowchart TD
     M -->|是| O[选定 Base Model 进入 SFT]
 ```
 
+### 4.2.1 本地与云端实施分工
+
+本地只做设计、实现及小规模功能验证：B00–B06 候选设计、B07-A Local Pilot、Cloud Readiness & Git Freeze。完整语料下载、扫描、划分、正式 BPE 训练及 Dataset Preparation 留到云端；再核验实际词表、训练量与配置，执行 B07-B Cloud Pilot（含显存、吞吐、稳定性及 B01 阈值校准），冻结正式配置后执行 B08/B09。数据处理可优先使用 CPU/RAM/磁盘资源，GPU 资源按 Pilot 结果选择。本地通过不代表云端正式实验验收完成。
+
 ### 4.3 实验设计原则
 
 - 保持已验收核心架构不变，只调整实验配置与 Workflow。若真实规模暴露实现问题，单独提出改进方案并经回归验收。
-- 不同模型可以共享同身份的 Tokenizer 和 Dataset；不同 Context Length 或其他影响索引的数据配置须重新准备相应版本。
+- 本次两组正式实验各自训练独立 Tokenizer 并准备独立 Dataset；不同 Context Length 或其他影响索引的数据配置须重新准备相应版本。
 - 独立训练不同规模模型时可以重新初始化，不默认继承较小模型权重。
 - 两组实验分别对标各自参考模型，而非 EXP001 与 EXP002 之间的严格 Scaling 实验。记录 Token 预算、原始文本字节量、FLOPs 及数据分布；不将系统级差距归因于单个组件。
 - Loss/PPL 只在相同 Tokenizer 与可比评估数据上直接比较；跨词表采用相同原始文本及评分口径的 BPB，并比较固定 Prompt 的生成质量。Nanochat 组优先对齐 CORE 评估协议。
@@ -386,13 +390,17 @@ LLM_From_Scratch_to_Chat/
 ├── Step06_sft/                         # 未来
 ├── Step07_chat_pipeline/               # 未来
 ├── Experiment_Settings/
-│   └── pretraining/                   # 正式预训练实验参数
-│       ├── exp001_minimind_64m.py
-│       └── exp002_nanochat_131m.py
+│   ├── config_loader/
+│   │   └── config_loader.py
+│   └── pretraining_configures/        # YAML 正式实验候选配置
+│       ├── exp001_minimind_104m.yaml
+│       └── exp002_nanochat_185m.yaml
 ├── Workflows/
 │   ├── Phase_A_Base_Pipeline/         # 原阶段性验证与 E2E
 │   └── Phase_B_Base_Model_Scaling/    # 正式模型训练任务
-├── Test/                              # 按功能管理的统一回归测试
+├── Test/
+│   ├── test_phase_A/                 # 原有功能回归
+│   └── test_phase_B/                 # Phase B 专项测试
 ├── Development_Notes/
 │   ├── Project_Roadmap.md
 │   ├── Phase_A_Base_Pipeline/         # 原有七份验收与开发文档
@@ -402,8 +410,8 @@ LLM_From_Scratch_to_Chat/
 │       ├── ...
 │       └── Experiments/
 │           ├── EXP000_verification_baseline.md
-│           ├── EXP001_minimind_64m.md
-│           └── EXP002_nanochat_131m.md
+│           ├── EXP001_minimind_104m.md
+│           └── EXP002_nanochat_185m.md
 ├── datasets/                          # 原始语料与缓存
 ├── outputs/                           # 独立的验证与实验产物
 ├── README.md
@@ -415,7 +423,7 @@ LLM_From_Scratch_to_Chat/
 
 - `Experiment_Settings` 定义本次实验使用什么参数，核心模块内部 Config 类定义参数规则。
 - `Workflows` 负责如何执行实验或验证任务，不重复实现核心算法。
-- `Test` 按功能维持统一自动化回归；开发阶段变化不意味着需要复制测试。
+- `Test` 按 Phase 组织，Phase A 功能测试只迁移、不复制；从 `Test/` 执行可覆盖所有阶段。
 - `Development_Notes` 负责为什么这样设计、每阶段如何推进、实验结果与后续决策。
 - `outputs` 隔离验收与正式训练产物；同名实验的不同 Run 使用独立版本，保存配置和身份信息。
 
@@ -427,10 +435,14 @@ LLM_From_Scratch_to_Chat/
 |---|---|---|
 | Phase A — 核心实现及验收 | 完成 | Step00–05，历史 595/595，回归 140/140，双设备 E2E 各 12/12 |
 | Phase A — Git Freeze | 已完成（最新进度记录） | `v0.1.0-base-pipeline`；本文件不重新核验 Git 引用 |
+| Phase A 目录重组后复验 | 已完成 | 用户运行日志：Readiness 61/61、Regression 140/140、Strict Resume 18/18、CUDA v003 与 CPU v004 E2E 各 12/12；累计 243 项检查，非独立用例 |
 | Phase 目录重组 / Roadmap / B00 入库 | 已完成 | Commit `0a5bb9d`；保留原 Tag，不覆盖冻结基线 |
-| Phase B — B00 总体设计 | 路线已确定 | MiniMind3 与 Nanochat d12 两组系统级对照；B00_overview.md |
-| Phase B — B.1 能力目标 | 下一步 | 确定中文/英文能力边界、参考权重及评估协议 |
-| Phase B — B.2–B.9 | 待实施 | 计算预算、语料、词表、最终模型核验、训练配置、试跑、正式训练、评估 |
+| Phase B — B00 总体设计 | 路线已确定 | MiniMind2 与 sh-lee Nanochat d12 两组系统级对照；B00_overview.md |
+| Phase B — B.1 能力目标 | 设计已整理 | 能力边界与评估协议见 B01；权重下载复评及具体阈值待落实 |
+| Phase B — B02–B04 | 设计完成 | 完整语料、Tokenizer、Dataset 与资源实测留到云端 |
+| Phase B — B05 | 候选 YAML 已实现，待本地复验 | 参数量已核验；正式词表待云端核对 |
+| Phase B — B06 / B07-A | 下一步 | Training Config、局部功能验证、Cloud Readiness & Git Freeze |
+| Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
 近期行动顺序：
@@ -438,9 +450,10 @@ LLM_From_Scratch_to_Chat/
 1. [x] 将本 Roadmap 放入 `Development_Notes/Project_Roadmap.md`（Commit `0a5bb9d`）。
 2. [x] 按已讨论方案规划文档与 Workflow 归档；保留 Step00–05，迁移后完成必要验证。
 3. [x] 将已整理的 `B00_overview.md` 放入 Phase B 文档目录，确立两组实验路线。
-4. 编写 `B01_model_capability_target.md`，锁定参考模型、目标语言、能力边界及评估协议。
-5. 进入 B.2：根据已选模型规模评估可用计算资源，随后确认语料、Tokenizer、最终模型与训练配置。
-6. 完成 Pilot Training 后再批准正式训练，持续记录实验与质量评估。
+4. [x] 整理 `B01_model_capability_target.md`，确定新参考对象、目标语言、能力边界及评估设计；具体版本与阈值仍待核验。
+5. [x] 整理 B02–B04 设计；建立 B05 YAML 候选配置，不在本地准备完整语料。
+6. 修复 Test 迁移后的路径、同步锁声明并完成本地回归；随后进入 B06，落实训练配置。
+7. 完成 B07-A 本地验证和 Cloud Readiness；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
 
 ## 10. Roadmap 维护原则
 

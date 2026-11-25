@@ -49,7 +49,7 @@ def test_train_save_load(tmp_path):
 
 def test_step01_without_other_steps(tmp_path):
     # 在隔离进程中仅放入 Step01，验证完整训练入口不依赖项目其他目录。
-    source = Path(__file__).resolve().parents[1] / "Step01_tokenizer"
+    source = Path(__file__).resolve().parents[2] / "Step01_tokenizer"
     shutil.copytree(source, tmp_path / "Step01_tokenizer", ignore=shutil.ignore_patterns("__pycache__"))
     code = """
 import sys

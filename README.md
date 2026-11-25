@@ -4,7 +4,7 @@
 
 本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
 
-当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。当前源码基于 `20261125_193846` 的 Phase 目录重组，进入 Phase B 规划阶段。
+当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。本次维护以 `LLM_From_Scratch_to_Chat_20261125_211951.zip` 为源码基准，保留 Phase A 冻结记录；Phase B 已建立两组 YAML 候选模型配置，当前进行 B05 本地复验，随后进入 B06。
 
 ## 1. 项目进度
 
@@ -16,10 +16,10 @@
 | Step03 | GPT Model Architecture | 已实现 |
 | Step04 | Training Pipeline | 已实现 |
 | Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试已完成 |
-| Phase B | Base Model Scaling | B00 实验总体设计已确定，B01 待推进 |
+| Phase B | Base Model Scaling | B00–B04 设计已整理；B05 YAML 候选配置已实现，待本地复验；下一步 B06 |
 | 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
 
-Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。当前目录重组后的复验结果尚待本地执行。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
+Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。目录重组后本地复验已通过：Readiness 61/61、Regression 140/140、Strict Resume 18/18、CUDA v003 和 CPU v004 E2E 各 12/12（累计 243 项检查，非独立用例）。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
 
 ## 2. 整体架构
 
@@ -104,7 +104,16 @@ LLM_From_Scratch_to_Chat/
 │   └── inference05_run.py
 ├── datasets/                 # 运行后生成或自行准备
 ├── outputs/                  # 运行后生成
-├── Test/                     # 8 个 test_*.py
+├── Experiment_Settings/
+│   ├── config_loader/
+│   │   └── config_loader.py
+│   └── pretraining_configures/
+│       ├── exp001_minimind_104m.yaml
+│       └── exp002_nanochat_185m.yaml
+├── Test/
+│   ├── test_phase_A/          # 原有 8 个测试文件
+│   └── test_phase_B/
+│       └── test_phaseb01_model_configs.py
 ├── Workflows/
 │   ├── Phase_A_Base_Pipeline/
 │   │   ├── step00_01environment_validation/
@@ -123,7 +132,8 @@ LLM_From_Scratch_to_Chat/
 ├── Development_Notes/
 │   ├── Project_Roadmap.md
 │   ├── Phase_A_Base_Pipeline/  # 7 份验收文档
-│   ├── Phase_B_Base_Model_Scaling/B00_overview.md
+│   ├── Phase_B_Base_Model_Scaling/  # B00–B05
+│   ├── References/
 │   ├── Phase_C_SFT/
 │   ├── Phase_D_Chat_Pipeline/
 │   ├── Phase_E_Model_Evaluation/
@@ -140,7 +150,7 @@ LLM_From_Scratch_to_Chat/
 
 - Python >= 3.12（项目 `.python-version` 为 3.12）
 - uv：依赖与虚拟环境管理
-- PyTorch、NumPy、tiktoken、regex、PyArrow、requests：具体版本见 `pyproject.toml` 与 `uv.lock`
+- PyTorch、NumPy、tiktoken、regex、PyArrow、requests、PyYAML：具体版本见 `pyproject.toml` 与 `uv.lock`
 - 当前项目配置要求 `torch>=2.15.0`，Windows / Linux 的 torch 来源为 CUDA 13.2 专用索引；macOS 使用默认 PyPI 来源。安装前确认所需版本和平台 wheel 可用。
 - 当前训练及推理的 `device="auto"` 默认选择 CUDA（可用时）或 CPU，不自动选择 MPS。显式使用 MPS 时需另行验证算子与精度支持。
 
@@ -151,7 +161,7 @@ LLM_From_Scratch_to_Chat/
 ### 5.1 独立验证 Corpus / Step01
 
 ```bash
-uv run --with pytest python -m pytest Test/test_step00_corpus.py Test/test_step01_tokenizer.py -q
+uv run --with pytest python -m pytest Test/test_phase_A/test_step00_corpus.py Test/test_phase_A/test_step01_tokenizer.py -q
 ```
 
 测试使用临时目录与人工语料，不读取真实数据、不覆盖正式 Tokenizer。其中 Step01 隔离测试在只复制 Step01 源码的独立 Python 进程中执行训练、保存、加载和编解码。
@@ -169,7 +179,7 @@ uv run python -m Workflows.Phase_A_Base_Pipeline.step01_tokenizer.workflow01_tra
 ### 5.3 验证 Step02 并准备 Dataset
 
 ```bash
-uv run --with pytest python -m pytest Test/test_step02_corpus_integration.py -q
+uv run --with pytest python -m pytest Test/test_phase_A/test_step02_corpus_integration.py -q
 uv run python -m Workflows.Phase_A_Base_Pipeline.step02_data.workflow01_prepare_dataset
 ```
 
@@ -192,7 +202,7 @@ uv run python -m Step05_inference_pipeline.inference05_run
 在项目根目录运行：
 
 ```bash
-uv run --with pytest python -m pytest Test/ -q
+uv run --with pytest python -m pytest Test/test_phase_A/ -q
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 5
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume --device cpu
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cpu --version 3
@@ -529,14 +539,33 @@ print(engine.generate(prompt, greedy=True, use_kv_cache=False))
 - KV Cache 位于 Step03 的 `component06_kv_cache.py`，Step05 负责缓存使用策略。
 - 包发现包含 `Step00_corpus*`、`Workflows*`，同步当前 Step05 推理目录名称；不调整模型、训练和推理算法。
 
-0930 版本已经完成语料迁移和 Step02 文件重编号。20261125_193846 版本按 Phase 重组 Workflows 与 Development Notes；本次路径维护修正 ROOT 层级、续训子进程模块路径及文档链接，不调整 Step00–05 算法或测试逻辑。已有匹配的 Tokenizer、Dataset 和 Checkpoint 不需要仅因目录迁移而重新生成。
+0930 版本已经完成语料迁移和 Step02 文件重编号。20261125_193846 版本按 Phase 重组 Workflows 与 Development Notes；此前路径维护修正 ROOT 层级、续训子进程模块路径及文档链接；211951 后的维护修正两处测试父目录层级，并同步 YAML 依赖声明及文档，不调整 Step00–05 算法或测试逻辑。已有匹配的 Tokenizer、Dataset 和 Checkpoint 不需要仅因目录迁移而重新生成。
 
 ## 14. 后续开发计划
 
-Phase A 已完成验收与版本冻结。Phase B 仅规划两组正式系统级 Benchmark：EXP001（对标 MiniMind3 64M）和 EXP002（对标 Nanochat Miniseries v1 d12 135M）。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将两组结果解释为单独参数量的因果效应。
+Phase A 已完成验收与版本冻结。Phase B 仅设置两组正式系统级 Benchmark：EXP001（自研 104.03M，对标 MiniMind2 104M；16 层、词表 6400、FFN 2048、`pretrain_hq.jsonl`、Context Length 512 暂定、训练 Token 预算待核实）和 EXP002（自研 184.83M，对标 sh-lee Nanochat d12 185.60M；词表 65536、FFN 4096、目标训练 3.712B Tokens）。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将两组结果解释为单独参数量的因果效应。
 
 - [Project Roadmap](Development_Notes/Project_Roadmap.md)
 - [Phase B — B00 Overview](Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md)
+- [Phase B — B01 Model Capability Target](Development_Notes/Phase_B_Base_Model_Scaling/B01_model_capability_target.md)
+- [B02 Hardware & Compute Budget](Development_Notes/Phase_B_Base_Model_Scaling/B02_hardware_compute_budget.md)
+- [B03 Corpus Selection](Development_Notes/Phase_B_Base_Model_Scaling/B03_corpus_selection.md)
+- [B04 Tokenizer Design](Development_Notes/Phase_B_Base_Model_Scaling/B04_tokenizer_design.md)
+- [B05 Model Scaling](Development_Notes/Phase_B_Base_Model_Scaling/B05_model_scaling.md)
+- [EXP002 参考模型（社区 Nanochat Base）](https://huggingface.co/sh-lee/nanochat-d12-base)；权重下载加载、评估复现及预算可行性待核验。
+
+本地仅完成设计、代码与小规模功能验证：B06 配置、B07-A Local Pilot、Cloud Readiness 与 Git Freeze。完整语料下载/统计/划分、正式 BPE 训练与 Dataset Preparation、B07-B Cloud Pilot、正式配置冻结、B08 训练与 B09 评估留到云端。B03/B04 设计完成不等于正式数据产物已准备。
+
+B05 本地复验（项目根目录）：
+
+```powershell
+uv lock --check
+uv sync --locked --inexact
+uv run --with pytest python -m pytest Test/test_phase_B/test_phaseb01_model_configs.py -v
+uv run --with pytest python -m pytest Test/ -v
+```
+
+如果锁检查失败，先执行 `uv lock` 再检查；保留现有锁文件，不手工修改。Phase B 完整回归尚待在锁定环境执行。
 
 后续为 Phase C SFT、Phase D Chat Pipeline、Phase E Model Evaluation、可选 Phase F Deployment。
 
