@@ -1,0 +1,525 @@
+# LLM From Scratch to Chat
+
+从零构建一个模块化 GPT 语言模型，逐步完成 Tokenizer、Data Pipeline、Model Architecture、Pretraining、阶段性验证与 Inference，并为后续 Post-Training 和 Chat Model 开发奠定基础。
+
+本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
+
+当前版本：Step00–05（基于 2026-11-25 0930 源码的架构整理版）。
+
+## 1. 项目进度
+
+| Step | 模块 | 当前状态 |
+| --- | --- | --- |
+| Step00 | Corpus | 原始语料解析、读取与划分 |
+| Step01 | Tokenizer | 已实现 |
+| Step02 | Data Pipeline | 已实现 |
+| Step03 | GPT Model Architecture | 已实现 |
+| Step04 | Training Pipeline | 已实现 |
+| Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试待补充 |
+| 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
+
+阶段性验证由 `Test/` 和 `Workflows/` 按阶段组织。当前提供 Corpus、Step01 和 Step02 的相关测试，以及两个真实语料 Workflow。旧版 Workflow 01–13 未包含在 0930 压缩包中。
+
+## 2. 整体架构
+
+```mermaid
+flowchart TD
+    A[Raw Corpus] --> P[Corpus: Sources / Reader / Split]
+    P --> B[Step01: BPE Tokenizer Training]
+    B --> C[Tokenizer JSON]
+    P --> D[Step02: Data Preparation]
+    C --> D
+    D --> E[Token Bin + Memmap + Indices]
+    E --> F[Dataset / DataLoader]
+    C --> G[Step03: Model Config + GPT]
+    F --> H[Step04: Pretraining]
+    G --> H
+    H --> I[Base Model Checkpoint]
+    I --> J[Step05: Inference Engine]
+    C --> J
+    J --> K[Prefill / Sampling / Decode]
+    K --> L[Text / Streaming / Batch Generation]
+    H -.-> M[Tests / Workflows]
+    I -.-> M
+    J -.-> M
+    I -.-> N[Future: Post-Training]
+```
+
+训练阶段通过 Next-Token Prediction 更新模型权重；推理阶段加载已有权重，通过自回归生成得到新 Token，不再进行参数更新。Tokenizer 贯穿数据准备、训练和推理，必须保持身份一致。
+
+## 3. 项目目录
+
+```text
+LLM_From_Scratch_to_Chat/
+├── Step00_corpus/
+│   ├── corpus00_config.py
+│   ├── corpus01_sources.py
+│   ├── corpus02_reader.py
+│   └── corpus03_split_train_val.py
+├── Step01_tokenizer/
+│   ├── tokenizer00_config.py
+│   ├── tokenizer01_bpe_core.py
+│   ├── tokenizer02_tokenizer.py
+│   ├── tokenizer03_train_bpe.py
+│   └── tokenizer04_train_tokenizer.py
+├── Step02_data/
+│   ├── data00_config.py
+│   ├── data01_preparation.py
+│   ├── data02_binary_writer.py
+│   ├── data03_indexed_corpus.py
+│   ├── data04_index_builder.py
+│   ├── data05_get_dataset.py
+│   ├── data06_data_loader.py
+│   └── dataset.py
+├── Step03_model/
+│   ├── model00_configure/
+│   │   └── model00_config.py
+│   ├── model01_components/
+│   │   ├── component01_embedding.py
+│   │   ├── component02_norm.py
+│   │   ├── component03_rope.py
+│   │   ├── component04_attention.py
+│   │   ├── component05_mlp.py
+│   │   └── component06_kv_cache.py
+│   ├── model02_transformer_blocks/
+│   │   └── transformer_block.py
+│   └── model03_GPT_model/
+│       └── gpt_model.py
+├── Step04_training_pipeline/
+│   ├── pipeline01_configure.py
+│   ├── pipeline02_loss.py
+│   ├── pipeline03_optimizer.py
+│   ├── pipeline04_scheduler.py
+│   ├── pipeline05_checkpoint.py
+│   ├── pipeline06_evaluator.py
+│   ├── pipeline07_trainer.py
+│   └── pipeline08_pretrain.py
+├── Step05_inference_pipeline/
+│   ├── inference00_config.py
+│   ├── inference01_loader.py
+│   ├── inference02_sampling.py
+│   ├── inference03_generator.py
+│   ├── inference04_engine.py
+│   └── inference05_run.py
+├── datasets/                 # 运行后生成或自行准备
+├── outputs/                  # 运行后生成
+├── Test/
+│   ├── test_step00_corpus.py
+│   ├── test_step01_tokenizer.py
+│   └── test_step02_corpus_integration.py
+├── Workflows/
+│   ├── step01_tokenizer/workflow01_train_tokenizer.py
+│   └── step02_data/workflow01_prepare_dataset.py
+├── pyproject.toml
+├── uv.lock
+├── .python-version
+└── README.md
+```
+
+省略 `__init__.py` 等辅助文件。Corpus 不依赖任何 Step；Step01 仅接收文本与输出路径；Step02 使用 Corpus 和 Step01 的词表。
+
+## 4. 运行环境
+
+- Python >= 3.12（项目 `.python-version` 为 3.12）
+- uv：依赖与虚拟环境管理
+- PyTorch、NumPy、tiktoken、regex、PyArrow、requests：具体版本见 `pyproject.toml` 与 `uv.lock`
+- 当前项目配置要求 `torch>=2.15.0`，Windows / Linux 的 torch 来源为 CUDA 13.2 专用索引；macOS 使用默认 PyPI 来源。安装前确认所需版本和平台 wheel 可用。
+- 当前训练及推理的 `device="auto"` 默认选择 CUDA（可用时）或 CPU，不自动选择 MPS。显式使用 MPS 时需另行验证算子与精度支持。
+
+在项目根目录执行 `uv sync`。测试使用 pytest，可通过 `uv run --with pytest` 临时安装，无需改变项目的运行时依赖或锁文件。
+
+## 5. 快速开始：阶段验证与真实语料小规模试跑
+
+### 5.1 独立验证 Corpus / Step01
+
+```bash
+uv run --with pytest python -m pytest Test/test_step00_corpus.py Test/test_step01_tokenizer.py -q
+```
+
+测试使用临时目录与人工语料，不读取真实数据、不覆盖正式 Tokenizer。其中 Step01 隔离测试在只复制 Step01 源码的独立 Python 进程中执行训练、保存、加载和编解码。
+
+### 5.2 使用真实语料训练 Tokenizer
+
+准备 `datasets/raw/` 下的 TXT、JSONL 或 Parquet 文件，或者使用已有 `datasets/downloads/source_manifest.json`。若需指定其他来源，编辑两个 Workflow 中的 `SOURCE_CONFIG`（使用自定义来源时设 `use_manifest=False`），保持来源、划分比例和 seed 一致。
+
+```bash
+uv run python -m Workflows.step01_tokenizer.workflow01_train_tokenizer
+```
+
+默认小规模配置：训练字符上限 300,000、单篇 2,000 字符、词表目标 1,024，产物 `outputs/tokenizer.json`。如需保留旧词表，请先备份或修改 `OUTPUT_PATH`，并同步后续 Dataset、TrainingConfig 和 InferenceConfig 的 tokenizer_path。
+
+### 5.3 验证 Step02 并准备 Dataset
+
+```bash
+uv run --with pytest python -m pytest Test/test_step02_corpus_integration.py -q
+uv run python -m Workflows.step02_data.workflow01_prepare_dataset
+```
+
+默认试跑使用最多 1,000 篇训练文档、100 篇验证文档、Context Length 128，输出 `outputs/data_trial/v001`。重复准备时请修改 `DATA_CONFIG.output_dir`（如 `v002`），不可覆盖已经存在的版本。`DataConfig` 的通用默认值保持原样，新增 `tokenizer_path` 参数。
+
+原有训练、断点恢复和生成评估 Workflow 不在本次源码包中；旧实验说明保留在第 10 节，不能直接按旧命令运行。
+
+### 5.4 运行推理
+
+在 `Step05_inference_pipeline/inference00_config.py` 中确认 `checkpoint_path`、`tokenizer_path` 和 `prompt`。
+
+```bash
+uv run python -m Step05_inference_pipeline.inference05_run
+```
+
+默认加载 2000 步实验 Checkpoint，使用 Streaming 输出文本。如果只完成了 Workflow 06，可改为 `outputs/checkpoints_trial/checkpoint_step_10.pt`；如果完成了 Workflow 09，可改为 `outputs/checkpoints_learning_trial/checkpoint_step_500.pt`。
+
+## Step00 — Corpus
+
+`Step00_corpus/` 负责语料配置、来源解析、下载、TXT / JSONL / Parquet 读取与确定性 Train / Val 划分。它不依赖后续阶段；Step01 Workflow 只取训练文档，Step02 复用相同语料配置。
+
+## 6. Step01 — Tokenizer
+
+实现 Byte-Level BPE：自行实现 BPE Training，使用 tiktoken 完成 Encoding、Decoding 和 Batch Encoding。
+
+```text
+Training Documents
+  → 限制总字符量 / 单篇字符量
+  → Pre-tokenization
+  → UTF-8 Bytes + Pre-token Frequency
+  → Pair Frequency / BPE Merge
+  → Vocabulary + Merge Rules + Special Tokens
+  → Tokenizer JSON
+```
+
+| 文件 | 职责 |
+| --- | --- |
+| `tokenizer00_config.py` | Tokenizer 训练参数 |
+| `tokenizer01_bpe_core.py` | BPE 基础定义和表结构 |
+| `tokenizer02_tokenizer.py` | Tokenizer 编解码、保存与加载、文件指纹 |
+| `tokenizer03_train_bpe.py` | Python BPE 训练过程 |
+| `tokenizer04_train_tokenizer.py` | 接收训练文档、限制语料规模、训练并保存 |
+
+Tokenizer 训练函数只接收调用方提供的文本；真实语料 Workflow 通过 Corpus 只传入训练集文档，不使用验证集训练词表。其产物为 `outputs/tokenizer.json`。Python BPE 训练的资源消耗随语料规模增长，因此应从小规模配置开始。
+
+## 7. Step02 — Data Pipeline
+
+采用离线 Tokenization、连续 Token Packing、二进制存储与 NumPy Memmap。
+
+```text
+TXT / JSONL / Parquet
+  → 统一读取文档
+  → 使用现有 Train / Val 或按文档划分
+  → Batch Encoding + BOS 文档边界
+  → Token Bin + Document Offsets + Metadata
+  → Memmap
+  → Document / Sample / Shuffle Index
+  → GPTDataset
+  → DataLoader
+  → X, Y
+```
+
+- Document Index 决定逻辑文档顺序；Sample Index 决定样本在逻辑 Token 流中的边界；Shuffle Index 决定样本读取顺序。
+- 训练样本允许跨文档，文档使用 BOS 标记边界；当前没有独立文档 Attention Mask，也不保证每个样本从 BOS 开始。
+- 每个样本读取 `context_length + 1` 个 Token，形成错开一位的 `X` 和 `Y`，二者长度均为 `context_length`。
+- 词表不超过 65,536 个 Token 时使用 `uint16`，否则使用 `uint32`。
+- Dataset 构建采用独立版本目录，完成后写入 `_SUCCESS`；不要直接修改已发布的 Dataset 文件。
+
+典型输出：
+
+```text
+outputs/data_trial/v001/
+├── train.bin
+├── train.offsets.bin
+├── train.meta.json
+├── val.bin
+├── val.offsets.bin
+├── val.meta.json
+├── indices/
+│   ├── train_document_idx.npy
+│   ├── train_sample_idx.npy
+│   ├── train_shuffle_idx.npy
+│   ├── train_index_meta.json
+│   └── val_*                 # 验证数据充足时生成对应索引
+└── _SUCCESS
+```
+
+`dataset.py` 是数据准备入口；`data05_get_dataset.py` 根据索引读取样本，`data06_data_loader.py` 负责组装 Batch。修改 Context Length 或 Tokenizer 后，需要重新构建匹配的新 Dataset 版本。
+
+## 8. Step03 — GPT Model Architecture
+
+Decoder-only Transformer，支持以下组件：
+
+| 组件 | 实现 |
+| --- | --- |
+| Embedding | Token Embedding |
+| Position | 全模型共享 RoPE |
+| Normalization | RMSNorm、Q/K Normalization |
+| Attention | Causal SDPA，支持 MHA / GQA / MQA |
+| MLP | SwiGLU 或 ReLU² |
+| Residual | 标准残差；可选 Residual Scaling 与 Embedding Residual |
+| Output | LM Head，可选 Weight Tying |
+| Inference | 每层可选 Static KV Cache |
+
+```text
+Input IDs [B, T]
+  → Token Embedding [B, T, D]
+  → N × Transformer Block
+  → Final RMSNorm
+  → LM Head
+  → Logits [B, T, V]
+```
+
+训练与推理复用同一个 `GPT.forward()`；只有推理时才传入 KV Cache，训练不依赖缓存。
+
+模型配置位于 `Step03_model/model00_configure/model00_config.py`。历史实验与旧 Checkpoint 回退的小模型使用 `d_model=128`、2 层、4 个 Attention Heads、`d_ff=512`、Context Length 128；词表大小从实际 Tokenizer 读取，而不是固定写死。
+
+## 9. Step04 — Training Pipeline
+
+```text
+DataLoader → X / Y → GPT Forward → Logits → Cross-Entropy Loss
+  → Backward → Gradient Accumulation → Gradient Clipping
+  → Optimizer Step → Global Step
+  → 定期 Validation / Checkpoint → 继续训练
+```
+
+| 文件 | 职责 |
+| --- | --- |
+| `pipeline01_configure.py` | 训练配置 |
+| `pipeline02_loss.py` | PyTorch Cross-Entropy |
+| `pipeline03_optimizer.py` | Muon + AdamW 参数分组及优化器 |
+| `pipeline04_scheduler.py` | 基于 Global Step 的无状态 Linear Warmup + Cosine Decay |
+| `pipeline05_checkpoint.py` | 保存与恢复训练状态、数据身份与随机状态 |
+| `pipeline06_evaluator.py` | Validation Loss、Perplexity |
+| `pipeline07_trainer.py` | 训练循环、梯度累积、评估与保存 |
+| `pipeline08_pretrain.py` | 运行环境、数据、模型、优化器和 Trainer 的组装入口 |
+
+Muon 用于 Transformer Blocks 中的 Linear 权重；其余可训练参数由 AdamW 处理。当前训练配置仅支持 `fp32`；其他精度尚未开放。
+
+每个 optimizer step 的 Token 数（当前单进程训练）：
+
+```text
+tokens_per_step = micro_batch_size × gradient_accumulation_steps × context_length
+```
+
+### Checkpoint 与一致性
+
+新版 Checkpoint 保存模型权重、AdamW / Muon 状态、Global Step、模型配置、训练配置、Tokenizer SHA256、Dataset SHA256 和 Python / NumPy / PyTorch / CUDA 随机状态。使用临时文件完成写入后替换目标文件，加载采用 `weights_only=True`。
+
+Resume Training 的目标是在相同数据、配置和运行条件下延续原训练任务；它不是任意修改数据或训练计划后继续训练。跨硬件或不同算子实现不保证逐位一致。旧版 Checkpoint 缺失身份字段时，兼容加载不代表能够完成严格身份验证。
+
+### 自定义训练
+
+以下是独立的小规模训练示例（不是新增 Workflow）。先完成第 5 节的数据准备，再将代码保存为根目录下的运行脚本。词表大小与 Context Length 必须与 Dataset 匹配。
+
+```python
+import json
+from pathlib import Path
+
+from Step03_model.model00_configure.model00_config import BaseModelConfig
+from Step04_training_pipeline.pipeline01_configure import TrainingConfig
+from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
+
+
+def main():
+    tokenizer_path = "outputs/tokenizer.json"
+    vocab_size = len(json.loads(Path(tokenizer_path).read_text(encoding="utf-8"))["vocab"])
+    model_config = BaseModelConfig(
+        vocab_size=vocab_size, context_length=128,
+        d_model=128, n_layers=2, n_heads=4, d_ff=512,
+    )
+    train_config = TrainingConfig(
+        micro_batch_size=2, gradient_accumulation_steps=1,
+        max_steps=10, warmup_steps=2, log_interval=1,
+        eval_interval=5, eval_batches=2, checkpoint_interval=5,
+        checkpoint_dir="outputs/checkpoints_trial", tokenizer_path=tokenizer_path,
+    )
+    run_pretraining(model_config, train_config, "outputs/data_trial/v001")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+恢复训练时可传入 `resume_path`，并保持兼容的训练配置与数据版本。上述示例需在项目声明的 PyTorch 环境中验证。
+
+## 10. 阶段性验证（历史实验说明）
+
+以下 Workflow 01–13 为旧版实验记录，并未随本次源码包提供。当前可运行的测试和 Workflow 见第 5 节。
+
+| Workflow 文件 | 功能 |
+| --- | --- |
+| `workflow01_check_environment.py` | 环境及关键算子检查 |
+| `workflow02_download_data.py` | 下载 ClimbMix 分片 |
+| `workflow03_train_tokenizer.py` | 小规模真实语料 BPE 训练 |
+| `workflow04_prepare_data.py` | 小规模 Dataset 准备 |
+| `workflow05_verify_dataset.py` | Dataset / DataLoader 验证 |
+| `workflow06_smoke_train.py` | 10 步训练试跑 |
+| `workflow07_verify_resume.py` | 第 5 步恢复至第 10 步 |
+| `workflow08_verify_consistency.py` | 连续训练与恢复训练对比 |
+| `workflow09_verify_learning.py` | 500 步学习能力实验 |
+| `workflow10_generate_text.py` | 500 步模型文本生成 |
+| `workflow11_scaling_experiment.py` | 1000 / 2000 步训练对比 |
+| `workflow12_compare_generation.py` | 相同采样设置下比较文本生成 |
+| `workflow13_evaluate_generation.py` | 统一验证集定量评估与多设置生成对比 |
+
+模型评估包含两部分：
+
+- **Validation Loss / PPL**：定量衡量验证集 Next-Token Prediction 能力。PPL = exp(Validation Loss)。
+- **Generation Evaluation**：观察不同 Prompt 与 Sampling 设置下的生成文本。Loss 降低不保证模型已具备指令遵循、对话能力或稳定的生成质量。
+
+Workflow 13 输出 `validation.csv`、`generation.csv`、`generation.txt` 到 `outputs/generation_evaluation/`。三个模型各生成 5 条 Greedy 和 9 条 Sampling 样本，合计 42 条。
+
+## 11. Step05 — Inference Pipeline
+
+| 文件 | 职责 |
+| --- | --- |
+| `inference00_config.py` | 路径、生成、设备配置与旧模型配置回退 |
+| `inference01_loader.py` | 恢复模型结构、加载权重和 Tokenizer、身份校验、eval 模式 |
+| `inference02_sampling.py` | Greedy / Temperature / Top-K、特殊 Token 过滤、批量采样 |
+| `inference03_generator.py` | Prefill / Decode、统一生成循环、Streaming、Batch Generation |
+| `inference04_engine.py` | 统一用户接口，模型加载一次后复用 |
+| `inference05_run.py` | 命令行 Streaming 运行入口 |
+
+KV Cache 底层实现位于 Step03 的 `component06_kv_cache.py`；Step05 管理缓存使用策略。
+
+### 11.1 推理流程
+
+```mermaid
+flowchart TD
+    A[Checkpoint + Tokenizer] --> B[Load Model / eval]
+    B --> C[Prompt Encoding + BOS]
+    C --> D[Prefill: Prompt Forward]
+    D --> E[Last-position Logits]
+    D --> F[Per-layer KV Cache if enabled]
+    E --> G[Sampling]
+    G --> H[Next Token]
+    H --> I{Stop?}
+    I -->|Yes| J[Decode Token IDs into text]
+    I -->|No| K{Cache usable?}
+    F -.-> K
+    K -->|Yes| L[Decode: only new Token]
+    K -->|No| M[Full Forward on latest context window]
+    L --> E
+    M --> E
+```
+
+Prefill 计算整个有效 Prompt 的表示和最后位置 Logits，并在启用缓存时保存各层 K/V。Sampling 从 Logits 选择下一个 Token；Decode 将新 Token 输入模型并复用历史 K/V，计算下一轮 Logits。缓存不参与采样决策本身。
+
+### 11.2 KV Cache 与上下文窗口
+
+- 每层 Cache 首次写入时预分配 `[B, n_kv_heads, context_length, head_dim]` 的 K/V 存储，后续原地写入并只返回已填充的有效前缀。
+- Batch Size 与已有 Cache 不一致时立即报错，防止 PyTorch Broadcasting 污染缓存。
+- Prompt 超长时仅使用最后 `context_length` 个 Token 参与模型计算，不建立 Cache。
+- 生成过程中超过容量时丢弃 Cache，后续对最近的完整上下文窗口重新 Forward。当前采用无 Cache 回退策略，不是滑动缓存重建，也不是无限上下文。
+
+### 11.3 Streaming 与 Batch Generation
+
+三个公开接口复用同一个底层 Generation Loop（`stream_batch_token_ids()`）。Streaming 采用 UTF-8 增量解码，避免多字节字符被拆开时出现不必要的乱码。
+
+```text
+Same Prompt → Single Prefill → Sampling → Cache Replication
+             → Batch Decode [B, 1] → Sampling → ... → B answers
+```
+
+Cache Replication 在首次需要 Batch Decode 时进行，复制有效前缀到各样本独立的可写存储。已停止的样本不再参与采样，但使用 EOS 占位维持固定 Batch 的长度同步；所有样本结束后退出。当前 `generate_batch()` 仅支持同一 Prompt 生成多个候选答案，不支持不同用户的多 Prompt 调度或 Continuous Batching。
+
+### 11.4 Python API
+
+在项目根目录的 Python 脚本中：
+
+```python
+from Step05_inference_pipeline.inference00_config import InferenceConfig
+from Step05_inference_pipeline.inference04_engine import InferenceEngine
+
+config = InferenceConfig(
+    checkpoint_path="outputs/checkpoints_scaling_2000/checkpoint_step_2000.pt",
+    tokenizer_path="outputs/tokenizer.json",
+    max_new_tokens=100,
+    temperature=0.8,
+    top_k=40,
+    seed=42,
+    use_kv_cache=True,
+)
+engine = InferenceEngine(config)
+prompt = "Once upon a time"
+
+# 一次性生成文本，默认包含 Prompt
+print(engine.generate(prompt))
+
+# 流式生成，默认只返回新文本
+for chunk in engine.stream(prompt):
+    print(chunk, end="", flush=True)
+print()
+
+# 对同一个 Prompt 并行生成三个候选答案
+answers = engine.generate_batch(prompt, num_samples=3, include_prompt=False)
+for i, answer in enumerate(answers, start=1):
+    print(f"Answer {i}: {answer}")
+
+# Greedy 或关闭 KV Cache
+print(engine.generate(prompt, greedy=True, use_kv_cache=False))
+```
+
+| 参数 | 含义 |
+| --- | --- |
+| `max_new_tokens` | 最多生成的新 Token 数 |
+| `greedy` | True 时选择最大 Logit 对应 Token |
+| `temperature` | 随机采样的温度 |
+| `top_k` | 限制采样候选数量，None 表示关闭 Top-K |
+| `seed` | 随机种子；None 表示使用非固定种子 |
+| `stop_at_eos` | 是否允许 EOS 并将其作为停止条件 |
+| `include_prompt` | 返回文本是否包含输入 Prompt |
+| `use_kv_cache` | 是否启用 KV Cache |
+| `num_samples` | 同 Prompt 的生成候选数量（仅 Batch 接口） |
+
+当前训练语料使用 BOS 作为文档边界，因此默认 `stop_at_eos=False`，且禁止生成特殊 Token。开启 EOS 停止需要词表存在对应特殊 Token；即使存在，也不代表模型已经学会合理结束回答。相同 Seed 用于复现相同设置的实验，不保证不同 Batch Size、设备或算法得到完全相同的随机采样序列。
+
+## 12. 产物与维护规则
+
+| 路径 | 产物 |
+| --- | --- |
+| `datasets/downloads/source_manifest.json` | 下载语料清单 |
+| `outputs/tokenizer.json` | BPE Tokenizer |
+| `outputs/data_trial/v001/` | 试跑 Dataset 版本 |
+| `outputs/checkpoints_trial/` | Smoke Training Checkpoint |
+| `outputs/checkpoints_resume_trial/` | Resume Training Checkpoint |
+| `outputs/checkpoints_learning_trial/` | 500 步训练 Checkpoint |
+| `outputs/checkpoints_scaling_1000/` | 1000 步训练 Checkpoint |
+| `outputs/checkpoints_scaling_2000/` | 2000 步训练 Checkpoint |
+| `outputs/generation_comparison.txt` | 生成对比 |
+| `outputs/generation_evaluation/` | 定量与生成质量评估 |
+
+不要混用不同 Tokenizer、Dataset 和 Checkpoint；发布后的 Dataset 版本不应覆盖。若重新训练 Tokenizer，应重新编码数据并建立匹配的新模型训练任务。仅修改推理设置或本次 Corpus 解耦，不需要重训模型。
+
+建议本地忽略大型语料、训练产物及虚拟环境，避免将其误提交到 Git（当前 `.gitignore` 尚未包含 `datasets/` 和 `outputs/`，可按项目管理需求补充）。
+
+## 13. 当前版本修复
+
+- 将语料配置、数据源解析、Reader 与 Split 从 Step02 迁入 `Step00_corpus/`，保留原实现。
+- Step01 的 `train_tokenizer(config, documents, output_path)` 不再依赖 Step02，真实语料训练交给 Workflow。
+- Step02 通过 `DataConfig.tokenizer_path` 指定词表，保留原有数据版本与索引逻辑。
+- KV Cache 位于 Step03 的 `component06_kv_cache.py`，Step05 负责缓存使用策略。
+- 包发现包含 `Step00_corpus*`、`Workflows*`，同步当前 Step05 推理目录名称；不调整模型、训练和推理算法。
+
+0930 版本已经完成语料迁移和 Step02 文件重编号；本次无需删除任何文件。在根目录执行 `uv sync`。已有匹配的 Tokenizer、Dataset 和 Checkpoint 不需要仅因本次解耦而重新生成。
+
+## 14. 后续开发计划
+
+先完成 Step00–05 的阶段验收及 End-to-End Verification，再完成推理专项测试与 Benchmark，最后进入 Post-Training。
+
+| 计划新增文件（尚未实现） | 目标 |
+| --- | --- |
+| `workflow14_verify_kv_cache.py` | 对比 Cache / No Cache Logits、Greedy Token、上下文溢出行为 |
+| `workflow15_verify_streaming.py` | 对比 Streaming 与普通生成文本、UTF-8 边界 |
+| `workflow16_verify_batch_generation.py` | 验证 Single Prefill、Cache Replication、Batch Decode、独立停止条件 |
+| `workflow17_benchmark_inference.py` | 比较 TTFT、生成吞吐量、总耗时、显存及 Batch Size 的影响 |
+
+以上脚本计划按阶段放在 `Workflows/` 中，当前不属于可执行命令。性能收益需要实际 Benchmark 支持，不能仅依据实现了 KV Cache 判断。
+
+当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching 或分布式训练。
+
+## 15. 参考项目
+
+- [Stanford CS336: Language Modeling from Scratch](https://stanford-cs336.github.io/)
+- [Nanochat](https://github.com/karpathy/nanochat)
+- [PyTorch](https://pytorch.org/)
+- [tiktoken](https://github.com/openai/tiktoken)
+- [ClimbMix 数据源](https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle)
+
+本 README 以当前项目代码为准；参考项目用于理解设计思路，并不意味着本项目已实现其全部功能。
