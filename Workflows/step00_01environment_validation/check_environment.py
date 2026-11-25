@@ -1,4 +1,4 @@
-"""阶段就绪验证：支持 Step00、Step01 和 Step02，不安装或更新依赖。"""
+"""阶段就绪验证：支持 Step00 至 Step03，不安装或更新依赖。"""
 
 import argparse
 import importlib
@@ -159,6 +159,18 @@ def check_imports(step):
             "Step02_data.data06_data_loader",
             "Step02_data.dataset",
         ]
+    if step >= 3:
+        modules += [
+            "Step03_model.model00_configure.model00_config",
+            "Step03_model.model01_components.component01_embedding",
+            "Step03_model.model01_components.component02_norm",
+            "Step03_model.model01_components.component03_rope",
+            "Step03_model.model01_components.component04_attention",
+            "Step03_model.model01_components.component05_mlp",
+            "Step03_model.model01_components.component06_kv_cache",
+            "Step03_model.model02_transformer_blocks.transformer_block",
+            "Step03_model.model03_GPT_model.gpt_model",
+        ]
     results = []
     for module in modules:
         try:
@@ -186,7 +198,7 @@ def main(step):
     print(f"\nTotal Checks: {sum(results)}/{len(results)} passed")
     if all(results):
         print("Readiness Verification: PASSED")
-        stage = {0: "Corpus", 1: "Tokenizer", 2: "Data Pipeline"}[step]
+        stage = {0: "Corpus", 1: "Tokenizer", 2: "Data Pipeline", 3: "GPT Model"}[step]
         print(f"Ready for Step{step:02d} {stage} testing.")
         return 0
 
@@ -197,6 +209,6 @@ def main(step):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check the environment and module imports for a development step.")
-    parser.add_argument("--step", type=int, choices=[0, 1, 2], default=0, help="0: Corpus; 1: Tokenizer; 2: Data Pipeline (cumulative).")
+    parser.add_argument("--step", type=int, choices=[0, 1, 2, 3], default=0, help="0: Corpus; 1: Tokenizer; 2: Data Pipeline; 3: GPT Model (cumulative).")
     args = parser.parse_args()
     sys.exit(main(args.step))
