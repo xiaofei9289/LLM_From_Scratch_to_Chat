@@ -1,6 +1,6 @@
 # Step00 — Corpus
 
-> 记录基准：2026-11-25 1006 版的 Step00 源码与对应测试。本文按“目前仅完成 Step00”的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。
+> 记录基准：2026-11-25 完成的 Step00 Corpus 实现及阶段性验证版本。核心实现以 1006 版源码为基础，测试与 Workflow 按最终验收版本记录。本文按“目前仅完成 Step00”的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。尚未记录 Git Commit ID。
 
 ## 1. 阶段目标与输入输出
 
@@ -144,7 +144,7 @@ for split, text in labeled_documents(
     print(split, text[:100])
 ```
 
-这段代码用于检查真实输入是否能转换为带标签的文档流，不会训练 Tokenizer 或生成训练数据文件。当前无需专门创建 Corpus Workflow；后续再进行跨阶段集成验证。
+上述代码是 Corpus 的最小使用示例，用于理解核心接口的调用方式，不会训练 Tokenizer 或生成训练数据文件。完整的真实语料功能验证由 [workflow01_verify_corpus.py](../Workflows/step00_02corpus/workflow01_verify_corpus.py) 完成，具体过程与结果见第 5.3 节；跨阶段集成验证留到对应阶段完成后进行。
 
 ## 5. 测试与验证
 
@@ -173,9 +173,19 @@ for split, text in labeled_documents(
 
 #### 执行命令
 
+获得下方完整 17/17 通过记录时，使用的是重命名前的目录：
+
+```powershell
+uv run --no-sync python Workflows\step00_environment_validation\check_environment.py --step 0
+```
+
+当前目录结构下的复验命令：
+
 ```powershell
 uv run --no-sync python Workflows\step00_01environment_validation\check_environment.py --step 0
 ```
+
+目录重命名后，尚无使用新路径的完整运行日志；此前的通过结果保留为实际历史记录。
 
 #### 实际验证结果
 
@@ -258,7 +268,7 @@ collected 10 items
 
 当前测试覆盖范围内未发现功能错误。
 
-网络下载相关测试采用模拟 HTTP 响应；真实网络下载及实际语料处理见第 5.3 节 Functional Verification。
+网络下载相关测试采用模拟 HTTP 响应；真实语料获取及实际语料处理见第 5.3 节 Functional Verification。
 
 验证状态：**PASSED**
 
@@ -287,10 +297,13 @@ uv run --no-sync python -m Workflows.step00_02corpus.workflow01_verify_corpus
 | 验证日期 | 2026-11-25 |
 | 数据集 | WikiText-2 |
 | 数据来源 | Hugging Face |
+| 下载 URL | [WikiText-2 raw train Parquet](https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-2-raw-v1/train-00000-of-00001.parquet) |
 | 文件格式 | Parquet |
 | 文件大小 | 6,357,543 bytes |
 | Seed | 42 |
 | Validation Ratio | 10% |
+
+本次使用 URL 中的 `main` 分支，未固定数据集 revision，也未记录原始文件的 SHA-256。下方指纹为文档流指纹，并非原始 Parquet 文件指纹。若未来需要严格复现，应固定数据集 revision 并记录原始文件哈希。
 
 #### 实际语料统计
 
@@ -338,47 +351,46 @@ Corpus 成功处理真实 Parquet 语料，完成文档读取、数据划分及�
 
 ### 5.4 覆盖边界与说明
 
-已覆盖：本地/模拟下载与缓存重试、Parquet 读取、确定性划分与可复现性、WikiText-2 真实网络获取与端到端文档流。
+已覆盖：本地文件读取、模拟 HTTP 下载与缓存重试、Parquet 读取、确定性划分与可复现性，以及 WikiText-2 真实语料获取和端到端文档流处理。
+
+验证边界：本次 Workflow 成功取得真实语料文件，但终端日志未独立区分首次网络下载与已有缓存命中。重复解析时文件信息保持不变，支持缓存复用的判断，但不能单独证明没有发出任何网络请求。自动化测试已通过模拟 HTTP 响应验证下载和缓存逻辑。
 
 尚未进行（不阻碍当前阶段验收）：超大规模语料压力测试、长期网络稳定性测试、性能 Benchmark；跨 Step 集成验证留到对应阶段完成后进行。
 
 ### 5.5 阶段验收标准与最终汇总
 
-- [x] 现有自动化测试可脱离其他 Step 独立运行（助手环境）。
+- [x] 初始 3 项自动化测试可脱离其他 Step 独立运行（助手环境）；扩展后的 10 项测试在本人项目环境中全部通过。
 - [x] 本人项目环境中现有测试全部通过，并记录实际结果。
 - [x] 通过适用测试或真实语料示例确认本阶段输入输出符合契约（Functional Verification）。
 - [x] 明确当前需要补充的测试，以及可以暂留后续验证的能力。
-- [x] 如发现失败项，完成修复和复验。（本阶段未发现需修复的失败项）
+- [x] 已记录验证过程中的工具调整和测试覆盖改进；最终运行日志未发现待修复的功能测试失败项。
 
 #### Step00 最终阶段验收
 
 | 验证阶段 | 实际结果 | 状态 |
 | --- | --- | --- |
-| Environment Verification | 13/13 passed | PASS |
-| Import Verification | 4/4 passed | PASS |
-| Initial Automated Test | 3/3 passed · 0.16s | PASS |
-| Extended Automated Test | 10/10 passed · 0.31s | PASS |
+| Readiness Verification | 17/17 passed（重命名前） | PASS |
+| Automated Test | 10/10 passed · 0.31s | PASS |
 | Functional Verification | 5/5 passed · 4.43s | PASS |
 
-最终验证汇总（不重复计算初始三个测试）：**32/32 Passed**
+**阶段验收结论：PASSED**
 
-| 汇总项 | 通过项 |
-| --- | --- |
-| Readiness Verification | 17/17 |
-| Automated Test | 10/10 |
-| Functional Verification | 5/5 |
+三类验证分别检查运行条件、代码正确性和实际任务可用性，不合并为 pytest 用例数量。初始 3 项测试的演进记录见第 5.2 节。新目录下的就绪验证可按第 5.1 节命令复验；未覆盖的能力见第 5.4 节。
 
-说明：32 项包含环境检查、导入检查、pytest 测试用例和实际功能检查，并不意味着有 32 个独立的 pytest 测试用例，也不意味着实现不存在任何潜在缺陷。当前尚未进行超大规模语料压力测试、长期网络稳定性测试及性能 Benchmark，但不阻碍当前阶段验收。
-
-## 6. 问题与修复
+## 6. 问题、修复与实现演进
 
 按仅完成 Step00 的情形，不将尚未开发的 Step01/Step02 双向依赖或下游训练入口的历史问题写成本阶段已发生的 Bug。独立 Corpus 与运行时 Manifest 解析作为当前设计决策记录在第 3 节。
 
-本阶段实际问题：助手隔离测试、本人 Windows 台式机就绪验证、扩展自动化测试与 Functional Verification 范围内均未发现失败项。
+本节同时记录工具修复、验证方式改进和测试覆盖演进，并不将所有改进项视为核心代码缺陷。
 
-| 日期 / Commit | 问题与原因 | 修改文件及解决方案 | 复验命令与结果 | 状态 |
-| --- | --- | --- | --- | --- |
-| — | 本阶段无待修复项 | — | — | N/A |
+| 问题或改进项 | 原因 | 处理方案 | 复验结果 |
+| --- | --- | --- | --- |
+| 环境脚本 ROOT 路径定位 | 脚本移动至 Workflows 的二级子目录，原有定位只到 Workflows | `check_environment.py` 使用 `Path(__file__).resolve().parents[2]` | 重命名前项目环境检查通过，正确识别项目根目录 |
+| 环境验证与模块导入分别执行 | 需要重复执行命令 | 合并到 `check_environment.py`，先检查环境，再检查四个核心模块 | 17/17 passed |
+| 初始自动化测试覆盖不足 | 原有 3 项未覆盖 Parquet、哈希划分独立验证及下载相关逻辑 | 扩展 `Test/test_step00_corpus.py` 至 10 项 | 10/10 passed · 0.31s |
+| 缺少真实语料功能验证 | 人工语料与模拟 HTTP 不足以验证真实语料的完整处理流程 | 新增 `workflow01_verify_corpus.py`，使用 WikiText-2 Parquet 验证 | 5/5 passed · 4.43s |
+
+以上改进均属于 2026-11-25 的开发与验收过程。目前最终运行日志未显示待修复的 Corpus 功能测试失败项。目录重命名后的完整就绪验证记录仍可补充；核心代码未因上述验证工具改进而要求修改。
 
 ## 7. 阶段总结与下一步
 
@@ -386,6 +398,6 @@ Corpus 成功处理真实 Parquet 语料，完成文档读取、数据划分及�
 
 **当前局限：** 哈希划分比例为近似值（本次实际 Val 比例 9.85% vs 预设 10%）；已有 Train/Val 可能存在重复文本；流式 TXT 读取仍受单篇文档长度影响；尚未进行超大规模压力测试与性能 Benchmark。
 
-**验收结论：** Step00 按当前阶段验收标准通过。不将代码完成或单次验证等同于永不存在缺陷；剩余压力/稳定性测试可后续补充，不阻碍进入 Step01。
+**验收结论：** Step00 按当前阶段验收标准通过（依据已记录的实际日志）。归档时建议按第 5.1 节使用新目录路径补一次完整就绪验证，并记录最终 Git Commit ID（如有）。不将代码完成或单次验证等同于永不存在缺陷；剩余压力/稳定性测试可后续补充，不阻碍进入 Step01。
 
 **下一步：** 进入 Step01 Tokenizer 的设计与实现。Tokenizer 核心模块接收文档迭代器，由后续 Workflow 连接 Corpus 与 Tokenizer；不让 Step01 核心实现依赖具体语料来源。

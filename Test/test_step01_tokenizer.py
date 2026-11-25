@@ -1,12 +1,25 @@
 """Step01 验收：不依赖 Corpus 或 Step02。"""
 
+from collections import Counter
+import hashlib
 from pathlib import Path
+import random
 import shutil
 import subprocess
 import sys
 
+import pytest
+
 from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer01_bpe_core import (
+    SPECIAL_TOKENS,
+    SPLIT_PATTERN,
+    initialize_vocab,
+    merge_token_pairs,
+    pre_tokenize_text,
+)
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
+from Step01_tokenizer.tokenizer03_train_bpe import train_bpe
 from Step01_tokenizer.tokenizer04_train_tokenizer import limited_documents, train_tokenizer
 
 
@@ -52,3 +65,192 @@ assert tokenizer.decode(tokenizer.encode_ordinary('hello 你好')) == 'hello 你
 assert not any(name.startswith(('Step00_corpus', 'Step02_data')) for name in sys.modules)
 """
     subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path)], check=True, cwd=tmp_path)
+
+
+# ===== 2. BPE 基础工具与训练算法 =====
+def test_initialize_vocab():
+    vocab = initialize_vocab()
+    assert list(vocab) == list(range(256))
+    assert list(vocab.values()) == [bytes([i]) for i in range(256)]
+
+
+def test_pre_tokenization():
+    # 重复词、前导空格、数字两位切分、中文 UTF-8 字节。
+    text = "hello hello hello 12345\n你好 你好"
+    expected = ["hello", " hello", " hello", " ", "12", "34", "5", "\n", "你好", " 你好"]
+    assert SPLIT_PATTERN.findall(text) == expected
+    assert pre_tokenize_text(text) == Counter(piece.encode("utf-8") for piece in expected)
+    assert pre_tokenize_text("") == Counter()
+
+
+def test_merge_token_pairs():
+    # 重叠的 aa 必须从左向右合并，不允许同一 Token 被合并两次。
+    assert merge_token_pairs([97, 97, 97, 97, 97], (97, 97), 256) == [256, 256, 97]
+    assert merge_token_pairs([97, 98, 97, 98, 99], (97, 98), 256) == [256, 256, 99]
+    assert merge_token_pairs([97, 98], (98, 97), 256) == [97, 98]
+    assert merge_token_pairs([], (97, 98), 256) == []
+
+
+def test_bpe_training():
+    # ab 出现 3 次；合并后 (ab, c) 出现 2 次。
+    tables = train_bpe(["ab", "abc", "abc"], vocab_size=258, special_tokens=[])
+    assert list(tables.merges.items()) == [((97, 98), 256), ((256, 99), 257)]
+    assert tables.vocab[256] == b"ab"
+    assert tables.vocab[257] == b"abc"
+    assert tables.vocab_size == 258
+
+    # 不允许跨 Pre-token 边界或跨文档合并。
+    tables = train_bpe(["a!", "b", "c"], vocab_size=260, special_tokens=[])
+    assert tables.merges == {}
+
+
+def test_bpe_tie_breaking():
+    # ab 和 cd 同频，当前实现选择字典序较小的 Token ID Pair。
+    for documents in (["cd", "ab"], ["ab", "cd"]):
+        tables = train_bpe(documents, vocab_size=257, special_tokens=[])
+        assert tables.merges == {(97, 98): 256}
+        assert tables.vocab[256] == b"ab"
+
+
+def reference_bpe(documents, vocab_size, min_frequency=1):
+    """朴素参考实现：每轮重新扫描全部 Pre-token，独立计算 Pair 和合并。"""
+    vocab = {i: bytes([i]) for i in range(256)}
+    merges = {}
+    # 共享 Regex 规则，但不复用生产代码的词频、Pair 统计或合并函数。
+    words = [list(piece.encode("utf-8"))
+             for text in documents for piece in SPLIT_PATTERN.findall(text)]
+
+    while len(vocab) < vocab_size - len(SPECIAL_TOKENS):
+        counts = Counter()
+        for word in words:
+            counts.update(zip(word, word[1:]))
+        if not counts:
+            break
+
+        pair = min(counts, key=lambda p: (-counts[p], p))
+        if counts[pair] < min_frequency:
+            break
+
+        new_id = len(vocab)
+        vocab[new_id] = vocab[pair[0]] + vocab[pair[1]]
+        merges[pair] = new_id
+
+        # 逐个 Pre-token 执行从左向右的非重叠合并。
+        for index, word in enumerate(words):
+            merged = []
+            i = 0
+            while i < len(word):
+                if tuple(word[i:i + 2]) == pair:
+                    merged.append(new_id)
+                    i += 2
+                else:
+                    merged.append(word[i])
+                    i += 1
+            words[index] = merged
+
+    specials = {}
+    for token in SPECIAL_TOKENS:
+        token_id = len(vocab)
+        specials[token] = token_id
+        vocab[token_id] = token.encode("utf-8")
+    return vocab, merges, specials
+
+
+def test_bpe_reference_consistency():
+    # 固定随机种子；覆盖重复 Pair、重叠合并、同频、多文档与 Unicode。
+    rng = random.Random(42)
+    corpora = [
+        [],
+        ["aaaaa", "aaaa", "abababa", "abababa", "abcabc"],
+        ["hello hello", "hello world", "你好，世界 🌍", "123456\n"] * 3,
+    ]
+    for _ in range(12):
+        corpora.append([
+            "".join(rng.choice("aabc你好12 !") for _ in range(rng.randint(1, 24)))
+            for _ in range(8)
+        ])
+
+    for documents in corpora:
+        for vocab_size in (265, 275, 300):
+            for min_frequency in (1, 2):
+                vocab, merges, specials = reference_bpe(documents, vocab_size, min_frequency)
+                tables = train_bpe(iter(documents), vocab_size=vocab_size,
+                                   min_frequency=min_frequency)
+                context = (documents, vocab_size, min_frequency)
+                assert tables.vocab == vocab, context
+                # dict 相等不比较插入顺序，因此额外检查 Merge 的实际顺序。
+                assert list(tables.merges.items()) == list(merges.items()), context
+                assert tables.special_token_to_id == specials, context
+
+
+def test_vocab_size_and_min_frequency():
+    # 目标词表包含 Special Tokens；词频不足或无 Pair 时允许提前停止。
+    base = 256 + len(SPECIAL_TOKENS)
+    tables = train_bpe(["abc"] * 3, vocab_size=base)
+    assert tables.vocab_size == base
+    assert tables.merges == {}
+    assert tables.num_mergeable_tokens == 256
+
+    tables = train_bpe(["abc"] * 3, vocab_size=base + 1)
+    assert tables.vocab_size == base + 1
+    assert len(tables.merges) == 1
+    assert list(tables.special_token_to_id.values()) == list(range(257, base + 1))
+
+    tables = train_bpe(["ab", "ab", "cd"], vocab_size=300, min_frequency=2)
+    assert tables.merges == {(97, 98): 256}
+    assert tables.vocab_size == base + 1
+    assert train_bpe([], vocab_size=300).vocab_size == base
+    with pytest.raises(ValueError, match="vocab_size"):
+        train_bpe([], vocab_size=base - 1)
+    with pytest.raises(ValueError, match="min_frequency"):
+        train_bpe([], min_frequency=0)
+
+
+# ===== 3. 编解码、特殊 Token 与产物身份 =====
+def test_unicode_roundtrip():
+    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello 你好 🌍"] * 3, vocab_size=280))
+    for text in ("", "hello world", "你好，世界", "🌍🙂", "a\n\r\t  b", "é e\u0301", "\x00"):
+        ids = tokenizer.encode_ordinary(text)
+        assert tokenizer.decode(ids) == text
+        # 单个 Token 可能只是 UTF-8 的一部分，拼接字节后才是完整文本。
+        assert b"".join(tokenizer.decode_single_token_bytes(i) for i in ids) == text.encode("utf-8")
+
+
+def test_special_tokens_and_batch():
+    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello 你好"] * 3, vocab_size=280))
+    for token in SPECIAL_TOKENS:
+        token_id = tokenizer.encode_special(token)
+        assert tokenizer.encode(token, allow_special=True) == [token_id]
+        assert tokenizer.decode([token_id]) == token
+        assert token_id not in tokenizer.encode_ordinary(token)
+
+    texts = ["hello", "你好", "", "<|bos|>hello<|user_end|>"]
+    bos = tokenizer.encode_special("<|bos|>")
+    end = tokenizer.encode_special("<|assistant_end|>")
+    for allow_special in (False, True):
+        batch = tokenizer.encode_batch(texts, prepend="<|bos|>", append="<|assistant_end|>",
+                                       num_threads=2, allow_special=allow_special)
+        expected = [tokenizer.encode(text, prepend="<|bos|>", append="<|assistant_end|>",
+                                     allow_special=allow_special) for text in texts]
+        assert batch == expected
+        assert all(ids[0] == bos and ids[-1] == end for ids in batch)
+        assert batch[2] == [bos, end]
+        assert [tokenizer.decode(ids[1:-1]) for ids in batch] == texts
+    assert tokenizer.encode_batch([]) == []
+
+
+def test_tokenizer_fingerprint(tmp_path):
+    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello"] * 3, vocab_size=280))
+    path = tmp_path / "tokenizer.json"
+    tokenizer.save(path)
+    first = ByteLevelBPETokenizer.load(path)
+    assert first.fingerprint == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert ByteLevelBPETokenizer.load(path).fingerprint == first.fingerprint
+
+    # JSON 末尾追加换行，词表不变但文件字节发生变化。
+    path.write_bytes(path.read_bytes() + b"\n")
+    second = ByteLevelBPETokenizer.load(path)
+    assert second.vocab == first.vocab
+    assert second.merges == first.merges
+    assert second.fingerprint == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert second.fingerprint != first.fingerprint

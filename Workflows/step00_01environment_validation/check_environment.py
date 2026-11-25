@@ -1,4 +1,4 @@
-"""Step00 就绪验证：先检查环境，再检查核心模块导入，不安装或更新依赖。"""
+"""阶段就绪验证：支持 Step00、Step01 和 Step02，不安装或更新依赖。"""
 
 import argparse
 import importlib
@@ -11,7 +11,10 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[2]
+# 累积检查：每个阶段在上游阶段基础上新增所需依赖。
 PACKAGES = {"requests": "requests", "pyarrow": "pyarrow.parquet", "pytest": "pytest"}
+TOKENIZER_PACKAGES = {"regex": "regex", "tiktoken": "tiktoken"}
+DATA_PACKAGES = {"numpy": "numpy", "torch": "torch"}
 
 
 def report(ok, name, detail):
@@ -29,8 +32,8 @@ def check_command(name, command):
     return report(result.returncode == 0, name, detail or "OK")
 
 
-def check_environment():
-    print("=== Step00 - Environment Verification ===")
+def check_environment(step):
+    print(f"=== Step{step:02d} - Environment Verification ===")
     print(f"Project: {ROOT}")
     print(f"Interpreter: {sys.executable}\n")
     results = []
@@ -71,7 +74,12 @@ def check_environment():
 
     # 3. 检查当前阶段依赖：已安装、可以正常导入
     versions = {}
-    for package, module in PACKAGES.items():
+    packages = PACKAGES.copy()
+    if step >= 1:
+        packages.update(TOKENIZER_PACKAGES)
+    if step >= 2:
+        packages.update(DATA_PACKAGES)
+    for package, module in packages.items():
         try:
             version = importlib.metadata.version(package)
             importlib.import_module(module)
@@ -119,9 +127,9 @@ def check_environment():
     return results
 
 
-def check_imports():
-    """检查当前阶段的四个核心模块能否正常导入。"""
-    print("\n=== Step00 - Import Verification ===")
+def check_imports(step):
+    """检查当前阶段及上游核心模块能否正常导入。"""
+    print(f"\n=== Step{step:02d} - Import Verification ===")
 
     # 直接运行脚本时，Python 默认从脚本目录查找模块。
     # 将项目根目录加入搜索路径，确保导入当前项目中的源码。
@@ -132,6 +140,25 @@ def check_imports():
         "Step00_corpus.corpus02_reader",
         "Step00_corpus.corpus03_split_train_val",
     ]
+    if step >= 1:
+        modules += [
+            "Step01_tokenizer.tokenizer00_config",
+            "Step01_tokenizer.tokenizer01_bpe_core",
+            "Step01_tokenizer.tokenizer02_tokenizer",
+            "Step01_tokenizer.tokenizer03_train_bpe",
+            "Step01_tokenizer.tokenizer04_train_tokenizer",
+        ]
+    if step >= 2:
+        modules += [
+            "Step02_data.data00_config",
+            "Step02_data.data01_preparation",
+            "Step02_data.data02_binary_writer",
+            "Step02_data.data03_indexed_corpus",
+            "Step02_data.data04_index_builder",
+            "Step02_data.data05_get_dataset",
+            "Step02_data.data06_data_loader",
+            "Step02_data.dataset",
+        ]
     results = []
     for module in modules:
         try:
@@ -146,29 +173,30 @@ def check_imports():
     return results
 
 
-def main():
+def main(step):
     # 环境不满足要求时，不再进行模块导入验证。
-    environment_results = check_environment()
+    environment_results = check_environment(step)
     if not all(environment_results):
         print("\nImport Verification: SKIPPED (environment check failed)")
         print("Readiness Verification: FAILED")
         return 1
 
-    import_results = check_imports()
+    import_results = check_imports(step)
     results = environment_results + import_results
     print(f"\nTotal Checks: {sum(results)}/{len(results)} passed")
     if all(results):
         print("Readiness Verification: PASSED")
-        print("Ready for Step00 Corpus testing.")
+        stage = {0: "Corpus", 1: "Tokenizer", 2: "Data Pipeline"}[step]
+        print(f"Ready for Step{step:02d} {stage} testing.")
         return 0
 
     print("Readiness Verification: FAILED")
-    print("Review the failed imports before running Corpus tests.")
+    print("Review the failed imports before running tests.")
     return 1
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check the environment and module imports for a development step.")
-    parser.add_argument("--step", type=int, choices=[0], default=0, help="Currently only Step00 is supported.")
-    parser.parse_args()
-    sys.exit(main())
+    parser.add_argument("--step", type=int, choices=[0, 1, 2], default=0, help="0: Corpus; 1: Tokenizer; 2: Data Pipeline (cumulative).")
+    args = parser.parse_args()
+    sys.exit(main(args.step))
