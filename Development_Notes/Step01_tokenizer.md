@@ -1,6 +1,6 @@
 # Step01 — Tokenizer
 
-> 记录基准：2026-11-25 完成的 Step01 Tokenizer 实现及阶段性验证版本。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_105723.zip` 中的 Step01 源码，测试及 Workflow 依据后续验收版本。本文按 Step00 已完成、Step02 尚未开始的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。Git Commit ID 尚未记录。
+> 记录基准：2026-11-25 完成的 Step01 Tokenizer 实现及阶段性验证版本。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_105723.zip` 中的 Step01 源码，测试及 Workflow 依据后续验收版本。本文按 Step00 已完成、Step02 尚未开始的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。Git Commit ID：`14ad741`。
 
 ## 1. 阶段目标与输入输出
 
@@ -426,6 +426,6 @@ Functional Verification: PASSED
 
 **当前局限：** Python BPE 的内存消耗仍受不同 Pre-token 数量和位置状态影响；顺序截取训练文本不保证代表性；1,024 词表是验证配置而非正式模型选型；当前未进行大规模压力测试或性能对比。编码速度和压缩效率只作本次观测记录。
 
-**验收结论：** Step01 达到当前阶段验收标准。当前无需进一步修改核心实现或为追求覆盖率无限扩展测试。本文基于实际上传源码、测试/Workflow 和 Windows 终端日志整理，文档生成时未重新运行测试；正式归档可补充 Git Commit ID。
+**验收结论：** Step01 达到当前阶段验收标准。当前无需进一步修改核心实现或为追求覆盖率无限扩展测试。本文基于实际上传源码、测试/Workflow 和 Windows 终端日志整理，文档生成时未重新运行测试。归档 Commit：`14ad741`。
 
 **下一步：** 进入 Step02 — Data Pipeline。使用 Step00 提供的原始 Train/Val 文档以及 Step01 保存的 Tokenizer，统一执行编码，并逐步实现离线 Token IDs 存储、Memmap、Document/Sample/Shuffle Index、GPTDataset、X/Y 错位样本、DataLoader 与采样器。先复用小规模验证产物验证接口及 Tokenizer 身份，正式预训练前再确定最终语料和正式词表配置。

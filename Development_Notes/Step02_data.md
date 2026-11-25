@@ -1,6 +1,6 @@
 # Step02 — Data Pipeline
 
-> 验收日期：2026-11-25。核心设计参考 `LLM_From_Scratch_to_Chat_20261125_105723.zip`；模块文件名以当前仓库 `Step02_data/` 为准（`data00`–`data06`）。测试和功能验证依据实际运行通过的脚本及终端输出。尚未记录 Git Commit ID，不将模块依赖推导视为真实提交顺序。
+> 验收日期：2026-11-25。核心设计参考 `LLM_From_Scratch_to_Chat_20261125_105723.zip`；模块文件名以当前仓库 `Step02_data/` 为准（`data00`–`data06`）。测试和功能验证依据实际运行通过的脚本及终端输出。Git Commit ID：`14ad741`。不将模块依赖推导视为真实提交顺序。
 
 ## 1. 阶段目标与输入输出
 
@@ -283,6 +283,6 @@ outputs/verification/
 | Functional Verification | 18/18 PASSED |
 | 合计（不重复计算基础测试） | 71/71 PASSED |
 
-Step02 在当前阶段验收范围内完成。保留已验收核心实现、测试文件与 v002 数据产物。尚未验证大规模数据吞吐、峰值内存占用、分布式采样、多 GPU 行为、严格断点续训及训练 Loss；这些不阻止进入 Step03，按对应后续阶段验证。
+Step02 在当前阶段验收范围内完成。归档 Commit：`14ad741`。保留已验收核心实现、测试文件与 v002 数据产物。尚未验证大规模数据吞吐、峰值内存占用、分布式采样、多 GPU 行为、严格断点续训及训练 Loss；这些不阻止进入 Step03，按对应后续阶段验证。
 
 下一阶段：Step03 — GPT Model Architecture。先扩展 Readiness Check 支持 `--step 3`（本次通过日志仅证明支持 0/1/2），然后使用人工 Token IDs 验证模型组件与 Forward，再结合本阶段真实 Batch 进行集成验证，不在 Step03 验收中执行正式训练。
