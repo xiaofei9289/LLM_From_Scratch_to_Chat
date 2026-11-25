@@ -2,8 +2,8 @@
 
 > 验收日期：2026-11-25
 > 范围：Corpus → Tokenizer → Data Pipeline → GPT Model → Pretraining → Base Model Inference。
-> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Tag：`v0.1.0-base-pipeline`（Commit ID 见第 6 节，随冻结提交写入）。
-> 结论：计划内阶段性验证、整体回归测试、CPU 和 CUDA 真实语料端到端及各自内部产物一致性检查通过；Git Version Freeze 按本节执行。
+> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Commit：`b43fa7b`；Tag：`v0.1.0-base-pipeline`。
+> 结论：计划内阶段性验证、整体回归测试、CPU 和 CUDA 真实语料端到端及各自内部产物一致性检查通过；Git Version Freeze 已完成。
 
 ## 1. 项目定位与验收边界
 
@@ -204,7 +204,7 @@ Step05.8 完成四个 Checkpoint × 六个 Prompt × 四组采样，共 96 条�
 | Real Corpus End-to-End | CPU 12/12、CUDA 12/12，合计 24/24 |
 | Artifact Consistency | 已包含在两次 E2E 检查内，各自通过 |
 | Final Development Notes | 本文已整理 |
-| Git Version Freeze | 执行中：忽略产物目录、提交冻结内容并打 Tag `v0.1.0-base-pipeline` |
+| Git Version Freeze | 已完成：Commit `b43fa7b`，Tag `v0.1.0-base-pipeline` |
 
 ## 7. Git Version Freeze 建议
 
@@ -230,7 +230,7 @@ git log -1 --oneline
 git status --short
 ```
 
-Tag 名称为建议；若已存在，应采用其他版本名，不覆盖历史 Tag。Git 操作由用户本地执行，本报告不声称已提交或推送。
+冻结内容提交：`b43fa7b`。附注 Tag：`v0.1.0-base-pipeline`（指向含本 Commit ID 记录的提交）。本地未强制推送远程；若远程已有同名 Tag，应换名而非覆盖。
 
 ## 8. 后续路线
 
