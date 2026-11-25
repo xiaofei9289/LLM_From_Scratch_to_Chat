@@ -2,8 +2,8 @@
 
 > 验收日期：2026-11-25  
 > 范围：Corpus → Tokenizer → Data Pipeline → GPT Model → Pretraining → Base Model Inference。  
-> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终本地完整源码快照与 Git Commit ID 尚未提供。  
-> 结论：计划内阶段性验证、整体回归测试、真实语料端到端及端到端内部产物一致性检查通过；Git 冻结待执行。
+> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Git Commit ID：`31f169b`。  
+> 结论：计划内阶段性验证、整体回归测试、真实语料端到端及端到端内部产物一致性检查通过；源码验收提交已完成（`31f169b`），可选 Tag 仍可由本地执行。
 
 ## 1. 项目定位与验收边界
 
@@ -194,7 +194,7 @@ Step05.8 完成四个 Checkpoint × 六个 Prompt × 四组采样，共 96 条�
 | Real Corpus End-to-End | 12/12 通过 |
 | Artifact Consistency | 已包含在 E2E 12 项内，通过 |
 | Final Development Notes | 本文已整理 |
-| Git Version Freeze | 待用户提交并打 Tag |
+| Git Version Freeze | 源码验收提交已完成：`31f169b`；可选 Tag 待本地执行 |
 
 ## 7. Git Version Freeze 建议
 
@@ -220,7 +220,7 @@ git log -1 --oneline
 git status --short
 ```
 
-Tag 名称为建议；若已存在，应采用其他版本名，不覆盖历史 Tag。Git 操作由用户本地执行，本报告不声称已提交或推送。
+Tag 名称为建议；若已存在，应采用其他版本名，不覆盖历史 Tag。源码验收提交：`31f169b`（含 E2E Workflow 与本文）。本报告记录该提交后，可选 Tag 仍由用户本地执行。
 
 ## 8. 后续路线
 
