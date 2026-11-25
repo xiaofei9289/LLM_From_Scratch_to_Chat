@@ -1,6 +1,6 @@
 # Step03 — GPT Model Architecture
 
-> 验收日期：2026-11-25。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，测试依据后续扩展版 `test_step03_model.py`、`workflow01_verify_model.py` 及 Windows 实际运行日志。当前 Step03 Git Commit ID 未提供，不沿用 Step02 的提交号。下述实现顺序依据模块依赖推导，而非真实 Git 提交时间线。
+> 验收日期：2026-11-25。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，测试依据后续扩展版 `test_step03_model.py`、`workflow01_verify_model.py` 及 Windows 实际运行日志。Git Commit ID：`4fa0c36`。下述实现顺序依据模块依赖推导，而非真实 Git 提交时间线。
 
 ## 1. 阶段目标与输入输出
 
@@ -367,7 +367,7 @@ Development_Notes/Step03_model.md
 | Functional Verification（CPU + CUDA） | 18/18 |
 | 累计 | 95/95 |
 
-**验收状态：PASSED。** 在当前测试覆盖范围内，Step03 可以冻结核心实现，进入 Step04 — Training Pipeline 的阶段性验证。
+**验收状态：PASSED。** 归档 Commit：`4fa0c36`。在当前测试覆盖范围内，Step03 可以冻结核心实现，进入 Step04 — Training Pipeline 的阶段性验证。
 
 尚未验证的范围包括：实际规模长序列与显存压力、CUDA 混合精度端到端训练、不同 SDPA 后端的性能/兼容性、分布式训练、参数更新及收敛、严格 Checkpoint 续训、生成质量、超窗缓存策略及多请求调度。这些不属于本次 95 项检查的通过结论。
 
