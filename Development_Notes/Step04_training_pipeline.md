@@ -1,6 +1,6 @@
 # Step04 — Training Pipeline
 
-> 验收日期：2026-11-25。核心源码基线为 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，叠加 `pipeline05_checkpoint.py` 的 CUDA RNG 初始化顺序修复；验收依据为 Windows 实际运行日志、扩展测试和三个专项 Workflow，以及 `verification_artifacts_20261125_150620.zip` 的独立产物核验。Git Commit ID 未提供。模块实现顺序按依赖关系整理，不代表真实 Git 提交顺序。
+> 验收日期：2026-11-25。核心源码基线为 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，叠加 `pipeline05_checkpoint.py` 的 CUDA RNG 初始化顺序修复；验收依据为 Windows 实际运行日志、扩展测试和三个专项 Workflow，以及 `verification_artifacts_20261125_150620.zip` 的独立产物核验。Git Commit ID：`6ee7063`。模块实现顺序按依赖关系整理，不代表真实 Git 提交顺序。
 
 ## 1. 阶段目标与职责边界
 
@@ -298,7 +298,7 @@ Development_Notes/Step04_training_pipeline.md
 
 不重复计入 CPU 单独复验或自动化回归；独立 ZIP 核验也不额外增加既定检查数。
 
-**验收状态：PASSED。** 当前覆盖范围内冻结 Step04 核心实现（含 RNG 修复）。继续保留原始 Checkpoint 和配套 Tokenizer/Dataset，不覆盖 `v002`，正式进入 Step05。
+**验收状态：PASSED。** 归档 Commit：`6ee7063`。当前覆盖范围内冻结 Step04 核心实现（含 RNG 修复）。继续保留原始 Checkpoint 和配套 Tokenizer/Dataset，不覆盖 `v002`，正式进入 Step05。
 
 尚未验证的范围：大规模训练稳定性、混合精度、多 GPU/分布式训练、非确定性算子的严格恢复、长期收敛、生成质量及推理性能。200步训练是功能验收，不是最终模型训练目标。由于严格续训绑定原 max_steps=200 和调度计划，若从 Step200 继续训练，应设计新的 Continued Pretraining 计划，而不是直接修改 max_steps 后宣称严格 Resume。
 
