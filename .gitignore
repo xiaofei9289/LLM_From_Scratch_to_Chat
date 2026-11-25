@@ -12,3 +12,10 @@ wheels/
 # macOS / local artifacts
 .DS_Store
 *.zip
+
+# Generated datasets and model artifacts
+/datasets/
+/outputs/
+
+# Test cache
+/.pytest_cache/

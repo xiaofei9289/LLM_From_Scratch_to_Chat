@@ -1,9 +1,9 @@
 # LLM From Scratch to Chat — Step00–05 项目最终验收记录
 
-> 验收日期：2026-11-25  
-> 范围：Corpus → Tokenizer → Data Pipeline → GPT Model → Pretraining → Base Model Inference。  
-> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Git Commit ID：`31f169b`。  
-> 结论：计划内阶段性验证、整体回归测试、真实语料端到端及端到端内部产物一致性检查通过；源码验收提交已完成（`31f169b`），可选 Tag 仍可由本地执行。
+> 验收日期：2026-11-25
+> 范围：Corpus → Tokenizer → Data Pipeline → GPT Model → Pretraining → Base Model Inference。
+> 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Tag：`v0.1.0-base-pipeline`（Commit ID 见第 6 节，随冻结提交写入）。
+> 结论：计划内阶段性验证、整体回归测试、CPU 和 CUDA 真实语料端到端及各自内部产物一致性检查通过；Git Version Freeze 按本节执行。
 
 ## 1. 项目定位与验收边界
 
@@ -88,7 +88,8 @@ Windows / Python 3.12.13 / pytest 9.2.0 实际结果：`140 passed in 6.27s`。
 - 验收入口：`Workflows/end_to_end/workflow01_verify_end_to_end.py`
 - 命令：`uv run --no-sync python -m Workflows.end_to_end.workflow01_verify_end_to_end`
 - Windows 项目：`D:\01_cs336nanochat`
-- GPU：NVIDIA GeForce RTX 3060 Ti；PyTorch 2.15.0+cu132；FP32。
+- 两次运行均为 PyTorch 2.15.0+cu132 / FP32：CUDA（RTX 3060 Ti，v001）及 CPU（v002）。
+- CPU 复验命令：`uv run --no-sync python -m Workflows.end_to_end.workflow01_verify_end_to_end --device cpu --version 2`。
 - 原始数据：https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-2-raw-v1/train-00000-of-00001.parquet
 - 允许复用原始 Parquet 下载缓存，重新创建全部派生产物。
 - Seed 42；val_ratio 0.1；Train/Val 选取 1000/100 篇文档；BPE 训练字符上限 300000，文档字符上限 2000；词表 1024。
@@ -106,34 +107,43 @@ Windows / Python 3.12.13 / pytest 9.2.0 实际结果：`140 passed in 6.27s`。
 
 所选 Train/Val 文本无精确文本交集；不等于已验证所有语料的近重复、语义重复或测试集污染。
 
-| Global Step | Validation Loss | PPL |
-|---:|---:|---:|
-| 0 | 6.932615 | 1025.171775 |
-| 50 | 5.597799 | 269.831907 |
-| 100 | 5.065868 | 158.518023 |
-| 150 | 4.870831 | 130.429305 |
-| 200 | 4.797223 | 121.173410 |
+| Global Step | CUDA Loss | CUDA PPL | CPU Loss | CPU PPL | Loss 绝对差（显示精度） |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 6.932615 | 1025.171775 | 6.932615 | 1025.171722 | 0.000000 |
+| 50 | 5.597799 | 269.831907 | 5.597899 | 269.858949 | 0.000100 |
+| 100 | 5.065868 | 158.518023 | 5.065909 | 158.524403 | 0.000041 |
+| 150 | 4.870831 | 130.429305 | 4.870876 | 130.435149 | 0.000045 |
+| 200 | 4.797223 | 121.173410 | 4.797262 | 121.178159 | 0.000039 |
 
-Loss 下降约 30.80%，PPL 下降约 88.18%。所有评估点在终端显示精度内与此前 Step04 v002 一致；未独立比较两次完整模型权重，不能认定跨运行逐元素相等。
+CUDA Loss 下降约 30.80%，PPL 下降约 88.18%。CUDA E2E 的所有评估点在终端显示精度内与此前 Step04 v002 一致；CPU 独立复验的最终 Loss 仅相差 0.000039（约 0.00081%），最终 PPL 相差 0.004749。两设备的数据规模一致，跨设备训练指标近似一致，但没有独立比较产物指纹或模型权重，不能认定跨运行逐元素相等。
 
 ### 4.3 12 项验收
 
-| # | 实际检查 | 结果 |
-|---:|---|---|
-| 1 | 真实语料读取、选取数量、Train/Val 精确文本无交集 | PASS |
-| 2 | 新 Tokenizer 连续 ID、身份、Unicode Round-trip | PASS |
-| 3 | 新 Dataset 发布及两个 split 的 Tokenizer 指纹 | PASS |
-| 4 | Training Batch Shape、Token 范围、X/Y Shift | PASS |
-| 5 | 初始 Validation Loss/PPL 有限 | PASS |
-| 6 | 四个 Checkpoint 发布，无临时文件 | PASS |
-| 7 | Checkpoint 配置、身份、训练状态、权重更新 | PASS |
-| 8 | 完整验证指标有限，最终 Loss 低于初始值 | PASS |
-| 9 | 推理 Loader 精确恢复最终权重与配置 | PASS |
-| 10 | Greedy、Streaming、Batch、No Cache 文本一致 | PASS |
-| 11 | 固定 Seed 的 Top-K 重复生成与 Streaming 一致 | PASS |
-| 12 | 原始语料、新 Tokenizer、Dataset、Checkpoint 身份不变 | PASS |
+| # | 实际检查 | CPU | CUDA |
+|---:|---|---|---|
+| 1 | 真实语料读取、选取数量、Train/Val 精确文本无交集 | PASS | PASS |
+| 2 | 新 Tokenizer 连续 ID、身份、Unicode Round-trip | PASS | PASS |
+| 3 | 新 Dataset 发布及两个 split 的 Tokenizer 指纹 | PASS | PASS |
+| 4 | Training Batch Shape、Token 范围、X/Y Shift | PASS | PASS |
+| 5 | 初始 Validation Loss/PPL 有限 | PASS | PASS |
+| 6 | 四个 Checkpoint 发布，无临时文件 | PASS | PASS |
+| 7 | Checkpoint 配置、身份、训练状态、权重更新 | PASS | PASS |
+| 8 | 完整验证指标有限，最终 Loss 低于初始值 | PASS | PASS |
+| 9 | 推理 Loader 精确恢复最终权重与配置 | PASS | PASS |
+| 10 | Greedy、Streaming、Batch、No Cache 文本一致 | PASS | PASS |
+| 11 | 固定 Seed 的 Top-K 重复生成与 Streaming 一致 | PASS | PASS |
+| 12 | 原始语料、新 Tokenizer、Dataset、Checkpoint 身份不变 | PASS | PASS |
 
-实际运行：`Checks: 12/12 passed`，`Elapsed: 7.10s`，`End-to-End Verification: PASSED`。
+两次运行均输出 `Checks: 12/12 passed` 和 `End-to-End Verification: PASSED`。按设备计共 24/24 次检查通过，为同一组 12 项标准在两个设备上的执行结果，而非 24 个不同测试用例。
+
+| 运行版本 | 设备 | 检查 | 全流程耗时 |
+|---|---|---:|---:|
+| v001 | CUDA | 12/12 | 7.10 s |
+| v002 | CPU | 12/12 | 18.14 s |
+
+CUDA 端到端耗时约为 CPU 的 39.14%，加速比约 2.55x。包含语料处理、Tokenizer、数据准备、预训练、评估和推理，不是独立训练吞吐量基准；每个设备仅测量一次。
+
+三个 Prompt（Once upon a time、The history of the city、The earth is）的 Greedy 文本在两设备日志中一致。Top-K 文本不同，但各设备内部固定 Seed 的生成与 Streaming 一致；跨设备随机数序列及独立训练权重不要求完全一致。
 
 ### 4.4 输出及产物一致性
 
@@ -155,7 +165,7 @@ outputs/verification/end_to_end/v001/
 └── verification.json
 ```
 
-实际 Workflow 重新计算 Tokenizer SHA-256、完整 Dataset SHA-256、原始 Parquet SHA-256、Checkpoint 文件 SHA-256，并检查 Checkpoint 记录与本次新产物一致。终端报告确认通过。上述路径依据 Workflow 及用户运行日志；本次 v001 的实际文件未上传，未独立复算其指纹或读取 `verification.json`。此前 v002 的旧指纹不能替代本次新产物指纹。
+实际 Workflow 重新计算 Tokenizer SHA-256、完整 Dataset SHA-256、原始 Parquet SHA-256、Checkpoint 文件 SHA-256，并检查 Checkpoint 记录与本次新产物一致。终端报告确认通过。上述目录结构也适用于 CPU 复验的 `outputs/verification/end_to_end/v002/`。路径依据 Workflow 及用户运行日志；两次 E2E 的实际文件均未上传，未独立复算其指纹或读取各自的 `verification.json`。此前 Step04 v002 的旧指纹不能替代本次新产物指纹。
 
 ## 5. 重点专项验证与性能基线
 
@@ -191,10 +201,10 @@ Step05.8 完成四个 Checkpoint × 六个 Prompt × 四组采样，共 96 条�
 |---|---|
 | Step00–05 阶段性验收 | 595/595 历史检查通过 |
 | Overall Regression Test | 140/140 通过 |
-| Real Corpus End-to-End | 12/12 通过 |
-| Artifact Consistency | 已包含在 E2E 12 项内，通过 |
+| Real Corpus End-to-End | CPU 12/12、CUDA 12/12，合计 24/24 |
+| Artifact Consistency | 已包含在两次 E2E 检查内，各自通过 |
 | Final Development Notes | 本文已整理 |
-| Git Version Freeze | 源码验收提交已完成：`31f169b`；可选 Tag 待本地执行 |
+| Git Version Freeze | 执行中：忽略产物目录、提交冻结内容并打 Tag `v0.1.0-base-pipeline` |
 
 ## 7. Git Version Freeze 建议
 
@@ -206,7 +216,7 @@ Step05.8 完成四个 Checkpoint × 六个 Prompt × 四组采样，共 96 条�
 /.pytest_cache/
 ```
 
-已有跟踪的产物不会因 `.gitignore` 自动取消跟踪；先检查 `git ls-files -- datasets outputs`，如有内容需另行判断，不直接执行删除。备份验收产物，特别是 `verification.json`、评估 CSV、Tokenizer 和 Checkpoint。
+已有跟踪的产物不会因 `.gitignore` 自动取消跟踪；先检查 `git ls-files -- datasets outputs`，如有内容需另行判断，不直接执行删除。分别备份 CUDA v001 与 CPU v002 的验收产物，特别是 `verification.json`、评估 CSV、Tokenizer 和 Checkpoint。
 
 ```powershell
 git status --short
@@ -220,7 +230,7 @@ git log -1 --oneline
 git status --short
 ```
 
-Tag 名称为建议；若已存在，应采用其他版本名，不覆盖历史 Tag。源码验收提交：`31f169b`（含 E2E Workflow 与本文）。本报告记录该提交后，可选 Tag 仍由用户本地执行。
+Tag 名称为建议；若已存在，应采用其他版本名，不覆盖历史 Tag。Git 操作由用户本地执行，本报告不声称已提交或推送。
 
 ## 8. 后续路线
 
