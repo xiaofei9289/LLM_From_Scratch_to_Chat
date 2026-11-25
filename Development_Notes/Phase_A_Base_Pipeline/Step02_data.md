@@ -1,5 +1,7 @@
 # Step02 — Data Pipeline
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 验收日期：2026-11-25。核心设计参考 `LLM_From_Scratch_to_Chat_20261125_105723.zip`；模块文件名以当前仓库 `Step02_data/` 为准（`data00`–`data06`）。测试和功能验证依据实际运行通过的脚本及终端输出。Git Commit ID：`14ad741`。不将模块依赖推导视为真实提交顺序。
 
 ## 1. 阶段目标与输入输出
@@ -97,14 +99,14 @@ Tokenizer SHA-256 用于将训练数据与实际编码规则关联。变更 Toke
 
 | 模块 | 职责与关键接口 |
 | --- | --- |
-| [data00_config.py](../Step02_data/data00_config.py) | `DataConfig`，定义数据准备配置。 |
-| [data01_preparation.py](../Step02_data/data01_preparation.py) | `encode_document`、`encode_documents`、`encode_split_documents`，批量编码并保留文档与划分标签。 |
-| [data02_binary_writer.py](../Step02_data/data02_binary_writer.py) | `TokenBinWriter`，写 Token Bin、Offsets、Metadata。 |
-| [data03_indexed_corpus.py](../Step02_data/data03_indexed_corpus.py) | `IndexedTokenCorpus`，读取文档及其切片。 |
-| [data04_index_builder.py](../Step02_data/data04_index_builder.py) | `build_document_index`、`build_sample_index`、`build_shuffle_index`、`build_and_save_indices`。 |
-| [data05_get_dataset.py](../Step02_data/data05_get_dataset.py) | `GPTDataset`，根据索引构建 X/Y。 |
-| [data06_data_loader.py](../Step02_data/data06_data_loader.py) | `build_dataloader`、`InfiniteCyclicBatchSampler`、`build_cyclic_dataloader`。 |
-| [dataset.py](../Step02_data/dataset.py) | `prepare_dataset`，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
+| [data00_config.py](../../Step02_data/data00_config.py) | `DataConfig`，定义数据准备配置。 |
+| [data01_preparation.py](../../Step02_data/data01_preparation.py) | `encode_document`、`encode_documents`、`encode_split_documents`，批量编码并保留文档与划分标签。 |
+| [data02_binary_writer.py](../../Step02_data/data02_binary_writer.py) | `TokenBinWriter`，写 Token Bin、Offsets、Metadata。 |
+| [data03_indexed_corpus.py](../../Step02_data/data03_indexed_corpus.py) | `IndexedTokenCorpus`，读取文档及其切片。 |
+| [data04_index_builder.py](../../Step02_data/data04_index_builder.py) | `build_document_index`、`build_sample_index`、`build_shuffle_index`、`build_and_save_indices`。 |
+| [data05_get_dataset.py](../../Step02_data/data05_get_dataset.py) | `GPTDataset`，根据索引构建 X/Y。 |
+| [data06_data_loader.py](../../Step02_data/data06_data_loader.py) | `build_dataloader`、`InfiniteCyclicBatchSampler`、`build_cyclic_dataloader`。 |
+| [dataset.py](../../Step02_data/dataset.py) | `prepare_dataset`，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
 
 ### 4.1 最小使用示例
 
@@ -124,7 +126,7 @@ x, y = next(iter(loader))
 print(x.shape, y.shape, x.dtype)
 ```
 
-正式准备入口：`Workflows/step02_data/workflow01_prepare_dataset.py`（源码快照中存在）；验收入口：`Workflows/step02_data/workflow02_verify_data.py`（本地已运行通过）。
+正式准备入口：`Workflows/Phase_A_Base_Pipeline/step02_data/workflow01_prepare_dataset.py`（源码快照中存在）；验收入口：`Workflows/Phase_A_Base_Pipeline/step02_data/workflow02_verify_data.py`（本地已运行通过）。
 
 ## 5. 测试与验证
 
@@ -133,7 +135,7 @@ print(x.shape, y.shape, x.dtype)
 运行环境：Windows x86_64，项目 `D:\01_cs336nanochat`，Python 3.12.13，uv 0.11.32，pytest 9.2.0，requests 2.34.2，PyArrow 26.0.1，regex 2026.11.19，tiktoken 0.14.0，NumPy 2.5.5，PyTorch 2.15.0+cu132。
 
 ```powershell
-uv run --no-sync python -m Workflows.step00_01environment_validation.check_environment --step 2
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 2
 ```
 
 | 检查 | 实际结果 |
@@ -180,7 +182,7 @@ uv run --no-sync python -m pytest Test/test_step02_data.py -v
 使用真实 WikiText-2 语料及 Step01 已验收的 Tokenizer 验证端到端数据流水线，不进入模型计算。
 
 ```powershell
-uv run --no-sync python -m Workflows.step02_data.workflow02_verify_data --version 2
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step02_data.workflow02_verify_data --version 2
 ```
 
 | 配置 | 实际值 |

@@ -1,5 +1,7 @@
 # Step00 — Corpus
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 记录基准：2026-11-25 完成的 Step00 Corpus 实现及阶段性验证版本。核心实现以 1006 版源码为基础，测试与 Workflow 按最终验收版本记录。本文按“目前仅完成 Step00”的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。Git Commit ID：`166f239`（阶段性验收）；笔记修订见 `14ad741`。
 
 ## 1. 阶段目标与输入输出
@@ -104,10 +106,10 @@ Reader 只负责返回原始文本，不决定 Train/Val 标签。流式读取�
 
 | 顺序 | 源码 | 职责 | 主要接口 |
 | --- | --- | --- | --- |
-| 1 | [corpus00_config.py](../Step00_corpus/corpus00_config.py) | 定义配置与解析结果 | `SourceConfig`, `ResolvedSources` |
-| 2 | [corpus02_reader.py](../Step00_corpus/corpus02_reader.py) | 实现 TXT/JSONL/Parquet 流式读取 | `iter_txt_documents`, `iter_jsonl_documents`, `iter_parquet_documents`, `iter_documents` |
-| 3 | [corpus03_split_train_val.py](../Step00_corpus/corpus03_split_train_val.py) | 实现确定性文档划分 | `split_documents` |
-| 4 | [corpus01_sources.py](../Step00_corpus/corpus01_sources.py) | 实现本地/网络来源、下载、Manifest，并整合 Reader 和 Split | `list_local_files`, `download_file`, `download_shards`, `get_source_files`, `resolve_sources`, `labeled_documents` |
+| 1 | [corpus00_config.py](../../Step00_corpus/corpus00_config.py) | 定义配置与解析结果 | `SourceConfig`, `ResolvedSources` |
+| 2 | [corpus02_reader.py](../../Step00_corpus/corpus02_reader.py) | 实现 TXT/JSONL/Parquet 流式读取 | `iter_txt_documents`, `iter_jsonl_documents`, `iter_parquet_documents`, `iter_documents` |
+| 3 | [corpus03_split_train_val.py](../../Step00_corpus/corpus03_split_train_val.py) | 实现确定性文档划分 | `split_documents` |
+| 4 | [corpus01_sources.py](../../Step00_corpus/corpus01_sources.py) | 实现本地/网络来源、下载、Manifest，并整合 Reader 和 Split | `list_local_files`, `download_file`, `download_shards`, `get_source_files`, `resolve_sources`, `labeled_documents` |
 
 先定义输入输出契约，再实现能够独立工作的 Reader 和 Split，最后由 Sources 整合这些功能。Reader 和 Split 彼此独立，二者的实现顺序可以互换；文件编号不等于开发顺序。
 
@@ -144,7 +146,7 @@ for split, text in labeled_documents(
     print(split, text[:100])
 ```
 
-上述代码是 Corpus 的最小使用示例，用于理解核心接口的调用方式，不会训练 Tokenizer 或生成训练数据文件。完整的真实语料功能验证由 [workflow01_verify_corpus.py](../Workflows/step00_02corpus/workflow01_verify_corpus.py) 完成，具体过程与结果见第 5.3 节；跨阶段集成验证留到对应阶段完成后进行。
+上述代码是 Corpus 的最小使用示例，用于理解核心接口的调用方式，不会训练 Tokenizer 或生成训练数据文件。完整的真实语料功能验证由 [workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_02corpus/workflow01_verify_corpus.py) 完成，具体过程与结果见第 5.3 节；跨阶段集成验证留到对应阶段完成后进行。
 
 ## 5. 测试与验证
 
@@ -156,7 +158,7 @@ for split, text in labeled_documents(
 
 #### 验证脚本
 
-[check_environment.py](../Workflows/step00_01environment_validation/check_environment.py)
+[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
 
 #### 验证环境
 
@@ -182,7 +184,7 @@ uv run --no-sync python Workflows\step00_environment_validation\check_environmen
 当前目录结构下的复验命令：
 
 ```powershell
-uv run --no-sync python Workflows\step00_01environment_validation\check_environment.py --step 0
+uv run --no-sync python Workflows\Phase_A_Base_Pipeline\step00_01environment_validation\check_environment.py --step 0
 ```
 
 目录重命名后，尚无使用新路径的完整运行日志；此前的通过结果保留为实际历史记录。
@@ -225,7 +227,7 @@ Ready for Step00 Corpus testing.
 
 #### 测试文件
 
-[Test/test_step00_corpus.py](../Test/test_step00_corpus.py)
+[Test/test_step00_corpus.py](../../Test/test_step00_corpus.py)
 
 #### 执行命令
 
@@ -282,12 +284,12 @@ collected 10 items
 
 #### 验证脚本
 
-[workflow01_verify_corpus.py](../Workflows/step00_02corpus/workflow01_verify_corpus.py)
+[workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_02corpus/workflow01_verify_corpus.py)
 
 #### 执行命令
 
 ```powershell
-uv run --no-sync python -m Workflows.step00_02corpus.workflow01_verify_corpus
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_02corpus.workflow01_verify_corpus
 ```
 
 #### 验证配置

@@ -13,7 +13,7 @@ from Step05_inference_pipeline.inference03_generator import (
     generate_token_ids, stream_token_ids,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER = ROOT / "outputs/verification/step01/tokenizer.json"
 CHECKPOINT_ROOT = ROOT / "outputs/verification/step04"
 TOKENIZER_SHA = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"

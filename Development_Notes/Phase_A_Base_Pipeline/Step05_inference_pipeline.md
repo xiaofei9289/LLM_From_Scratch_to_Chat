@@ -1,5 +1,7 @@
 # Step05 — Inference Pipeline
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 验收日期：2026-11-25。核心源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`；上游 Step04 包含 CUDA RNG 初始化顺序修复。依据：用户 Windows 环境实际运行日志、37 项自动化测试、5 个专项 Workflow 及 Step04 已验收产物。Git Commit ID：`4491404`。以下实现顺序按模块依赖整理，不代表真实 Git 提交顺序。生成质量部分依据终端日志，尚未独立读取本次生成的四个报告文件。
 
 ## 1. 阶段目标与职责边界
@@ -124,7 +126,7 @@ Cache 每层分别存储 K/V，按 Context Length 预分配容量。Step05 只�
 ### 4.1 Readiness Verification — 61/61
 
 ```powershell
-uv run --no-sync python -m Workflows.step00_01environment_validation.check_environment --step 5
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 5
 ```
 
 环境检查 21/21；导入检查 40/40（Step00 4、Step01 5、Step02 8、Step03 9、Step04 8、Step05 6）。
@@ -156,7 +158,7 @@ uv run --no-sync python -m pytest Test/test_step05_inference.py -v
 ### 4.4 Real Checkpoint Loading — 35/35
 
 ```powershell
-uv run --no-sync python -m Workflows.step05_inference.workflow01_verify_loading
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow01_verify_loading
 ```
 
 实际耗时 0.50s。公共检查 3 项，CPU 16 项，CUDA 16 项。四个训练 Checkpoint 全部通过配置、Tokenizer 身份、eval、FP32、设备、参数量、Weight Tying、权重精确一致性与有限值检查。真实 Prompt 编解码和 Forward 均成功；未修改原始产物。
@@ -175,8 +177,8 @@ Logits 范围变化不能单独证明生成质量改善。CPU/CUDA 浮点值不�
 ### 4.5 Generation / KV Cache — 26/26
 
 ```powershell
-uv run --no-sync python -m Workflows.step05_inference.workflow02_verify_generation
-uv run --no-sync python -m Workflows.step05_inference.workflow02_verify_generation --repeats 20
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow02_verify_generation
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow02_verify_generation --repeats 20
 ```
 
 实际两次均 26/26，耗时 1.84s / 4.49s。公共检查 2 项，每设备 12 项。Step 200、Greedy、有无 Cache 的 Token IDs 完全一致；逐步 Logits 有限且满足 FP32 容差；Seeded Top-K 复现、Engine 文本解码、原产物不变通过。
@@ -201,7 +203,7 @@ CPU 加速比 1.689×（5 次：1.873×），CUDA 0.973×（5 次：0.987×）�
 ### 4.6 Streaming — 22/22
 
 ```powershell
-uv run --no-sync python -m Workflows.step05_inference.workflow03_verify_streaming
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow03_verify_streaming
 ```
 
 实际耗时 1.23s。公共 2 项，CPU/CUDA 各 10 项。以下场景的 Token 流与收集式生成相同，文本流与完整文本生成在两种 include_prompt 模式下一致。
@@ -217,8 +219,8 @@ uv run --no-sync python -m Workflows.step05_inference.workflow03_verify_streamin
 ### 4.7 Batch Generation — 32/32
 
 ```powershell
-uv run --no-sync python -m Workflows.step05_inference.workflow04_verify_batch
-uv run --no-sync python -m Workflows.step05_inference.workflow04_verify_batch --repeats 20
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow04_verify_batch
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow04_verify_batch --repeats 20
 ```
 
 两次均通过，耗时 15.44s / 42.93s。公共 2 项，每设备 15 项。Serial / Batch / Cache / Stream 的 Greedy Token IDs 一致，Logits 有限且满足容差，固定 Seed 复现、全局 RNG 隔离、Engine 接口与零生成均通过。真实随机采样的四个候选均不同（4/4，仅诊断）。
@@ -249,7 +251,7 @@ Independent EOS：测试专用停止 ID 1019（assistant_end），有无 Cache �
 ### 4.8 Generation Quality Evaluation — 10/10（评估流程验收）
 
 ```powershell
-uv run --no-sync python -m Workflows.step05_inference.workflow05_evaluate_generation
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step05_inference.workflow05_evaluate_generation
 ```
 
 实际使用 CUDA，耗时 12.80s。10 项检查全部通过：Tokenizer 身份、Dataset 发布及文件存在、Dataset 指纹、完整历史、完整验证集、四个模型身份、复评指标一致、生成矩阵及 Token 合法性、报告写出、原始产物未改变。
@@ -304,14 +306,14 @@ Workflow 记录 Distinct-1（不同 Token 数/总 Token 数）、Distinct-2（�
 
 ```text
 Test/test_step05_inference.py
-Workflows/step00_01environment_validation/check_environment.py
-Workflows/step05_inference/
+Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/step05_inference/
     workflow01_verify_loading.py
     workflow02_verify_generation.py
     workflow03_verify_streaming.py
     workflow04_verify_batch.py
     workflow05_evaluate_generation.py
-Development_Notes/Step05_inference_pipeline.md
+Development_Notes/Phase_A_Base_Pipeline/Step05_inference_pipeline.md
 ```
 
 | 验收阶段 | 实际结果 |

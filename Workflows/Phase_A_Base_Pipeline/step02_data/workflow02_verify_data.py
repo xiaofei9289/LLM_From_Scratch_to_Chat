@@ -20,7 +20,7 @@ from Step02_data.data05_get_dataset import GPTDataset
 from Step02_data.data06_data_loader import build_dataloader, build_cyclic_dataloader
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SOURCE = (
     "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
     "wikitext-2-raw-v1/train-00000-of-00001.parquet"

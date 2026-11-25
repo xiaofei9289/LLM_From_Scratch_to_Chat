@@ -30,7 +30,7 @@ SPLIT_STEP = 6
 BATCH_SIZE = 2
 ACCUMULATION = 2
 NUM_SAMPLES = 5
-MODULE = "Workflows.step04_training.workflow02_verify_resume"
+MODULE = "Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume"
 
 
 class RecordedDataset(TensorDataset):

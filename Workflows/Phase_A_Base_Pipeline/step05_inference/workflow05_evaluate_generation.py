@@ -10,7 +10,7 @@ from time import perf_counter
 
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER = ROOT / 'outputs/verification/step01/tokenizer.json'
 DATASET = ROOT / 'outputs/verification/step02/v002'
 CHECKPOINTS = ROOT / 'outputs/verification/step04/v002'

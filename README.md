@@ -4,7 +4,7 @@
 
 本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
 
-当前版本：Step00–05（基于 2026-11-25 0930 源码的架构整理版）。
+当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。当前源码基于 `20261125_193846` 的 Phase 目录重组，进入 Phase B 规划阶段。
 
 ## 1. 项目进度
 
@@ -15,10 +15,11 @@
 | Step02 | Data Pipeline | 已实现 |
 | Step03 | GPT Model Architecture | 已实现 |
 | Step04 | Training Pipeline | 已实现 |
-| Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试待补充 |
+| Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试已完成 |
+| Phase B | Base Model Scaling | B00 实验总体设计已确定，B01 待推进 |
 | 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
 
-阶段性验证由 `Test/` 和 `Workflows/` 按阶段组织。当前提供 Corpus、Step01 和 Step02 的相关测试，以及两个真实语料 Workflow。旧版 Workflow 01–13 未包含在 0930 压缩包中。
+Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。当前目录重组后的复验结果尚待本地执行。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
 
 ## 2. 整体架构
 
@@ -103,13 +104,30 @@ LLM_From_Scratch_to_Chat/
 │   └── inference05_run.py
 ├── datasets/                 # 运行后生成或自行准备
 ├── outputs/                  # 运行后生成
-├── Test/
-│   ├── test_step00_corpus.py
-│   ├── test_step01_tokenizer.py
-│   └── test_step02_corpus_integration.py
+├── Test/                     # 8 个 test_*.py
 ├── Workflows/
-│   ├── step01_tokenizer/workflow01_train_tokenizer.py
-│   └── step02_data/workflow01_prepare_dataset.py
+│   ├── Phase_A_Base_Pipeline/
+│   │   ├── step00_01environment_validation/
+│   │   ├── step00_02corpus/
+│   │   ├── step01_tokenizer/
+│   │   ├── step02_data/
+│   │   ├── step03_model/
+│   │   ├── step04_training/
+│   │   ├── step05_inference/
+│   │   └── end_to_end/
+│   ├── Phase_B_Base_Model_Scaling/
+│   ├── Phase_C_SFT/
+│   ├── Phase_D_Chat_Pipeline/
+│   ├── Phase_E_Model_Evaluation/
+│   └── Phase_F_Deployment/
+├── Development_Notes/
+│   ├── Project_Roadmap.md
+│   ├── Phase_A_Base_Pipeline/  # 7 份验收文档
+│   ├── Phase_B_Base_Model_Scaling/B00_overview.md
+│   ├── Phase_C_SFT/
+│   ├── Phase_D_Chat_Pipeline/
+│   ├── Phase_E_Model_Evaluation/
+│   └── Phase_F_Deployment/
 ├── pyproject.toml
 ├── uv.lock
 ├── .python-version
@@ -143,7 +161,7 @@ uv run --with pytest python -m pytest Test/test_step00_corpus.py Test/test_step0
 准备 `datasets/raw/` 下的 TXT、JSONL 或 Parquet 文件，或者使用已有 `datasets/downloads/source_manifest.json`。若需指定其他来源，编辑两个 Workflow 中的 `SOURCE_CONFIG`（使用自定义来源时设 `use_manifest=False`），保持来源、划分比例和 seed 一致。
 
 ```bash
-uv run python -m Workflows.step01_tokenizer.workflow01_train_tokenizer
+uv run python -m Workflows.Phase_A_Base_Pipeline.step01_tokenizer.workflow01_train_tokenizer
 ```
 
 默认小规模配置：训练字符上限 300,000、单篇 2,000 字符、词表目标 1,024，产物 `outputs/tokenizer.json`。如需保留旧词表，请先备份或修改 `OUTPUT_PATH`，并同步后续 Dataset、TrainingConfig 和 InferenceConfig 的 tokenizer_path。
@@ -152,12 +170,12 @@ uv run python -m Workflows.step01_tokenizer.workflow01_train_tokenizer
 
 ```bash
 uv run --with pytest python -m pytest Test/test_step02_corpus_integration.py -q
-uv run python -m Workflows.step02_data.workflow01_prepare_dataset
+uv run python -m Workflows.Phase_A_Base_Pipeline.step02_data.workflow01_prepare_dataset
 ```
 
 默认试跑使用最多 1,000 篇训练文档、100 篇验证文档、Context Length 128，输出 `outputs/data_trial/v001`。重复准备时请修改 `DATA_CONFIG.output_dir`（如 `v002`），不可覆盖已经存在的版本。`DataConfig` 的通用默认值保持原样，新增 `tokenizer_path` 参数。
 
-原有训练、断点恢复和生成评估 Workflow 不在本次源码包中；旧实验说明保留在第 10 节，不能直接按旧命令运行。
+当前 Phase A 已包含训练、断点续训、生成质量评估及端到端验收 Workflow。旧版编号 Workflow 01–13 仅作为第 10 节的历史记录。
 
 ### 5.4 运行推理
 
@@ -167,7 +185,21 @@ uv run python -m Workflows.step02_data.workflow01_prepare_dataset
 uv run python -m Step05_inference_pipeline.inference05_run
 ```
 
-默认加载 2000 步实验 Checkpoint，使用 Streaming 输出文本。如果只完成了 Workflow 06，可改为 `outputs/checkpoints_trial/checkpoint_step_10.pt`；如果完成了 Workflow 09，可改为 `outputs/checkpoints_learning_trial/checkpoint_step_500.pt`。
+默认配置保留历史 2000 步实验 Checkpoint 路径，使用 Streaming 输出文本；如未生成该产物，请将 `checkpoint_path` 和 `tokenizer_path` 同时指向本地实际存在且相互匹配的模型与词表。
+
+### 5.5 Phase A 整体回归与端到端复验
+
+在项目根目录运行：
+
+```bash
+uv run --with pytest python -m pytest Test/ -q
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 5
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume --device cpu
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cpu --version 3
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cuda --version 4
+```
+
+`--version 3` / `4` 仅为示例，须选择尚未使用的版本号；CUDA 命令要求 CUDA 可用。复验不覆盖已有 E2E 产物。其他专项命令见 Phase A 开发笔记。
 
 ## Step00 — Corpus
 
@@ -487,9 +519,9 @@ print(engine.generate(prompt, greedy=True, use_kv_cache=False))
 
 不要混用不同 Tokenizer、Dataset 和 Checkpoint；发布后的 Dataset 版本不应覆盖。若重新训练 Tokenizer，应重新编码数据并建立匹配的新模型训练任务。仅修改推理设置或本次 Corpus 解耦，不需要重训模型。
 
-建议本地忽略大型语料、训练产物及虚拟环境，避免将其误提交到 Git（当前 `.gitignore` 尚未包含 `datasets/` 和 `outputs/`，可按项目管理需求补充）。
+建议本地忽略大型语料、训练产物及虚拟环境，避免将其误提交到 Git（当前 `.gitignore` 已包含 `/datasets/`、`/outputs/` 和 `/.pytest_cache/`）。
 
-## 13. 当前版本修复
+## 13. 历史架构调整与当前路径维护
 
 - 将语料配置、数据源解析、Reader 与 Split 从 Step02 迁入 `Step00_corpus/`，保留原实现。
 - Step01 的 `train_tokenizer(config, documents, output_path)` 不再依赖 Step02，真实语料训练交给 Workflow。
@@ -497,20 +529,16 @@ print(engine.generate(prompt, greedy=True, use_kv_cache=False))
 - KV Cache 位于 Step03 的 `component06_kv_cache.py`，Step05 负责缓存使用策略。
 - 包发现包含 `Step00_corpus*`、`Workflows*`，同步当前 Step05 推理目录名称；不调整模型、训练和推理算法。
 
-0930 版本已经完成语料迁移和 Step02 文件重编号；本次无需删除任何文件。在根目录执行 `uv sync`。已有匹配的 Tokenizer、Dataset 和 Checkpoint 不需要仅因本次解耦而重新生成。
+0930 版本已经完成语料迁移和 Step02 文件重编号。20261125_193846 版本按 Phase 重组 Workflows 与 Development Notes；本次路径维护修正 ROOT 层级、续训子进程模块路径及文档链接，不调整 Step00–05 算法或测试逻辑。已有匹配的 Tokenizer、Dataset 和 Checkpoint 不需要仅因目录迁移而重新生成。
 
 ## 14. 后续开发计划
 
-先完成 Step00–05 的阶段验收及 End-to-End Verification，再完成推理专项测试与 Benchmark，最后进入 Post-Training。
+Phase A 已完成验收与版本冻结。Phase B 仅规划两组正式系统级 Benchmark：EXP001（对标 MiniMind3 64M）和 EXP002（对标 Nanochat Miniseries v1 d12 135M）。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将两组结果解释为单独参数量的因果效应。
 
-| 计划新增文件（尚未实现） | 目标 |
-| --- | --- |
-| `workflow14_verify_kv_cache.py` | 对比 Cache / No Cache Logits、Greedy Token、上下文溢出行为 |
-| `workflow15_verify_streaming.py` | 对比 Streaming 与普通生成文本、UTF-8 边界 |
-| `workflow16_verify_batch_generation.py` | 验证 Single Prefill、Cache Replication、Batch Decode、独立停止条件 |
-| `workflow17_benchmark_inference.py` | 比较 TTFT、生成吞吐量、总耗时、显存及 Batch Size 的影响 |
+- [Project Roadmap](Development_Notes/Project_Roadmap.md)
+- [Phase B — B00 Overview](Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md)
 
-以上脚本计划按阶段放在 `Workflows/` 中，当前不属于可执行命令。性能收益需要实际 Benchmark 支持，不能仅依据实现了 KV Cache 判断。
+后续为 Phase C SFT、Phase D Chat Pipeline、Phase E Model Evaluation、可选 Phase F Deployment。
 
 当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching 或分布式训练。
 

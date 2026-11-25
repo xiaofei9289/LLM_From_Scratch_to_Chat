@@ -29,7 +29,7 @@ from Step04_training_pipeline.pipeline08_pretrain import (
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step05_inference_pipeline.inference04_engine import InferenceEngine
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ("https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
           "wikitext-2-raw-v1/train-00000-of-00001.parquet")
 SEED = 42

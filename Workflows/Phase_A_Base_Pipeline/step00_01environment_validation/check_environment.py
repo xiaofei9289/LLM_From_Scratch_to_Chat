@@ -10,7 +10,7 @@ import sys
 import tomllib
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 # 累积检查：每个阶段在上游阶段基础上新增所需依赖。
 PACKAGES = {"requests": "requests", "pyarrow": "pyarrow.parquet", "pytest": "pytest"}
 TOKENIZER_PACKAGES = {"regex": "regex", "tiktoken": "tiktoken"}

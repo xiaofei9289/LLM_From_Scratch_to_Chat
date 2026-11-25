@@ -1,5 +1,7 @@
 # LLM From Scratch to Chat — Step00–05 项目最终验收记录
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 验收日期：2026-11-25
 > 范围：Corpus → Tokenizer → Data Pipeline → GPT Model → Pretraining → Base Model Inference。
 > 源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`，另包含此后已通过验收的 Checkpoint RNG 修复、扩展测试及 Workflows。最终归档 Commit：`b43fa7b`；Tag：`v0.1.0-base-pipeline`。
@@ -85,11 +87,11 @@ Windows / Python 3.12.13 / pytest 9.2.0 实际结果：`140 passed in 6.27s`。
 
 ### 4.1 运行环境与配置
 
-- 验收入口：`Workflows/end_to_end/workflow01_verify_end_to_end.py`
-- 命令：`uv run --no-sync python -m Workflows.end_to_end.workflow01_verify_end_to_end`
+- 验收入口：`Workflows/Phase_A_Base_Pipeline/end_to_end/workflow01_verify_end_to_end.py`
+- 命令：`uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end`
 - Windows 项目：`D:\01_cs336nanochat`
 - 两次运行均为 PyTorch 2.15.0+cu132 / FP32：CUDA（RTX 3060 Ti，v001）及 CPU（v002）。
-- CPU 复验命令：`uv run --no-sync python -m Workflows.end_to_end.workflow01_verify_end_to_end --device cpu --version 2`。
+- CPU 复验命令：`uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cpu --version 2`。
 - 原始数据：https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-2-raw-v1/train-00000-of-00001.parquet
 - 允许复用原始 Parquet 下载缓存，重新创建全部派生产物。
 - Seed 42；val_ratio 0.1；Train/Val 选取 1000/100 篇文档；BPE 训练字符上限 300000，文档字符上限 2000；词表 1024。
@@ -238,10 +240,10 @@ git status --short
 
 ## 9. 相关开发记录
 
-- `Development_Notes/Step00_corpus.md`
-- `Development_Notes/Step01_tokenizer.md`
-- `Development_Notes/Step02_data.md`
-- `Development_Notes/Step03_model.md`
-- `Development_Notes/Step04_training_pipeline.md`
-- `Development_Notes/Step05_inference_pipeline.md`
-- `Development_Notes/Project_Final_Verification.md`（本文）
+- `Development_Notes/Phase_A_Base_Pipeline/Step00_corpus.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Step01_tokenizer.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Step02_data.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Step03_model.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Step04_training_pipeline.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Step05_inference_pipeline.md`
+- `Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md`（本文）

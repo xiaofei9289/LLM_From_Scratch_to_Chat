@@ -1,5 +1,7 @@
 # Step03 — GPT Model Architecture
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 验收日期：2026-11-25。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，测试依据后续扩展版 `test_step03_model.py`、`workflow01_verify_model.py` 及 Windows 实际运行日志。Git Commit ID：`4fa0c36`。下述实现顺序依据模块依赖推导，而非真实 Git 提交时间线。
 
 ## 1. 阶段目标与输入输出
@@ -135,15 +137,15 @@ GPT 还支持可选的模型级 `resid_lambdas`（初始化为 1）与 `x0_lambd
 
 | 顺序 | 文件 | 主要接口与职责 |
 |---:|---|---|
-| 1 | [model00_config.py](../Step03_model/model00_configure/model00_config.py) | `BaseModelConfig`：配置、默认值与必要校验 |
-| 2 | [component01_embedding.py](../Step03_model/model01_components/component01_embedding.py) | `Embedding`：Token ID 查表 |
-| 3 | [component02_norm.py](../Step03_model/model01_components/component02_norm.py) | `RMSNorm`：归一化与可选 affine |
-| 4 | [component03_rope.py](../Step03_model/model01_components/component03_rope.py) | `RotaryPositionalEmbedding`：旋转与位置缓存 |
-| 5 | [component06_kv_cache.py](../Step03_model/model01_components/component06_kv_cache.py) | `KVCache.append` / `replicate`：单层缓存存储 |
-| 6 | [component04_attention.py](../Step03_model/model01_components/component04_attention.py) | `CausalSelfAttention`：QKV、RoPE、Norm、SDPA |
-| 7 | [component05_mlp.py](../Step03_model/model01_components/component05_mlp.py) | `SwiGLU`、`ReLUSquaredMLP`、`MLP` |
-| 8 | [transformer_block.py](../Step03_model/model02_transformer_blocks/transformer_block.py) | `TransformerBlock`：两个 Pre-Norm 残差子层 |
-| 9 | [gpt_model.py](../Step03_model/model03_GPT_model/gpt_model.py) | `GPT`：组装、初始化、Forward、共享权重与缓存契约 |
+| 1 | [model00_config.py](../../Step03_model/model00_configure/model00_config.py) | `BaseModelConfig`：配置、默认值与必要校验 |
+| 2 | [component01_embedding.py](../../Step03_model/model01_components/component01_embedding.py) | `Embedding`：Token ID 查表 |
+| 3 | [component02_norm.py](../../Step03_model/model01_components/component02_norm.py) | `RMSNorm`：归一化与可选 affine |
+| 4 | [component03_rope.py](../../Step03_model/model01_components/component03_rope.py) | `RotaryPositionalEmbedding`：旋转与位置缓存 |
+| 5 | [component06_kv_cache.py](../../Step03_model/model01_components/component06_kv_cache.py) | `KVCache.append` / `replicate`：单层缓存存储 |
+| 6 | [component04_attention.py](../../Step03_model/model01_components/component04_attention.py) | `CausalSelfAttention`：QKV、RoPE、Norm、SDPA |
+| 7 | [component05_mlp.py](../../Step03_model/model01_components/component05_mlp.py) | `SwiGLU`、`ReLUSquaredMLP`、`MLP` |
+| 8 | [transformer_block.py](../../Step03_model/model02_transformer_blocks/transformer_block.py) | `TransformerBlock`：两个 Pre-Norm 残差子层 |
+| 9 | [gpt_model.py](../../Step03_model/model03_GPT_model/gpt_model.py) | `GPT`：组装、初始化、Forward、共享权重与缓存契约 |
 
 Embedding、Norm、RoPE、MLP、KV Cache 中若干模块可以独立开发；以上是推荐阅读顺序。
 
@@ -195,10 +197,10 @@ assert logits.shape == (2, 4, 32)
 
 ### 5.1 Readiness Verification
 
-验证脚本：[check_environment.py](../Workflows/step00_01environment_validation/check_environment.py)
+验证脚本：[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
 
 ```powershell
-uv run --no-sync python -m Workflows.step00_01environment_validation.check_environment --step 3
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 3
 ```
 
 | 环境项目 | 实际值 |
@@ -228,7 +230,7 @@ uv run --no-sync python -m Workflows.step00_01environment_validation.check_envir
 
 ### 5.2 Automated Tests（基础 + 扩展）
 
-测试文件：[test_step03_model.py](../Test/test_step03_model.py)。最终版保留基础 5 项并新增 25 项；不重复统计基础版。测试主要使用人工 Tensor 与小型模型，不依赖真实语料。
+测试文件：[test_step03_model.py](../../Test/test_step03_model.py)。最终版保留基础 5 项并新增 25 项；不重复统计基础版。测试主要使用人工 Tensor 与小型模型，不依赖真实语料。
 
 ```powershell
 uv run --no-sync python -m pytest Test/test_step03_model.py -v
@@ -258,10 +260,10 @@ uv run --no-sync python -m pytest Test/test_step03_model.py -v
 
 ### 5.3 Functional Verification
 
-验证脚本：[workflow01_verify_model.py](../Workflows/step03_model/workflow01_verify_model.py)
+验证脚本：[workflow01_verify_model.py](../../Workflows/Phase_A_Base_Pipeline/step03_model/workflow01_verify_model.py)
 
 ```powershell
-uv run --no-sync python -m Workflows.step03_model.workflow01_verify_model
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step03_model.workflow01_verify_model
 ```
 
 默认同时验证 CPU 和 CUDA；仅验证 CPU 可显式传 `--device cpu`，该模式不是本次完整双设备验收的替代结果。
@@ -351,9 +353,9 @@ Functional Verification: PASSED
 
 ```text
 Test/test_step03_model.py
-Workflows/step00_01environment_validation/check_environment.py
-Workflows/step03_model/workflow01_verify_model.py
-Development_Notes/Step03_model.md
+Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/step03_model/workflow01_verify_model.py
+Development_Notes/Phase_A_Base_Pipeline/Step03_model.md
 ```
 
 功能验证读取 Step01/Step02 的已发布产物，不产生 Base Model Checkpoint。后续修改模型组件或 Cache 接口，应重新运行上述自动化测试和适用的 Functional Verification。若更换 Tokenizer 或 Dataset，需同步更新验证 Workflow 中固定的验收身份与配置，不应为了通过测试而忽略指纹。

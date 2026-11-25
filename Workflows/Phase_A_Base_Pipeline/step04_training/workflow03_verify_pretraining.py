@@ -21,7 +21,7 @@ from Step04_training_pipeline.pipeline08_pretrain import (
     build_dataloaders, get_device, run_pretraining, set_seed,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
 DATASET_DIR = ROOT / "outputs/verification/step02/v002"
 OUTPUT_ROOT = ROOT / "outputs/verification/step04"

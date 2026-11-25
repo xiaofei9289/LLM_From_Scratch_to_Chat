@@ -12,7 +12,7 @@ import torch
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step05_inference_pipeline.inference01_loader import load_for_inference
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
 CHECKPOINT_ROOT = ROOT / "outputs/verification/step04"
 EXPECTED_TOKENIZER_SHA = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"

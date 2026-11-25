@@ -1,5 +1,7 @@
 # Step01 — Tokenizer
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 记录基准：2026-11-25 完成的 Step01 Tokenizer 实现及阶段性验证版本。核心实现依据 `LLM_From_Scratch_to_Chat_20261125_105723.zip` 中的 Step01 源码，测试及 Workflow 依据后续验收版本。本文按 Step00 已完成、Step02 尚未开始的情形整理；实现顺序由模块依赖推导，并非真实 Git 提交顺序。Git Commit ID：`14ad741`。
 
 ## 1. 阶段目标与输入输出
@@ -151,11 +153,11 @@ Workflow 只消费 Corpus 标注的 Train 文档，Validation 文档不传入训
 
 | 顺序 | 源码 | 职责 | 主要接口 |
 | --- | --- | --- | --- |
-| 1 | [tokenizer00_config.py](../Step01_tokenizer/tokenizer00_config.py) | 定义训练配置 | `TokenizerConfig` |
-| 2 | [tokenizer01_bpe_core.py](../Step01_tokenizer/tokenizer01_bpe_core.py) | 基础词表、正则切分、参考 Pair 合并、特殊 Token 常量 | `initialize_vocab`, `pre_tokenize_text`, `merge_token_pairs`, `SPLIT_PATTERN_STRING`, `SPECIAL_TOKENS` |
-| 3 | [tokenizer03_train_bpe.py](../Step01_tokenizer/tokenizer03_train_bpe.py) | 词频统计、训练状态、局部合并、最大堆、特殊 Token 注册 | `train_bpe`, `BpeTables` |
-| 4 | [tokenizer02_tokenizer.py](../Step01_tokenizer/tokenizer02_tokenizer.py) | 构建 tiktoken 编码器、编解码、批量接口、保存与加载 | `ByteLevelBPETokenizer` |
-| 5 | [tokenizer04_train_tokenizer.py](../Step01_tokenizer/tokenizer04_train_tokenizer.py) | 限制语料规模、训练、构建及保存产物 | `limited_documents`, `train_tokenizer` |
+| 1 | [tokenizer00_config.py](../../Step01_tokenizer/tokenizer00_config.py) | 定义训练配置 | `TokenizerConfig` |
+| 2 | [tokenizer01_bpe_core.py](../../Step01_tokenizer/tokenizer01_bpe_core.py) | 基础词表、正则切分、参考 Pair 合并、特殊 Token 常量 | `initialize_vocab`, `pre_tokenize_text`, `merge_token_pairs`, `SPLIT_PATTERN_STRING`, `SPECIAL_TOKENS` |
+| 3 | [tokenizer03_train_bpe.py](../../Step01_tokenizer/tokenizer03_train_bpe.py) | 词频统计、训练状态、局部合并、最大堆、特殊 Token 注册 | `train_bpe`, `BpeTables` |
+| 4 | [tokenizer02_tokenizer.py](../../Step01_tokenizer/tokenizer02_tokenizer.py) | 构建 tiktoken 编码器、编解码、批量接口、保存与加载 | `ByteLevelBPETokenizer` |
+| 5 | [tokenizer04_train_tokenizer.py](../../Step01_tokenizer/tokenizer04_train_tokenizer.py) | 限制语料规模、训练、构建及保存产物 | `limited_documents`, `train_tokenizer` |
 
 先建立配置和基础 BPE 工具，再实现能生成训练表的算法；编码器依赖训练表，最终由训练入口串联整个过程。配置模块与基础工具可以独立实现，文件编号不等于真实开发顺序。`merge_token_pairs()` 是基础参考工具，优化训练走链表局部合并，而不是调用它全量扫描。
 
@@ -197,7 +199,7 @@ print(ids, tokenizer.fingerprint)
 
 此示例不依赖 Step00，词表可因语料规模不足而提前停止。示例本身未在本次文档整理时重新执行。
 
-实际语料任务入口：[workflow01_train_tokenizer.py](../Workflows/step01_tokenizer/workflow01_train_tokenizer.py)，负责接收 Corpus 训练文档并写入 `outputs/tokenizer.json`；阶段验收入口：[workflow02_verify_tokenizer.py](../Workflows/step01_tokenizer/workflow02_verify_tokenizer.py)，使用独立验证数据和产物路径。
+实际语料任务入口：[workflow01_train_tokenizer.py](../../Workflows/Phase_A_Base_Pipeline/step01_tokenizer/workflow01_train_tokenizer.py)，负责接收 Corpus 训练文档并写入 `outputs/tokenizer.json`；阶段验收入口：[workflow02_verify_tokenizer.py](../../Workflows/Phase_A_Base_Pipeline/step01_tokenizer/workflow02_verify_tokenizer.py)，使用独立验证数据和产物路径。
 
 ## 5. 测试与验证
 
@@ -205,7 +207,7 @@ print(ids, tokenizer.fingerprint)
 
 **验证目的：** 在 Step00 检查基础上增加 regex、tiktoken 的导入与版本检查，以及五个 Step01 核心模块的导入验证。
 
-验证脚本：[check_environment.py](../Workflows/step00_01environment_validation/check_environment.py)
+验证脚本：[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
 
 | 项目 | 实际配置 |
 | --- | --- |
@@ -224,7 +226,7 @@ print(ids, tokenizer.fingerprint)
 执行命令：
 
 ```powershell
-uv run --no-sync python Workflows\step00_01environment_validation\check_environment.py --step 1
+uv run --no-sync python Workflows\Phase_A_Base_Pipeline\step00_01environment_validation\check_environment.py --step 1
 ```
 
 `--no-sync` 用于验证现有依赖，不在检查过程中自动同步项目环境。
@@ -255,7 +257,7 @@ Ready for Step01 Tokenizer testing.
 
 **验证目的：** 使用人工语料、固定预期值、自动断言及朴素 BPE 参考实现，验证核心算法及训练、编解码、产物的一致性。
 
-测试文件：[test_step01_tokenizer.py](../Test/test_step01_tokenizer.py)
+测试文件：[test_step01_tokenizer.py](../../Test/test_step01_tokenizer.py)
 
 ```powershell
 uv run --no-sync python -m pytest Test/test_step01_tokenizer.py -v
@@ -301,10 +303,10 @@ collected 13 items
 
 **验证目的：** 使用 Step00 已验证的真实语料，完成 Corpus → Train 文档筛选 → BPE 训练 → 保存与加载 → Validation 编解码 → 重复训练的完整流程。验证产物独立于正式训练产物。
 
-验证脚本：[workflow02_verify_tokenizer.py](../Workflows/step01_tokenizer/workflow02_verify_tokenizer.py)
+验证脚本：[workflow02_verify_tokenizer.py](../../Workflows/Phase_A_Base_Pipeline/step01_tokenizer/workflow02_verify_tokenizer.py)
 
 ```powershell
-uv run --no-sync python -m Workflows.step01_tokenizer.workflow02_verify_tokenizer
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step01_tokenizer.workflow02_verify_tokenizer
 ```
 
 #### 验证配置

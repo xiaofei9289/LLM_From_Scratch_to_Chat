@@ -1,5 +1,7 @@
 # Step04 — Training Pipeline
 
+> 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
+
 > 验收日期：2026-11-25。核心源码基线为 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，叠加 `pipeline05_checkpoint.py` 的 CUDA RNG 初始化顺序修复；验收依据为 Windows 实际运行日志、扩展测试和三个专项 Workflow，以及 `verification_artifacts_20261125_150620.zip` 的独立产物核验。Git Commit ID：`6ee7063`。模块实现顺序按依赖关系整理，不代表真实 Git 提交顺序。
 
 ## 1. 阶段目标与职责边界
@@ -123,7 +125,7 @@ Infinite Cyclic Batch Sampler 从 `global_step * gradient_accumulation_steps * m
 ### 4.1 Readiness Verification
 
 ```powershell
-uv run --no-sync python -m Workflows.step00_01environment_validation.check_environment --step 4
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 4
 ```
 
 环境 21/21，模块导入 34/34（上游 26、Step04 新增 8），总计 55/55。
@@ -156,7 +158,7 @@ uv run --no-sync python -m pytest Test/test_step04_training.py -v
 ### 4.4 Overfit Verification
 
 ```powershell
-uv run --no-sync python -m Workflows.step04_training.workflow01_verify_overfit
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow01_verify_overfit
 ```
 
 5 个固定人工样本，vocab=16，context=4，模型 2,608 参数；Micro Batch=2，Accumulation=2，40 次更新，AdamW/Muon LR=0.01，seed=42，FP32。训练与评估使用同一数据，仅验证学习能力。
@@ -174,8 +176,8 @@ uv run --no-sync python -m Workflows.step04_training.workflow01_verify_overfit
 ### 4.5 Strict Resume Training Verification
 
 ```powershell
-uv run --no-sync python -m Workflows.step04_training.workflow02_verify_resume --device cpu
-uv run --no-sync python -m Workflows.step04_training.workflow02_verify_resume
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume --device cpu
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume
 ```
 
 连续训练 12 步 vs. 第6步保存并退出、独立进程恢复至第12步；两者采用相同12步训练计划，初始 seed=42，恢复进程故意以不同 seed 初始化。单设备 FP32、确定性计算、人工固定数据，num_workers=0。
@@ -190,7 +192,7 @@ uv run --no-sync python -m Workflows.step04_training.workflow02_verify_resume
 ### 4.6 Real Corpus Pretraining Verification
 
 ```powershell
-uv run --no-sync python -m Workflows.step04_training.workflow03_verify_pretraining --version 2
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow03_verify_pretraining --version 2
 ```
 
 #### 真实语料与配置
@@ -280,11 +282,11 @@ outputs/verification/step04/v002/
 ```text
 Step04_training_pipeline/pipeline05_checkpoint.py  # RNG 修复版
 Test/test_step04_training.py                       # 33 项测试
-Workflows/step00_01environment_validation/check_environment.py
-Workflows/step04_training/workflow01_verify_overfit.py
-Workflows/step04_training/workflow02_verify_resume.py
-Workflows/step04_training/workflow03_verify_pretraining.py
-Development_Notes/Step04_training_pipeline.md
+Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/step04_training/workflow01_verify_overfit.py
+Workflows/Phase_A_Base_Pipeline/step04_training/workflow02_verify_resume.py
+Workflows/Phase_A_Base_Pipeline/step04_training/workflow03_verify_pretraining.py
+Development_Notes/Phase_A_Base_Pipeline/Step04_training_pipeline.md
 ```
 
 | 阶段 | 通过数量 |
