@@ -78,6 +78,14 @@ def capture_rng_state() -> dict:
 
 def restore_rng_state(state: dict) -> None:
     """恢复 Python、NumPy、PyTorch 和 CUDA 随机状态。"""
+    # CPU 训练也可能保存 CUDA RNG（机器有 GPU 时）。
+    # 先完成 CUDA 延迟初始化，避免之前排队的 manual_seed 覆盖恢复值。
+    has_cuda_state = bool(state["cuda"]) and torch.cuda.is_available()
+    if has_cuda_state:
+        if len(state["cuda"]) != torch.cuda.device_count():
+            raise ValueError("CUDA 设备数量与 Checkpoint 不一致。")
+        torch.cuda.init()
+
     random.setstate(state["python"])
 
     name, keys, pos, has_gauss, cached_gaussian = state["numpy"]
@@ -87,9 +95,7 @@ def restore_rng_state(state: dict) -> None:
 
     torch.set_rng_state(state["torch"])
 
-    if state["cuda"] and torch.cuda.is_available():
-        if len(state["cuda"]) != torch.cuda.device_count():
-            raise ValueError("CUDA 设备数量与 Checkpoint 不一致。")
+    if has_cuda_state:
         torch.cuda.set_rng_state_all(state["cuda"])
 
 

@@ -107,3 +107,257 @@ def test_checkpoint_resume(tmp_path):
     assert actual_metrics == expected_metrics
     for k, v in resumed.model.state_dict().items():
         assert torch.equal(v, trainer.model.state_dict()[k]), k
+
+
+# 扩展测试：训练组件、梯度及 Checkpoint 回归验证
+from dataclasses import asdict, replace
+import hashlib
+from Step04_training_pipeline.pipeline03_optimizer import get_parameter_groups
+from Step04_training_pipeline.pipeline04_scheduler import update_learning_rates
+from Step04_training_pipeline.pipeline05_checkpoint import (
+    dataset_fingerprint, tokenizer_fingerprint, capture_rng_state, restore_rng_state, load_checkpoint,
+)
+from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
+
+
+@pytest.mark.parametrize('overrides,message', [
+    ({'micro_batch_size': 0}, 'positive'),
+    ({'gradient_accumulation_steps': 0}, 'positive'),
+    ({'grad_clip': 0}, 'positive'),
+    ({'max_steps': 4, 'warmup_steps': 4}, 'warmup_steps'),
+    ({'min_lr_ratio': 1.1}, 'min_lr_ratio'),
+    ({'precision': 'bf16'}, 'FP32'),
+])
+def test_training_config_invalid(overrides, message):
+    with pytest.raises(ValueError, match=message):
+        TrainingConfig(**overrides)
+
+
+def test_loss_reference_and_ignore_index():
+    logits = torch.tensor([[[1., 2., 3.], [3., 2., 1.], [0., 1., 0.]]], requires_grad=True)
+    labels = torch.tensor([[2, -100, 1]])
+    expected = torch.stack([torch.logsumexp(logits[0, i], 0) - logits[0, i, j]
+                            for i, j in [(0, 2), (2, 1)]]).mean()
+    loss = compute_loss(logits, labels)
+    torch.testing.assert_close(loss, expected)
+    loss.backward()
+    assert torch.equal(logits.grad[0, 1], torch.zeros(3))
+    assert torch.isfinite(logits.grad).all()
+
+
+@pytest.mark.parametrize('warmup', [0, 2])
+def test_scheduler_reference(warmup):
+    config = TrainingConfig(max_steps=8, warmup_steps=warmup, min_lr_ratio=0.2)
+    start = max(warmup, 1)
+    for count in range(1, 9):
+        if count <= warmup:
+            expected = count / warmup
+        elif count <= start:
+            expected = 1.0
+        else:
+            expected = 0.2 + 0.8 * (1 + math.cos(math.pi * (count-start)/(8-start))) / 2
+        assert get_lr_multiplier(count-1, config) == pytest.approx(expected)
+    assert get_lr_multiplier(100, config) == pytest.approx(0.2)
+
+
+def test_scheduler_updates_all_groups():
+    trainer = make_trainer()
+    config = replace(trainer.config, max_steps=8, warmup_steps=2,
+                     learning_rate=0.02, muon_learning_rate=0.04)
+    result = update_learning_rates(trainer.optimizers, 0, config)
+    assert result == pytest.approx({'adamw': 0.01, 'muon': 0.02})
+    for name, optimizer in trainer.optimizers.items():
+        assert all(group['lr'] == pytest.approx(result[name]) for group in optimizer.param_groups)
+
+
+@pytest.mark.parametrize('tie_weights', [True, False])
+def test_optimizer_parameter_groups(tie_weights):
+    model = GPT(BaseModelConfig(vocab_size=16, context_length=4, d_model=16,
+                               n_layers=1, n_heads=2, n_kv_heads=1, d_ff=32,
+                               tie_weights=tie_weights, use_residual_scaling=True))
+    model.resid_lambdas.requires_grad_(False)
+    muon, adamw = get_parameter_groups(model, 0.1)
+    linear_ids = {id(m.weight) for m in model.blocks.modules() if isinstance(m, torch.nn.Linear)}
+    assert {id(p) for p in muon} == linear_ids
+    params = muon + [p for group in adamw for p in group['params']]
+    assert len(params) == len({id(p) for p in params})
+    assert {id(p) for p in params} == {id(p) for p in model.parameters() if p.requires_grad}
+    for group in adamw:
+        for p in group['params']:
+            assert group['weight_decay'] == (0.1 if p.ndim >= 2 else 0.0)
+    assert id(model.embedding.embedding.weight) not in linear_ids
+    assert id(model.lm_head.weight) not in linear_ids
+
+
+def test_gradient_accumulation_matches_large_batch():
+    # 两个 micro batch 与一个等大的 batch 应产生近似相同的梯度。
+    small = make_trainer()
+    large = make_trainer()
+    large.config = replace(large.config, micro_batch_size=4, gradient_accumulation_steps=1)
+    large.train_loader = build_cyclic_dataloader(small.train_loader.dataset, batch_size=4)
+    a, b = small.train_step(), large.train_step()
+    assert small.global_step == large.global_step == 1
+    assert a['train_loss'] == pytest.approx(b['train_loss'], abs=1e-6)
+    assert a['grad_norm'] == pytest.approx(b['grad_norm'], rel=1e-5)
+    for p, q in zip(small.model.parameters(), large.model.parameters()):
+        torch.testing.assert_close(p.grad, q.grad, atol=2e-7, rtol=1e-4)
+
+
+def test_gradient_clipping_and_zero_grad():
+    trainer, clean = make_trainer(), make_trainer()
+    trainer.config = replace(trainer.config, grad_clip=0.01)
+    clean.config = replace(clean.config, grad_clip=0.01)
+    # 注入旧梯度，训练必须清除它们。
+    for p in trainer.model.parameters():
+        p.grad = torch.full_like(p, 100.)
+    metrics, expected = trainer.train_step(), clean.train_step()
+    assert metrics == expected
+    assert metrics['grad_norm'] > 0.01
+    norm = torch.stack([p.grad.norm() for p in trainer.model.parameters()]).norm()
+    assert norm.item() <= 0.010001
+    for p, q in zip(trainer.model.parameters(), clean.model.parameters()):
+        assert torch.equal(p, q)
+
+
+def test_evaluator_weighted_loss_and_batch_limit():
+    trainer = make_trainer()
+    x, y = trainer.val_loader.dataset.tensors
+    y = y.clone()
+    y[0, :3] = -100
+    y[4, :] = -100
+    loader = build_dataloader(TensorDataset(x, y), batch_size=2)
+    trainer.model.eval()
+    with torch.no_grad():
+        expected = compute_loss(trainer.model(x), y).item()
+        first = compute_loss(trainer.model(x[:2]), y[:2]).item()
+    result = evaluate(trainer.model, loader, 'cpu')
+    assert result['val_loss'] == pytest.approx(expected, abs=1e-6)
+    assert result['perplexity'] == pytest.approx(math.exp(expected), rel=1e-6)
+    assert not trainer.model.training
+    assert evaluate(trainer.model, loader, 'cpu', max_batches=1)['val_loss'] == pytest.approx(first)
+    assert all(p.grad is None for p in trainer.model.parameters())
+
+
+def test_evaluator_empty_valid_tokens():
+    trainer = make_trainer()
+    x, y = trainer.val_loader.dataset.tensors
+    loader = build_dataloader(TensorDataset(x, torch.full_like(y, -100)), batch_size=2)
+    with pytest.raises(ValueError, match='No valid tokens'):
+        evaluate(trainer.model, loader, 'cpu')
+    assert trainer.model.training
+
+
+def test_rng_state_roundtrip():
+    set_seed(17)
+    state = capture_rng_state()
+    expected = random.random(), np.random.rand(), torch.rand(4)
+    set_seed(99)
+    restore_rng_state(state)
+    assert random.random() == expected[0]
+    assert np.random.rand() == expected[1]
+    assert torch.equal(torch.rand(4), expected[2])
+
+
+def test_checkpoint_contents_and_optimizer_state(tmp_path):
+    trainer = make_trainer()
+    trainer.train_step()
+    path = tmp_path / 'nested' / 'checkpoint.pt'
+    trainer.save_checkpoint(path)
+    saved = torch.load(path, map_location='cpu', weights_only=True)
+    assert saved['global_step'] == 1
+    assert saved['model_config'] == asdict(trainer.model.config)
+    assert saved['training_config'] == asdict(trainer.config)
+    assert saved['dataset_sha256'] == trainer.dataset_sha256
+    assert saved['data_schedule'] == 'infinite_cyclic_v1'
+    assert set(saved['rng_state']) == {'python', 'numpy', 'torch', 'cuda'}
+    assert not path.with_suffix('.pt.tmp').exists()
+    restored = make_trainer()
+    restored.load_checkpoint(path)
+    for name, optimizer in restored.optimizers.items():
+        actual, expected = optimizer.state_dict(), saved['optimizers'][name]
+        assert actual['param_groups'] == expected['param_groups']
+        assert actual['state'].keys() == expected['state'].keys()
+        assert actual['state']
+        for pid, state in actual['state'].items():
+            for key, value in state.items():
+                reference = expected['state'][pid][key]
+                if torch.is_tensor(value):
+                    assert torch.equal(value, reference)
+                else:
+                    assert value == reference
+
+
+@pytest.mark.parametrize('change,message', [
+    ('dataset', '训练数据'), ('tokenizer', 'Tokenizer'), ('schedule', '调度策略'),
+    ('model', '模型配置'), ('max_steps', 'max_steps'), ('learning_rate', 'learning_rate'),
+    ('gradient_accumulation_steps', 'gradient_accumulation_steps'),
+])
+def test_checkpoint_rejects_mismatch(tmp_path, change, message):
+    trainer = make_trainer()
+    trainer.tokenizer_sha256 = 'tokenizer-A'
+    trainer.train_step()
+    path = tmp_path / 'checkpoint.pt'
+    trainer.save_checkpoint(path)
+    target = make_trainer()
+    kwargs = dict(path=path, model=target.model, optimizers=target.optimizers,
+                  train_config=target.config, dataset_sha256=trainer.dataset_sha256,
+                  tokenizer_sha256='tokenizer-A', data_schedule=trainer.data_schedule)
+    if change == 'dataset':
+        kwargs['dataset_sha256'] = 'different-dataset'
+    elif change == 'tokenizer':
+        kwargs['tokenizer_sha256'] = 'tokenizer-B'
+    elif change == 'schedule':
+        kwargs['data_schedule'] = 'fixed_epoch_v1'
+    elif change == 'model':
+        target.model.config = replace(target.model.config, rope_theta=20000.)
+    else:
+        kwargs['train_config'] = replace(target.config, **{change: getattr(target.config, change) * 2})
+    before = {k: v.clone() for k, v in target.model.state_dict().items()}
+    with pytest.raises(ValueError, match=message):
+        load_checkpoint(**kwargs)
+    assert all(torch.equal(v, before[k]) for k, v in target.model.state_dict().items())
+
+
+def test_dataset_fingerprint_includes_indices_and_validation(tmp_path):
+    # 仅构造指纹所需的文件，不作为真实训练数据使用。
+    (tmp_path / 'indices').mkdir()
+    for split in ('train', 'val'):
+        for suffix in ('.bin', '.offsets.bin', '.meta.json'):
+            (tmp_path / (split + suffix)).write_bytes(b'data')
+        for suffix in ('document_idx.npy', 'sample_idx.npy', 'shuffle_idx.npy', 'index_meta.json'):
+            (tmp_path / 'indices' / f'{split}_{suffix}').write_bytes(b'index')
+    train_hash = dataset_fingerprint(tmp_path)
+    full_hash = dataset_fingerprint(tmp_path, include_validation=True)
+    (tmp_path / 'val.bin').write_bytes(b'different')
+    assert dataset_fingerprint(tmp_path) == train_hash
+    assert dataset_fingerprint(tmp_path, include_validation=True) != full_hash
+    (tmp_path / 'indices/train_shuffle_idx.npy').write_bytes(b'other')
+    assert dataset_fingerprint(tmp_path) != train_hash
+
+
+def test_tokenizer_fingerprint(tmp_path):
+    path = tmp_path / 'tokenizer.json'
+    path.write_bytes(b'{"vocab": []}')
+    assert tokenizer_fingerprint(path) == hashlib.sha256(path.read_bytes()).hexdigest()
+    old = tokenizer_fingerprint(path)
+    path.write_bytes(b'{"vocab": [1]}')
+    assert tokenizer_fingerprint(path) != old
+    assert tokenizer_fingerprint(None) is None
+
+
+def test_pretraining_rejects_unpublished_dataset(tmp_path):
+    trainer = make_trainer()
+    with pytest.raises(ValueError, match='Dataset 尚未准备完成'):
+        run_pretraining(trainer.model.config, trainer.config, tmp_path)
+
+
+def test_training_loop_checkpoint_intervals(tmp_path):
+    trainer = make_trainer()
+    trainer.config = replace(trainer.config, checkpoint_dir=str(tmp_path),
+                             checkpoint_interval=3, eval_interval=3, log_interval=3)
+    trainer.train()
+    assert trainer.global_step == 4
+    assert {p.name for p in tmp_path.iterdir()} == {'checkpoint_step_3.pt', 'checkpoint_step_4.pt'}
+    for step in (3, 4):
+        saved = torch.load(tmp_path / f'checkpoint_step_{step}.pt', weights_only=True)
+        assert saved['global_step'] == step
