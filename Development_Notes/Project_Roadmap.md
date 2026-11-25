@@ -427,6 +427,7 @@ LLM_From_Scratch_to_Chat/
 |---|---|---|
 | Phase A — 核心实现及验收 | 完成 | Step00–05，历史 595/595，回归 140/140，双设备 E2E 各 12/12 |
 | Phase A — Git Freeze | 已完成（最新进度记录） | `v0.1.0-base-pipeline`；本文件不重新核验 Git 引用 |
+| Phase 目录重组 / Roadmap / B00 入库 | 已完成 | Commit `0a5bb9d`；保留原 Tag，不覆盖冻结基线 |
 | Phase B — B00 总体设计 | 路线已确定 | MiniMind3 与 Nanochat d12 两组系统级对照；B00_overview.md |
 | Phase B — B.1 能力目标 | 下一步 | 确定中文/英文能力边界、参考权重及评估协议 |
 | Phase B — B.2–B.9 | 待实施 | 计算预算、语料、词表、最终模型核验、训练配置、试跑、正式训练、评估 |
@@ -434,9 +435,9 @@ LLM_From_Scratch_to_Chat/
 
 近期行动顺序：
 
-1. 将本 Roadmap 放入 `Development_Notes/Project_Roadmap.md`。
-2. 按已讨论方案规划文档与 Workflow 归档；保留 Step00–05，迁移后完成必要验证。
-3. 将已整理的 `B00_overview.md` 放入 Phase B 文档目录，确立两组实验路线。
+1. [x] 将本 Roadmap 放入 `Development_Notes/Project_Roadmap.md`（Commit `0a5bb9d`）。
+2. [x] 按已讨论方案规划文档与 Workflow 归档；保留 Step00–05，迁移后完成必要验证。
+3. [x] 将已整理的 `B00_overview.md` 放入 Phase B 文档目录，确立两组实验路线。
 4. 编写 `B01_model_capability_target.md`，锁定参考模型、目标语言、能力边界及评估协议。
 5. 进入 B.2：根据已选模型规模评估可用计算资源，随后确认语料、Tokenizer、最终模型与训练配置。
 6. 完成 Pilot Training 后再批准正式训练，持续记录实验与质量评估。
