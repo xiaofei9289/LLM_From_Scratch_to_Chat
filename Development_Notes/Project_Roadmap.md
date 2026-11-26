@@ -447,9 +447,9 @@ LLM_From_Scratch_to_Chat/
 | Phase B — B02–B04 | 设计完成 | 完整语料、Tokenizer、Dataset 与资源实测留到云端 |
 | Phase B — B05 | 候选 YAML 已实现，待本地复验 | Commit `1e1bd92`；参数量已核验；正式词表待云端核对 |
 | Phase B — B06.1–B06.4 + 结构整理 | 已入库，GPU 验收待完成 | Commit `8f66e38`：Native DDP、BF16 AMP、分布式 Checkpoint、包边界与 Workflow 路径规范化；下一步 B06.10 |
-| Phase B — B06.10 | 专项验证代码已交付，CPU 专项通过 | 参数覆盖、裁剪、LR、optimizer state 一致；用户 Windows 本地回归通过（177 passed、1 deselected）；GPU 待验收；未确认本次 commit |
-| Phase B — B06.11 | 方案 C 已交付，用户本地复验待完成 | CSV、可选 WandB、固定范围验证、续训日志 |
-| Phase B — B06.12 / B07-A | B06.12 已交付，本地复验后进入 B07-A | 候选 YAML 入口、Local Pilot、Cloud Readiness & Git Freeze |
+| Phase B — B06.10 | 已入库，GPU 验收待完成 | Commit `ba1c0d8` 含专项验证；参数覆盖、裁剪、LR、optimizer state 一致；用户 Windows 本地回归通过（177 passed、1 deselected） |
+| Phase B — B06.11 | 已入库，用户锁定环境复验待完成 | Commit `ba1c0d8`：CSV、可选 WandB、固定范围验证、续训日志 |
+| Phase B — B06.12 / B07-A | 代码已入库，本地 Pilot 待执行 | Commit `ba1c0d8`：Experiment Runner、B06 收尾、Local Pilot / Cloud Readiness workflows |
 | Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
@@ -462,7 +462,8 @@ LLM_From_Scratch_to_Chat/
 5. [x] 整理 B02–B04 设计；建立 B05 YAML 候选配置，不在本地准备完整语料（Commit `1e1bd92`）。
 6. [x] 完成 B06.3 Native DDP + FP32/BF16 AMP、B06.4 分布式 Checkpoint，以及 092134 结构整理（Commit `8f66e38`）。下一步 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。
 7. [x] B06.10 专项验证实现与交付（基准 `094344.zip`，CPU 专项通过，用户 Windows 本地回归通过，云端待验收）。
-8. 完成 B06.11 / B06.12 本地复验、B07-A 本地验证和 Cloud Readiness；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
+8. [x] 合并入库 B06.10–B07-A（监控、Experiment Runner、Local Pilot / Cloud Readiness；Commit `ba1c0d8`，源码包 `132413.zip`）。
+9. 完成锁定环境全量复验与 B07-A 本地 Pilot；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
 
 ## 10. Roadmap 维护原则
 

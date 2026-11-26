@@ -96,6 +96,7 @@
 - Linux Python 3.13.5 / PyTorch 2.10.0+cpu（非用户锁定环境）：首轮旧 Phase B + Model/Training 回归 108 passed, 1 failed, 2 skipped（正式候选测试错误包含新增 FP32 tiny YAML，已限定 exp*.yaml）；随后较广回归（含 Phase A Data）135 passed, 3 skipped, 3 errors in 71.33s，错误为 3 个旧数据 fixture 缺 tiktoken，跳过为 2 CUDA + 新真实 Tokenizer Pilot 缺 tiktoken。最后加强准备报告指纹、清理重复校验并添加污染拒绝测试，复测受影响模块 59 passed, 1 skipped in 20.98s（含 CPU Gloo 故障注入和实验入口）。两次测试有重叠，不累加；最终版本未重跑全部较广测试。
 - 用户本地需执行全项目 pytest 及真实小语料 Pilot；Triton、CUDA/NCCL、WandB 真实服务和正式语料吞吐仍待验收。当前环境也缺 pyarrow。
 - 参考 [B06 收尾笔记](Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md) 和 [B07 手册](Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。下一步：用户应用合并补丁 → 全量回归 → 本地 Pilot → 云端准备。
+- 用户本地已应用 All_in_One 补丁并入库：Commit `ba1c0d8`；源码包 `LLM_From_Scratch_to_Chat_20261126_132413.zip`。锁定环境全量复验与真实语料 Pilot 仍待执行。
 
 ## 3. 后续追加模板
 

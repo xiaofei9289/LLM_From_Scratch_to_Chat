@@ -1,6 +1,6 @@
 # Pending Verification — 本地与云端验收清单
 
-> 基准：`LLM_From_Scratch_to_Chat_20261126_113445.zip` + B06 Final Hardening / B07-A / Cloud Readiness 合并补丁。B06.11/12 源码已确认合并；用户锁定环境复验尚未提供。
+> 基准：`LLM_From_Scratch_to_Chat_20261126_113445.zip` + B06 Final Hardening / B07-A / Cloud Readiness 合并补丁；本地合并入库 Commit：`ba1c0d8`（打包 `LLM_From_Scratch_to_Chat_20261126_132413.zip`）。B06.11/12 源码已确认合并；用户锁定环境复验尚未提供。
 > 历史记录与本次专项实测分开标注；不是锁定环境全量验收。真实多 GPU / NCCL 验收延后至 B07-B。
 
 ## 1. 验收原则
