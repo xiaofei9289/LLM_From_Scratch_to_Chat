@@ -1,0 +1,9 @@
+{
+  "checkpoint_step": 4,
+  "prompt": "The history of",
+  "generation": "The history offfffffff",
+  "sessions": [
+    "paused",
+    "completed"
+  ]
+}

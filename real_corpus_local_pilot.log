@@ -1,0 +1,82 @@
+Pilot artifacts: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw
+Source: hf://datasets/Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet
+Split: deterministic document hash, seed=42, val_ratio=0.1
+Config: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/local_pilot.yaml
+You have used a large amount of egress over the last 30 days. To protect our platform health, once you reach your account's max quota, your downloads will be throttled or blocked. If you regularly need more, you may consider upgrading your current user or organization plan to benefit from higher allowances.
+DP Size: 1
+Device: cpu
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 0
+Step 1/4 | Loss: 5.6434 | Grad Norm: 2.2166 | AdamW LR: 3.00e-04 | Muon LR: 3.00e-04
+Step 2/4 | Loss: 5.6625 | Grad Norm: 1.9255 | AdamW LR: 2.32e-04 | Muon LR: 2.32e-04
+Step 2 | Val Loss: 5.6350 | PPL: 280.0582
+Training paused at step 2.
+DP Size: 1
+Device: cpu
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 2
+Step 3/4 | Loss: 5.6142 | Grad Norm: 2.0077 | AdamW LR: 9.75e-05 | Muon LR: 9.75e-05
+Step 4/4 | Loss: 5.6395 | Grad Norm: 1.8776 | AdamW LR: 3.00e-05 | Muon LR: 3.00e-05
+Step 4 | Val Loss: 5.6310 | PPL: 278.9459
+Training completed.
+Tokenizer 已保存：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu/tokenizer.json
+最终词表大小：280
+train: 1000 篇，392590 个 Token
+val: 200 篇，78027 个 Token
+数据准备完成：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu/dataset
+{'checkpoint_step': 4, 'prompt': 'The history of', 'generation': 'The history offfffffff', 'sessions': ['paused', 'completed']}
+[PASS] cpu: preparation, audit, dataset, checkpoint, resume and inference
+Dataset statistics: {"train": {"documents": 1000, "tokens": 392590, "samples": 12268, "usable_tokens": 392576}, "val": {"documents": 200, "tokens": 78027, "samples": 2438, "usable_tokens": 78016}, "fingerprint_includes_validation": true, "dataset_sha256": "179e73e1562185a6d2c28969c29d74677a18bf15b57def11906fa1efabfdd598", "tokenizer_sha256": "ead8596fbf5637cbe4a0b7c4601cebf2e127e0dafbeafffd376bad21bdc04bc2"}
+Source files: [{"path": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads/train/huggingface/199060c6228da1fd709559d9db83f1357ce76367a1c7c71b52c86f0642885716/wikitext-2-raw-v1/train-00000-of-00001.parquet", "bytes": 6357543, "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"}]
+Result: {"checkpoint_step": 4, "prompt": "The history of", "generation": "The history offfffffff", "sessions": ["paused", "completed"]}
+DP Size: 1
+Device: cuda:0
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 0
+Step 1/4 | Loss: 5.6434 | Grad Norm: 2.2166 | AdamW LR: 3.00e-04 | Muon LR: 3.00e-04
+Step 2/4 | Loss: 5.6625 | Grad Norm: 1.9255 | AdamW LR: 2.32e-04 | Muon LR: 2.32e-04
+Step 2 | Val Loss: 5.6350 | PPL: 280.0584
+Training paused at step 2.
+DP Size: 1
+Device: cuda:0
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 2
+Step 3/4 | Loss: 5.6142 | Grad Norm: 2.0077 | AdamW LR: 9.75e-05 | Muon LR: 9.75e-05
+Step 4/4 | Loss: 5.6395 | Grad Norm: 1.8776 | AdamW LR: 3.00e-05 | Muon LR: 3.00e-05
+Step 4 | Val Loss: 5.6310 | PPL: 278.9462
+Training completed.
+Tokenizer 已保存：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_gpu/tokenizer.json
+最终词表大小：280
+train: 1000 篇，392590 个 Token
+val: 200 篇，78027 个 Token
+数据准备完成：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_gpu/dataset
+{'checkpoint_step': 4, 'prompt': 'The history of', 'generation': 'The history offfffffff', 'sessions': ['paused', 'completed']}
+[PASS] gpu: preparation, audit, dataset, checkpoint, resume and inference
+Dataset statistics: {"train": {"documents": 1000, "tokens": 392590, "samples": 12268, "usable_tokens": 392576}, "val": {"documents": 200, "tokens": 78027, "samples": 2438, "usable_tokens": 78016}, "fingerprint_includes_validation": true, "dataset_sha256": "179e73e1562185a6d2c28969c29d74677a18bf15b57def11906fa1efabfdd598", "tokenizer_sha256": "ead8596fbf5637cbe4a0b7c4601cebf2e127e0dafbeafffd376bad21bdc04bc2"}
+Source files: [{"path": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads/train/huggingface/199060c6228da1fd709559d9db83f1357ce76367a1c7c71b52c86f0642885716/wikitext-2-raw-v1/train-00000-of-00001.parquet", "bytes": 6357543, "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"}]
+Result: {"checkpoint_step": 4, "prompt": "The history of", "generation": "The history offfffffff", "sessions": ["paused", "completed"]}
+[PASS] CPU/GPU source identities and prepared data fingerprints match
+[PASS] GPU Pilot reused the HF source with HF_HUB_OFFLINE=1
+RESULT: B07-A.2 real-corpus CPU and single-GPU FP32 pilot checks passed
+Artifacts: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw
+Note: this is functional validation, not a benchmark or formal pretraining run.

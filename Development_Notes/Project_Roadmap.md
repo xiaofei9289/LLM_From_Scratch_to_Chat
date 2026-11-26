@@ -2,8 +2,8 @@
 
 > 更新日期：2026-11-26
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
-> 当前源码基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`（含依赖同步、云端验收产物、B07-A.1 笔记与数据路径更新；历史笔记基准曾记为 `162254.zip`）。
-> 当前进度：Phase A 已冻结；B06 必要模块已实现，B07-A.1 已在 Linux 双卡 FP32 环境验收通过。当前任务为 B07-A.2 真实小语料 Pilot；正式语料、Cloud Readiness、四卡 BF16/性能验收与正式预算冻结仍待完成；未开始正式训练。
+> 当前源码基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`（包含依赖同步、验证脚本及云端验收日志；B07-A.1 文档覆盖已确认，本次追加 B07-A.2 记录）。
+> 当前进度：Phase A 已冻结；B06 必要模块已实现，B07-A.1 已在 Linux 双卡 FP32 环境验收通过。B07-A.2 真实小语料 CPU/单卡 FP32 Pilot 已验收；当前任务为 B07-A.3.1 Corpus Selection；正式语料、Cloud Readiness、四卡 BF16/性能验收与正式预算冻结仍待完成；未开始正式训练。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
 
 ## 1. 项目的最终目标
@@ -46,7 +46,7 @@
 | 阶段 | 核心问题 | 主要产出 | 状态 |
 |---|---|---|---|
 | Phase A — Base Pipeline Implementation | 如何正确实现 LLM 基础流水线？ | 已验证的 Step00–05、微型 Base Model | 已完成 |
-| Phase B — Base Model Scaling | 如何训练具备实际语言能力的模型，并与公开项目对照？ | 三组 Base Model 实验、对比报告及 SFT 候选模型 | B07-A.1 已验收；B07-A.2 待执行 |
+| Phase B — Base Model Scaling | 如何训练具备实际语言能力的模型，并与公开项目对照？ | 三组 Base Model 实验、对比报告及 SFT 候选模型 | B07-A.1 / A.2 已验收；B07-A.3.1 当前 |
 | Phase C — Supervised Fine-Tuning | 如何让模型学习指令与对话响应？ | SFT / Instruction-tuned Model | 未开始 |
 | Phase D — Chat Pipeline | 如何将训练好的模型变成可交互的对话系统？ | Chat Engine、上下文管理、交互入口 | 未开始 |
 | Phase E — Model Evaluation | 如何证明 Chat Model 与系统达到预期目标？ | 综合能力评估、系统验收、迭代建议 | 未开始 |
@@ -161,7 +161,7 @@ EXP003 候选预算 11,219,763,200 Tokens（经典 d20 公开历史记录），T
 | B.4 | Tokenizer Design | 词表改变编码效率、序列长度、Embedding 参数和输出空间 | 词表及 Tokenizer 训练方案 |
 | B.5 | Model Scaling | 落实三组已选架构配置，核对冻结源码及实际词表 | 三份 Model Config、精确参数量 |
 | B.6 | Distributed Training Architecture & Configuration | 参数初始化后需要充分且稳定的有效训练 | Native DDP、分布式保存与恢复、优化器正确性、监控与验证；FP32/BF16 AMP、Batch、LR、Token Budget；高级并行暂缓 |
-| B.7 | Pilot Training | 功能正确性与真实规模资源可行性需分别验证 | B07-A.1 环境及回归、B07-A.2 真实小语料 Pilot、Cloud Readiness、B07-B 正式云端验收 |
+| B.7 | Pilot Training | 功能正确性与真实规模资源可行性需分别验证 | B07-A.1 环境及回归、B07-A.2 真实小语料 Pilot、B07-A.3 正式语料准备、Cloud Readiness、B07-B 正式云端验收 |
 | B.8 | Base Model Pretraining | 用确认的配置进行正式预训练 | 独立运行目录、Checkpoint、指标 |
 | B.9 | Base Model Quality Evaluation | Loss 降低并不必然意味着生成质量达标 | 定量与定性评估、能力结论 |
 
@@ -189,7 +189,7 @@ flowchart TD
 
 ### 4.2.1 本地与云端实施分工
 
-本地负责设计、源码维护、配置与版本管理；B07-A 是功能验收阶段，不限定物理执行位置。Windows torchrun/libuv 受阻后，已使用 Ubuntu 22.04.5、2 × RTX 2080 Ti（每卡可见 21.66 GiB）完成 B07-A.1 Linux 双卡 FP32 验收。B07-A.2 继续使用该服务器，以 CPU 单设备和单卡 FP32 运行真实小语料 Pilot。完整语料下载、扫描、划分、正式 BPE 与 Dataset Preparation 在合适的云端资源上进行；再做 Cloud Readiness 与 B07-B 正式四卡容量、吞吐、稳定性和 B01 阈值校准，冻结配置后执行 B08/B09。数据处理优先 CPU/RAM/磁盘资源；当前双卡通过不替代正式四卡 BF16 验收。
+本地负责设计、源码维护、配置与版本管理；B07-A 是功能验收阶段，不限定物理执行位置。Windows torchrun/libuv 受阻后，已使用 Ubuntu 22.04.5、2 × RTX 2080 Ti（每卡可见 21.66 GiB）完成 B07-A.1 Linux 双卡 FP32 验收。B07-A.2 已使用该服务器完成真实 WikiText-2 的 CPU 单设备和单卡 FP32 Pilot（4 steps、512 tokens/次），下载/审计/暂停恢复/推理及数据指纹核对通过。B07-A.3.1 先确认正式语料来源与版本。完整语料下载、扫描、划分、正式 BPE 与 Dataset Preparation 在合适的云端资源上进行；再做 Cloud Readiness 与 B07-B 正式四卡容量、吞吐、稳定性和 B01 阈值校准，冻结配置后执行 B08/B09。数据处理优先 CPU/RAM/磁盘资源；当前双卡通过不替代正式四卡 BF16 验收。
 
 ### 4.3 实验设计原则
 
@@ -451,10 +451,11 @@ LLM_From_Scratch_to_Chat/
 | Phase B — B06.10 | Linux 双卡 FP32 专项通过 | 历史 Commit `ba1c0d8`；Distributed optimizer semantics verification passed；四卡/BF16 待验 |
 | Phase B — B06.11 | Linux 回归通过 | CSV、固定范围验证、续训日志已回归；真实 WandB 服务及正式规模监控待验 |
 | Phase B — B06.12 / B06.13 | Linux 回归通过 | Experiment Runner、收尾修复、Local Pilot 集成测试 16/16；NCCL 故障传播待验 |
-| Phase B — B07 数据优化 | 已合并，回归通过 | HF SDK 已锁定，向量化专项纳入回归；真实下载、缓存及真实 IO 待验 |
-| Phase B — B07-A.1 | 已验收（Linux 双卡 FP32） | Commit `274dec0`；环境 24 PASS/0 FAIL/3 SKIP；完整脚本 29 PASS/0 FAIL/2 SKIP；全量 pytest 212 passed/2 skipped |
-| Phase B — B07-A.2 | 当前任务，未执行 | 真实小语料 BPE、Dataset、暂停、独立进程恢复、推理及产物验收 |
-| Phase B — Cloud Readiness / Git Freeze | 待执行 | 正式语料、预算与配置预检；B07-A.1 已入库 `274dec0`，正式冻结仍待 B07-B 后确认 |
+| Phase B — B07 数据优化 | 已合并，回归通过 | HF SDK 已锁定，向量化专项纳入回归；WikiText-2 真实下载及离线路径复用已通过；正式规模 IO 待验 |
+| Phase B — B07-A.1 | 已验收（Linux 双卡 FP32） | 环境 24 PASS/0 FAIL/3 SKIP；完整脚本 29 PASS/0 FAIL/2 SKIP；全量 pytest 212 passed/2 skipped |
+| Phase B — B07-A.2 | 已验收（真实小语料 CPU/单卡 FP32） | 91,968 参数，280 vocab，Step 2 暂停/Step 4 完成；来源、Tokenizer、Dataset 指纹一致，HF 离线复用通过 |
+| Phase B — B07-A.3.1 | 当前任务 | Corpus Selection：核对 B03 三组语料、版本、许可、分片与预算边界；尚未下载正式语料 |
+| Phase B — Cloud Readiness / Git Freeze | 待执行 | 正式语料、预算与配置预检；最终 Git commit 尚未确认 |
 | Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
@@ -468,10 +469,10 @@ LLM_From_Scratch_to_Chat/
 6. [x] 完成 B06.3 Native DDP + FP32/BF16 AMP、B06.4 分布式 Checkpoint，以及 092134 结构整理（Commit `8f66e38`）。下一步 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。
 7. [x] B06.10 专项验证实现与交付（基准 `094344.zip`，CPU 专项通过，用户 Windows 本地回归通过，云端待验收）。
 8. [x] 合并入库 B06.10–B07-A（监控、Experiment Runner、Local Pilot / Cloud Readiness；Commit `ba1c0d8`，源码包 `132413.zip`）。
-9. [x] B07 数据下载与 Dataset 向量化已合并；依赖与验收产物同步至 `162731.zip`（Commit `274dec0`；中间笔记基准曾为 `162254.zip`）。
-10. [x] B07-A.1 Linux 双卡 FP32 环境与功能回归（2026-11-26，证据见 [完整云端日志](../cloud_full_verification.txt)；入库 Commit `274dec0`）。
-11. [ ] B07-A.2：固定真实小语料、CPU Pilot、单卡 FP32 Pilot、产物检查与记录。
-12. [ ] 正式数据准备、Cloud Readiness 与 Git Freeze；在正式四卡环境完成 B07-B，再冻结配置并执行 B08/B09。
+9. [x] B07 数据下载与 Dataset 向量化已合并；依赖同步至 `162254.zip`。
+10. [x] B07-A.1 Linux 双卡 FP32 环境与功能回归（2026-11-26，证据见 [完整云端日志](../cloud_full_verification.txt)）。
+11. [x] B07-A.2：真实小语料 CPU/单卡 FP32 Pilot 已通过（2026-11-26，见 Development Log）；脚本及日志建议归档。
+12. [ ] B07-A.3.1 正式 Corpus Selection → 分批下载、划分、审计、BPE、Dataset；Cloud Readiness 与 Git Freeze；在正式四卡环境完成 B07-B，再冻结配置并执行 B08/B09。
 
 ## 10. Roadmap 维护原则
 
@@ -484,6 +485,9 @@ LLM_From_Scratch_to_Chat/
 
 ## 2026-11-26 — 当前实施路线（覆盖历史“下一步”描述）
 
-B06 Final Hardening（已实现）→ B07-A.1 Linux 双卡 FP32 环境与功能验收（已通过）→ **B07-A.2 真实小语料端到端 Pilot（当前）** → 正式数据准备 / Cloud Readiness / Git Freeze → B07-B 四卡容量、正确性、性能与真实数据验证 → B08 正式训练 → B09 统一评分、BPB 和标准 Benchmark → Phase C SFT → Phase D Chat → Phase E 综合评价。
+B06 Final Hardening（已实现）→ B07-A.1 Linux 双卡 FP32 环境与功能验收（已通过）→ B07-A.2 真实小语料端到端 Pilot（已通过） → **B07-A.3.1 Corpus Selection（当前）** → 正式数据准备 / Cloud Readiness / Git Freeze → B07-B 四卡容量、正确性、性能与真实数据验证 → B08 正式训练 → B09 统一评分、BPB 和标准 Benchmark → Phase C SFT → Phase D Chat → Phase E 综合评价。
 
-验收边界：双卡 FP32 不代表原生 BF16、四卡、正式规模吞吐、实际 HF 网络下载、真实 WandB 或 NCCL 故障传播已经通过。Windows launcher 兼容性未修复；Linux 替代验收已通过。本轮只更新文档，不修改训练算法、实验 YAML 或重新运行测试。参考 [B06 收尾](Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md) 和 [B07 手册](Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。
+验收边界：双卡 FP32 不代表原生 BF16、四卡、正式规模吞吐、正式大语料下载、真实 WandB 或 NCCL 故障传播已经通过。Windows launcher 兼容性未修复；Linux 替代验收已通过。本轮只更新文档，不修改训练算法、实验 YAML 或重新运行测试。参考 [B06 收尾](Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md) 和 [B07 手册](Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。
+
+
+B07-A.2 证据：`real_corpus_local_pilot.log`，实验 `b07a2_20261126T083337Z_wOshCw`；原始语料固定 revision，CPU/GPU 训练均完成，HF 离线复用通过。完整实测数值及哈希见 [Development Log](Development_Log.md)。正式候选来源见 [B03](Phase_B_Base_Model_Scaling/B03_corpus_selection.md)；当前未冻结正式语料。

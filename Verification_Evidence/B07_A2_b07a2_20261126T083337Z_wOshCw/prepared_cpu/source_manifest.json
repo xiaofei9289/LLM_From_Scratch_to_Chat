@@ -1,0 +1,23 @@
+{
+  "source_config": {
+    "use_manifest": false,
+    "train_source": "hf://datasets/Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+    "val_source": null,
+    "val_ratio": 0.1,
+    "seed": 42,
+    "download_dir": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads"
+  },
+  "resolved_train_files": [
+    "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads/train/huggingface/199060c6228da1fd709559d9db83f1357ce76367a1c7c71b52c86f0642885716/wikitext-2-raw-v1/train-00000-of-00001.parquet"
+  ],
+  "resolved_val_files": null,
+  "resolved_benchmark_files": [],
+  "mutable_hf_urls": [],
+  "files": [
+    {
+      "path": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads/train/huggingface/199060c6228da1fd709559d9db83f1357ce76367a1c7c71b52c86f0642885716/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+      "bytes": 6357543,
+      "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+    }
+  ]
+}

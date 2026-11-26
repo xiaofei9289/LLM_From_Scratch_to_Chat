@@ -1,0 +1,81 @@
+{
+  "experiment_name": "local_pilot_tiny",
+  "run_id": "pilot_cpu",
+  "mode": "pilot",
+  "source_config": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu/prepared_experiment.yaml",
+  "budget": {
+    "global_batch_size": 4,
+    "tokens_per_step": 128,
+    "target_tokens": null,
+    "planned_tokens": 512,
+    "max_steps": 4,
+    "warmup_steps": 0
+  },
+  "sessions": [
+    {
+      "started_at": "2026-11-26T08:33:59.528193+00:00",
+      "resume_checkpoint": null,
+      "git": {
+        "commit": null,
+        "dirty": null
+      },
+      "python_version": "3.12.13",
+      "platform": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+      "dataset_sha256": "179e73e1562185a6d2c28969c29d74677a18bf15b57def11906fa1efabfdd598",
+      "tokenizer_sha256": "ead8596fbf5637cbe4a0b7c4601cebf2e127e0dafbeafffd376bad21bdc04bc2",
+      "model_parameters": 91968,
+      "trainable_parameters": 91968,
+      "training_samples": 12268,
+      "train_documents": 1000,
+      "train_tokens": 392590,
+      "usable_train_tokens": 392576,
+      "validation_enabled": true,
+      "dp_size": 1,
+      "tokens_per_step": 128,
+      "max_steps": 4,
+      "start_step": 0,
+      "device": "cpu",
+      "device_name": "CPU",
+      "torch_version": "2.15.0+cu132",
+      "cuda_version": "13.2",
+      "backend": null,
+      "effective_epochs": 0.0013042060645582002,
+      "status": "paused",
+      "ended_at": "2026-11-26T08:33:59.690670+00:00"
+    },
+    {
+      "started_at": "2026-11-26T08:34:03.681276+00:00",
+      "resume_checkpoint": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/experiments/local_pilot_tiny/pilot_cpu/checkpoints/checkpoint_step_2.pt",
+      "git": {
+        "commit": null,
+        "dirty": null
+      },
+      "python_version": "3.12.13",
+      "platform": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+      "dataset_sha256": "179e73e1562185a6d2c28969c29d74677a18bf15b57def11906fa1efabfdd598",
+      "tokenizer_sha256": "ead8596fbf5637cbe4a0b7c4601cebf2e127e0dafbeafffd376bad21bdc04bc2",
+      "model_parameters": 91968,
+      "trainable_parameters": 91968,
+      "training_samples": 12268,
+      "train_documents": 1000,
+      "train_tokens": 392590,
+      "usable_train_tokens": 392576,
+      "validation_enabled": true,
+      "dp_size": 1,
+      "tokens_per_step": 128,
+      "max_steps": 4,
+      "start_step": 2,
+      "device": "cpu",
+      "device_name": "CPU",
+      "torch_version": "2.15.0+cu132",
+      "cuda_version": "13.2",
+      "backend": null,
+      "effective_epochs": 0.0013042060645582002,
+      "status": "completed",
+      "ended_at": "2026-11-26T08:34:03.841553+00:00"
+    }
+  ],
+  "preparation_dir": "/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu",
+  "tokenizer_artifact": "tokenizer.json",
+  "status": "completed"
+}

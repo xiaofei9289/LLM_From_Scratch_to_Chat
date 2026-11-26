@@ -1,0 +1,3 @@
+Source: hf://datasets/Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet
+Split: deterministic document hash, seed=42, val_ratio=0.1
+Config: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/local_pilot.yaml

@@ -1,0 +1,5 @@
+[PASS] CPU/GPU source identities and prepared data fingerprints match
+[PASS] GPU Pilot reused the HF source with HF_HUB_OFFLINE=1
+RESULT: B07-A.2 real-corpus CPU and single-GPU FP32 pilot checks passed
+Artifacts: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw
+Note: this is functional validation, not a benchmark or formal pretraining run.

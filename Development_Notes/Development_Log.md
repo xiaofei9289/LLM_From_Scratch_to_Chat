@@ -1,6 +1,6 @@
 # Development Log — 项目开发过程记录
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`。更新日期：2026-11-26。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip` + 已确认覆盖的 B07-A.1 文档；本次追加 B07-A.2 验收。更新日期：2026-11-26。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾的 B07-A.1 验收记录。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -139,8 +139,32 @@
 ### 2026-11-26 — 验收基准同步与开发记录更新
 
 - 用户上传 `LLM_From_Scratch_to_Chat_20261126_162254.zip`，SHA256 `a949d91ec18ca94c5aec29179eab0bd3f1c64000f854e5ae53488a96d416693c`（原始输入包）。与 `144326.zip` 比较：修改 `pyproject.toml`、`uv.lock`，新增 `verify_cloud_environment.sh`、`cloud_full_verification.txt`，无删除；核心源码、测试、实验 YAML 不变。
-- 随后覆盖 B07-A.1 四份开发笔记，打包 `LLM_From_Scratch_to_Chat_20261126_162731.zip`（SHA256 `97be5bfdfa122dc112d970ed2bc3716e802a8bddec4b37c524309b52eb044778`），并入库 Commit `274dec0`（含依赖、云端验收产物、数据路径/向量化相关改动与笔记）。
+- 当前验收源码基准为 162254；本次仅更新 Roadmap、Development Log、Pending Verification、B07 手册四份 Markdown，未执行新测试、未创建或核验新的 Git commit。用户覆盖后可独立提交文档与已同步依赖。
 - 下一任务 B07-A.2：固定真实小语料版本，确认真实 HF 下载及缓存（若使用 SDK），执行 CPU 单设备与单卡 FP32 Pilot，检查身份、暂停/恢复、指标与推理产物。完成后才进入正式语料准备、Cloud Readiness 与四卡 B07-B；不直接开始正式预训练。
+
+### 2026-11-26 — B07-A.2 真实小语料 Pilot 验收
+
+- 源码基准：`162254.zip` + 用户确认已覆盖 B07-A.1 四份文档；新增执行脚本 `run_real_corpus_local_pilot.sh`（云端项目根目录）。未提供新源码 ZIP 或 Git commit，不将文档覆盖视作源码重验。
+- 原始证据：`real_corpus_local_pilot.log`（建议保存于项目根目录），SHA256 `dd42d6f509848bf5fb2442d11fd32f38b83c3fd206639310c606b1549ca9b6b2`；上传的 `(1).log` 与原日志逐字节一致，仅为同一次实验。实验目录 `/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw`。
+- 实际命令：`bash run_real_corpus_local_pilot.sh`（可通过 `set -o pipefail; bash run_real_corpus_local_pilot.sh 2>&1 | tee real_corpus_local_pilot.log` 复验）；脚本复用现有 workflow06/05/04 及 Step00–05，未安装依赖或修改训练算法。CPU 在线，单卡 CUDA FP32 离线复用；独立准备目录、Run ID `pilot_cpu`/`pilot_gpu`。
+- 原始语料：`hf://datasets/Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet`；6,357,543 bytes；文件 SHA256 `e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7`。确定性文档 hash split，seed 42、val_ratio 0.1，train_limit 1000、val_limit 200。脚本断言精确全文 train/val overlap=0；不等同完整污染审计。文档上限导致最终比例不必等于 90:10。
+- 模型：91,968 参数，vocab 280、context 32、DP=1、FP32、compile=False，micro batch 2、accumulation 2；128 tokens/step，4 steps（512 训练 Token 位置/次）。
+
+| 实测项 | CPU | 单卡 CUDA |
+|---|---:|---:|
+| Train 文档 / Token / 样本 | 1000 / 392590 / 12268 | 相同 |
+| Val 文档 / Token / 样本 | 200 / 78027 / 2438 | 相同 |
+| Train / Val 可用 Token | 392576 / 78016 | 相同 |
+| Step 1–4 Training Loss | 5.6434 / 5.6625 / 5.6142 / 5.6395 | 显示精度相同 |
+| Step 2 Val Loss / PPL | 5.6350 / 280.0582 | 5.6350 / 280.0584 |
+| Step 4 Val Loss / PPL | 5.6310 / 278.9459 | 5.6310 / 278.9462 |
+| 暂停/恢复/最终 checkpoint | Step 2 / Start Step 2 / Step 4 | 相同 |
+| 推理 | `The history offfffffff` | 相同 |
+
+- Tokenizer SHA256 `ead8596fbf5637cbe4a0b7c4601cebf2e127e0dafbeafffd376bad21bdc04bc2`；Dataset SHA256 `179e73e1562185a6d2c28969c29d74677a18bf15b57def11906fa1efabfdd598`（包含 validation）。CPU/GPU source identity、统计及两种指纹相同。脚本检查准备/数据 `_SUCCESS`、非空样本、固定 HF URL、manifest completed、sessions paused/completed、step2/4 checkpoint 文件存在、tokenizer snapshot 及推理结果；最终两次 PASS，GPU `HF_HUB_OFFLINE=1` 路径复用成功。
+- 结论：B07-A.2 功能验收通过。日志与脚本核对，不是直接审阅云端二进制或重跑。短训练生成无意义、PPL 接近词表大小正常；不证明模型质量、CPU/GPU 位级等价、正式规模吞吐或四卡 BF16。GPU 离线路径成功不意味着独立冷缓存下载或正式规模缓存可靠性已验收。
+- 风险：HF 报过去 30 天 egress 较高，可能限速/阻断；本次下载成功。正式数据先核验版本/文件/许可/容量，分批下载；数据盘释放实例不保留，先归档脚本、日志、配置、manifest、审计及关键 checkpoint（按需）。
+- 下一任务：B07-A.3.1 Corpus Selection，复核 B03 三组候选来源及历史参考映射；正式语料清单、BPE 字符预算、Token 预算仍未冻结。随后分批下载、划分与审计、正式 BPE/Dataset、Cloud Readiness、四卡 B07-B；B08 仍 No-Go。
 
 ## 3. 后续追加模板
 

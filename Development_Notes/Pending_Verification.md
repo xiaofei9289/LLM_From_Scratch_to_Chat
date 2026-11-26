@@ -1,7 +1,7 @@
 # Pending Verification — 本地与云端验收清单
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`（历史合并 Commit `ba1c0d8`、笔记中间基准 `162254.zip` 保留为历史记录）。
-> B07-A.1 已在 Linux 双卡 FP32 环境通过；证据见 [cloud_full_verification.txt](../cloud_full_verification.txt) 与 [Development Log](Development_Log.md)。当前任务 B07-A.2，正式四卡 BF16 及实际规模验收仍待执行。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`；历史合并 Commit `ba1c0d8` 保留为历史记录，最新 Git commit 未确认。
+> B07-A.1 已在 Linux 双卡 FP32 环境通过；证据见 [cloud_full_verification.txt](../cloud_full_verification.txt) 与 [Development Log](Development_Log.md)。B07-A.2 真实语料 CPU/单卡 FP32 已通过；当前任务 B07-A.3.1 Corpus Selection，正式四卡 BF16 及实际规模验收仍待执行。
 
 ## 1. 验收原则
 
@@ -11,15 +11,16 @@ L1 代码实现；L2 本地功能验证；L3 真实 GPU 分布式正确性；L4 
 
 | ID | 验收任务 | 当前状态 / 完成证据 |
 |---|---|---|
-| L01 | 结构补丁、旧路径清理、Git diff | 源码合并与旧路径清理已确认；B07-A.1 入库 Commit `274dec0`（源码包 `162731.zip`） |
-| L02 | uv lock / sync / pip check | Linux 通过：64 locked、62 installed checked；pytest 9.2.0、HF 1.16.1 已同步至 `274dec0`/`162731.zip`；Windows 新锁文件复验未提供 |
+| L01 | 结构补丁、旧路径清理、Git diff | 源码合并与旧路径清理已确认；最新 Git commit/diff 待用户确认 |
+| L02 | uv lock / sync / pip check | Linux 通过：64 locked、62 installed checked；pytest 9.2.0、HF 1.16.1 已同步至 162254；Windows 新锁文件复验未提供 |
 | L03 | 环境 Workflow 与全量 pytest | Linux 62/62；GPU 可见全量 212 passed / 2 skipped / 2 warnings；独立 collect-only 未提供，实际全量运行共 214 项 |
 | L04 | topology 拒绝不匹配、checkpoint / resume | Linux 全量回归及双卡 FP32 resume 专项通过；正式四卡与跨 torchrun 重启待验 |
 | L05 | CPU Gloo DDP、FP32/BF16 resume | Linux 全量回归通过（仅两项 native CUDA BF16 skip）；Windows 最新 launcher 问题未解决，GPU BF16 不在本次范围 |
 | L06 | Distributed Optimizer | Linux 双卡 FP32 专项及 bucket view 对照通过 |
 | L07 | Training Monitoring | Linux 全量回归通过；正式规模监控与真实 WandB 待验 |
 | L08 | Experiment Runner | Linux 全量回归及 Local Pilot 16/16 通过 |
-| L09 | B07-A.2 真实小语料单设备 Pilot | **当前任务，未执行**；CPU 与单卡 FP32、独立进程暂停/恢复、推理和产物验收 |
+| L09 | B07-A.2 真实小语料单设备 Pilot | **通过**；真实 WikiText-2、CPU/单卡 FP32、Step 2 暂停/Step 4 恢复完成、推理、指纹及离线复用通过 |
+| L11 | B07-A.3.1 正式 Corpus Selection | **当前任务**；核对三组候选 revision、文件列表、许可、历史参考映射及容量；正式下载/编码未执行 |
 | L10 | Cloud Readiness / Git Freeze | 待正式数据、预算、评估协议及 commit 确认 |
 
 可选复验命令（Windows 或后续源码变更后使用；不要求重复已通过的 Linux 验收）：
@@ -95,7 +96,7 @@ uv run --no-sync torchrun --standalone --nproc-per-node=4 -m Workflows.Phase_B_B
 B06.11 新监控：C12 补充 CSV 全局 Token/最慢 Rank 窗口吞吐/峰值显存核对；如启用 WandB，另验真实 SDK/认证或 offline、恢复分 session、CSV 作为原始记录。
 
 
-B06.12 补充：执行 `uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb01_model_configs.py Test/test_phase_B/test_phaseb08_experiment_runner.py -v`，再执行 `uv run --no-sync python -m pytest Test -q -rs`。Triton 不可用时 CUDA compile 测试会 skip；C08 云端必须真实运行 `uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb04_mixed_precision.py -k test_cuda_compile_preserves_parameter_identity -v -rs` 并得到 `1 passed`。B07-A 验证真实小语料和真实 Tokenizer 推理；B07-B 后冻结正式候选（EXP001 预算、其余候选预算、数据路径及特殊 Token 协议）。
+B06.12 补充：执行 `uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb01_model_configs.py Test/test_phase_B/test_phaseb08_experiment_runner.py -v`，再执行 `uv run --no-sync python -m pytest Test -q -rs`。Triton 不可用时 CUDA compile 测试会 skip；C08 云端必须真实运行 `uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb04_mixed_precision.py -k test_cuda_compile_preserves_parameter_identity -v -rs` 并得到 `1 passed`。B07-A.2 已验证真实小语料和真实 Tokenizer 推理；B07-B 后冻结正式候选（EXP001 预算、其余候选预算、数据路径及特殊 Token 协议）。
 
 
 ## B06 收尾 / B07-A 附加验收（2026-11-26，当前状态）
@@ -103,10 +104,10 @@ B06.12 补充：执行 `uv run --no-sync python -m pytest Test/test_phase_B/test
 | ID | 验收项 | 状态/条件 |
 |---|---|---|
 | H01 | 整数配置和日志开关 | Linux Local Pilot 及全量回归通过 |
-| H02 | Retention / Tokenizer 快照 / Manifest / 主动暂停 | Linux 专项通过；真实 Pilot 产物仍需验收 |
+| H02 | Retention / Tokenizer 快照 / Manifest / 主动暂停 | Linux 专项与真实 Pilot 脚本产物断言均通过；独立归档及直接二进制复核未执行 |
 | H03 | Rank 0 异常传播 | Linux CPU Gloo 故障注入通过（16/16 专项）；NCCL 故障传播仍待验证 |
-| H04 | 真实小语料 BPE → Dataset → 暂停 → 独立进程恢复 → 推理 | 真实 Tokenizer fixture 集成测试通过；真实外部小语料独立实验待执行，不将 fixture 等同真实网络语料验收 |
-| H05 | 审计、原始文件 SHA、独立评估集、训练有效数据量 | 正式语料确定后执行；精确全文重复检查不是完整污染审计 |
+| H04 | 真实小语料 BPE → Dataset → 暂停 → 独立进程恢复 → 推理 | 真实外部 WikiText-2 独立 CPU 与单卡 GPU 实验通过，非仅 fixture |
+| H05 | 审计、原始文件 SHA、独立评估集、训练有效数据量 | WikiText-2 源 SHA 与 Train/Val 精确重合检查通过；正式语料、独立评估集与污染审计待执行 |
 | H06 | Cloud Readiness | `workflow07` 预算/磁盘/环境预检；不得替代真实 Pilot |
 | H07 | 锁定环境全量 pytest | Linux GPU 可见全量 212 passed / 2 skipped / 2 warnings；正式 BF16/compile 待补验 |
 
@@ -118,22 +119,28 @@ B06.12 补充：执行 `uv run --no-sync python -m pytest Test/test_phase_B/test
 
 | ID | 验收项 | 状态 |
 |---|---|---|
-| H08 | HF 固定 revision、HTTP/local 兼容、实际文件 SHA | 模拟分流/Reader 通过；HF SDK 1.16.1 声明、安装、锁定通过；真实下载及缓存待验收 |
+| H08 | HF 固定 revision、HTTP/local 兼容、实际文件 SHA | 模拟分流/Reader 通过；HF SDK 1.16.1 声明、安装、锁定通过；真实 WikiText-2 下载及 `HF_HUB_OFFLINE=1` 复用通过；正式语料规模待验证 |
 | H09 | 向量化 Sample Index 和 X/Y 与旧实现一致 | CPU 合成数据等价通过，Linux 锁定环境全量回归通过 |
 | H10 | 真实数据索引构建、读取速度和 GPU 训练吞吐 | 合成 CPU 微基准已记录，云端 C11 实测待执行 |
 
 `uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb10_data_performance.py -v -rs`；可在修改后复验；当前 Windows 专项 10/10，Linux 全量已通过。HF 依赖同步见 B07 手册。
 
-## B07-A.1 验收证据与 B07-A.2 当前清单
+## B07-A.1 / B07-A.2 验收证据与当前清单
 
 - 环境脚本：24 PASS / 0 FAIL / 3 SKIP；完整脚本：29 PASS / 0 FAIL / 2 SKIP。两次脚本统计不与 pytest 用例数相加。
 - Full pytest：212 passed / 2 skipped / 2 warnings；Local Pilot 16/16 包含在回归覆盖中。
 - GPU FP32 DDP、bucket view、distributed optimizer、resume 已通过；原生 BF16 硬件不支持。两类警告（fork、broadcast_buffers）记录为非阻塞，后续实测稳定性和接口语义。
 
 - [x] 环境、依赖、核心模块导入、Linux 全量回归与双卡 FP32 专项。
-- [ ] 固定真实小语料来源及 SHA/revision；实际 HF 下载、缓存复用（若采用 SDK）。
-- [ ] 使用独立准备目录与 Run ID 执行 CPU Pilot；核对 audit、tokenizer、dataset、manifest、checkpoint、metrics、generation。
-- [ ] 使用独立目录与 Run ID 执行单卡 FP32 Pilot；核对同样产物。
-- [ ] 更新实验结果及 Git 基准记录；正式语料、Cloud Readiness、四卡验收随后推进。
+- [x] 固定真实小语料来源及 SHA/revision；实际 HF 下载、离线复用通过。
+- [x] 独立准备目录与 Run ID 的 CPU Pilot 通过；依据脚本断言及运行日志核对产物和指标。
+- [x] 单卡 FP32 Pilot 通过；CPU/GPU source、tokenizer、dataset fingerprints 一致。
+- [x] 实验结果已写入本批文档。
+- [ ] 用户归档脚本、原日志、关键实验产物并确认最新 Git commit。
+- [ ] B07-A.3.1：三组正式数据来源/版本/许可/分片及容量决策。
+- [ ] 正式下载、四划分/污染审计、BPE/Dataset、Cloud Readiness、四卡验收。
 
-结论：B07-A.1 通过（Linux 双卡 FP32 范围）；B07-A.2 尚未执行。正式训练目前仍为 No-Go。
+结论：B07-A.1 通过（Linux 双卡 FP32 范围）；B07-A.2 通过（真实小语料 CPU/单卡 FP32 功能范围）；正式训练仍为 No-Go。真实模型规模、四卡 BF16、跨 torchrun 恢复、NCCL 故障传播、WandB、Windows launcher 仍待验。
+
+
+本轮 B07-A.2 证据：`real_corpus_local_pilot.log` SHA256 `dd42d6f509848bf5fb2442d11fd32f38b83c3fd206639310c606b1549ca9b6b2`，实验 `b07a2_20261126T083337Z_wOshCw`。脚本检查结果通过；尚未直接复查云端 checkpoint 二进制，也未重新执行全量测试。完整指标见 [Development Log](Development_Log.md)。

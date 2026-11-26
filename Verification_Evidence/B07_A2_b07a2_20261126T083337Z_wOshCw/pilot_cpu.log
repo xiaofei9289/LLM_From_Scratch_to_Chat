@@ -1,0 +1,33 @@
+You have used a large amount of egress over the last 30 days. To protect our platform health, once you reach your account's max quota, your downloads will be throttled or blocked. If you regularly need more, you may consider upgrading your current user or organization plan to benefit from higher allowances.
+DP Size: 1
+Device: cpu
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 0
+Step 1/4 | Loss: 5.6434 | Grad Norm: 2.2166 | AdamW LR: 3.00e-04 | Muon LR: 3.00e-04
+Step 2/4 | Loss: 5.6625 | Grad Norm: 1.9255 | AdamW LR: 2.32e-04 | Muon LR: 2.32e-04
+Step 2 | Val Loss: 5.6350 | PPL: 280.0582
+Training paused at step 2.
+DP Size: 1
+Device: cpu
+Precision: fp32; compile: False
+Vocabulary Size: 280
+Model Parameters: 91,968
+Training Samples: 12,268
+Tokens per Step: 128
+Max Steps: 4
+Start Step: 2
+Step 3/4 | Loss: 5.6142 | Grad Norm: 2.0077 | AdamW LR: 9.75e-05 | Muon LR: 9.75e-05
+Step 4/4 | Loss: 5.6395 | Grad Norm: 1.8776 | AdamW LR: 3.00e-05 | Muon LR: 3.00e-05
+Step 4 | Val Loss: 5.6310 | PPL: 278.9459
+Training completed.
+Tokenizer 已保存：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu/tokenizer.json
+最终词表大小：280
+train: 1000 篇，392590 个 Token
+val: 200 篇，78027 个 Token
+数据准备完成：/root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/prepared_cpu/dataset
+{'checkpoint_step': 4, 'prompt': 'The history of', 'generation': 'The history offfffffff', 'sessions': ['paused', 'completed']}

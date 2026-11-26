@@ -1,0 +1,50 @@
+experiment_name: local_pilot_tiny
+model:
+  vocab_size: 280
+  context_length: 32
+  d_model: 64
+  n_layers: 2
+  n_heads: 4
+  n_kv_heads: 2
+  d_ff: 128
+parallelism:
+  dp_strategy: ddp
+  tp_size: 1
+  pp_size: 1
+training:
+  precision: fp32
+  device: cpu
+  micro_batch_size: 2
+  gradient_accumulation_steps: 2
+  max_steps: null
+  warmup_steps: null
+  log_interval: 1
+  eval_interval: 2
+  eval_batches: 2
+  checkpoint_interval: 2
+  keep_last_n_checkpoints: 3
+budget:
+  world_size: 1
+  target_tokens: null
+  warmup_ratio: null
+data:
+  corpus_dir: null
+  tokenizer_path: null
+  num_workers: 0
+  use_validation: true
+output:
+  root_dir: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/experiments
+preparation:
+  source:
+    train_source: hf://datasets/Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet
+    val_source: null
+    use_manifest: false
+    val_ratio: 0.1
+    seed: 42
+    download_dir: /root/rivermind-data/llm_local_pilot/b07a2_20261126T083337Z_wOshCw/downloads
+  tokenizer:
+    max_chars: 100000
+    doc_cap: 2000
+  train_limit: 1000
+  val_limit: 200
+  benchmark_sources: []
