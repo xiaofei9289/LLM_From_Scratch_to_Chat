@@ -1,6 +1,6 @@
 # B07-A / Cloud Readiness — 实施与验收手册
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`。B07-A.1 已通过 Linux 双卡 FP32 环境与功能验收，B07-A.2 真实小语料 Pilot 尚未执行。正式四卡、原生 BF16 和实际规模性能仍待 B07-B。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`。B07-A.1 已通过 Linux 双卡 FP32 环境与功能验收，B07-A.2 真实小语料 Pilot 尚未执行。正式四卡、原生 BF16 和实际规模性能仍待 B07-B。
 
 ## 1. 目的与因果关系
 ```mermaid
@@ -22,7 +22,7 @@ flowchart TD
 
 ## 2. B07-A.1 环境及回归（已验收）
 
-2026-11-26 用户在 Ubuntu 22.04.5、2 × RTX 2080 Ti（每卡 21.66 GiB，SM 7.5）、Python 3.12.13、uv 0.13.10、PyTorch 2.15.0+cu132 环境实际运行。依赖声明与锁文件已同步回 162254.zip；不需要再次应用历史补丁或重新添加相同依赖。
+2026-11-26 用户在 Ubuntu 22.04.5、2 × RTX 2080 Ti（每卡 21.66 GiB，SM 7.5）、Python 3.12.13、uv 0.13.10、PyTorch 2.15.0+cu132 环境实际运行。依赖声明与锁文件已同步并入库 Commit `274dec0`（源码包 `162731.zip`；中间笔记基准曾为 `162254.zip`）；不需要再次应用历史补丁或重新添加相同依赖。
 
 ```bash
 cd /workspace/LLM_From_Scratch_to_Chat
@@ -140,7 +140,7 @@ preparation:
 
 来源：[固定 revision 文件页](https://huggingface.co/datasets/jingyaogong/minimind_dataset/blob/f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl)；网页公布 SHA256 为 `82b19375460d44feb15937ea3712121b5292271cf18eb87407b6d3e27427c18b`，实际下载后再核对。此示例不会修改正式 YAML 或自动启动下载。
 
-依赖为可选；普通 HTTP/本地数据不需要 Hub SDK。当前 162254 已声明 `hf` extra（huggingface-hub==1.16.1）、`dev` group（pytest==9.2.0），并同步 `uv.lock`（64 packages）。Linux 已实测通过安装、版本和锁文件检查；新节点按需同步：
+依赖为可选；普通 HTTP/本地数据不需要 Hub SDK。当前 `274dec0`/`162731.zip` 已声明 `hf` extra（huggingface-hub==1.16.1）、`dev` group（pytest==9.2.0），并同步 `uv.lock`（64 packages）。Linux 已实测通过安装、版本和锁文件检查；新节点按需同步：
 
 ```bash
 uv lock --check

@@ -2,7 +2,7 @@
 
 > 更新日期：2026-11-26
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
-> 当前源码基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`（包含依赖同步、验证脚本及云端验收日志；本次仅更新四份笔记）。
+> 当前源码基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`（含依赖同步、云端验收产物、B07-A.1 笔记与数据路径更新；历史笔记基准曾记为 `162254.zip`）。
 > 当前进度：Phase A 已冻结；B06 必要模块已实现，B07-A.1 已在 Linux 双卡 FP32 环境验收通过。当前任务为 B07-A.2 真实小语料 Pilot；正式语料、Cloud Readiness、四卡 BF16/性能验收与正式预算冻结仍待完成；未开始正式训练。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
 
@@ -452,9 +452,9 @@ LLM_From_Scratch_to_Chat/
 | Phase B — B06.11 | Linux 回归通过 | CSV、固定范围验证、续训日志已回归；真实 WandB 服务及正式规模监控待验 |
 | Phase B — B06.12 / B06.13 | Linux 回归通过 | Experiment Runner、收尾修复、Local Pilot 集成测试 16/16；NCCL 故障传播待验 |
 | Phase B — B07 数据优化 | 已合并，回归通过 | HF SDK 已锁定，向量化专项纳入回归；真实下载、缓存及真实 IO 待验 |
-| Phase B — B07-A.1 | 已验收（Linux 双卡 FP32） | 环境 24 PASS/0 FAIL/3 SKIP；完整脚本 29 PASS/0 FAIL/2 SKIP；全量 pytest 212 passed/2 skipped |
+| Phase B — B07-A.1 | 已验收（Linux 双卡 FP32） | Commit `274dec0`；环境 24 PASS/0 FAIL/3 SKIP；完整脚本 29 PASS/0 FAIL/2 SKIP；全量 pytest 212 passed/2 skipped |
 | Phase B — B07-A.2 | 当前任务，未执行 | 真实小语料 BPE、Dataset、暂停、独立进程恢复、推理及产物验收 |
-| Phase B — Cloud Readiness / Git Freeze | 待执行 | 正式语料、预算与配置预检；最终 Git commit 尚未确认 |
+| Phase B — Cloud Readiness / Git Freeze | 待执行 | 正式语料、预算与配置预检；B07-A.1 已入库 `274dec0`，正式冻结仍待 B07-B 后确认 |
 | Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
@@ -468,8 +468,8 @@ LLM_From_Scratch_to_Chat/
 6. [x] 完成 B06.3 Native DDP + FP32/BF16 AMP、B06.4 分布式 Checkpoint，以及 092134 结构整理（Commit `8f66e38`）。下一步 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。
 7. [x] B06.10 专项验证实现与交付（基准 `094344.zip`，CPU 专项通过，用户 Windows 本地回归通过，云端待验收）。
 8. [x] 合并入库 B06.10–B07-A（监控、Experiment Runner、Local Pilot / Cloud Readiness；Commit `ba1c0d8`，源码包 `132413.zip`）。
-9. [x] B07 数据下载与 Dataset 向量化已合并；依赖同步至 `162254.zip`。
-10. [x] B07-A.1 Linux 双卡 FP32 环境与功能回归（2026-11-26，证据见 [完整云端日志](../cloud_full_verification.txt)）。
+9. [x] B07 数据下载与 Dataset 向量化已合并；依赖与验收产物同步至 `162731.zip`（Commit `274dec0`；中间笔记基准曾为 `162254.zip`）。
+10. [x] B07-A.1 Linux 双卡 FP32 环境与功能回归（2026-11-26，证据见 [完整云端日志](../cloud_full_verification.txt)；入库 Commit `274dec0`）。
 11. [ ] B07-A.2：固定真实小语料、CPU Pilot、单卡 FP32 Pilot、产物检查与记录。
 12. [ ] 正式数据准备、Cloud Readiness 与 Git Freeze；在正式四卡环境完成 B07-B，再冻结配置并执行 B08/B09。
 

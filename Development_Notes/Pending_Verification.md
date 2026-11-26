@@ -1,6 +1,6 @@
 # Pending Verification — 本地与云端验收清单
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`；历史合并 Commit `ba1c0d8` 保留为历史记录，最新 Git commit 未确认。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`（历史合并 Commit `ba1c0d8`、笔记中间基准 `162254.zip` 保留为历史记录）。
 > B07-A.1 已在 Linux 双卡 FP32 环境通过；证据见 [cloud_full_verification.txt](../cloud_full_verification.txt) 与 [Development Log](Development_Log.md)。当前任务 B07-A.2，正式四卡 BF16 及实际规模验收仍待执行。
 
 ## 1. 验收原则
@@ -11,8 +11,8 @@ L1 代码实现；L2 本地功能验证；L3 真实 GPU 分布式正确性；L4 
 
 | ID | 验收任务 | 当前状态 / 完成证据 |
 |---|---|---|
-| L01 | 结构补丁、旧路径清理、Git diff | 源码合并与旧路径清理已确认；最新 Git commit/diff 待用户确认 |
-| L02 | uv lock / sync / pip check | Linux 通过：64 locked、62 installed checked；pytest 9.2.0、HF 1.16.1 已同步至 162254；Windows 新锁文件复验未提供 |
+| L01 | 结构补丁、旧路径清理、Git diff | 源码合并与旧路径清理已确认；B07-A.1 入库 Commit `274dec0`（源码包 `162731.zip`） |
+| L02 | uv lock / sync / pip check | Linux 通过：64 locked、62 installed checked；pytest 9.2.0、HF 1.16.1 已同步至 `274dec0`/`162731.zip`；Windows 新锁文件复验未提供 |
 | L03 | 环境 Workflow 与全量 pytest | Linux 62/62；GPU 可见全量 212 passed / 2 skipped / 2 warnings；独立 collect-only 未提供，实际全量运行共 214 项 |
 | L04 | topology 拒绝不匹配、checkpoint / resume | Linux 全量回归及双卡 FP32 resume 专项通过；正式四卡与跨 torchrun 重启待验 |
 | L05 | CPU Gloo DDP、FP32/BF16 resume | Linux 全量回归通过（仅两项 native CUDA BF16 skip）；Windows 最新 launcher 问题未解决，GPU BF16 不在本次范围 |

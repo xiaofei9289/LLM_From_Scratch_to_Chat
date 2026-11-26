@@ -1,6 +1,6 @@
 # Development Log — 项目开发过程记录
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`。更新日期：2026-11-26。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162731.zip`；入库 Commit `274dec0`。更新日期：2026-11-26。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾的 B07-A.1 验收记录。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -139,7 +139,7 @@
 ### 2026-11-26 — 验收基准同步与开发记录更新
 
 - 用户上传 `LLM_From_Scratch_to_Chat_20261126_162254.zip`，SHA256 `a949d91ec18ca94c5aec29179eab0bd3f1c64000f854e5ae53488a96d416693c`（原始输入包）。与 `144326.zip` 比较：修改 `pyproject.toml`、`uv.lock`，新增 `verify_cloud_environment.sh`、`cloud_full_verification.txt`，无删除；核心源码、测试、实验 YAML 不变。
-- 当前验收源码基准为 162254；本次仅更新 Roadmap、Development Log、Pending Verification、B07 手册四份 Markdown，未执行新测试、未创建或核验新的 Git commit。用户覆盖后可独立提交文档与已同步依赖。
+- 随后覆盖 B07-A.1 四份开发笔记，打包 `LLM_From_Scratch_to_Chat_20261126_162731.zip`（SHA256 `97be5bfdfa122dc112d970ed2bc3716e802a8bddec4b37c524309b52eb044778`），并入库 Commit `274dec0`（含依赖、云端验收产物、数据路径/向量化相关改动与笔记）。
 - 下一任务 B07-A.2：固定真实小语料版本，确认真实 HF 下载及缓存（若使用 SDK），执行 CPU 单设备与单卡 FP32 Pilot，检查身份、暂停/恢复、指标与推理产物。完成后才进入正式语料准备、Cloud Readiness 与四卡 B07-B；不直接开始正式预训练。
 
 ## 3. 后续追加模板
