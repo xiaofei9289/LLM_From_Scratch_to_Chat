@@ -1,6 +1,9 @@
 """合成固定长度样本的性能短测，不保存 Checkpoint，不代替正式数据 Pilot。"""
 import argparse
 import os
+import json
+import math
+from pathlib import Path
 import time
 from contextlib import nullcontext
 
@@ -52,7 +55,8 @@ def benchmark(args, settings, runtime):
 
     # 先触发编译、分配优化器状态并预热；不将冷启动算入吞吐。
     for _ in range(args.warmup):
-        trainer.train_step()
+        if not math.isfinite(trainer.train_step()["train_loss"]):
+            raise RuntimeError("Nonfinite warmup loss")
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     if dp > 1:
@@ -62,6 +66,8 @@ def benchmark(args, settings, runtime):
     start = time.perf_counter()
     for _ in range(args.steps):
         metrics = trainer.train_step()
+        if not all(math.isfinite(v) for v in metrics.values()):
+            raise RuntimeError("Nonfinite benchmark metrics")
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     elapsed = time.perf_counter() - start
@@ -79,6 +85,12 @@ def benchmark(args, settings, runtime):
         if device.type == "cuda":
             print(f"Peak allocated GiB={allocated/2**30:.3f}; peak reserved GiB={reserved/2**30:.3f}")
         print(f"PyTorch={torch.__version__}; CUDA={torch.version.cuda}; matmul_precision={torch.get_float32_matmul_precision()}")
+    result = dict(tokens_per_s=tokens/elapsed, step_ms=elapsed/args.steps*1000,
+                  loss=metrics['train_loss'], peak_allocated_bytes=int(allocated),
+                  peak_reserved_bytes=int(reserved), precision=config.precision, dp=dp,
+                  micro_batch_size=args.micro_batch_size, accumulation_steps=args.accumulation_steps,
+                  optimize=args.optimize, torch_version=str(torch.__version__), cuda_version=torch.version.cuda,
+                  matmul_precision=torch.get_float32_matmul_precision())
     # 单独 profile 一步，所有 Rank 仍参与训练；不计入上述吞吐。
     if args.profile:
         activities = [torch.profiler.ProfilerActivity.CPU]
@@ -89,7 +101,10 @@ def benchmark(args, settings, runtime):
             trainer.train_step()
         if runtime.is_main:
             print(prof.key_averages().table(sort_by="self_cuda_time_total" if device.type == "cuda" else "self_cpu_time_total", row_limit=30))
-            print("SDPA events:", [e.key for e in prof.key_averages() if "attention" in e.key.lower() or "flash" in e.key.lower()])
+            result['sdpa_events'] = [e.key for e in prof.key_averages() if "attention" in e.key.lower() or "flash" in e.key.lower()]
+            print("SDPA events:", result['sdpa_events'])
+    if runtime.is_main and args.result_json:
+        Path(args.result_json).write_text(json.dumps(result, indent=2), encoding='utf-8')
 
 
 def main():
@@ -107,6 +122,7 @@ def main():
         "compile_model", "native_gqa", "flash_attention", "bf16_residual", "fused_adamw",
         "gradient_as_bucket_view", "pin_memory", "persistent_workers"])
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--result-json")
     args = parser.parse_args()
     if min(args.warmup, args.steps) < 1:
         parser.error("warmup and steps must be positive")

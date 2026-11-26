@@ -1,0 +1,21 @@
+# 仅控制 B07-B 验收，不是正式训练 YAML。保持原有效 global batch 和 tokens 预算。
+benchmark_warmup: 2
+benchmark_steps: 3
+micro_batch_candidates: [2, 4, 8]  # 如均不满足余量，自动尝试 1
+# EXP003 先测 baseline micro batch，再按顺序比较下列组合；EXP001/002 复测 EXP003 较优组合；不做全排列。
+optimization_candidates:
+  - [native_gqa, flash_attention, fused_adamw]
+  - [compile_model]
+  - [native_gqa, flash_attention, fused_adamw, compile_model]
+# 保留至少 10% 显存余量；合成短测后再跑真实数据。
+max_reserved_fraction: 0.90
+pilot_steps: 6
+pilot_pause_step: 3
+pilot_warmup: 1
+pilot_eval_batches: 2
+# 仅对启用新优化的候选，与相同 batch 的 BF16 baseline 比较短程 Loss。
+optimized_loss_rtol: 0.02
+optimized_loss_atol: 0.02
+# 同一配置连续/重启的 checkpoint 与指标：沿用 workflow03 默认 1e-4/1e-5。
+# 运行每个子进程的最长秒数；含编译/数据 hash。超时不会产生 GO。
+command_timeout_seconds: 7200

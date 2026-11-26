@@ -1,0 +1,80 @@
+B07-B implementation candidate — local verification (CPU only)
+Python 3.13.5
+2.10.0+cpu CUDA available: False
+
+Selected existing regression + new tests (includes 16 new cases):
+....................................                                     [100%]
+36 passed in 4.29s
+
+Frozen evidence inventory CLI:
+333 /tmp/readiness_files.txt
+AST parse: 128 Python files PASS
+
+CPU benchmark JSON (smoke, NOT hardware performance evidence):
+{
+  "tokens_per_s": 2370.699370751457,
+  "step_ms": 13.498126500053331,
+  "loss": 5.615246772766113,
+  "peak_allocated_bytes": 0,
+  "peak_reserved_bytes": 0,
+  "precision": "fp32",
+  "dp": 1,
+  "micro_batch_size": 1,
+  "accumulation_steps": 1,
+  "optimize": [],
+  "torch_version": "2.10.0+cpu",
+  "cuda_version": null,
+  "matmul_precision": "highest"
+}
+
+Full suite collection attempt (NOT passed):
+
+==================================== ERRORS ====================================
+____________ ERROR collecting Test/test_phase_A/test_end_to_end.py _____________
+ImportError while importing test module '/tmp/llmwork/LLM_From_Scratch_to_Chat/Test/test_phase_A/test_end_to_end.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Test/test_phase_A/test_end_to_end.py:9: in <module>
+    from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+Step01_tokenizer/__init__.py:3: in <module>
+    from .tokenizer02_tokenizer import ByteLevelBPETokenizer
+Step01_tokenizer/tokenizer02_tokenizer.py:7: in <module>
+    import tiktoken
+E   ModuleNotFoundError: No module named 'tiktoken'
+_________ ERROR collecting Test/test_phase_A/test_step01_tokenizer.py __________
+ImportError while importing test module '/tmp/llmwork/LLM_From_Scratch_to_Chat/Test/test_phase_A/test_step01_tokenizer.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Test/test_phase_A/test_step01_tokenizer.py:13: in <module>
+    from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+Step01_tokenizer/__init__.py:3: in <module>
+    from .tokenizer02_tokenizer import ByteLevelBPETokenizer
+Step01_tokenizer/tokenizer02_tokenizer.py:7: in <module>
+    import tiktoken
+E   ModuleNotFoundError: No module named 'tiktoken'
+_____ ERROR collecting Test/test_phase_A/test_step02_corpus_integration.py _____
+ImportError while importing test module '/tmp/llmwork/LLM_From_Scratch_to_Chat/Test/test_phase_A/test_step02_corpus_integration.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Test/test_phase_A/test_step02_corpus_integration.py:7: in <module>
+    from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+Step01_tokenizer/__init__.py:3: in <module>
+    from .tokenizer02_tokenizer import ByteLevelBPETokenizer
+Step01_tokenizer/tokenizer02_tokenizer.py:7: in <module>
+    import tiktoken
+E   ModuleNotFoundError: No module named 'tiktoken'
+=========================== short test summary info ============================
+ERROR Test/test_phase_A/test_end_to_end.py
+ERROR Test/test_phase_A/test_step01_tokenizer.py
+ERROR Test/test_phase_A/test_step02_corpus_integration.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!!
+232 tests collected, 3 errors in 2.08s

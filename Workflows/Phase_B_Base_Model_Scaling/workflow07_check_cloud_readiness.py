@@ -13,7 +13,7 @@ from Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_env
 from .workflow05_prepare_experiment_data import file_identity
 
 
-def check_plan(config_path, world_size, *, output_root=None):
+def check_plan(config_path, world_size, *, output_root=None, source_path_mapper=None):
     settings = load_experiment(config_path)
     model, training, parallel, budget = resolve_training_config(settings, world_size, mode='formal')
     require_ddp(parallel)
@@ -32,8 +32,13 @@ def check_plan(config_path, world_size, *, output_root=None):
         raise ValueError('Resolve mutable HF revisions or exact contamination before formal training.')
     if not audit['benchmark_checked'] or not audit['splits']['benchmark']['documents']:
         raise ValueError('Provide independent benchmark documents for the exact-overlap audit.')
-    if [file_identity(item['path']) for item in sources['files']] != sources['files']:
-        raise ValueError('Source identity differs from preparation manifest.')
+    # 迁移后仅重绑实际读取位置，原始 source_manifest 字节保持不变。
+    for item in sources['files']:
+        path = source_path_mapper(item['path']) if source_path_mapper else item['path']
+        actual = file_identity(path)
+        expected = {**item, 'path': str(Path(path).resolve())} if source_path_mapper else item
+        if actual != expected:
+            raise ValueError('Source identity differs from preparation manifest.')
     digest = tokenizer_fingerprint(tokenizer)
     if len(json.loads(tokenizer.read_text(encoding='utf-8'))['vocab']) != model.vocab_size:
         raise ValueError('Tokenizer vocabulary mismatch.')
