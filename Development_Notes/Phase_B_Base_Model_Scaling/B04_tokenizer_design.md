@@ -4,7 +4,7 @@
 > 源码基线：`LLM_From_Scratch_to_Chat_20261125_204148.zip`；采用随后修正的 B00 及更新的 B02、B03 设计。
 > 前置：[B00 Overview](B00_overview.md) · [B01 Model Capability Target](B01_model_capability_target.md) · [B02 Hardware & Compute Budget](B02_hardware_compute_budget.md) · [B03 Corpus Selection](B03_corpus_selection.md)
 > 状态：本地设计完成，源码接口已核对；本地功能复验待执行，正式语料准备和 Tokenizer 训练留到云端。字符预算及抽样参数是候选，不是已验证的性能配置。
-> 范围：保持两组正式实验及现有 Step00–05；不新增必选实验，不下载完整语料，不在本地训练正式词表。
+> 范围：保持三组正式实验及现有 Step00–05；仅新增 EXP003，不下载完整语料，不在本地训练正式词表。
 
 ## 1. 目标和前因后果
 
@@ -27,24 +27,24 @@ flowchart TD
 
 本地完成设计和小规模功能测试；云端先完成 B03，再完成正式 BPE 及 Dataset Preparation。B05/B06 可先设计候选配置，但最终冻结必须等待正式词表及数据统计。
 
-## 2. 两组 Tokenizer 配置
+## 2. 三组 Tokenizer 配置
 
-| 项目 | EXP001 — MyModel-MiniMind | EXP002 — MyModel-Nanochat |
-|---|---|---|
-| 自研模型目标参数量 | 104,030,976 | 184,830,720 |
-| 参考模型 | MiniMind2 Dense 104M | sh-lee/nanochat-d12-base 185.60M |
-| 主要语言 | 中文 | 英文 |
-| Train 来源 | pretrain_hq.jsonl 的 Train 子集 | FineWeb-Edu 固定 Train 分片 |
-| BPE 训练 | 自研 Python | 自研 Python |
-| 编解码 | tiktoken | tiktoken |
-| 目标总词表大小 | 6400 | 65536 |
-| 基础 Byte Token | 256 | 256 |
-| 特殊 Token | 9 | 9 |
-| 所需 Merge 数 | 6135 | 65271 |
-| Context Length 候选（属于 Model/Data） | 512 | 2048 |
-| min_frequency | 1（现有默认） | 1（现有默认） |
+| 项目 | EXP001 — MyModel-MiniMind | EXP002 — MyModel-Nanochat | EXP003 — Classic d20 |
+|---|---|---|---:|
+| 自研模型目标参数量 | 104,030,976 | 184,830,720 | 560,712,960 |
+| 参考模型 | MiniMind2 Dense 104M | sh-lee/nanochat-d12-base 185.60M | 经典 Nanochat d20 561M |
+| 主要语言 | 中文 | 英文 | 英文 |
+| Train 来源 | pretrain_hq.jsonl 的 Train 子集 | FineWeb-Edu 固定 Train 分片 | EXP003 固定 FineWeb-Edu Train 分片 |
+| BPE 训练 | 自研 Python | 自研 Python | 自研 Python |
+| 编解码 | tiktoken | tiktoken | tiktoken |
+| 目标总词表大小 | 6400 | 65536 | 65536 |
+| 基础 Byte Token | 256 | 256 | 256 |
+| 特殊 Token | 9 | 9 | 9 |
+| 所需 Merge 数 | 6135 | 65271 | 65271 |
+| Context Length 候选（属于 Model/Data） | 512 | 2048 | 2048 |
+| min_frequency | 1（现有默认） | 1（现有默认） | 1（现有默认） |
 
-独立训练两个词表，不共享 Merge Rules，不直接引入参考 Tokenizer 或参考模型权重。保留参考模型的原生 Tokenizer，仅用于在同一原文上比较编码效率及后续 BPB。相同词表大小并不代表相同 Token 含义。
+独立训练三个词表，不共享 Merge Rules，不直接引入参考 Tokenizer 或参考模型权重。保留参考模型的原生 Tokenizer，仅用于在同一原文上比较编码效率及后续 BPB。相同词表大小并不代表相同 Token 含义。
 
 ## 3. 当前 Step01 实现与设计选择
 
@@ -56,7 +56,7 @@ flowchart TD
 | `tokenizer02_tokenizer.py` | 将 BPE 字节表转成 tiktoken Encoding；编解码、JSON 保存和加载、文件指纹 |
 | `tokenizer04_train_tokenizer.py` | 接收文档流，限制字符数，调用 BPE，保存产物 |
 
-继续采用自研 Byte-level BPE 训练算法 + tiktoken 快速编解码。默认 Regex 对两组保持一致；它按 Unicode 字母连续片段匹配，中文连续汉字可能进入同一个较长 Pre-token，数字按 1–2 位切分。BPE 不跨 Regex 片段或文档合并。中文较长 Pre-token 可能增加训练状态内存，并学习不同长度的字节组合；不预先改为按单个汉字或第三方中文分词，先实测编码效率、长片段分布和资源消耗。Byte-level 基础词表覆盖全部 256 字节；单个 token 不一定是合法 UTF-8 字符，完整 token 序列必须无损还原原文。
+继续采用自研 Byte-level BPE 训练算法 + tiktoken 快速编解码。默认 Regex 对三组保持一致；它按 Unicode 字母连续片段匹配，中文连续汉字可能进入同一个较长 Pre-token，数字按 1–2 位切分。BPE 不跨 Regex 片段或文档合并。中文较长 Pre-token 可能增加训练状态内存，并学习不同长度的字节组合；不预先改为按单个汉字或第三方中文分词，先实测编码效率、长片段分布和资源消耗。Byte-level 基础词表覆盖全部 256 字节；单个 token 不一定是合法 UTF-8 字符，完整 token 序列必须无损还原原文。
 
 当前 `train_bpe()` 的 `min_frequency` 默认 1，而 `TokenizerConfig` 并未暴露该字段；保持现有入口，不传不存在的配置参数。词表大小在训练算法中是上限：若 Pair 耗尽或低于频率门槛，会提前结束。正式实验要求实际词表达到目标，否则扩大/调整 Train 样本、重训新版本；不补无意义 token 或静默修改模型词表。任何改变目标词表的决策须回到 B00/B05 重新核验。
 
@@ -64,7 +64,7 @@ flowchart TD
 
 只使用 B03 已冻结的 Train，不读取 Val、Calibration、Test 作为 BPE 训练样本。先划分再抽样。参考模型历史 Tokenizer 训练样本的精确身份及字符量尚未确认，本项目以下参数是独立设计，不声称复现其原始词表。
 
-| 参数 | 本地功能验证（两组） | EXP001 云端初始候选 | EXP002 云端初始候选 |
+| 参数 | 本地功能验证（三组） | EXP001 云端初始候选 | EXP002/003 云端初始候选 |
 |---|---:|---:|---:|
 | max_chars | 300,000（上限） | 5,000,000 | 10,000,000 |
 | doc_cap | 2,000 | 10,000 | 10,000 |
@@ -96,7 +96,7 @@ flowchart TD
 
 ID 仅在词表准确达到目标时成立，运行时总是调用 `encode_special()` 或读取映射。普通文本使用 `encode_ordinary()`，字面出现的特殊标记仍作为普通文字编码；只有显式的特殊 Token 接口才插入标记。Step02 当前入口每篇仅前置 BOS，不自动追加 EOS；跨文档采样不提供文档间 Attention 隔离。预训练无需 Chat Template；其余特殊 Token 为后续阶段保留，不代表当前模型已学习对应功能。Step05 默认 `stop_at_eos=False`，不应假设当前存在独立 EOS。
 
-65536 个连续 ID 的最大值是 65535，而非 65536。两组均可使用当前 Step02 的 uint16（2 bytes/token）存储；其 dtype 选择条件为 `len(tokenizer.vocab) <= 65536`。编码前校验词表连续、特殊 ID 唯一及最大 ID；训练入口要求模型 `vocab_size` 与实际词表大小一致。
+65536 个连续 ID 的最大值是 65535，而非 65536。三组均可使用当前 Step02 的 uint16（2 bytes/token）存储；其 dtype 选择条件为 `len(tokenizer.vocab) <= 65536`。编码前校验词表连续、特殊 ID 唯一及最大 ID；训练入口要求模型 `vocab_size` 与实际词表大小一致。
 
 ## 6. 编码效率与验收
 
@@ -123,7 +123,7 @@ Bytes/token 较高通常表示编码较紧凑，不等价于语言模型质量�
 uv run --no-sync python -m pytest Test/test_phase_A/test_step01_tokenizer.py -v
 ```
 
-该测试覆盖算法与朴素参考实现一致性、字符限制、独立性、提前停止、Unicode round-trip、特殊标记与指纹。另可在独立目录运行下列轻量示例，确认两组语言走相同接口，不下载任何数据，不覆盖 Phase A 产物。示例为内置文本的功能烟测，不是 B03 真实语料统计或正式压缩基准；词表允许小于 1024。
+该测试覆盖算法与朴素参考实现一致性、字符限制、独立性、提前停止、Unicode round-trip、特殊标记与指纹。另可在独立目录运行下列轻量示例，确认中英文走相同接口，不下载任何数据，不覆盖 Phase A 产物。示例为内置文本的功能烟测，不是 B03 真实语料统计或正式压缩基准；词表允许小于 1024。
 
 ```python
 from pathlib import Path
@@ -179,7 +179,7 @@ if len(tokenizer.vocab) != config.vocab_size:
 # 继续执行完整验收，再记录 manifest 并将产物发布为可用于 Step02 的冻结版本。
 ```
 
-建议两组独立保留：
+建议三组独立保留：
 
 ```text
 outputs/experiments/
@@ -191,9 +191,15 @@ outputs/experiments/
     tokenizer.json
     tokenizer_manifest.json
     verification.json
+  EXP003/tokenizer/v001/
+    tokenizer.json
+    tokenizer_manifest.json
+    verification.json
 ```
 
 manifest 记录实验号、语料 manifest 的身份、抽样规则/seed、实际字符和字节量、配置、实际词表、特殊映射、Regex、源码/依赖版本、运行时间、峰值 RAM、JSON SHA256。只有完整验收通过才允许 Step02 使用；候选失败产物与冻结产物区分，换词表必须用新 Dataset 版本重编码并重新核验 Checkpoint 对应关系。Calibration/Test 的文本不作为 BPE 数据。
+
+EXP003 复用 EXP002 的 BPE 配置设计和初始资源探测策略（10M 字符、doc_cap 10000、seed 42；候选扩容 20M/40M），但从 EXP003 自己冻结的 Train manifest 抽样并独立训练。65536 词表对应最大 ID 65535，特殊 token 规则与 EXP002 相同，不等于共享 Merge Rules。产物使用 `outputs/experiments/EXP003/tokenizer/v001/`；最终词表、资源与 Dataset 身份待云端验收。
 
 ## 9. 本地与云端阶段状态
 
@@ -206,4 +212,4 @@ manifest 记录实验号、语料 manifest 的身份、抽样规则/seed、实�
 | 参考 Tokenizer 加载和同集编码对照 | 不强制 | 待执行 |
 | 正式词表冻结、完整 Train/Val 编码 | 不执行 | 待执行 |
 
-B04 本地设计完成不等于正式 Tokenizer 已训练或通过验收。B05 — Model Scaling 已落实 YAML 候选模型配置并完成 Meta Device 参数量核验；本地锁定环境复验仍待执行。正式词表通过 B04 云端验收后再确认参数量。随后进入 B06 配置和本地 Workflow 开发。不新增必选实验，不覆盖 Phase A 冻结记录。
+B04 本地设计完成不等于正式 Tokenizer 已训练或通过验收。B05 — Model Scaling 已落实 YAML 候选模型配置并完成 Meta Device 参数量核验；本地锁定环境复验仍待执行。正式词表通过 B04 云端验收后再确认参数量。随后进入 B06 配置和本地 Workflow 开发。仅新增 EXP003，不覆盖 Phase A 冻结记录。

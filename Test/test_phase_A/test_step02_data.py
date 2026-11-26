@@ -230,7 +230,7 @@ def local_pipeline(tmp_path):
 # 12. 完整数据准备：检查真实编码、划分、BOS、指纹以及验证集顺序。
 def test_prepare_dataset_and_tokenizer_identity(local_pipeline):
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step02_data.dataset import prepare_dataset
+    from Step02_data.data07_prepare_dataset import prepare_dataset
 
     config, sources, train_texts, val_texts = local_pipeline
     prepare_dataset(config, sources=sources)
@@ -258,7 +258,7 @@ def test_prepare_dataset_and_tokenizer_identity(local_pipeline):
 
 # 13. 已发布的数据版本不可覆盖，新版本可独立构建。
 def test_dataset_version_immutability(local_pipeline):
-    from Step02_data.dataset import prepare_dataset
+    from Step02_data.data07_prepare_dataset import prepare_dataset
 
     config, sources, _, _ = local_pipeline
     prepare_dataset(config, sources=sources)
@@ -276,7 +276,7 @@ def test_dataset_version_immutability(local_pipeline):
 
 # 14. 训练语料不足不得发布；验证语料不足则允许跳过验证索引。
 def test_insufficient_split_and_success_marker(local_pipeline):
-    from Step02_data.dataset import prepare_dataset
+    from Step02_data.data07_prepare_dataset import prepare_dataset
 
     config, sources, _, _ = local_pipeline
     failed = replace(config, context_length=100000)

@@ -57,7 +57,7 @@ def dataset_fingerprint(corpus_dir: str | Path, include_validation: bool = False
     return fingerprint.hexdigest()
 
 
-def capture_rng_state() -> dict:
+def capture_rng_state(device: torch.device | None = None) -> dict:
     """保存随机状态，用于恢复后继续生成相同的随机数。"""
     numpy_state = np.random.get_state()
 
@@ -72,17 +72,22 @@ def capture_rng_state() -> dict:
             numpy_state[4],
         ),
         "torch": torch.get_rng_state(),
-        "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+        "cuda": (
+            torch.cuda.get_rng_state_all() if device is None and torch.cuda.is_available()
+            else [torch.cuda.get_rng_state(device)] if device is not None and device.type == "cuda"
+            else []
+        ),
     }
 
 
-def restore_rng_state(state: dict) -> None:
+def restore_rng_state(state: dict, device: torch.device | None = None) -> None:
     """恢复 Python、NumPy、PyTorch 和 CUDA 随机状态。"""
     # CPU 训练也可能保存 CUDA RNG（机器有 GPU 时）。
     # 先完成 CUDA 延迟初始化，避免之前排队的 manual_seed 覆盖恢复值。
     has_cuda_state = bool(state["cuda"]) and torch.cuda.is_available()
     if has_cuda_state:
-        if len(state["cuda"]) != torch.cuda.device_count():
+        expected_count = torch.cuda.device_count() if device is None else int(device.type == "cuda")
+        if len(state["cuda"]) != expected_count:
             raise ValueError("CUDA 设备数量与 Checkpoint 不一致。")
         torch.cuda.init()
 
@@ -96,7 +101,10 @@ def restore_rng_state(state: dict) -> None:
     torch.set_rng_state(state["torch"])
 
     if has_cuda_state:
-        torch.cuda.set_rng_state_all(state["cuda"])
+        if device is None:
+            torch.cuda.set_rng_state_all(state["cuda"])
+        else:
+            torch.cuda.set_rng_state(state["cuda"][0], device)
 
 
 def save_checkpoint(
@@ -108,6 +116,8 @@ def save_checkpoint(
     dataset_sha256: str | None = None,
     tokenizer_sha256: str | None = None,
     data_schedule: str = "fixed_epoch_v1",
+    parallel_topology: dict | None = None,
+    rank_rng_states: list[dict] | None = None,
 ) -> None:
     """保存模型、优化器、训练进度、配置、数据身份和随机状态。"""
     if train_config is not None and train_config.tokenizer_path is not None and tokenizer_sha256 is None:
@@ -127,8 +137,12 @@ def save_checkpoint(
         "training_config": asdict(train_config) if train_config is not None else None,
         "tokenizer_sha256": tokenizer_sha256,
         "dataset_sha256": dataset_sha256,
-        "rng_state": capture_rng_state(),
     }
+    if parallel_topology is None:
+        checkpoint["rng_state"] = capture_rng_state()
+    else:
+        checkpoint["parallel_topology"] = parallel_topology
+        checkpoint["rank_rng_states"] = rank_rng_states
 
     # 先写入临时文件，完整保存后再替换目标文件。
     temp_path = path.with_suffix(path.suffix + ".tmp")
@@ -144,9 +158,23 @@ def load_checkpoint(
     dataset_sha256: str | None = None,
     tokenizer_sha256: str | None = None,
     data_schedule: str = "fixed_epoch_v1",
+    parallel_topology: dict | None = None,
+    dp_rank: int = 0,
+    device: torch.device | None = None,
 ) -> int:
     """检查配置与数据身份后恢复训练状态，返回训练步数。"""
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+
+    # DDP 严格续训只支持相同 DP 拓扑；单卡旧格式仍可加载。
+    if checkpoint.get("parallel_topology") != parallel_topology:
+        raise ValueError("并行拓扑与 Checkpoint 不一致，拒绝严格续训。")
+    if parallel_topology is not None:
+        rank_states = checkpoint.get("rank_rng_states")
+        if rank_states is None or len(rank_states) != parallel_topology["dp_size"]:
+            raise ValueError("Checkpoint 缺少完整的各 Rank RNG 状态。")
+        rng_state = rank_states[dp_rank]
+    else:
+        rng_state = checkpoint.get("rng_state")
 
     # 旧 Checkpoint 使用固定 Epoch 调度，不允许与循环调度混用续训。
     if checkpoint.get("data_schedule", "fixed_epoch_v1") != data_schedule:
@@ -196,17 +224,27 @@ def load_checkpoint(
 
         if saved_training_config is not None:
             current_config = asdict(train_config)
-            for name in strict_fields:
-                if name in saved_training_config and saved_training_config[name] != current_config[name]:
+            # 老 Checkpoint 没有性能开关，其行为对应新配置的默认值。
+            performance_fields = (
+                "compile_model", "native_gqa", "flash_attention", "bf16_residual",
+                "fused_adamw", "gradient_as_bucket_view", "gradient_communication",
+                "pin_memory", "persistent_workers",
+            )
+            defaults = asdict(TrainingConfig())
+            for name in strict_fields + performance_fields:
+                if name not in saved_training_config and name not in performance_fields:
+                    continue
+                saved_value = saved_training_config.get(name, defaults[name])
+                if saved_value != current_config[name]:
                     raise ValueError(
                         f"训练配置 {name} 与 Checkpoint 不一致："
-                        f"保存值={saved_training_config[name]!r}，当前值={current_config[name]!r}"
+                        f"保存值={saved_value!r}，当前值={current_config[name]!r}"
                     )
 
         # 旧 Checkpoint 仍可以加载，但缺少信息时无法保证严格续训。
         if (
             saved_training_config is None
-            or "rng_state" not in checkpoint
+            or rng_state is None
             or any(name not in saved_training_config for name in strict_fields)
         ):
             print("提示：Checkpoint 缺少完整训练配置或随机状态，无法保证严格断点续训。")
@@ -215,7 +253,7 @@ def load_checkpoint(
     for name, optimizer in optimizers.items():
         optimizer.load_state_dict(checkpoint["optimizers"][name])
 
-    if "rng_state" in checkpoint:
-        restore_rng_state(checkpoint["rng_state"])
+    if rng_state is not None:
+        restore_rng_state(rng_state, device if parallel_topology is not None else None)
 
     return checkpoint["global_step"]

@@ -70,6 +70,7 @@ def build_optimizers(
         adamw_groups,
         lr=config.learning_rate,
         betas=config.betas,
+        fused=True if config.fused_adamw else None,
     )
 
     muon = torch.optim.Muon(

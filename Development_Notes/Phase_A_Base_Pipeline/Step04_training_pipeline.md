@@ -56,7 +56,7 @@ flowchart TD
 
 ### 3.1 Training Config 与真实训练入口
 
-`TrainingConfig` 管理 Micro Batch、梯度累积、训练总步数、梯度裁剪、AdamW/Muon 学习率、动量、Weight Decay、Warmup、最小学习率比例、设备、精度、随机种子以及评估/保存间隔。当前仅支持 FP32。
+`TrainingConfig` 管理 Micro Batch、梯度累积、训练总步数、梯度裁剪、AdamW/Muon 学习率、动量、Weight Decay、Warmup、最小学习率比例、设备、精度、随机种子以及评估/保存间隔。Phase A 冻结时仅支持 FP32；Phase B 的 BF16 AMP 扩展见 [B06](../Phase_B_Base_Model_Scaling/B06_training_configuration.md)。
 
 `run_pretraining()` 固定 Dataset 的绝对路径，检查 `_SUCCESS`，一次读取 Tokenizer 文件获得词表大小及 SHA-256，核对 train/val 元数据中的身份。随后设置随机种子，构建 DataLoader、计算 Dataset 指纹、初始化 GPT、优化器和 Trainer，必要时加载 Checkpoint，最后调用 `trainer.train()`。
 
@@ -125,7 +125,7 @@ Infinite Cyclic Batch Sampler 从 `global_step * gradient_accumulation_steps * m
 ### 4.1 Readiness Verification
 
 ```powershell
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 4
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 4
 ```
 
 环境 21/21，模块导入 34/34（上游 26、Step04 新增 8），总计 55/55。
@@ -282,7 +282,7 @@ outputs/verification/step04/v002/
 ```text
 Step04_training_pipeline/pipeline05_checkpoint.py  # RNG 修复版
 Test/test_phase_A/test_step04_training.py                       # 33 项测试
-Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py
 Workflows/Phase_A_Base_Pipeline/step04_training/workflow01_verify_overfit.py
 Workflows/Phase_A_Base_Pipeline/step04_training/workflow02_verify_resume.py
 Workflows/Phase_A_Base_Pipeline/step04_training/workflow03_verify_pretraining.py

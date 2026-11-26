@@ -14,7 +14,7 @@ from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import labeled_documents, resolve_sources
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step02_data.data00_config import DataConfig
-from Step02_data.dataset import prepare_dataset
+from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset
 from Step02_data.data06_data_loader import build_dataloader, build_cyclic_dataloader

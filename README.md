@@ -4,7 +4,7 @@
 
 本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
 
-当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。本次维护以 `LLM_From_Scratch_to_Chat_20261125_211951.zip` 为源码基准，保留 Phase A 冻结记录；Phase B 已建立两组 YAML 候选模型配置，当前进行 B05 本地复验，随后进入 B06。
+当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。本次维护以 `LLM_From_Scratch_to_Chat_20261126_092134.zip` 为基准，保留 Phase A 冻结记录；Phase B 已建立三组 YAML 候选模型配置；B06.3 已接入原生 DDP + FP32/BF16 AMP 短时训练；正式 GPU 性能验收待完成；B06.4 分布式 Checkpoint 已实现，下一步 B06.10；2026-11-26 确定四卡 Native DDP 主线，B06.5–B06.9 暂缓。
 
 ## 1. 项目进度
 
@@ -16,7 +16,7 @@
 | Step03 | GPT Model Architecture | 已实现 |
 | Step04 | Training Pipeline | 已实现 |
 | Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试已完成 |
-| Phase B | Base Model Scaling | B00–B04 设计已整理；B05 YAML 候选配置已实现，待本地复验；下一步 B06 |
+| Phase B | Base Model Scaling | B00–B05 三组候选设计；B06.1–3 基础模块与 Native DDP + FP32/BF16 AMP 短测，B06.4 已实现，下一步 B06.10；B06.5–B06.9 暂缓，剩余必做 B06.10/11/12 |
 | 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
 
 Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。目录重组后本地复验已通过：Readiness 61/61、Regression 140/140、Strict Resume 18/18、CUDA v003 和 CPU v004 E2E 各 12/12（累计 243 项检查，非独立用例）。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
@@ -71,7 +71,7 @@ LLM_From_Scratch_to_Chat/
 │   ├── data04_index_builder.py
 │   ├── data05_get_dataset.py
 │   ├── data06_data_loader.py
-│   └── dataset.py
+│   └── data07_prepare_dataset.py
 ├── Step03_model/
 │   ├── model00_configure/
 │   │   └── model00_config.py
@@ -94,7 +94,8 @@ LLM_From_Scratch_to_Chat/
 │   ├── pipeline05_checkpoint.py
 │   ├── pipeline06_evaluator.py
 │   ├── pipeline07_trainer.py
-│   └── pipeline08_pretrain.py
+│   ├── pipeline08_pretrain.py
+│   └── pipeline09_parallelism/
 ├── Step05_inference_pipeline/
 │   ├── inference00_config.py
 │   ├── inference01_loader.py
@@ -109,15 +110,20 @@ LLM_From_Scratch_to_Chat/
 │   │   └── config_loader.py
 │   └── pretraining_configures/
 │       ├── exp001_minimind_104m.yaml
-│       └── exp002_nanochat_185m.yaml
+│       ├── exp002_nanochat_185m.yaml
+│       └── exp003_nanochat_d20_561m.yaml
 ├── Test/
 │   ├── test_phase_A/          # 原有 8 个测试文件
 │   └── test_phase_B/
-│       └── test_phaseb01_model_configs.py
+│       ├── test_phaseb01_model_configs.py
+│       ├── test_phaseb02_parallel_foundation.py
+│       ├── test_phaseb03_ddp.py
+│       ├── test_phaseb04_mixed_precision.py
+│       └── test_phaseb05_distributed_checkpoint.py
 ├── Workflows/
 │   ├── Phase_A_Base_Pipeline/
-│   │   ├── step00_01environment_validation/
-│   │   ├── step00_02corpus/
+│   │   ├── environment_validation/
+│   │   ├── step00_corpus/
 │   │   ├── step01_tokenizer/
 │   │   ├── step02_data/
 │   │   ├── step03_model/
@@ -132,7 +138,7 @@ LLM_From_Scratch_to_Chat/
 ├── Development_Notes/
 │   ├── Project_Roadmap.md
 │   ├── Phase_A_Base_Pipeline/  # 7 份验收文档
-│   ├── Phase_B_Base_Model_Scaling/  # B00–B05
+│   ├── Phase_B_Base_Model_Scaling/  # B00–B06
 │   ├── References/
 │   ├── Phase_C_SFT/
 │   ├── Phase_D_Chat_Pipeline/
@@ -144,7 +150,24 @@ LLM_From_Scratch_to_Chat/
 └── README.md
 ```
 
-省略 `__init__.py` 等辅助文件。Corpus 不依赖任何 Step；Step01 仅接收文本与输出路径；Step02 使用 Corpus 和 Step01 的词表。
+省略 `__init__.py` 等辅助文件。所有实际 Python 代码包（包括 Test）使用空 `__init__.py`，setuptools 使用普通包发现（`namespaces = false`）；Test 不进入安装包。实验 YAML 所在目录也作为普通资源包安装。纯文档目录和预留空目录不添加 `__init__.py`。
+
+### 3.1 Workflow 组织规则
+
+Phase A 按核心 Step 组织模块级验证；环境验证独立于 Step00 Corpus，端到端验证独立于各 Step。每个子目录内独立编号 `workflow01_*.py` 等。Phase B 当前按系统级任务扁平编号 `workflow00_*.py` 至 `workflow03_*.py`，后续任务增加且形成独立功能域时再拆分子目录。
+
+| Phase A Workflow 子目录 | 对应核心模块 |
+| --- | --- |
+| `environment_validation` | 全项目运行环境（Step00–05） |
+| `step00_corpus` | `Step00_corpus` |
+| `step01_tokenizer` | `Step01_tokenizer` |
+| `step02_data` | `Step02_data` |
+| `step03_model` | `Step03_model` |
+| `step04_training` | `Step04_training_pipeline` |
+| `step05_inference` | `Step05_inference_pipeline` |
+| `end_to_end` | 全流水线集成验证 |
+
+Corpus 不依赖任何 Step；Step01 仅接收文本与输出路径；Step02 使用 Corpus 和 Step01 的词表。
 
 ## 4. 运行环境
 
@@ -203,7 +226,7 @@ uv run python -m Step05_inference_pipeline.inference05_run
 
 ```bash
 uv run --with pytest python -m pytest Test/test_phase_A/ -q
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 5
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 5
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step04_training.workflow02_verify_resume --device cpu
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cpu --version 3
 uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.end_to_end.workflow01_verify_end_to_end --device cuda --version 4
@@ -281,7 +304,7 @@ outputs/data_trial/v001/
 └── _SUCCESS
 ```
 
-`dataset.py` 是数据准备入口；`data05_get_dataset.py` 根据索引读取样本，`data06_data_loader.py` 负责组装 Batch。修改 Context Length 或 Tokenizer 后，需要重新构建匹配的新 Dataset 版本。
+`data07_prepare_dataset.py` 是数据准备入口；`data05_get_dataset.py` 根据索引读取样本，`data06_data_loader.py` 负责组装 Batch。修改 Context Length 或 Tokenizer 后，需要重新构建匹配的新 Dataset 版本。
 
 ## 8. Step03 — GPT Model Architecture
 
@@ -331,7 +354,7 @@ DataLoader → X / Y → GPT Forward → Logits → Cross-Entropy Loss
 | `pipeline07_trainer.py` | 训练循环、梯度累积、评估与保存 |
 | `pipeline08_pretrain.py` | 运行环境、数据、模型、优化器和 Trainer 的组装入口 |
 
-Muon 用于 Transformer Blocks 中的 Linear 权重；其余可训练参数由 AdamW 处理。当前训练配置仅支持 `fp32`；其他精度尚未开放。
+Muon 用于 Transformer Blocks 中的 Linear 权重；其余可训练参数由 AdamW 处理。训练配置支持 `fp32`（默认）及 `bf16`（原生 AMP）；正式候选使用 BF16。
 
 每个 optimizer step 的 Token 数（当前单进程训练）：
 
@@ -382,7 +405,7 @@ if __name__ == "__main__":
 
 ## 10. 阶段性验证（历史实验说明）
 
-以下 Workflow 01–13 为旧版实验记录，并未随本次源码包提供。当前可运行的测试和 Workflow 见第 5 节。
+以下 Workflow 01–13 为旧版实验记录，并非当前入口清单；即使个别文件同名，也不代表旧版脚本仍存在。当前可运行的测试和 Workflow 见第 5 节。
 
 | Workflow 文件 | 功能 |
 | --- | --- |
@@ -543,7 +566,7 @@ print(engine.generate(prompt, greedy=True, use_kv_cache=False))
 
 ## 14. 后续开发计划
 
-Phase A 已完成验收与版本冻结。Phase B 仅设置两组正式系统级 Benchmark：EXP001（自研 104.03M，对标 MiniMind2 104M；16 层、词表 6400、FFN 2048、`pretrain_hq.jsonl`、Context Length 512 暂定、训练 Token 预算待核实）和 EXP002（自研 184.83M，对标 sh-lee Nanochat d12 185.60M；词表 65536、FFN 4096、目标训练 3.712B Tokens）。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将两组结果解释为单独参数量的因果效应。
+Phase A 已完成验收与版本冻结。Phase B 设置三组正式系统级 Benchmark：EXP001（自研 104.03M，对标 MiniMind2 104M；16 层、词表 6400、FFN 2048、`pretrain_hq.jsonl`、Context Length 512 暂定、训练 Token 预算待核实）、EXP002（自研 184.83M，对标 sh-lee Nanochat d12 185.60M；词表 65536、FFN 4096、目标训练 3.712B Tokens）和 EXP003（自研 560.71M，对标 2025 年经典 d20 561M；20 层、1280 hidden size、10 Q / 2 KV、FFN 5184、词表 65536、T=2048、候选 11.220B Tokens）。取消经典 d32。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将三组结果解释为单独参数量的因果效应。
 
 - [Project Roadmap](Development_Notes/Project_Roadmap.md)
 - [Phase B — B00 Overview](Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md)
@@ -552,6 +575,8 @@ Phase A 已完成验收与版本冻结。Phase B 仅设置两组正式系统级 
 - [B03 Corpus Selection](Development_Notes/Phase_B_Base_Model_Scaling/B03_corpus_selection.md)
 - [B04 Tokenizer Design](Development_Notes/Phase_B_Base_Model_Scaling/B04_tokenizer_design.md)
 - [B05 Model Scaling](Development_Notes/Phase_B_Base_Model_Scaling/B05_model_scaling.md)
+- [B06 Distributed Training](Development_Notes/Phase_B_Base_Model_Scaling/B06_training_configuration.md)
+- [EXP003 历史参考报告](https://huggingface.co/richardprobe/nanochat/blob/main/README.md)（社区复现报告，Base 权重来源待锁定）。
 - [EXP002 参考模型（社区 Nanochat Base）](https://huggingface.co/sh-lee/nanochat-d12-base)；权重下载加载、评估复现及预算可行性待核验。
 
 本地仅完成设计、代码与小规模功能验证：B06 配置、B07-A Local Pilot、Cloud Readiness 与 Git Freeze。完整语料下载/统计/划分、正式 BPE 训练与 Dataset Preparation、B07-B Cloud Pilot、正式配置冻结、B08 训练与 B09 评估留到云端。B03/B04 设计完成不等于正式数据产物已准备。
@@ -569,7 +594,7 @@ uv run --with pytest python -m pytest Test/ -v
 
 后续为 Phase C SFT、Phase D Chat Pipeline、Phase E Model Evaluation、可选 Phase F Deployment。
 
-当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching 或分布式训练。
+当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching；已支持原生 DDP 短测，但尚不支持多卡 Checkpoint 与正式分布式长程训练。
 
 ## 15. 参考项目
 
@@ -580,3 +605,5 @@ uv run --with pytest python -m pytest Test/ -v
 - [ClimbMix 数据源](https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle)
 
 本 README 以当前项目代码为准；参考项目用于理解设计思路，并不意味着本项目已实现其全部功能。
+
+B06 正式训练候选采用 BF16 AMP（FP32 主权重、梯度与优化器持久状态），FP32 保留为默认代码路径及对照，PyTorch Native DDP 与 Muon + AdamW。可选性能开关与验证命令见 B06 文档。云端候选为单节点 4 × RTX PRO 6000 Blackwell 96GB 或 4 × H100 80GB；DP=4、PP=TP=1，实际硬件与超参数由 B07-B Cloud Pilot 冻结。B06.5–B06.9（FSDP2/DCP、ZeRO、TP、PP、3D）暂缓，不作为 B07/B08 前置条件。保留现有 DeviceMesh 与编号式并行模块。B06.4 已支持 DDP 保存/恢复，真实多卡验收及正式长程预训练尚未进行；剩余必做 B06.10、B06.11、B06.12。

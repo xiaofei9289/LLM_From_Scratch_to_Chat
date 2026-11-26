@@ -17,7 +17,7 @@ from Step01_tokenizer.tokenizer00_config import TokenizerConfig
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
 from Step02_data.data00_config import DataConfig
-from Step02_data.dataset import prepare_dataset
+from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig

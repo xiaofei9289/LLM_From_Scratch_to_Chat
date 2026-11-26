@@ -26,8 +26,9 @@ CONFIG_DIR = (
     [
         ("exp001_minimind_104m", (6400, 512, 768, 16, 8, 2, 2048), 104_030_976),
         ("exp002_nanochat_185m", (65536, 2048, 768, 12, 6, 3, 4096), 184_830_720),
+        ("exp003_nanochat_d20_561m", (65536, 2048, 1280, 20, 10, 2, 5184), 560_712_960),
     ],
-    ids=["EXP001", "EXP002"],
+    ids=["EXP001", "EXP002", "EXP003"],
 )
 def test_model_config(name, dimensions, expected_parameters):
     # 使用正式 YAML 和实际 Loader，而不是测试中自行创建模型配置。

@@ -29,6 +29,17 @@ class TrainingConfig:
     precision: str = "fp32"
     seed: int = 42
 
+    # 5.1 Performance：默认保留 Phase A 路径，逐项启用并验证。
+    compile_model: bool = False
+    native_gqa: bool = False
+    flash_attention: bool = False
+    bf16_residual: bool = False
+    fused_adamw: bool = False
+    gradient_as_bucket_view: bool = False
+    gradient_communication: str = "fp32"
+    pin_memory: bool = False
+    persistent_workers: bool = False
+
     # 6. Evaluation
     eval_interval: int = 500
     eval_batches: int = 50
@@ -60,5 +71,9 @@ class TrainingConfig:
         if not 0 <= self.min_lr_ratio <= 1:
             raise ValueError("Invalid min_lr_ratio.")
 
-        if self.precision != "fp32":
-            raise ValueError("Training currently supports FP32 only.")
+        if self.precision not in ("fp32", "bf16"):
+            raise ValueError("Training supports fp32 and bf16 only.")
+        if self.gradient_communication not in ("fp32", "bf16"):
+            raise ValueError("Gradient communication supports fp32 and bf16 only.")
+        if self.precision != "bf16" and (self.flash_attention or self.bf16_residual):
+            raise ValueError("flash_attention and bf16_residual require bf16 precision.")

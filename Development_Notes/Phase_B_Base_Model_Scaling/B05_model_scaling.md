@@ -1,18 +1,17 @@
 # B05 — Model Scaling（模型规模与配置落实）
 
 > 日期：2026-11-25  
-> 源码基准：`LLM_From_Scratch_to_Chat_20261125_204148.zip`；实验设计沿用更新后的 B00–B04；实验配置以用户上传的 `Experiment_Settings.zip`（YAML 方案）为准。  
+> 源码基准：`LLM_From_Scratch_to_Chat_20261125_212631(2).zip`；保留历史记录与 YAML 方案，新增 EXP003。  
 > 状态：本地候选配置已实现；此前结构验收通过，本次 Test 目录迁移后待锁定环境复验；正式 Tokenizer、语料、上下文长度和训练资源待云端确认。  
-> 本阶段不新增正式实验、不修改 Step00–05，不训练完整模型。  
-> 归档 Commit：`1e1bd92`。
+> 本次新增 EXP003 候选模型、不修改 Step00–05，不训练完整模型。
 
 ## 1. 目标与阶段关系
 
-B00 冻结两组实验的目标规模，B04 确定目标词表。B05 将架构参数落实到独立的 YAML 实验配置，复用既有 `BaseModelConfig` 和 `GPT`，通过低资源测试验证结构、参数量及配置接口。它不是 Scaling Laws 实验，也不是再次寻找合适的模型规模。
+B00 冻结三组实验的目标规模，B04 确定目标词表。B05 将架构参数落实到独立的 YAML 实验配置，复用既有 `BaseModelConfig` 和 `GPT`，通过低资源测试验证结构、参数量及配置接口。它不是 Scaling Laws 实验，也不是再次寻找合适的模型规模。
 
 ```mermaid
 flowchart TD
-    A[B00: 两组实验目标] --> C[B05: 独立模型配置]
+    A[B00: 三组实验目标] --> C[B05: 独立模型配置]
     B[B04: Tokenizer 目标词表] --> C
     C --> D[复用 BaseModelConfig]
     D --> E[Meta Device 实例化 GPT]
@@ -25,32 +24,34 @@ flowchart TD
     K --> L[B08: 正式预训练]
 ```
 
-## 2. 两组候选模型配置
+## 2. 三组候选模型配置
 
-| 配置字段 | EXP001 — MyModel-MiniMind | EXP002 — MyModel-Nanochat |
-|---|---:|---:|
-| 对照对象 | MiniMind2 Dense 104M | sh-lee/nanochat-d12-base 185.60M |
-| vocab_size | 6400 | 65536 |
-| context_length（候选） | 512 | 2048 |
-| d_model | 768 | 768 |
-| n_layers | 16 | 12 |
-| n_heads | 8 | 6 |
-| n_kv_heads | 2 | 3 |
-| head_dim（派生） | 96 | 128 |
-| n_rep（派生） | 4 | 2 |
-| mlp_type | swiglu | swiglu |
-| d_ff | 2048 | 4096 |
-| qk_norm_scale | 1.0 | 1.0 |
-| norm_eps | 1e-5 | 1e-5 |
-| rope_theta | 10000.0 | 10000.0 |
-| tie_weights | True | True |
-| use_residual_scaling | False | False |
-| use_embedding_residual | False | False |
-| 预期可训练参数量 | 104,030,976 | 184,830,720 |
+| 配置字段 | EXP001 — MyModel-MiniMind | EXP002 — MyModel-Nanochat | EXP003 — Classic d20 |
+|---|---:|---:|---:|
+| 对照对象 | MiniMind2 Dense 104M | sh-lee/nanochat-d12-base 185.60M | 经典 Nanochat d20（560,988,160） |
+| vocab_size | 6400 | 65536 | 65536 |
+| context_length（候选） | 512 | 2048 | 2048 |
+| d_model | 768 | 768 | 1280 |
+| n_layers | 16 | 12 | 20 |
+| n_heads | 8 | 6 | 10 |
+| n_kv_heads | 2 | 3 | 2 |
+| head_dim（派生） | 96 | 128 | 128 |
+| n_rep（派生） | 4 | 2 | 5 |
+| mlp_type | swiglu | swiglu | swiglu |
+| d_ff | 2048 | 4096 | 5184 |
+| qk_norm_scale | 1.0 | 1.0 | 1.0 |
+| norm_eps | 1e-5 | 1e-5 | 1e-5 |
+| rope_theta | 10000.0 | 10000.0 | 10000.0 |
+| tie_weights | True | True | True |
+| use_residual_scaling | False | False | False |
+| use_embedding_residual | False | False | False |
+| 预期可训练参数量 | 104,030,976 | 184,830,720 | 560,712,960 |
 
-EXP001 对齐 MiniMind2 主要架构维度。EXP002 采用近似总参数预算的 System-level Benchmark：保留 GQA、SwiGLU、Weight Tying，使用 FFN 4096 匹配参考总参数量；不宣称 MLP 参数量、训练 FLOPs 或架构完全相同。两组独立初始化，后续使用各自的 Tokenizer、Dataset 和 Checkpoint。
+EXP001 对齐 MiniMind2 主要架构维度。EXP002 采用近似总参数预算的 System-level Benchmark：保留 GQA、SwiGLU、Weight Tying，使用 FFN 4096 匹配参考总参数量；不宣称 MLP 参数量、训练 FLOPs 或架构完全相同。三组独立初始化，后续使用各自的 Tokenizer、Dataset 和 Checkpoint。
 
 Context Length 不增加当前 RoPE 模型的可训练参数量；它影响 RoPE buffer、训练样本长度、激活与 Attention/Logits 成本。512、2048 暂为候选值，变更后必须重建对应的 Dataset 索引并复验，不能使用旧索引或不兼容 Checkpoint。
+
+EXP003 采用 20 层、1280 hidden size、10 Q / 2 KV heads、FFN=5184，保持自研 GQA + SwiGLU + Weight Tying；比经典参考 560,988,160 少 275,200（约 0.049%）。选择 KV=2 是为了支持 TP=2 整头划分，且保持 GQA；并不复刻原参考注意力结构。PP=2 可等层划分，但首尾权重共享必须单独适配，不能仅凭拓扑通过就视为可训练。d32 不再纳入候选配置。
 
 ## 3. 参数量推导与实际统计
 
@@ -62,19 +63,19 @@ Context Length 不增加当前 RoPE 模型的可训练参数量；它影响 RoPE
 - RMSNorm：(2L + 1) × D；每层两个 affine RMSNorm，加一个最终 RMSNorm。
 - RoPE cos/sin 是非训练 buffer，不计入可训练参数。
 
-| 组成 | EXP001 | EXP002 |
-|---|---:|---:|
-| Embedding / LM Head | 4,915,200 | 50,331,648 |
-| Attention | 23,592,960 | 21,233,664 |
-| MLP | 75,497,472 | 113,246,208 |
-| RMSNorm | 25,344 | 19,200 |
-| 总计 | 104,030,976 | 184,830,720 |
+| 组成 | EXP001 | EXP002 | EXP003 — Classic d20 |
+|---|---:|---:|---:|
+| Embedding / LM Head | 4,915,200 | 50,331,648 | 83,886,080 |
+| Attention | 23,592,960 | 21,233,664 | 78,643,200 |
+| MLP | 75,497,472 | 113,246,208 | 398,131,200 |
+| RMSNorm | 25,344 | 19,200 | 52,480 |
+| 总计 | 104,030,976 | 184,830,720 | 560,712,960 |
 
 实际验收调用 `sum(p.numel() for p in model.parameters() if p.requires_grad)`，而不是累加 state_dict 中可能重复出现的共享权重。EXP002 比发布者记录的 185,597,952 参数少 767,232（约 0.41%）。
 
 ## 4. 文件组织与接口
 
-本阶段正式采用用户实现的 YAML 配置方案，原有 Loader 和两份 YAML 保持不变。本次维护同步测试路径、依赖声明及相关开发文档；不修改 Step00–05。
+本阶段正式采用用户实现的 YAML 配置方案，复用原有 Loader，前两份 YAML 保持不变，新增 EXP003 YAML。本次同步实验配置测试及开发文档；不修改 GPT、Optimizer 或 Trainer。
 
 ```text
 Experiment_Settings/
@@ -82,7 +83,8 @@ Experiment_Settings/
 │   └── config_loader.py
 └── pretraining_configures/
     ├── exp001_minimind_104m.yaml
-    └── exp002_nanochat_185m.yaml
+    ├── exp002_nanochat_185m.yaml
+    └── exp003_nanochat_d20_561m.yaml
 Test/
 ├── test_phase_A/
 └── test_phase_B/
@@ -126,13 +128,15 @@ uv sync --locked --inexact
 
 ## 5. 本地验证及证据
 
-当前 `Test/test_phase_B/test_phaseb01_model_configs.py`，通过实际 YAML 与 Loader 对两组候选配置分别检查：
+本轮三组候选配置与并行拓扑专项合计 13 passed（PyTorch 2.10 CPU）；扩展 Step02/03 回归合计 55 passed、3 errors（缺 tiktoken）、2 warnings。详见根目录 B06_parallel_foundation_README.md。历史验证记录如下保留。
+
+当前 `Test/test_phase_B/test_phaseb01_model_configs.py`，通过实际 YAML 与 Loader 对三组候选配置分别检查：
 
 - 实验名称、架构字段、目标词表、上下文长度、可选优化开关。
 - 每次构建返回独立配置对象，`BaseModelConfig(**asdict(config))` 可恢复配置。
 - 使用 Meta Device 实例化完整层数；检查 Embedding 与 LM Head 是同一个权重对象。
-- 完整候选 Context Length 的符号前向输出形状分别为 `(1, 512, 6400)`、`(1, 2048, 65536)`。
-- 可训练参数量分别为 104,030,976 和 184,830,720。
+- 完整候选 Context Length 的符号前向输出形状分别为 `(1, 512, 6400)`、`(1, 2048, 65536)`、`(1, 2048, 65536)`。
+- 可训练参数量分别为 104,030,976、184,830,720 和 560,712,960。
 
 另有一项负例检查：顶层不是 mapping 的 YAML 应被 Loader 拒绝。
 
@@ -169,4 +173,4 @@ B05 设计与候选配置已完成，当前锁定环境复验待执行；不冻�
 
 ## 7. 下一步
 
-B06 — Training Configuration：基于已落实的候选模型，设计 TrainingConfig、单卡 FP32/BF16 方案、Micro Batch、Gradient Accumulation、Learning Rate、Warmup、有效 Token 预算、Checkpoint 和 Validation 间隔。实际训练 Steps 依赖云端编码结果；本地优先完成可复用配置与小规模验证。B05 不预先指定最终训练超参数，也不启动正式训练。
+B06 — Training Configuration：基于已落实的候选模型，设计 TrainingConfig、FP32 对照、BF16 AMP 与四卡 Native DDP 方案（高级并行暂缓，保留拓扑扩展基础）、Micro Batch、Gradient Accumulation、Learning Rate、Warmup、有效 Token 预算、Checkpoint 和 Validation 间隔。实际训练 Steps 依赖云端编码结果；本地优先完成可复用配置与小规模验证。B05 不预先指定最终训练超参数，也不启动正式训练。

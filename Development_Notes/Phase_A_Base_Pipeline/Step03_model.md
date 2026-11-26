@@ -197,10 +197,10 @@ assert logits.shape == (2, 4, 32)
 
 ### 5.1 Readiness Verification
 
-验证脚本：[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
+验证脚本：[workflow01_check_environment.py](../../Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py)
 
 ```powershell
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 3
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 3
 ```
 
 | 环境项目 | 实际值 |
@@ -353,7 +353,7 @@ Functional Verification: PASSED
 
 ```text
 Test/test_phase_A/test_step03_model.py
-Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py
 Workflows/Phase_A_Base_Pipeline/step03_model/workflow01_verify_model.py
 Development_Notes/Phase_A_Base_Pipeline/Step03_model.md
 ```

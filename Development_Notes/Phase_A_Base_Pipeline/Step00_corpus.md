@@ -146,7 +146,7 @@ for split, text in labeled_documents(
     print(split, text[:100])
 ```
 
-上述代码是 Corpus 的最小使用示例，用于理解核心接口的调用方式，不会训练 Tokenizer 或生成训练数据文件。完整的真实语料功能验证由 [workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_02corpus/workflow01_verify_corpus.py) 完成，具体过程与结果见第 5.3 节；跨阶段集成验证留到对应阶段完成后进行。
+上述代码是 Corpus 的最小使用示例，用于理解核心接口的调用方式，不会训练 Tokenizer 或生成训练数据文件。完整的真实语料功能验证由 [workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_corpus/workflow01_verify_corpus.py) 完成，具体过程与结果见第 5.3 节；跨阶段集成验证留到对应阶段完成后进行。
 
 ## 5. 测试与验证
 
@@ -158,7 +158,7 @@ for split, text in labeled_documents(
 
 #### 验证脚本
 
-[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
+[workflow01_check_environment.py](../../Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py)
 
 #### 验证环境
 
@@ -181,10 +181,10 @@ for split, text in labeled_documents(
 uv run --no-sync python Workflows\step00_environment_validation\check_environment.py --step 0
 ```
 
-当前目录结构下的复验命令：
+当前目录结构下的复验命令（上方旧路径仅用于历史记录，不再执行）：
 
 ```powershell
-uv run --no-sync python Workflows\Phase_A_Base_Pipeline\step00_01environment_validation\check_environment.py --step 0
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 0
 ```
 
 目录重命名后，尚无使用新路径的完整运行日志；此前的通过结果保留为实际历史记录。
@@ -284,12 +284,12 @@ collected 10 items
 
 #### 验证脚本
 
-[workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_02corpus/workflow01_verify_corpus.py)
+[workflow01_verify_corpus.py](../../Workflows/Phase_A_Base_Pipeline/step00_corpus/workflow01_verify_corpus.py)
 
 #### 执行命令
 
 ```powershell
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_02corpus.workflow01_verify_corpus
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_corpus.workflow01_verify_corpus
 ```
 
 #### 验证配置

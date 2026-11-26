@@ -15,6 +15,7 @@ class GPT(nn.Module):
         super().__init__()
 
         self.config = config
+        self.bf16_residual = False
 
         # 1. Token embedding
         self.embedding = Embedding(config)
@@ -101,6 +102,8 @@ class GPT(nn.Module):
 
         # 1. Token embedding
         x = self.embedding(input_ids)
+        if self.bf16_residual and torch.is_autocast_enabled(x.device.type):
+            x = x.to(torch.get_autocast_dtype(x.device.type))
 
         # 2. Save initial embedding
         x0 = x

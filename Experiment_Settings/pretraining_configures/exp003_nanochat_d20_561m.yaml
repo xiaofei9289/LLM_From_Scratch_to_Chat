@@ -1,0 +1,55 @@
+# EXP003：对标 2025 年经典 Nanochat d20（560,988,160 参数）
+# 自研 GPT：560,712,960 参数；候选配置，待正式词表和云端 Pilot 确认。
+# 模型架构及四卡 BF16 Pilot 候选；正式 training 配置尚未冻结。
+experiment_name: exp003_nanochat_d20_561m
+
+model:
+  vocab_size: 65536
+  context_length: 2048
+
+  d_model: 1280
+  n_layers: 20
+
+  n_heads: 10
+  n_kv_heads: 2       # GQA，head_dim=128；完整 Head 切分支持 TP=2
+  qk_norm_scale: 1.0
+
+  mlp_type: swiglu
+  d_ff: 5184          # 匹配总参数规模，而非复刻参考 MLP
+
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+
+  tie_weights: true
+  use_residual_scaling: false
+  use_embedding_residual: false
+
+# World Size 由 torchrun 提供；正式候选 DP=4。
+parallelism:
+  dp_strategy: ddp
+  tp_size: 1
+  pp_size: 1
+
+# BF16 AMP 基线：先验证，再逐项打开性能开关。
+training:
+  precision: bf16
+  micro_batch_size: 4
+  gradient_accumulation_steps: 16
+  max_steps: 21400
+  warmup_steps: 1070
+  learning_rate: 3.0e-4
+  muon_learning_rate: 3.0e-4
+  muon_momentum: 0.95
+  betas: [0.9, 0.95]
+  weight_decay: 0.1
+  grad_clip: 1.0
+  min_lr_ratio: 0.1
+  compile_model: false
+  native_gqa: false
+  flash_attention: false
+  bf16_residual: false
+  fused_adamw: false
+  gradient_as_bucket_view: false
+  gradient_communication: fp32
+  pin_memory: false
+  persistent_workers: false

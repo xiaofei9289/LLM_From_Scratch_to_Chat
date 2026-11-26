@@ -126,7 +126,7 @@ Cache 每层分别存储 K/V，按 Context Length 预分配容量。Step05 只�
 ### 4.1 Readiness Verification — 61/61
 
 ```powershell
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 5
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 5
 ```
 
 环境检查 21/21；导入检查 40/40（Step00 4、Step01 5、Step02 8、Step03 9、Step04 8、Step05 6）。
@@ -306,7 +306,7 @@ Workflow 记录 Distinct-1（不同 Token 数/总 Token 数）、Distinct-2（�
 
 ```text
 Test/test_phase_A/test_step05_inference.py
-Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py
+Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py
 Workflows/Phase_A_Base_Pipeline/step05_inference/
     workflow01_verify_loading.py
     workflow02_verify_generation.py

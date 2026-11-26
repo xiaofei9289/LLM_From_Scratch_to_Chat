@@ -1,10 +1,10 @@
 # B02 — Hardware & Compute Budget（硬件与计算预算）
 
 > 日期：2026-11-25  
-> 源码基准：`LLM_From_Scratch_to_Chat_20261125_204148.zip`  
+> 更新：2026-11-26；当前路线基准：`LLM_From_Scratch_to_Chat_20261126_083106.zip`（历史资源估算保留）。  
 > 前置：[B00 Overview](B00_overview.md)、[B01 Model Capability Target](B01_model_capability_target.md)  
-> 状态：预算方法与候选实施路线已设计；未进行真实规模 GPU 测试，正式预算、精度、批量及设备尚待确认。  
-> 范围：仅新增设计文档，不修改核心源码、不增加正式实验、不改变已选模型。
+> 状态：预算方法与候选实施路线已设计；未进行真实规模 GPU 测试，正式预算、批量及设备尚待确认；正式候选 BF16 AMP，保留 FP32 主权重及对照。  
+> 范围：仅更新设计文档，不修改核心源码；保留三组模型配置，明确四卡 DDP 主线。
 
 ## 1. 目标与前因后果
 
@@ -12,11 +12,11 @@ B00 决定训练什么模型，B01 决定怎样评价模型，B02 决定能否�
 
 ```mermaid
 flowchart TD
-    A[B00/B01: 两组模型与能力目标] --> B[模型参数量、词表、Context、Token 预算]
+    A[B00/B01: 三组模型与能力目标] --> B[模型参数量、词表、Context、Token 预算]
     B --> C[显存下限与训练 FLOPs]
     C --> D[现有硬件与 FP32 基线]
     D --> E{真实规模训练是否可行?}
-    E -->|显存或吞吐受限| F[降低 Micro Batch / 独立 BF16 改进 / 云端 GPU]
+    E -->|显存或吞吐受限| F[降低 Micro Batch / 检查实际瓶颈 / 云端四卡 DDP]
     E -->|初步可行| G[B03-B06: 数据与正式配置]
     F --> G
     G --> H[B07: Pilot 实测显存、吞吐、续训]
@@ -28,40 +28,40 @@ flowchart TD
 
 ## 2. 已确定的模型与待核实预算
 
-| 项目 | EXP001 | EXP002 |
-|---|---:|---:|
-| 自研模型 | MyModel-MiniMind | MyModel-Nanochat |
-| 参考模型 | MiniMind2 Dense Base 104M | sh-lee/nanochat-d12-base 185.60M |
-| 参数量 P | 104,030,976 | 184,830,720 |
-| vocab_size | 6400 | 65536 |
-| d_model | 768 | 768 |
-| n_layers | 16 | 12 |
-| n_heads / n_kv_heads | 8 / 2 | 6 / 3 |
-| d_ff | 2048 | 4096 |
-| Context Length | 512（候选） | 2048（候选） |
-| Corpus | pretrain_hq.jsonl | FineWeb-Edu |
-| Training Tokens | 参考权重实际预算待核实 | 目标 3,711,959,040 |
-| 当前核心精度 | FP32 | FP32 |
+| 项目 | EXP001 | EXP002 | EXP003 — Classic d20 |
+|---|---:|---:|---:|
+| 自研模型 | MyModel-MiniMind | MyModel-Nanochat | MyModel-Nanochat-d20 |
+| 参考模型 | MiniMind2 Dense Base 104M | sh-lee/nanochat-d12-base 185.60M | 经典 Nanochat d20 561M |
+| 参数量 P | 104,030,976 | 184,830,720 | 560,712,960 |
+| vocab_size | 6400 | 65536 | 65536 |
+| d_model | 768 | 768 | 1280 |
+| n_layers | 16 | 12 | 20 |
+| n_heads / n_kv_heads | 8 / 2 | 6 / 3 | 10 / 2 |
+| d_ff | 2048 | 4096 | 5184 |
+| Context Length | 512（候选） | 2048（候选） | 2048（候选） |
+| Corpus | pretrain_hq.jsonl | FineWeb-Edu | FineWeb-Edu（历史分片待核验） |
+| Training Tokens | 参考权重实际预算待核实 | 目标 3,711,959,040 | 候选 11,219,763,200 |
+| 正式候选计算精度 | BF16 AMP | BF16 AMP | BF16 AMP |
 
 不将 EXP001 的训练预算凭空设为固定 20 Tokens/Parameter。B00 记录的 MiniMind2 约 1.6GB pretrain_hq.jsonl 是原始文件规模，不等同于有效训练 Token 数；系列多阶段约 4B Tokens 也不等同于该 Base Checkpoint 的预训练量。需在 B03/B06 核实数据版本、实际编码及有效预测位置、Epoch 和参考训练配置。EXP002 的目标量来自参考模型 7080 × 524288，不代表必须使用同样的全局 Batch 或更新次数。若目标预算不可行，明确提出修订并记录比较限制，不自动缩减。
 
-现有本地 GPU：RTX 3060 Ti（8GB，Ampere）。Phase A 已验证小模型 CUDA 流程；实际空闲显存、CPU/RAM/SSD、驱动与 BF16 支持需实机确认。
+现有本地 GPU：RTX 3060 Ti（8GB，Ampere）。Phase A 已验证小模型 CUDA 流程；实际空闲显存、CPU/RAM/SSD、驱动与 NCCL 支持需实机确认。
 
 ## 3. 当前源码的资源限制
 
-直接检查 `204148.zip`（B00 另采用随后提供的短文档说明修正版）：
+以下资源限制沿用历史检查并按当前 `083106.zip` 的 DDP 接入状态理解：
 
 | 文件 | 当前实现 | B02 影响 |
 |---|---|---|
-| `Step04_training_pipeline/pipeline01_configure.py` | 仅接受 `precision=fp32`；默认 micro batch 8、累积 4 | 正式规模不能照搬默认配置 |
-| `Step04_training_pipeline/pipeline07_trainer.py` | FP32 forward/loss/backward；逐 micro batch 反传 | 已支持梯度累积；无训练 autocast |
+| `Step04_training_pipeline/pipeline01_configure.py` | 接受 `precision=fp32/bf16`；默认 micro batch 8、累积 4 | 正式规模不能照搬默认配置 |
+| `Step04_training_pipeline/pipeline07_trainer.py` | FP32 或 BF16 Autocast forward + FP32 CE；逐 micro batch 反传 | 已支持梯度累积与 DDP no_sync |
 | `Step04_training_pipeline/pipeline03_optimizer.py` | Block Linear 权重 Muon，其余 AdamW | 按不同优化器估算状态 |
 | `Step03_model/model03_GPT_model/gpt_model.py` | 全量 LM Head 输出 B×T×V | 大词表显存压力 |
 | `Step04_training_pipeline/pipeline02_loss.py` | PyTorch F.cross_entropy，全量 logits | Loss、梯度和临时张量须另计 |
 | `Step03_model/model01_components/component04_attention.py` | repeat_interleave 扩展 KV heads 后使用 SDPA | GQA 投影节省参数不等于训练 attention workspace 等比例下降 |
-| `Step04_training_pipeline/pipeline06_evaluator.py` | 已接受可选 amp_dtype，Trainer 尚未传入 | BF16 训练扩展需统一评估精度并记录 |
+| `Step04_training_pipeline/pipeline06_evaluator.py` | 已接受可选 amp_dtype，Trainer 按配置传入 | 训练内验证使用相同 AMP 策略 |
 | `Step04_training_pipeline/pipeline05_checkpoint.py` | 保存模型、优化器、配置、RNG，CPU 加载 | 需测量真实规模保存/恢复峰值和磁盘占用 |
-| `Step02_data/data06_data_loader.py` | 正式 cyclic loader 单设备；通用 loader 有 DistributedSampler 入口 | 不代表 Trainer 已支持 DDP；不直接租多卡复刻参考训练 |
+| `Step02_data/data06_data_loader.py` | Cyclic loader 已支持 DP Rank；通用 loader 有 DistributedSampler 入口 | B06.3 已接入 Native DDP 短测，GPU 验收待完成 |
 
 ## 4. 显存预算
 
@@ -75,21 +75,21 @@ flowchart TD
 - 优化器状态 4P_M+8P_A bytes。
 - 三者合计 12P_M+16P_A bytes（估算，不是整次 step 的峰值）。
 
-| 项目 | EXP001 | EXP002 |
-|---|---:|---:|
-| P_M | 99,090,432 | 134,479,872 |
-| P_A | 4,940,544 | 50,350,848 |
-| 权重 GiB | 0.388 | 0.689 |
-| 梯度 GiB | 0.388 | 0.689 |
-| 状态 GiB | 0.406 | 0.876 |
-| 合计 GiB | 1.181 | 2.253 |
-| 单份训练 Checkpoint 张量量级 GiB | 0.793 | 1.565 |
+| 项目 | EXP001 | EXP002 | EXP003 — Classic d20 |
+|---|---:|---:|---:|
+| P_M | 99,090,432 | 134,479,872 | 476,774,400 |
+| P_A | 4,940,544 | 50,350,848 | 83,938,560 |
+| 权重 GiB | 0.388 | 0.689 | 2.089 |
+| 梯度 GiB | 0.388 | 0.689 | 2.089 |
+| 状态 GiB | 0.406 | 0.876 | 2.402 |
+| 合计 GiB | 1.181 | 2.253 | 6.579 |
+| 单份训练 Checkpoint 张量量级 GiB | 0.793 | 1.565 | 4.490 |
 
 状态数量/精度以安装的 PyTorch 实际 optimizer.state_dict 为准。Muon 正交化、AdamW foreach 等临时内存、序列化元数据及内存碎片未包含；共享 Embedding/LM Head 只计一次。Checkpoint 不含普通梯度，原子保存需预留临时文件空间。
 
 ### 4.2 Logits、Loss 和 Activations
 
-Logits 元素数 = B_micro × T × V。FP32 单元素 4 bytes，BF16/FP16 2 bytes。以下使用 B00 各自候选 Context：EXP001 T=512、EXP002 T=2048（正式长度在 B06 确认）：
+Logits 元素数 = B_micro × T × V。FP32 单元素 4 bytes，BF16/FP16 2 bytes。以下使用 B00 各自候选 Context：EXP001 T=512、EXP002/003 T=2048（正式长度在 B06 确认）；EXP003 与 EXP002 的 Logits 形状和该项显存相同。BF16 列是 AMP 下单份低精度 Logits 的候选估计：
 
 | Micro Batch | EXP001 FP32 GiB | EXP001 BF16 logits GiB | EXP002 FP32 GiB | EXP002 BF16 logits GiB |
 |---:|---:|---:|---:|---:|
@@ -104,22 +104,15 @@ Logits 元素数 = B_micro × T × V。FP32 单元素 4 bytes，BF16/FP16 2 byte
 
 ## 5. Precision 设计
 
-| 方案 | 特点 | 决策 |
-|---|---|---|
-| FP32 | 4 bytes/元素，当前已验证路径 | 保留为功能基线 |
-| TF32 | CUDA 上部分 FP32 矩阵乘法可用较低内部精度；张量仍 FP32 | 可独立测试吞吐，不作为显存解决方案 |
-| FP16 AMP | 2 bytes 低精度张量，指数范围较窄，通常需 GradScaler | 非首选，避免两优化器溢出处理复杂度 |
-| BF16 AMP | 2 bytes 低精度张量，指数范围接近 FP32 | 优先评估，需独立实现与复验 |
-
-建议保留 FP32 模型权重、梯度累积和优化器状态，使用 CUDA autocast(dtype=torch.bfloat16) 管理 forward/loss；BF16 通常不需 GradScaler。这样不能将所有显存直接除以二；Cross-Entropy 在 autocast 下通常走 FP32，RMSNorm/RoPE 当前代码也显式用 FP32 计算。需实机验证 CUDA BF16 原生支持（支持时可检查 torch.cuda.is_bf16_supported(including_emulation=False)）、算子 dtype 和 SDPA 后端。保持模型结构、Tokenizer、Sampler 不变。
-
-若经用户确认扩展 BF16，优先只改 TrainingConfig、Trainer 的 autocast 与 evaluator 调用，核查 checkpoint precision 字段/兼容性；现有 FP32 行为不变。增加精度配置、有限 loss/grad、两优化器更新、梯度累积、checkpoint/独立进程 resume、eval 与回归测试。BF16 续训在固定设备/设置下测量，不承诺跨精度、跨设备逐位一致。若进一步受限再考虑 activation checkpointing、融合或分块 LM Head + CE（不能简单将 loss 分块后仍保留所有 logits 就声称解决显存）、编译优化。均先测瓶颈再单独开发，不属于 B02 已完成内容。
+保留 FP32 对照路径，正式候选使用 BF16 AMP（不使用 GradScaler，不引入 FP16 AMP）。主权重、梯度、优化器持久状态仍为 FP32，基础状态预算不因此减半。参考模型的 BF16 记录仅用于历史对照，不直接预测本项目吞吐量。FP32 张量不等于所有底层算子严格 IEEE FP32（TF32 或 Muon 内部计算可能有独立设置）；保留现有行为并记录实际版本与设置。若显存受限，先测 Micro Batch、激活占用与通信开销，优先调整 Batch；只有证实参数状态瓶颈时才考虑分片。
 
 ## 6. Batch 与训练步数
 
-当前单卡、固定完整序列、所有目标位置有效时：
+固定完整序列、所有目标位置有效时（单卡 DP=1）：
 
-`tokens_per_step = micro_batch_size × context_length × gradient_accumulation_steps`
+`tokens_per_step = micro_batch_size × context_length × gradient_accumulation_steps × dp_size`
+
+`world_size = dp_size × pp_size × tp_size`。TP/PP 不新增独立样本；按照 DP rank 采样。PP microbatch 数与外层累积的关系在 PP schedule 接入时验证。
 
 实际有 ignore/padding 时以有效标签计数为准；梯度累积每个 micro batch 后立即 backward，减少同时驻留的激活，不减少总计算量。当前 mean loss 的等权累积对等有效 Token 数批次成立；若有效数量不等需独立验证权重口径。
 
@@ -142,7 +135,7 @@ EXP002 T=2048：
 | 8 | 8 | 131072 | 28320 |
 | 8 | 32 | 524288 | 7080 |
 
-以上只是候选算术关系，不是最终超参数。若训练总量不是 Tokens/Step 的整数倍，向上取整会略超预算；B06 明确最后一步处理与实际 Token 计数。推荐从 Micro Batch=1、Context=2048 的短测开始，逐步增加并测吞吐；EXP001 可从实际 Context 下的 1/2/4 开始。正式全局 Batch 在 B06 根据学习率、更新次数、Muon 开销和吞吐冻结。直接照搬参考 Batch 可能让累积次数过大。严格续训不可随意修改 max_steps、LR schedule 或数据身份；试跑使用独立产物目录，不冒充正式训练前几步。
+以上只是候选算术关系，不是最终超参数。若训练总量不是 Tokens/Step 的整数倍，向上取整会略超预算；B06 明确最后一步处理与实际 Token 计数。推荐从 Micro Batch=1、Context=2048 的短测开始，逐步增加并测吞吐；EXP001 可从实际 Context 下的 1/2/4 开始。正式全局 Batch 候选在 B06.12 配置，B07-B 根据学习率、更新次数、Muon 开销和吞吐冻结。直接照搬参考 Batch 可能让累积次数过大。严格续训不可随意修改 max_steps、LR schedule 或数据身份；试跑使用独立产物目录，不冒充正式训练前几步。
 
 ## 7. FLOPs 与时间预算
 
@@ -152,6 +145,7 @@ EXP002 T=2048：
 |---|---:|---:|
 | EXP001 | 6.242×10^8 | 每 1B Tokens 约 6.242×10^17（0.624 EFLOP）；实际预算待核实 |
 | EXP002 | 1.109×10^9 | 3.712B Tokens 约 4.117×10^18（4.117 EFLOP） |
+| EXP003 | 3.364×10^9 | 11.220B Tokens 约 3.775×10^19（37.75 EFLOP） |
 
 可进一步使用矩阵乘法近似：6×(Attention 投影+MLP+LM Head 参数量) + 6×L×T×D（假设因果三角 QK/AV，forward/backward 约三倍 forward）。EXP001 T=512 时约 6.618×10^8 FLOPs/token（每 1B Tokens 约 0.662 EFLOP）；EXP002 T=2048 时约 1.222×10^9 FLOPs/token、约 4.54 EFLOP，总量仍不含其他开销，实际实现可能进行更多运算。不能按总参数一致断言同 FLOPs；参考模型 untying 与 ReLU² 分配不同。
 
@@ -171,18 +165,29 @@ EXP002 T=2048：
 
 这些是情景分析，不是特定 GPU 的吞吐预测。参考 sh-lee 报告两张 A100 80GB BF16 约 3.6 小时，即约 286k tokens/s 合计；不同实现、精度、设备、批量和计时口径不能照搬。实际预算另计数据准备、评估、Checkpoint、重启和空闲时间，建议初期增加 20–30% 工期余量（不是已测开销）。
 
+EXP003 额外规划：T=2048、V=65536 时单份 FP32 Logits 为每序列 0.5 GiB；与 EXP002 同口径。候选全局 Batch 256 序列（524,288 Tokens/step），11,219,763,200 Tokens 对应 21,400 steps。四卡 DDP、每卡 Micro Batch=4 时，每 Rank 累积 16 次；不要求 8 卡或三维并行验证。假设端到端 50k tokens/s，纯训练约 62.33 小时；不是实际 GPU 预测。若唯一存储 Token 恰为 11.220B，uint16 约 22.44 GB，另计原文、索引及 checkpoint。分片显存仅按常驻状态估算，不能除以 GPU 数量得到实际峰值。
+
 ## 8. 硬件与成本选择
 
 | 设备 | 用途建议 | 限制 |
 |---|---|---|
-| RTX 3060 Ti 8GB（已有） | 两组短测、FP32 基线、BF16 验证；EXP001 正式训练候选 | 可用显存与吞吐未测，不承诺满长度可训练 |
-| RTX 3090/4090 24GB | 低价单卡云训练候选 | EXP002 大词表和 T=2048 仍需实测 |
-| A100 80GB | EXP002 保守单卡候选，显存余量大 | 成本与吞吐需 Pilot 比较 |
-| H100 80GB | EXP002 高吞吐单卡候选 | 价格更高，需比较每美元有效 Tokens |
+| RTX 3060 Ti 8GB（已有） | 三组小规模功能验证；不作为大模型正式训练承诺 | 可用显存与吞吐未测，不承诺满长度可训练 |
+| 4 × RTX PRO 6000 Blackwell 96GB | 云端正式训练候选 A（单节点 DDP） | 确认实际 GPU 版本、PCIe 拓扑与 NCCL 性能 |
+| 4 × H100 80GB | 云端正式训练候选 B（单节点 DDP） | 确认 SXM/PCIe 版本、实际互联与 NCCL 性能 |
 
-暂不引入 DDP。以单卡 BF16 为优先正式训练候选，通过同配置短测选择 GPU。推荐选择满足显存余量和完成期限的最低总成本方案，而非只比较小时单价。
+优先在单节点四卡执行 Native DDP + BF16 AMP Pilot（另测 FP32 对照）（DP=4、PP=TP=1）。DDP 每卡保留完整模型、梯度与优化器状态，不合并四卡显存；EXP003 基础状态约 6.58 GiB/卡，仍需计入 Activation、Logits、DDP Buckets、workspace 等并实测峰值。B06.5–B06.9 暂缓，不是正式训练前置条件。推荐选择满足显存余量和完成期限的最低总成本方案，而非只比较小时单价。
 
-云端 GPU 成本 = 实际租用小时 × 每小时实例单价 + 存储/流量等费用。示例：若 EXP002 实测 50k tokens/s，则约 20.62 小时纯训练；若假设单卡 $1.50/h，则约 $30.93，另计准备、评估和存储。此价格与吞吐均为示例。Runpod 官方动态价格页：https://www.runpod.io/pricing （动态报价入口，本轮未查询实时价格；实际地区/实例报价需下单时确认）。本地电费 = 平均整机输入功率 kW × 小时 × 电价，非仅 GPU TDP。
+四卡全局 Batch 候选（从 micro batch=1 的短测逐步提高，不保证下表峰值可行）：
+
+| 实验 | 每卡 Micro Batch | 每 Rank Accumulation | Global Batch | Tokens/Step | Max Steps |
+|---|---:|---:|---:|---:|---:|
+| EXP001 | 8 | 4 | 128 | 65,536 | 待数据核实 |
+| EXP002 | 8 | 8 | 256 | 524,288 | 7,080 |
+| EXP003 | 4 | 16 | 256 | 524,288 | 21,400 |
+
+比较硬件须保持同一模型、Context、全局 Batch、精度与计时口径；记录 GPU 互联、SDPA/TF32 实际设置、全局有效 Tokens/s 和四卡实例总价。训练成本用全节点小时价计算，不能将单卡价格直接套用。
+
+云端 GPU 成本 = 实际租用小时 × 每小时实例单价 + 存储/流量等费用。示例：若 EXP002 实测 50k tokens/s，则约 20.62 小时纯训练；若假设四卡整节点 $6.00/h，则约 $123.72，另计准备、评估和存储。此价格与吞吐均为示例。Runpod 官方动态价格页：https://www.runpod.io/pricing （动态报价入口，本轮未查询实时价格；实际地区/实例报价需下单时确认）。本地电费 = 平均整机输入功率 kW × 小时 × 电价，非仅 GPU TDP。
 
 ## 9. 主存、存储与数据准备
 
@@ -207,13 +212,13 @@ uv run --no-sync python -c "import torch; print(torch.__version__); print(torch.
 
 ## 11. 当前决策与后续依赖
 
-1. 以最新 B00/B01 为准：EXP001 MiniMind2 路线 104.03M，EXP002 sh-lee 路线 184.83M；不新增第三组训练。
-2. 保留 Phase A FP32 实现和冻结 Tag。BF16 AMP 是优先建议的独立性能扩展，不是本阶段已实现功能。
-3. 本地先验证，两组均不直接启动全量训练；EXP001 优先考虑本地，EXP002 优先考虑单卡云端 BF16，最终以实测和费用选择。
-4. EXP001 Token 目标待 B03/B06 核实；EXP002 3.712B 保持目标，预算不够时明确讨论而非自动修改。
+1. 以最新 B00/B01 为准：EXP001 MiniMind2 路线 104.03M，EXP002 sh-lee 路线 184.83M；新增 EXP003 560.71M，对标经典 d20。
+2. 保留 Phase A FP32 实现和冻结 Tag。支持 BF16 AMP，保留 FP32 对照；不采用 FP16 AMP。
+3. 本地先验证，三组均不直接启动全量训练；正式训练优先评估上述两种单节点四卡 Native DDP + BF16 AMP 方案；最终以实测和费用选择。
+4. EXP001 Token 目标待 B03/B06 核实；EXP002 3.712B 保持目标、EXP003 11.220B 为候选目标，预算不够时明确讨论而非自动修改。
 5. B02 预算设计完成，预算未冻结：尚无本地真实规模显存/吞吐、用户最长训练时间及费用上限，也没有实际云实例测量；B03–B06 完善配置，B07 最终验收和确认预算。正式启动 B08 前需要用户确认最长训练时间、费用上限及任何预算修订。
 
-下一步 B03 — Corpus Selection：核实两组数据来源、版本、原始语料与训练量；固定 train/val/calibration/test 数据，给 B04 Tokenizer 和 B06 正式预算提供依据。
+当前下一步 B06.4 — Distributed Checkpoint & Strict Resume；B03/B04 已完成候选设计，实际语料、Tokenizer 与 Dataset 产物仍留到云端准备。
 
 ## 参考资源
 

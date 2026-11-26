@@ -3,7 +3,7 @@
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources
 from Step02_data.data00_config import DataConfig
-from Step02_data.dataset import prepare_dataset
+from Step02_data.data07_prepare_dataset import prepare_dataset
 
 
 # 与 Step01 Workflow 使用同样的语料来源和划分配置。

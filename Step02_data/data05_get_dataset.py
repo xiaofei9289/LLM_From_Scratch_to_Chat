@@ -1,4 +1,4 @@
-# 这个文件名应该叫做construct_dataset.py
+"""基于 IndexedTokenCorpus 和训练索引构建 GPTDataset。"""
 
 import json
 from pathlib import Path

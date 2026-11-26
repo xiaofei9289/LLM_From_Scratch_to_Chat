@@ -157,7 +157,7 @@ def check_imports(step):
             "Step02_data.data04_index_builder",
             "Step02_data.data05_get_dataset",
             "Step02_data.data06_data_loader",
-            "Step02_data.dataset",
+            "Step02_data.data07_prepare_dataset",
         ]
     if step >= 3:
         modules += [

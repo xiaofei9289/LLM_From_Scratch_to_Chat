@@ -21,6 +21,7 @@ class CausalSelfAttention(nn.Module):
 
         # 2. GQA configuration
         self.n_rep = self.n_heads // self.n_kv_heads
+        self.native_gqa = False
         kv_dim = self.n_kv_heads * self.head_dim
 
         # 3. QKV projections
@@ -152,8 +153,11 @@ class CausalSelfAttention(nn.Module):
             k, v = kv_cache.append(k, v)
 
         # 6. Expand KV heads for GQA / MQA
-        k = self._repeat_kv(k)
-        v = self._repeat_kv(v)
+        # 无 Cache 的路径可选原生 GQA；保留原推理 Cache 路径。
+        use_gqa = self.native_gqa and self.n_rep > 1 and kv_cache is None
+        if not use_gqa:
+            k = self._repeat_kv(k)
+            v = self._repeat_kv(v)
 
         # 7. Causal Attention：普通训练 / Prefill 使用标准因果掩码。
         is_causal = kv_cache is None or start_pos == 0
@@ -172,6 +176,7 @@ class CausalSelfAttention(nn.Module):
             v,
             attn_mask=attn_mask,
             is_causal=is_causal,
+            enable_gqa=use_gqa,
         )
 
         # 8. Merge attention heads

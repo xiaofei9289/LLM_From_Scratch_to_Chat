@@ -31,7 +31,7 @@ include = [
     "Step05_inference_pipeline*",
     "Experiment_Settings*",
 ]
-namespaces = true
+namespaces = false
 
 # 随安装包保留实验 YAML 文件。
 [tool.setuptools.package-data]

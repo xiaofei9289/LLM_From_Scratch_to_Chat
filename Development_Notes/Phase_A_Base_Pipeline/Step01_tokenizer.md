@@ -207,7 +207,7 @@ print(ids, tokenizer.fingerprint)
 
 **验证目的：** 在 Step00 检查基础上增加 regex、tiktoken 的导入与版本检查，以及五个 Step01 核心模块的导入验证。
 
-验证脚本：[check_environment.py](../../Workflows/Phase_A_Base_Pipeline/step00_01environment_validation/check_environment.py)
+验证脚本：[workflow01_check_environment.py](../../Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py)
 
 | 项目 | 实际配置 |
 | --- | --- |
@@ -226,7 +226,7 @@ print(ids, tokenizer.fingerprint)
 执行命令：
 
 ```powershell
-uv run --no-sync python Workflows\Phase_A_Base_Pipeline\step00_01environment_validation\check_environment.py --step 1
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 1
 ```
 
 `--no-sync` 用于验证现有依赖，不在检查过程中自动同步项目环境。

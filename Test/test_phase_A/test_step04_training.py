@@ -126,7 +126,7 @@ from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
     ({'grad_clip': 0}, 'positive'),
     ({'max_steps': 4, 'warmup_steps': 4}, 'warmup_steps'),
     ({'min_lr_ratio': 1.1}, 'min_lr_ratio'),
-    ({'precision': 'bf16'}, 'FP32'),
+    ({'precision': 'fp16'}, 'fp32 and bf16'),
 ])
 def test_training_config_invalid(overrides, message):
     with pytest.raises(ValueError, match=message):

@@ -106,7 +106,7 @@ Tokenizer SHA-256 用于将训练数据与实际编码规则关联。变更 Toke
 | [data04_index_builder.py](../../Step02_data/data04_index_builder.py) | `build_document_index`、`build_sample_index`、`build_shuffle_index`、`build_and_save_indices`。 |
 | [data05_get_dataset.py](../../Step02_data/data05_get_dataset.py) | `GPTDataset`，根据索引构建 X/Y。 |
 | [data06_data_loader.py](../../Step02_data/data06_data_loader.py) | `build_dataloader`、`InfiniteCyclicBatchSampler`、`build_cyclic_dataloader`。 |
-| [dataset.py](../../Step02_data/dataset.py) | `prepare_dataset`，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
+| [data07_prepare_dataset.py](../../Step02_data/data07_prepare_dataset.py) | `prepare_dataset`，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
 
 ### 4.1 最小使用示例
 
@@ -135,7 +135,7 @@ print(x.shape, y.shape, x.dtype)
 运行环境：Windows x86_64，项目 `D:\01_cs336nanochat`，Python 3.12.13，uv 0.11.32，pytest 9.2.0，requests 2.34.2，PyArrow 26.0.1，regex 2026.11.19，tiktoken 0.14.0，NumPy 2.5.5，PyTorch 2.15.0+cu132。
 
 ```powershell
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.step00_01environment_validation.check_environment --step 2
+uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 2
 ```
 
 | 检查 | 实际结果 |

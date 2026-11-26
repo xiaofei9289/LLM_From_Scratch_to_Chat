@@ -1,8 +1,12 @@
+from contextlib import nullcontext
 from pathlib import Path
 
 import torch
+import torch.distributed as dist
 from torch import nn
+from torch.nn.attention import SDPBackend, sdpa_kernel
 from torch.nn.utils import clip_grad_norm_
+from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.optim import Optimizer
 from torch.utils.data import DataLoader
 
@@ -31,6 +35,12 @@ class Trainer:
     ):
         # 1. Training Components
         self.model = model
+        self.distributed = isinstance(model, DDP)
+        self.raw_model = model.module if self.distributed else model
+        self.dp_group = model.process_group if self.distributed else None
+        self.dp_rank = dist.get_rank(self.dp_group) if self.distributed else 0
+        self.dp_size = dist.get_world_size(self.dp_group) if self.distributed else 1
+        self.is_main = self.dp_rank == 0
         self.train_loader = train_loader
         self.val_loader = val_loader
         self.optimizers = optimizers
@@ -44,22 +54,43 @@ class Trainer:
         # 2. Runtime
         self.device = next(model.parameters()).device
 
-        # 当前基础版本只支持 FP32 训练
-        if config.precision != "fp32":
-            raise ValueError("Trainer currently supports FP32 only.")
+        # AMP 仅控制算子计算精度，不转换模型主权重。
+        self.amp_dtype = torch.bfloat16 if config.precision == "bf16" else None
+        if self.amp_dtype is not None and self.device.type == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False):
+            raise ValueError("BF16 requires native CUDA BF16 support.")
+        if config.flash_attention and self.device.type != "cuda":
+            raise ValueError("Forced FlashAttention requires CUDA.")
+        self.raw_model.bf16_residual = config.bf16_residual
+        for block in self.raw_model.blocks:
+            block.attention.native_gqa = config.native_gqa
 
         self.cyclic = isinstance(train_loader.batch_sampler, InfiniteCyclicBatchSampler)
         self.data_schedule = "infinite_cyclic_v1" if self.cyclic else "fixed_epoch_v1"
+        # 当前只支持 Native DDP，TP=PP=1。
+        self.parallel_topology = (
+            {"strategy": "ddp", "dp_size": self.dp_size, "tp_size": 1,
+             "pp_size": 1, "device_type": self.device.type}
+            if self.distributed else None
+        )
+        if self.distributed and not self.cyclic:
+            raise ValueError("DDP strict resume requires InfiniteCyclicBatchSampler.")
 
         if self.cyclic:
-            if train_loader.batch_sampler.batch_size != config.micro_batch_size:
+            sampler = train_loader.batch_sampler
+            if sampler.batch_size != config.micro_batch_size:
                 raise ValueError("Training batch size mismatch.")
+            if (sampler.rank, sampler.world_size) != (self.dp_rank, self.dp_size):
+                raise ValueError("Training sampler DP rank or size mismatch.")
         elif len(train_loader) == 0:
             raise ValueError("Training DataLoader is empty.")
 
         # 3. Training Progress
         self.global_step = 0
         self.train_iter = None
+
+    def _attention_context(self):
+        # 自动 SDPA 为默认；强制 Flash 用于 CUDA 性能验收，不静默回退。
+        return sdpa_kernel(SDPBackend.FLASH_ATTENTION) if self.config.flash_attention else nullcontext()
 
     def _get_batch(self):
         """循环获取训练 Batch。"""
@@ -104,19 +135,26 @@ class Trainer:
         )
 
         # 2. Gradient Accumulation
-        for _ in range(accumulation_steps):
+        for micro_step in range(accumulation_steps):
 
             input_ids, labels = self._get_batch()
 
-            # Forward
-            logits = self.model(input_ids)
-
-            # Loss
-            loss = compute_loss(logits, labels)
-
-            # Backward
-            scaled_loss = loss / accumulation_steps
-            scaled_loss.backward()
+            # 前 A-1 次只在本地累积；最后一次由 DDP 同步梯度。
+            # no_sync 必须同时覆盖 Forward 和 Backward。
+            sync_context = (
+                self.model.no_sync()
+                if self.distributed and micro_step < accumulation_steps - 1
+                else nullcontext()
+            )
+            with sync_context:
+                with self._attention_context(), torch.autocast(
+                    device_type=self.device.type,
+                    dtype=self.amp_dtype,
+                    enabled=self.amp_dtype is not None,
+                ):
+                    logits = self.model(input_ids)
+                    loss = compute_loss(logits, labels)
+                (loss / accumulation_steps).backward()
 
             total_loss += loss.detach()
 
@@ -141,7 +179,11 @@ class Trainer:
         # 6. Update Training Progress
         self.global_step += 1
 
-        # 7. Training Metrics
+        # 7. Training Metrics：固定长度、无 padding 的训练样本等权平均。
+        if self.distributed:
+            dist.all_reduce(total_loss, group=self.dp_group)
+            total_loss.div_(dist.get_world_size(self.dp_group))
+
         return {
             "train_loss": (
                 total_loss / accumulation_steps
@@ -164,29 +206,59 @@ class Trainer:
     def save_checkpoint(self, path: str | Path):
         """保存当前训练状态。"""
 
-        save_checkpoint(
-            path=path,
-            model=self.model,
-            optimizers=self.optimizers,
-            global_step=self.global_step,
-            train_config=self.config,
-            dataset_sha256=self.dataset_sha256,
-            tokenizer_sha256=self.tokenizer_sha256,
-            data_schedule=self.data_schedule,
-        )
+        rank_states = None
+        if self.distributed:
+            # 所有 Rank 都必须进入保存函数；只有 Rank 0 写文件。
+            rank_states = [None] * self.dp_size if self.is_main else None
+            dist.gather_object(
+                capture_rng_state(self.device), rank_states,
+                dst=dist.get_global_rank(self.dp_group, 0), group=self.dp_group,
+            )
+
+        result = [None]
+        if self.is_main:
+            try:
+                save_checkpoint(
+                    path=path,
+                    model=self.raw_model,
+                    optimizers=self.optimizers,
+                    global_step=self.global_step,
+                    train_config=self.config,
+                    dataset_sha256=self.dataset_sha256,
+                    tokenizer_sha256=self.tokenizer_sha256,
+                    data_schedule=self.data_schedule,
+                    parallel_topology=self.parallel_topology,
+                    rank_rng_states=rank_states,
+                )
+            except Exception as exc:
+                if not self.distributed:
+                    raise
+                result[0] = f"{type(exc).__name__}: {exc}"
+
+        if self.distributed:
+            # 保存完成或失败后，统一通知所有 Rank，避免其他进程继续训练。
+            dist.broadcast_object_list(
+                result, src=dist.get_global_rank(self.dp_group, 0), group=self.dp_group,
+            )
+            if result[0] is not None:
+                raise RuntimeError(f"Distributed checkpoint save failed: {result[0]}")
 
 
     def load_checkpoint(self, path: str | Path):
         """恢复训练状态，并定位到下一个 Batch。"""
 
+        # 共享文件系统：各 Rank 直接读取同一份完整 Checkpoint。
         self.global_step = load_checkpoint(
             path=path,
-            model=self.model,
+            model=self.raw_model,
             optimizers=self.optimizers,
             train_config=self.config,
             dataset_sha256=self.dataset_sha256,
             tokenizer_sha256=self.tokenizer_sha256,
             data_schedule=self.data_schedule,
+            parallel_topology=self.parallel_topology,
+            dp_rank=self.dp_rank,
+            device=self.device,
         )
 
         if self.cyclic:
@@ -195,6 +267,7 @@ class Trainer:
                 self.global_step
                 * self.config.gradient_accumulation_steps
                 * self.config.micro_batch_size
+                * self.dp_size
             )
             self.train_iter = None
             return
@@ -217,8 +290,8 @@ class Trainer:
         restore_rng_state(saved_rng)
 
 
-    def train(self):
-        """执行完整的 Training Loop。"""
+    def train(self, save_checkpoints: bool = True):
+        """执行 Training Loop；保存点由所有 Rank 共同进入。"""
 
         while self.global_step < self.config.max_steps:
 
@@ -229,7 +302,7 @@ class Trainer:
             is_final_step = step == self.config.max_steps
 
             # 2. Logging
-            if (
+            if self.is_main and (
                 step == 1
                 or step % self.config.log_interval == 0
                 or is_final_step
@@ -242,26 +315,27 @@ class Trainer:
                     f"Muon LR: {metrics['muon_lr']:.2e}"
                 )
 
-            # 3. Evaluation
-            if self.val_loader is not None and (
-                step % self.config.eval_interval == 0
-                or is_final_step
-            ):
-                val_metrics = evaluate(
-                    model=self.model,
-                    dataloader=self.val_loader,
-                    device=self.device,
-                    max_batches=self.config.eval_batches,
-                )
-
-                print(
-                    f"Step {step} | "
-                    f"Val Loss: {val_metrics['val_loss']:.4f} | "
-                    f"PPL: {val_metrics['perplexity']:.4f}"
-                )
+            # 3. Evaluation：只用 Rank 0 的原始 GPT，避免 DDP Forward 通信。
+            if step % self.config.eval_interval == 0 or is_final_step:
+                if self.is_main and self.val_loader is not None:
+                    with self._attention_context():
+                        val_metrics = evaluate(
+                            model=self.raw_model,
+                            dataloader=self.val_loader,
+                            device=self.device,
+                            max_batches=self.config.eval_batches,
+                            amp_dtype=self.amp_dtype,
+                        )
+                    print(
+                        f"Step {step} | "
+                        f"Val Loss: {val_metrics['val_loss']:.4f} | "
+                        f"PPL: {val_metrics['perplexity']:.4f}"
+                    )
+                if self.distributed:
+                    dist.barrier(group=self.dp_group)
 
             # 4. Checkpoint
-            if (
+            if save_checkpoints and (
                 step % self.config.checkpoint_interval == 0
                 or is_final_step
             ):
@@ -272,4 +346,5 @@ class Trainer:
 
                 self.save_checkpoint(path)
 
-        print("Training completed.")
+        if self.is_main:
+            print("Training completed.")

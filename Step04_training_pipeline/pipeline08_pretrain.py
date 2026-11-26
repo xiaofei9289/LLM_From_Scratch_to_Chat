@@ -1,11 +1,13 @@
 
 import hashlib
 import json
+import os
 import random
 from pathlib import Path
 
 import numpy as np
 import torch
+import torch.distributed as dist
 
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset
@@ -18,6 +20,11 @@ from .pipeline01_configure import TrainingConfig
 from .pipeline05_checkpoint import dataset_fingerprint
 from .pipeline03_optimizer import build_optimizers
 from .pipeline07_trainer import Trainer
+from .pipeline09_parallelism.parallel01_configure import ParallelConfig
+from .pipeline09_parallelism.parallel02_runtime import (
+    initialize_parallel, cleanup_parallel, ParallelRuntime, get_device,
+)
+from .pipeline09_parallelism.parallel03_data_parallel import require_ddp, wrap_data_parallel
 
 
 def set_seed(seed: int):
@@ -28,15 +35,6 @@ def set_seed(seed: int):
     torch.manual_seed(seed)
 
 
-def get_device(device: str) -> torch.device:
-    """选择训练设备。"""
-
-    if device == "auto":
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-
-    return torch.device(device)
-
-
 def build_dataloaders(
     corpus_dir: Path,
     index_dir: Path,
@@ -44,6 +42,9 @@ def build_dataloaders(
     train_config: TrainingConfig,
     num_workers: int = 0,
     use_validation: bool = True,
+    rank: int = 0,
+    world_size: int = 1,
+    pin_memory: bool = False,
 ):
     """创建训练集和验证集 DataLoader。"""
 
@@ -66,6 +67,10 @@ def build_dataloaders(
         batch_size=train_config.micro_batch_size,
         num_workers=num_workers,
         seed=train_config.seed,
+        rank=rank,
+        world_size=world_size,
+        pin_memory=pin_memory,
+        persistent_workers=train_config.persistent_workers,
     )
 
     # 4. Validation DataLoader
@@ -92,6 +97,8 @@ def build_dataloaders(
                 batch_size=train_config.micro_batch_size,
                 num_workers=num_workers,
                 drop_last=False,
+                pin_memory=pin_memory,
+                persistent_workers=train_config.persistent_workers,
             )
 
     return train_loader, val_loader
@@ -104,8 +111,35 @@ def run_pretraining(
     resume_path: str | Path | None = None,
     num_workers: int = 0,
     use_validation: bool = True,
+    parallel_config: ParallelConfig | None = None,
+    save_checkpoints: bool = True,
 ):
-    """接收 Workflow 的模型和训练配置，执行 GPT 预训练。"""
+    """统一单设备与 DDP 入口，支持保存与严格续训。"""
+    parallel_config = parallel_config or ParallelConfig(
+        world_size=int(os.environ.get("WORLD_SIZE", "1"))
+    )
+    require_ddp(parallel_config)
+
+    runtime = initialize_parallel(parallel_config, train_config.device)
+    try:
+        _run_pretraining(
+            model_config, train_config, corpus_dir, resume_path,
+            num_workers, use_validation, runtime, save_checkpoints,
+        )
+    finally:
+        cleanup_parallel()
+
+
+def _run_pretraining(
+    model_config: BaseModelConfig,
+    train_config: TrainingConfig,
+    corpus_dir: str | Path,
+    resume_path: str | Path | None,
+    num_workers: int,
+    use_validation: bool,
+    runtime: ParallelRuntime,
+    save_checkpoints: bool,
+):
     # 固定本次训练使用的 Dataset 版本，Worker 也会使用这个绝对路径。
     corpus_dir = Path(corpus_dir).resolve()
     if not (corpus_dir / "_SUCCESS").is_file():
@@ -142,7 +176,7 @@ def run_pretraining(
 
     set_seed(train_config.seed)
 
-    device = get_device(train_config.device)
+    device = runtime.device
 
     # ==========================================
     # 2. Build DataLoaders
@@ -154,29 +188,53 @@ def run_pretraining(
         model_config=model_config,
         train_config=train_config,
         num_workers=num_workers,
-        use_validation=use_validation,
+        use_validation=use_validation and runtime.is_main,
+        rank=runtime.dp_rank,
+        world_size=runtime.config.dp_size,
+        pin_memory=train_config.pin_memory and device.type == "cuda",
     )
 
     # 仅计算一次数据指纹，Checkpoint 保存时直接复用。
     # 验证集确实参与评估时，才将其文件纳入指纹。
-    data_hash = dataset_fingerprint(
-        corpus_dir,
-        include_validation=val_loader is not None,
-    )
+    # 单节点 DDP 使用共享的不可变 Dataset；仅 Rank 0 扫描，包含实际验证集。
+    data_hash = None
+    if save_checkpoints or resume_path is not None:
+        result = [None, None]
+        if runtime.is_main:
+            try:
+                result[0] = dataset_fingerprint(
+                    corpus_dir, include_validation=val_loader is not None,
+                )
+            except Exception as exc:
+                if runtime.config.dp_size == 1:
+                    raise
+                result[1] = f"{type(exc).__name__}: {exc}"
+        if runtime.config.dp_size > 1:
+            dist.broadcast_object_list(result, src=0)
+        if result[1] is not None:
+            raise RuntimeError(f"Dataset fingerprint failed: {result[1]}")
+        data_hash = result[0]
 
     # ==========================================
     # 3. Build GPT Model
     # ==========================================
 
-    model = GPT(model_config)
-    model = model.to(device)
+    raw_model = GPT(model_config).to(device)
+    if train_config.compile_model:
+        # 原地编译，保留原始参数对象及 state_dict 命名。
+        raw_model.compile()
+    model = wrap_data_parallel(
+        raw_model, runtime,
+        gradient_as_bucket_view=train_config.gradient_as_bucket_view,
+        gradient_communication=train_config.gradient_communication,
+    )
 
     # ==========================================
     # 4. Build Optimizers
     # ==========================================
 
     optimizers = build_optimizers(
-        model,
+        raw_model,
         train_config,
     )
 
@@ -213,19 +271,23 @@ def run_pretraining(
         train_config.micro_batch_size
         * train_config.gradient_accumulation_steps
         * model_config.context_length
+        * runtime.config.dp_size
     )
 
-    print(f"Device: {device}")
-    print(f"Vocabulary Size: {model_config.vocab_size:,}")
-    print(f"Model Parameters: {num_parameters:,}")
-    print(f"Training Samples: {len(train_loader.dataset):,}")
-    print(f"Tokens per Step: {tokens_per_step:,}")
-    print(f"Max Steps: {train_config.max_steps:,}")
-    print(f"Start Step: {trainer.global_step:,}")
+    if runtime.is_main:
+        print(f"DP Size: {runtime.config.dp_size}")
+        print(f"Device: {device}")
+        print(f"Precision: {train_config.precision}; compile: {train_config.compile_model}")
+        print(f"Vocabulary Size: {model_config.vocab_size:,}")
+        print(f"Model Parameters: {num_parameters:,}")
+        print(f"Training Samples: {len(train_loader.dataset):,}")
+        print(f"Tokens per Step: {tokens_per_step:,}")
+        print(f"Max Steps: {train_config.max_steps:,}")
+        print(f"Start Step: {trainer.global_step:,}")
 
     # ==========================================
     # 8. Start Training
     # ==========================================
 
-    trainer.train()
+    trainer.train(save_checkpoints=save_checkpoints)
 
