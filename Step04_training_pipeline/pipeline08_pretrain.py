@@ -1,4 +1,6 @@
 
+from contextlib import nullcontext
+
 import hashlib
 import json
 import os
@@ -20,6 +22,7 @@ from .pipeline01_configure import TrainingConfig
 from .pipeline05_checkpoint import dataset_fingerprint
 from .pipeline03_optimizer import build_optimizers
 from .pipeline07_trainer import Trainer
+from .pipeline10_monitor import TrainingMonitor
 from .pipeline09_parallelism.parallel01_configure import ParallelConfig
 from .pipeline09_parallelism.parallel02_runtime import (
     initialize_parallel, cleanup_parallel, ParallelRuntime, get_device,
@@ -94,7 +97,7 @@ def build_dataloaders(
 
             val_loader = build_dataloader(
                 dataset=val_dataset,
-                batch_size=train_config.micro_batch_size,
+                batch_size=train_config.eval_batch_size or train_config.micro_batch_size,
                 num_workers=num_workers,
                 drop_last=False,
                 pin_memory=pin_memory,
@@ -113,6 +116,8 @@ def run_pretraining(
     use_validation: bool = True,
     parallel_config: ParallelConfig | None = None,
     save_checkpoints: bool = True,
+    on_ready=None,
+    stop_after_step: int | None = None,
 ):
     """统一单设备与 DDP 入口，支持保存与严格续训。"""
     parallel_config = parallel_config or ParallelConfig(
@@ -124,7 +129,7 @@ def run_pretraining(
     try:
         _run_pretraining(
             model_config, train_config, corpus_dir, resume_path,
-            num_workers, use_validation, runtime, save_checkpoints,
+            num_workers, use_validation, runtime, save_checkpoints, on_ready, stop_after_step,
         )
     finally:
         cleanup_parallel()
@@ -139,6 +144,8 @@ def _run_pretraining(
     use_validation: bool,
     runtime: ParallelRuntime,
     save_checkpoints: bool,
+    on_ready=None,
+    stop_after_step: int | None = None,
 ):
     # 固定本次训练使用的 Dataset 版本，Worker 也会使用这个绝对路径。
     corpus_dir = Path(corpus_dir).resolve()
@@ -259,6 +266,10 @@ def _run_pretraining(
     if resume_path is not None:
         trainer.load_checkpoint(resume_path)
 
+    if stop_after_step is not None and (not save_checkpoints or type(stop_after_step) is not int
+                                       or not trainer.global_step < stop_after_step < train_config.max_steps):
+        raise ValueError("Invalid stop_after_step for this training session.")
+
     # ==========================================
     # 7. Print Training Information
     # ==========================================
@@ -285,9 +296,51 @@ def _run_pretraining(
         print(f"Max Steps: {train_config.max_steps:,}")
         print(f"Start Step: {trainer.global_step:,}")
 
+    # 可选实验记录：复用已校验的身份和实际运行信息，只由 Rank 0 落盘。
+    if on_ready is not None:
+        result = [None]
+        if runtime.is_main:
+            try:
+                on_ready({
+                    "dataset_sha256": data_hash,
+                    "tokenizer_sha256": current_hash,
+                    "model_parameters": num_parameters,
+                    "trainable_parameters": sum(p.numel() for p in raw_model.parameters() if p.requires_grad),
+                    "training_samples": len(train_loader.dataset),
+                    "train_documents": train_loader.dataset.corpus.num_documents,
+                    "train_tokens": train_loader.dataset.corpus.num_tokens,
+                    "usable_train_tokens": len(train_loader.dataset) * model_config.context_length,
+                    "validation_enabled": val_loader is not None,
+                    "dp_size": runtime.config.dp_size,
+                    "tokens_per_step": tokens_per_step,
+                    "max_steps": train_config.max_steps,
+                    "start_step": trainer.global_step,
+                    "device": str(device),
+                    "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
+                    "torch_version": str(torch.__version__),
+                    "cuda_version": torch.version.cuda,
+                    "backend": str(dist.get_backend()) if dist.is_initialized() else None,
+                })
+            except Exception as exc:
+                if runtime.config.dp_size == 1:
+                    raise
+                result[0] = f"{type(exc).__name__}: {exc}"
+        if runtime.config.dp_size > 1:
+            dist.broadcast_object_list(result, src=0)
+        if result[0] is not None:
+            raise RuntimeError(f"Experiment setup failed: {result[0]}")
+
     # ==========================================
     # 8. Start Training
     # ==========================================
 
-    trainer.train(save_checkpoints=save_checkpoints)
+    # 合成 benchmark 禁用 checkpoint 时默认不落盘；正式训练记录本地 CSV。
+    monitor = (
+        TrainingMonitor(trainer, Path(train_config.checkpoint_dir) / "training_metrics.csv",
+                        resume=resume_path is not None)
+        if (save_checkpoints and train_config.log_csv) or train_config.wandb_project
+        else nullcontext()
+    )
+    with monitor as active_monitor:
+        trainer.train(save_checkpoints=save_checkpoints, monitor=active_monitor, stop_after_step=stop_after_step)
 

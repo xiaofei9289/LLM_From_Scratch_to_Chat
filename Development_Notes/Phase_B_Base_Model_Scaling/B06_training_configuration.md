@@ -1,6 +1,6 @@
 # B06 — Distributed Training Architecture & Configuration
 
-> 更新：2026-11-26。源码基准：`LLM_From_Scratch_to_Chat_20261126_092134.zip`；结构整理后入库 Commit：`8f66e38`。三组正式模型：EXP001 104M、EXP002 185M、EXP003 经典 d20 561M；d32 取消。本次正式确定四卡 Native DDP + BF16 AMP + FP32 主权重 + Muon + AdamW 主线，B06.5–B06.9 暂缓，保留原编号及扩展基础。保留 FP32 对照，不引入 FP16/FP8 或自研通信算法。
+> 更新：2026-11-26。源码基准：`LLM_From_Scratch_to_Chat_20261126_094344.zip`；结构整理后入库 Commit：`8f66e38`。三组正式模型：EXP001 104M、EXP002 185M、EXP003 经典 d20 561M；d32 取消。本次正式确定四卡 Native DDP + BF16 AMP + FP32 主权重 + Muon + AdamW 主线，B06.5–B06.9 暂缓，保留原编号及扩展基础。保留 FP32 对照，不引入 FP16/FP8 或自研通信算法。
 
 ## 1. 本轮已交付边界
 
@@ -20,12 +20,12 @@ B06.1–B06.3 已交付 `ParallelConfig`、DeviceMesh Runtime、DP-aware `Infini
 | B06.7 | Tensor Parallelism | 暂缓，非前置条件 |
 | B06.8 | Pipeline Parallelism | 暂缓，非前置条件 |
 | B06.9 | 3D DP×PP×TP 集成 | 暂缓，非前置条件 |
-| B06.10 | Distributed Optimizer Semantics | 必须，仅验证 DDP + Muon + AdamW（FP32/BF16） |
+| B06.10 | Distributed Optimizer Semantics | 用户 Windows 177 passed、1 deselected；本地通过，云端验收待完成 |
 | B06.10.1–10.2 | 算子融合、通信与数据优化 | 已接入可选开关，真实 GPU 测试待完成 |
-| B06.11 | Training Monitoring & Distributed Verification | 必须，本地功能与云端性能分别验收 |
-| B06.12 | Training Configuration & Workflow | 必须，候选 YAML 与入口；B07-B 后冻结正式值 |
+| B06.11 | Training Monitoring & Distributed Verification | 方案 C 已交付，用户本地复验及云端性能待完成 |
+| B06.12 | Training Configuration & Workflow | 已交付；本地复验、B07-A 和 B07-B 待执行，B07-B 后冻结正式值 |
 
-剩余主线：B06.10 → B06.11 → B06.12 → B07-A Local Pilot → Cloud Readiness & Git Freeze → 云端数据准备 → B07-B Cloud Pilot → 正式配置冻结 → B08 → B09。B06.11 先完成测试、监控实现及本地验证，真实四卡性能和显存验收在 B07-B 执行，不要求在本地完成 GPU 验收。
+剩余开发主线：B06.11 / B06.12 本地复验 → B07-A Local Pilot → Cloud Readiness & Git Freeze → 云端数据准备 → B07-B Cloud Pilot → 正式配置冻结 → B08 → B09。B06.11 先完成测试、监控实现及本地验证，真实四卡性能和显存验收在 B07-B 执行，不要求在本地完成 GPU 验收。
 
 ### 2.1 剩余必做任务的完成条件
 
@@ -164,3 +164,25 @@ uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb05_distributed_ch
 ```bash
 uv run --no-sync torchrun --standalone --nproc-per-node=4 -m Workflows.Phase_B_Base_Model_Scaling.workflow03_verify_distributed_resume --device cuda --precision bf16 --checkpoint outputs/verification/ddp_resume.pt
 ```
+
+
+## B06 子阶段学习笔记索引（2026-11-26）
+
+本节为导航，前述 B06 总体设计、候选参数和历史证据保持不变。已实现阶段详述前因后果和代码职责；B06.10 已补齐专项学习笔记，B06.11 已补齐笔记，B06.12 已补齐学习笔记；交付不等于用户锁定环境或云端验收。
+
+- [B06.1 Parallel Runtime](B06_Training_System/B06_01_parallel_runtime.md)
+- [B06.2 Distributed Sampling](B06_Training_System/B06_02_distributed_sampling.md)
+- [B06.3 Native DDP](B06_Training_System/B06_03_native_ddp.md)
+- [B06.3.1 Mixed Precision](B06_Training_System/B06_03_01_mixed_precision.md)
+- [B06.3.2 Performance Optimization](B06_Training_System/B06_03_02_performance_optimization.md)
+- [B06.4 Distributed Checkpoint](B06_Training_System/B06_04_distributed_checkpoint.md)
+- [B06.10 Optimizer（已交付，CPU 专项通过）](B06_Training_System/B06_10_distributed_optimizer.md)
+- [B06.11 Monitoring（已交付，待本地复验）](B06_Training_System/B06_11_training_monitoring.md)
+- [B06.12 Workflow（已交付，待本地复验）](B06_Training_System/B06_12_training_workflow.md)
+
+横向记录：[开发日志](../Development_Log.md) · [待验收清单](../Pending_Verification.md)。
+
+
+## B06 Final Hardening（当前交付）
+
+正式候选默认 `keep_last_n_checkpoints: 3`，底层默认 None；只清理标准步数命名的 checkpoint。关键 Rank 0 边界广播错误，CSV/WandB 独立配置。Manifest 新增词表快照、实际数据统计及 session 状态，Pilot 可以在计划总步数之前保存并暂停，不改变 LR 计划。详见 [收尾笔记](B06_Training_System/B06_13_final_hardening.md) 和 [B07 实施手册](B07_local_pilot_and_cloud_readiness.md)。历史证据保留；新实现仍需本地和云端验收。

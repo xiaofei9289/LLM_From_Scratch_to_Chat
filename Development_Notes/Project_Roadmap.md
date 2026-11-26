@@ -1,8 +1,8 @@
 # LLM From Scratch to Chat — Project Roadmap
 
-> 更新日期：2026-11-25
+> 更新日期：2026-11-26
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
-> 当前进度：Phase A 已完成；Phase B 三组正式实验及候选架构已确定，B00–B04 设计已整理，B05 YAML 候选配置已实现，B06.3 Native DDP + FP32/BF16 AMP 已接入，GPU 性能待验收；B06.4 已实现，下一步 B06.10；2026-11-26 确定四卡 Native DDP 主线，B06.5–B06.9 暂缓；尚未开始正式训练。
+> 当前进度：Phase A 已冻结；Phase B 的 B06 必要模块、收尾修复、B07-A 与 Cloud Readiness 入口已交付。下一步为用户锁定环境全量回归和实际小语料 Pilot；真实 CUDA/NCCL、数据质量及正式预算冻结仍待 B07-B；未开始正式训练。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
 
 ## 1. 项目的最终目标
@@ -447,7 +447,9 @@ LLM_From_Scratch_to_Chat/
 | Phase B — B02–B04 | 设计完成 | 完整语料、Tokenizer、Dataset 与资源实测留到云端 |
 | Phase B — B05 | 候选 YAML 已实现，待本地复验 | Commit `1e1bd92`；参数量已核验；正式词表待云端核对 |
 | Phase B — B06.1–B06.4 + 结构整理 | 已入库，GPU 验收待完成 | Commit `8f66e38`：Native DDP、BF16 AMP、分布式 Checkpoint、包边界与 Workflow 路径规范化；下一步 B06.10 |
-| Phase B — B06.10–B06.12 / B07-A | 下一步 | Optimizer 语义、监控、候选 YAML 入口、Local Pilot、Cloud Readiness & Git Freeze |
+| Phase B — B06.10 | 专项验证代码已交付，CPU 专项通过 | 参数覆盖、裁剪、LR、optimizer state 一致；用户 Windows 本地回归通过（177 passed、1 deselected）；GPU 待验收；未确认本次 commit |
+| Phase B — B06.11 | 方案 C 已交付，用户本地复验待完成 | CSV、可选 WandB、固定范围验证、续训日志 |
+| Phase B — B06.12 / B07-A | B06.12 已交付，本地复验后进入 B07-A | 候选 YAML 入口、Local Pilot、Cloud Readiness & Git Freeze |
 | Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
@@ -459,7 +461,8 @@ LLM_From_Scratch_to_Chat/
 4. [x] 整理 `B01_model_capability_target.md`，确定新参考对象、目标语言、能力边界及评估设计；具体版本与阈值仍待核验。
 5. [x] 整理 B02–B04 设计；建立 B05 YAML 候选配置，不在本地准备完整语料（Commit `1e1bd92`）。
 6. [x] 完成 B06.3 Native DDP + FP32/BF16 AMP、B06.4 分布式 Checkpoint，以及 092134 结构整理（Commit `8f66e38`）。下一步 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。
-7. 完成 B07-A 本地验证和 Cloud Readiness；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
+7. [x] B06.10 专项验证实现与交付（基准 `094344.zip`，CPU 专项通过，用户 Windows 本地回归通过，云端待验收）。
+8. 完成 B06.11 / B06.12 本地复验、B07-A 本地验证和 Cloud Readiness；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
 
 ## 10. Roadmap 维护原则
 
@@ -468,3 +471,10 @@ LLM_From_Scratch_to_Chat/
 最终主线始终保持清晰：
 
 **Phase A 建立正确的系统 → Phase B 建立语言能力 → Phase C 建立指令响应能力 → Phase D 建立对话交互能力 → Phase E 验证能力与系统边界。**
+
+
+## 2026-11-26 — 当前实施路线（覆盖历史“下一步”描述）
+
+B06 Final Hardening（不改变模型算法）→ B07-A 本地真实语料端到端 Pilot → Cloud Readiness / Git Freeze → B07-B 四卡容量、正确性、性能与真实数据验证 → B08 正式训练 → B09 统一评分、BPB 和标准 Benchmark → Phase C SFT → Phase D Chat → Phase E 综合评价。
+
+本次只交付前三项的代码与计划，不宣称后续验收已完成。参考 [B06 收尾](Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md) 和 [B07 手册](Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。

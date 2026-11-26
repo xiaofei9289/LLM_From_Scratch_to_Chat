@@ -4,7 +4,7 @@
 
 本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
 
-当前版本：Step00–05 核心流水线已完成 Phase A 验收与 Git 冻结（`v0.1.0-base-pipeline`，冻结内容 Commit `b43fa7b`）。本次维护以 `LLM_From_Scratch_to_Chat_20261126_092134.zip` 为基准，保留 Phase A 冻结记录；Phase B 已建立三组 YAML 候选模型配置；B06.3 已接入原生 DDP + FP32/BF16 AMP 短时训练；正式 GPU 性能验收待完成；B06.4 分布式 Checkpoint 已实现，下一步 B06.10；2026-11-26 确定四卡 Native DDP 主线，B06.5–B06.9 暂缓。
+当前维护基准：`LLM_From_Scratch_to_Chat_20261126_113445.zip` + 本次 B06 Final Hardening / B07-A / Cloud Readiness 合并补丁。Phase A 冻结记录（`v0.1.0-base-pipeline`，`b43fa7b`）保持不变；B06 必要代码已实现，B07-A 与云端前置检查代码已交付，待锁定环境实际 Pilot。三组正式模型与四卡 Native DDP / BF16 主线不变，B06.5–9 暂缓，尚未开始正式训练。
 
 ## 1. 项目进度
 
@@ -16,7 +16,7 @@
 | Step03 | GPT Model Architecture | 已实现 |
 | Step04 | Training Pipeline | 已实现 |
 | Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试已完成 |
-| Phase B | Base Model Scaling | B00–B05 三组候选设计；B06.1–3 基础模块与 Native DDP + FP32/BF16 AMP 短测，B06.4 已实现，下一步 B06.10；B06.5–B06.9 暂缓，剩余必做 B06.10/11/12 |
+| Phase B | Base Model Scaling | B00–B05 三组候选设计；B06.1–3 基础模块与 Native DDP + FP32/BF16 AMP 短测，B06.4 已实现，B06.10 CPU 专项通过，B06.11/12 已合并；B06 收尾、B07-A 与 Cloud Readiness 代码已交付，待本地回归和真实语料 Pilot；B06.5–9 暂缓 |
 | 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
 
 Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。目录重组后本地复验已通过：Readiness 61/61、Regression 140/140、Strict Resume 18/18、CUDA v003 和 CPU v004 E2E 各 12/12（累计 243 项检查，非独立用例）。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
@@ -606,4 +606,43 @@ uv run --with pytest python -m pytest Test/ -v
 
 本 README 以当前项目代码为准；参考项目用于理解设计思路，并不意味着本项目已实现其全部功能。
 
-B06 正式训练候选采用 BF16 AMP（FP32 主权重、梯度与优化器持久状态），FP32 保留为默认代码路径及对照，PyTorch Native DDP 与 Muon + AdamW。可选性能开关与验证命令见 B06 文档。云端候选为单节点 4 × RTX PRO 6000 Blackwell 96GB 或 4 × H100 80GB；DP=4、PP=TP=1，实际硬件与超参数由 B07-B Cloud Pilot 冻结。B06.5–B06.9（FSDP2/DCP、ZeRO、TP、PP、3D）暂缓，不作为 B07/B08 前置条件。保留现有 DeviceMesh 与编号式并行模块。B06.4 已支持 DDP 保存/恢复，真实多卡验收及正式长程预训练尚未进行；剩余必做 B06.10、B06.11、B06.12。
+B06 正式训练候选采用 BF16 AMP（FP32 主权重、梯度与优化器持久状态），FP32 保留为默认代码路径及对照，PyTorch Native DDP 与 Muon + AdamW。可选性能开关与验证命令见 B06 文档。云端候选为单节点 4 × RTX PRO 6000 Blackwell 96GB 或 4 × H100 80GB；DP=4、PP=TP=1，实际硬件与超参数由 B07-B Cloud Pilot 冻结。B06.5–B06.9（FSDP2/DCP、ZeRO、TP、PP、3D）暂缓，不作为 B07/B08 前置条件。保留现有 DeviceMesh 与编号式并行模块。B06.4 已支持 DDP 保存/恢复，真实多卡验收及正式长程预训练尚未进行；B06.10 专项验证已交付，用户 Windows 177 passed、1 deselected（Triton），云端验收待完成；B06.11 / B06.12 已交付，待用户本地复验。
+
+
+## 开发记录与验收跟踪
+
+- [Development Log](Development_Notes/Development_Log.md)：按时间记录实际开发、决策与历史验证证据。
+- [Pending Verification](Development_Notes/Pending_Verification.md)：本地验收、云端四卡验证、正式训练门槛。
+- [B06 总体设计及子阶段索引](Development_Notes/Phase_B_Base_Model_Scaling/B06_training_configuration.md)：原设计保留，独立学习笔记与待开发模板从索引进入。
+
+当前无本地多卡环境，真实多 GPU 验收留到 B07-B；记录实现状态和实测结果时分别标注。
+
+### B06.11 训练监控
+
+正式预训练默认在 `checkpoint_dir/training_metrics.csv` 记录训练、验证及会话汇总；配置 `log_csv=False` 且 `wandb_project=None` 可关闭。`eval_batch_size=None` 保持旧行为。新实验使用独立目录，恢复时按 checkpoint 步数回滚日志。可选 WandB 不修改依赖锁，需自行准备兼容 SDK。详见 [B06.11 学习笔记](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_11_training_monitoring.md)。
+
+
+### B06.12 统一实验入口（已交付，待用户复验）
+
+从项目根目录解析四卡 EXP002 候选预算，无需 GPU 或数据：
+
+```powershell
+uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow04_run_experiment --config Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml --mode formal --run-id plan --world-size 4 --dry-run
+```
+
+正式预算以 `budget.target_tokens` 为权威；EXP001 尚未确定，EXP002/003 保留原候选四卡训练量。Pilot 需显式步数。实际运行使用独立 Run 目录与已准备 Dataset/Tokenizer；正式模式需 `--confirm-formal`，待 B07-B 验收及配置冻结后使用。严格续训使用同一 Run 最新 checkpoint；不改变训练算法。见 [B06.12 学习笔记](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_12_training_workflow.md) 和 [Special Token Protocol](Development_Notes/References/Special_Token_Protocol.md)。
+
+
+## B06 收尾与 B07-A：当前维护入口
+
+- [B06 Final Hardening](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md)：Checkpoint 保留、配置校验、Rank 0 异常、词表快照、实验状态。
+- [B07-A / Cloud Readiness 实施手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)：统一 YAML 数据准备、精确全文审计、单设备暂停/恢复/推理、云端预算及环境门槛。
+
+先复制 `Experiment_Settings/pretraining_configures/local_pilot_tiny.yaml`，填写真实小语料路径；然后执行：
+
+```powershell
+uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb09_local_pilot.py -v
+uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local_pilot --config outputs/local_pilot.yaml --prepared-dir outputs/prepared/local_pilot_v001 --run-id pilot_001 --steps 4 --pause-step 2 --device cpu
+```
+
+这不是正式模型训练；真实多卡测试仍在 B07-B。正式数据准备使用 workflow05；云端预算/环境检查使用 workflow07。详见实施手册。不要跳过云端验收直接执行 formal。

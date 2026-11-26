@@ -1,0 +1,52 @@
+# B06.1 — Parallel Runtime & DeviceMesh
+
+> 基准：`LLM_From_Scratch_to_Chat_20261126_092134.zip` + `Structure_Refactoring_092134_patch.zip`（参考合并版本，用户本地是否已应用尚未确认）。整理日期：2026-11-26。
+> 本文是源码与既有设计记录的整理，不是本次重新执行测试。真实多 GPU / NCCL 验收延后至 B07-B。
+
+**状态：已实现；云端多卡验收待完成**
+
+## 1. 为什么需要这一阶段？
+
+Phase A 的训练入口只需要选择一台设备。四卡训练则需要回答：启动了多少个进程？每个进程负责哪张卡？哪些进程属于同一个数据并行组？不先建立一致的运行环境，就无法可靠地划分数据、同步梯度或者保存训练状态。
+
+## 2. 设计逻辑
+
+```mermaid
+flowchart TD
+    A[torchrun 启动进程] --> B[读取 WORLD_SIZE / RANK / LOCAL_RANK]
+    B --> C[ParallelConfig 计算 DP PP TP]
+    C --> D[绑定本进程设备]
+    D --> E{World Size 大于 1?}
+    E -->|是| F[初始化 NCCL 或 Gloo]
+    F --> G[创建 DeviceMesh 与通信组]
+    E -->|否| H[保持普通单设备]
+    G --> I[ParallelRuntime]
+    H --> I
+    I --> J[采样 / DDP / 训练]
+    J --> K[清理 Process Group]
+```
+
+`world_size = DP × PP × TP`。当前四卡方案为 `(4, 1, 1)`；DP=4 表示四份完整模型，TP=PP=1 表示没有模型切分。比如 rank 2 对应坐标 `(2,0,0)`。`DeviceMesh` 只组织通信关系，不会自动切分模型或启用 FSDP。
+
+## 3. 代码职责
+
+| 文件 | 职责 |
+|---|---|
+| `Step04_training_pipeline/pipeline09_parallelism/parallel01_configure.py` | 拓扑、坐标、全局 batch 与累积关系；预留模型切分整除校验 |
+| `parallel02_runtime.py`（同目录） | 从环境读取 rank，选择设备、初始化 Process Group / DeviceMesh、清理 |
+| `parallel03_data_parallel.py`（同目录） | 拒绝未实现后端；原生 DDP 包装 |
+| `Step04_training_pipeline/pipeline08_pretrain.py` | 将拓扑和运行环境连接到训练入口 |
+
+单设备不建立 mesh；CUDA 多进程选择 NCCL，CPU 多进程选择 Gloo。当前 `require_ddp` 明确拒绝 TP/PP 或非 DDP 策略。预留坐标和约束不等于已经实现三维并行。
+
+## 4. 验证与产物
+
+本地：`uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb02_parallel_foundation.py -v`，检查坐标、非法布局、GQA 整除约束和配置加载。`workflow00_verify_parallel_mesh.py` 是 mesh 验证入口。真实设备绑定与通信组需云端重验；不把 CPU Gloo 当作 NCCL 通过。
+
+本阶段产物是统一的 Runtime、DP rank 与通信组，为 B06.2 数据划分和 B06.3 DDP 提供输入。
+
+## 相关资料
+
+- [B06 总体设计](../B06_training_configuration.md)
+- [开发日志](../../Development_Log.md)
+- [待验收清单](../../Pending_Verification.md)

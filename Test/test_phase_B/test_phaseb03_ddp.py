@@ -1,4 +1,5 @@
 """Native DDP：真实 torchrun 测试与当前阶段边界。"""
+import csv
 import os
 from pathlib import Path
 import subprocess
@@ -30,11 +31,14 @@ def run_torchrun(*args):
     )
 
 
-def test_native_ddp():
+@pytest.mark.parametrize("precision,bucket_view", [("fp32", False), ("bf16", True)])
+def test_native_ddp(precision, bucket_view):
+    options = ["--bucket-view"] if bucket_view else []
     result = run_torchrun("-m", "Workflows.Phase_B_Base_Model_Scaling.workflow01_verify_ddp",
-                          "--device", "cpu")
+                          "--device", "cpu", "--precision", precision, *options)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "DDP verification passed." in result.stdout
+    assert "Distributed optimizer semantics verification passed." in result.stdout
 
 
 def test_ddp_pretraining_entry(tmp_path):
@@ -70,6 +74,12 @@ run_pretraining(model, training, sys.argv[1],
     checkpoints = tmp_path / "checkpoints"
     expected = torch.load(checkpoints / "checkpoint_step_3.pt", weights_only=True, map_location="cpu")
     assert expected["dataset_sha256"]
+    with (checkpoints / "training_metrics.csv").open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [(int(r["step"]), r["event"]) for r in rows] == [
+        (1,"train"), (1,"eval"), (2,"train"), (2,"eval"), (3,"train"), (3,"eval"), (3,"summary")]
+    assert all(int(r["tokens_seen"]) == int(r["step"]) * 64 for r in rows)
+    assert all(float(r["tokens_per_s"]) > 0 for r in rows if r["event"] == "train")
     resumed_dir = tmp_path / "resumed"
     result = run_torchrun("--no-python", sys.executable, "-c", code,
                           str(corpus), str(resumed_dir), str(checkpoints / "checkpoint_step_1.pt"))
@@ -77,6 +87,10 @@ run_pretraining(model, training, sys.argv[1],
     assert "Start Step: 1" in result.stdout
     assert result.stdout.count("Val Loss:") == 2
     actual = torch.load(resumed_dir / "checkpoint_step_3.pt", weights_only=True, map_location="cpu")
+    with (resumed_dir / "training_metrics.csv").open(newline="", encoding="utf-8") as f:
+        resumed_rows = list(csv.DictReader(f))
+    assert [(int(r["step"]), r["event"]) for r in resumed_rows] == [
+        (2,"train"), (2,"eval"), (3,"train"), (3,"eval"), (3,"summary")]
     for key in ("model", "optimizers", "rank_rng_states"):
         assert_state_close(actual[key], expected[key])
 

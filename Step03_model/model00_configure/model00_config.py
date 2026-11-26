@@ -41,6 +41,13 @@ class BaseModelConfig:
     
     def __post_init__(self):
 
+        for name in ("vocab_size", "context_length", "d_model", "n_layers", "n_heads", "n_kv_heads", "d_ff"):
+            value = getattr(self, name)
+            if value is None and name in ("n_kv_heads", "d_ff"):
+                continue
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"{name} must be a positive integer.")
+
         # 默认使用 Multi-Head Attention
         if self.n_kv_heads is None:
             self.n_kv_heads = self.n_heads
@@ -56,18 +63,8 @@ class BaseModelConfig:
             else:
                 self.d_ff = 4 * self.d_model
 
-        # 基础参数必须为正数
-        if min(
-            self.vocab_size,
-            self.context_length,
-            self.d_model,
-            self.n_layers,
-            self.n_heads,
-            self.n_kv_heads,
-            self.d_ff,
-            self.qk_norm_scale,
-        ) <= 0:
-            raise ValueError("Model dimensions must be positive")
+        if self.qk_norm_scale <= 0:
+            raise ValueError("qk_norm_scale must be positive")
 
         # Attention Head 维度检查
         if self.d_model % self.n_heads != 0:

@@ -42,3 +42,47 @@ def build_training_config(settings: dict, **overrides):
     if "betas" in values:
         values["betas"] = tuple(values["betas"])
     return TrainingConfig(**values)
+
+
+def resolve_training_config(settings: dict, world_size: int, *, mode: str,
+                            pilot_steps: int | None = None,
+                            pilot_warmup: int = 0, **overrides):
+    """实验入口：正式预算以 tokens 为准；Pilot 以显式更新步数为准。"""
+    model = build_model_config(settings)
+    parallel = build_parallel_config(settings, world_size)
+    values = {**settings['training'], **overrides}
+    for name in ('micro_batch_size', 'gradient_accumulation_steps'):
+        if type(values[name]) is not int or values[name] <= 0:
+            raise ValueError(f'{name} must be a positive integer.')
+    batch = values['micro_batch_size'] * values['gradient_accumulation_steps'] * parallel.dp_size
+    tokens_per_step = batch * model.context_length
+    if tokens_per_step <= 0:
+        raise ValueError('Global batch and tokens_per_step must be positive.')
+    budget = settings.get('budget', {})
+    target = None
+    if mode == 'pilot':
+        if type(pilot_steps) is not int or pilot_steps <= 0:
+            raise ValueError('Pilot requires explicit positive --pilot-steps.')
+        steps, warmup = pilot_steps, pilot_warmup
+    elif mode == 'formal':
+        if pilot_steps is not None or pilot_warmup:
+            raise ValueError('Pilot step overrides are not allowed in formal mode.')
+        if type(budget.get('world_size')) is not int or world_size != budget.get('world_size'):
+            raise ValueError('Formal world_size must match budget.world_size; use pilot for local tests.')
+        target = budget.get('target_tokens')
+        if type(target) is not int or target <= 0:
+            raise ValueError('Set a positive integer budget.target_tokens before formal training.')
+        if values.get('max_steps') is not None or values.get('warmup_steps') is not None:
+            raise ValueError('Formal budget is authoritative; set training.max_steps/warmup_steps to null.')
+        ratio = budget.get('warmup_ratio')
+        if type(ratio) not in (int, float) or not 0 <= ratio < 1:
+            raise ValueError('Set budget.warmup_ratio in [0, 1).')
+        steps = (target + tokens_per_step - 1) // tokens_per_step
+        warmup = int(steps * ratio)
+    else:
+        raise ValueError('mode must be pilot or formal.')
+    config = build_training_config(settings, **{**values, 'max_steps': steps, 'warmup_steps': warmup})
+    plan = dict(global_batch_size=batch, tokens_per_step=tokens_per_step,
+                target_tokens=target, planned_tokens=steps * tokens_per_step,
+                max_steps=steps, warmup_steps=warmup)
+    return model, config, parallel, plan

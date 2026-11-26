@@ -43,16 +43,29 @@ class TrainingConfig:
     # 6. Evaluation
     eval_interval: int = 500
     eval_batches: int = 50
+    eval_batch_size: int | None = None  # None 保持原来的训练 micro batch 大小
 
     # 7. Checkpoint
     checkpoint_interval: int = 1000
+    keep_last_n_checkpoints: int | None = None  # None 保留全部；正式实验建议 3
     checkpoint_dir: str = "outputs/checkpoints"
     tokenizer_path: str | None = "outputs/tokenizer.json"  # 用于保存 Tokenizer 指纹
 
     # 8. Logging
     log_interval: int = 10
+    log_csv: bool = True  # 正式 pretraining 默认记录 CSV
+    wandb_project: str | None = None  # 可选；不安装或不配置则不导入 WandB
 
     def __post_init__(self):
+        for name in ("micro_batch_size", "gradient_accumulation_steps", "max_steps",
+                     "eval_interval", "eval_batches", "checkpoint_interval", "log_interval", "warmup_steps", "seed"):
+            if type(getattr(self, name)) is not int:
+                raise ValueError(f"{name} must be an integer.")
+        for name in ("eval_batch_size", "keep_last_n_checkpoints"):
+            value = getattr(self, name)
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ValueError(f"{name} must be a positive integer or None.")
+
         if min(
             self.micro_batch_size,
             self.gradient_accumulation_steps,

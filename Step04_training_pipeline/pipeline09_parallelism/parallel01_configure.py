@@ -12,7 +12,7 @@ class ParallelConfig:
     dp_strategy: str = "ddp"
 
     def __post_init__(self):
-        if min(self.world_size, self.tp_size, self.pp_size) < 1:
+        if any(type(size) is not int or size < 1 for size in (self.world_size, self.tp_size, self.pp_size)):
             raise ValueError("Parallel sizes must be positive.")
         if self.world_size % (self.tp_size * self.pp_size):
             raise ValueError("world_size must be divisible by tp_size * pp_size.")

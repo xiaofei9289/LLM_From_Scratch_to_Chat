@@ -70,3 +70,26 @@ def test_load_experiment_requires_mapping(tmp_path):
     path.write_text("- invalid\n", encoding="utf-8")
     with pytest.raises(ValueError, match="mapping"):
         load_experiment(path)
+
+
+@pytest.mark.parametrize('name, target, steps, warmup', [
+    ('exp001_minimind_104m', None, None, None),
+    ('exp002_nanochat_185m', 3_711_959_040, 7080, 354),
+    ('exp003_nanochat_d20_561m', 11_219_763_200, 21400, 1070),
+])
+def test_candidate_budget(name, target, steps, warmup):
+    from Experiment_Settings.config_loader.config_loader import resolve_training_config
+    settings = load_experiment(CONFIG_DIR / f'{name}.yaml')
+    assert settings['budget']['target_tokens'] == target
+    if target is None:
+        with pytest.raises(ValueError, match='target_tokens'):
+            resolve_training_config(settings, 4, mode='formal')
+    else:
+        _, config, _, plan = resolve_training_config(settings, 4, mode='formal')
+        assert (config.max_steps, config.warmup_steps) == (steps, warmup)
+        assert plan['planned_tokens'] == target
+    with pytest.raises(ValueError, match='world_size'):
+        resolve_training_config(settings, 1, mode='formal')
+    model, config, parallel, plan = resolve_training_config(settings, 1, mode='pilot', pilot_steps=3)
+    assert (config.max_steps, config.warmup_steps, parallel.dp_size) == (3, 0, 1)
+    assert plan['planned_tokens'] == 3 * config.micro_batch_size * config.gradient_accumulation_steps * model.context_length

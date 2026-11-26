@@ -16,7 +16,7 @@ from .pipeline01_configure import TrainingConfig
 from .pipeline02_loss import compute_loss
 from .pipeline04_scheduler import update_learning_rates
 from .pipeline05_checkpoint import (
-    save_checkpoint, load_checkpoint, capture_rng_state, restore_rng_state
+    save_checkpoint, load_checkpoint, capture_rng_state, restore_rng_state, prune_checkpoints
 )
 from .pipeline06_evaluator import evaluate
 
@@ -203,6 +203,21 @@ class Trainer:
         }
 
 
+    def run_on_main(self, action, description):
+        """所有 Rank 在同一边界调用；Rank 0 执行并广播失败原因。"""
+        result = [None]
+        if self.is_main:
+            try:
+                action()
+            except Exception as exc:
+                if not self.distributed:
+                    raise
+                result[0] = f"{type(exc).__name__}: {exc}"
+        if self.distributed:
+            dist.broadcast_object_list(result, src=dist.get_global_rank(self.dp_group, 0), group=self.dp_group)
+            if result[0] is not None:
+                raise RuntimeError(f"{description} failed: {result[0]}")
+
     def save_checkpoint(self, path: str | Path):
         """保存当前训练状态。"""
 
@@ -290,23 +305,28 @@ class Trainer:
         restore_rng_state(saved_rng)
 
 
-    def train(self, save_checkpoints: bool = True):
+    def train(self, save_checkpoints: bool = True, monitor=None, stop_after_step: int | None = None):
         """执行 Training Loop；保存点由所有 Rank 共同进入。"""
 
-        while self.global_step < self.config.max_steps:
+        end_step = self.config.max_steps if stop_after_step is None else stop_after_step
+        if stop_after_step is not None and (not save_checkpoints or type(end_step) is not int
+                                           or not self.global_step < end_step < self.config.max_steps):
+            raise ValueError("Pause requires a checkpoint and start_step < stop_after_step < max_steps.")
+        while self.global_step < end_step:
 
             # 1. Training Step
+            if monitor is not None:
+                monitor.start_step()
             metrics = self.train_step()
 
             step = self.global_step
             is_final_step = step == self.config.max_steps
 
             # 2. Logging
-            if self.is_main and (
-                step == 1
-                or step % self.config.log_interval == 0
-                or is_final_step
-            ):
+            should_log = step == 1 or step % self.config.log_interval == 0 or step == end_step
+            if monitor is not None:
+                monitor.end_step(metrics, should_log)
+            if self.is_main and should_log:
                 print(
                     f"Step {step}/{self.config.max_steps} | "
                     f"Loss: {metrics['train_loss']:.4f} | "
@@ -317,7 +337,9 @@ class Trainer:
 
             # 3. Evaluation：只用 Rank 0 的原始 GPT，避免 DDP Forward 通信。
             if step % self.config.eval_interval == 0 or is_final_step:
-                if self.is_main and self.val_loader is not None:
+                def evaluate_main():
+                    if self.val_loader is None:
+                        return
                     with self._attention_context():
                         val_metrics = evaluate(
                             model=self.raw_model,
@@ -326,18 +348,19 @@ class Trainer:
                             max_batches=self.config.eval_batches,
                             amp_dtype=self.amp_dtype,
                         )
+                    if monitor is not None:
+                        monitor.evaluation(val_metrics)
                     print(
                         f"Step {step} | "
                         f"Val Loss: {val_metrics['val_loss']:.4f} | "
                         f"PPL: {val_metrics['perplexity']:.4f}"
                     )
-                if self.distributed:
-                    dist.barrier(group=self.dp_group)
+                self.run_on_main(evaluate_main, "Validation")
 
             # 4. Checkpoint
             if save_checkpoints and (
                 step % self.config.checkpoint_interval == 0
-                or is_final_step
+                or step == end_step
             ):
                 path = (
                     Path(self.config.checkpoint_dir)
@@ -345,6 +368,11 @@ class Trainer:
                 )
 
                 self.save_checkpoint(path)
+                if self.config.keep_last_n_checkpoints is not None:
+                    self.run_on_main(lambda: prune_checkpoints(path.parent, self.config.keep_last_n_checkpoints),
+                                     "Checkpoint retention")
 
+        if monitor is not None:
+            monitor.finish()
         if self.is_main:
-            print("Training completed.")
+            print("Training completed." if end_step == self.config.max_steps else f"Training paused at step {end_step}.")

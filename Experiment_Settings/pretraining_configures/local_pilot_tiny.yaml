@@ -1,0 +1,49 @@
+# 本地功能验证专用，不能用作三组正式模型的 Benchmark。
+experiment_name: local_pilot_tiny
+model:
+  vocab_size: 280  # 256 bytes + 9 specials + 15 merges；小语料不足时显式失败
+  context_length: 32
+  d_model: 64
+  n_layers: 2
+  n_heads: 4
+  n_kv_heads: 2
+  d_ff: 128
+parallelism:
+  dp_strategy: ddp
+  tp_size: 1
+  pp_size: 1
+training:
+  precision: fp32
+  device: cpu
+  micro_batch_size: 2
+  gradient_accumulation_steps: 2
+  max_steps: null
+  warmup_steps: null
+  log_interval: 1
+  eval_interval: 2
+  eval_batches: 2
+  checkpoint_interval: 2
+  keep_last_n_checkpoints: 3
+budget:
+  world_size: 1
+  target_tokens: null
+  warmup_ratio: null
+data:
+  corpus_dir: null
+  tokenizer_path: null
+  num_workers: 0
+  use_validation: true
+output:
+  root_dir: outputs/experiments
+preparation:
+  source:
+    train_source: null # 填入真实 TXT/JSONL/Parquet 文件或目录
+    val_source: null # 建议填独立验证文件；否则使用现有 hash split
+    use_manifest: false
+    val_ratio: 0.1
+  tokenizer:
+    max_chars: 100000
+    doc_cap: 2000
+  train_limit: 1000
+  val_limit: 200
+  benchmark_sources: []

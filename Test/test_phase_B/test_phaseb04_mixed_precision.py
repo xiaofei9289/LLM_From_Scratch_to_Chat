@@ -114,7 +114,7 @@ def test_legacy_performance_defaults(tmp_path):
 
 
 def test_candidate_yaml():
-    for path in (ROOT / "Experiment_Settings/pretraining_configures").glob("*.yaml"):
+    for path in (ROOT / "Experiment_Settings/pretraining_configures").glob("exp*.yaml"):  # 仅三个正式候选；tiny Pilot 使用 FP32
         settings = load_experiment(path)
         if settings["training"]["max_steps"] is None:
             with pytest.raises(ValueError, match="max_steps"):
@@ -148,6 +148,9 @@ def test_cuda_flash_gqa_fused_adamw():
 def test_cuda_compile_preserves_parameter_identity():
     if not torch.cuda.is_bf16_supported(including_emulation=False):
         pytest.skip("native CUDA BF16 required")
+    from torch.utils._triton import has_triton
+    if not has_triton():
+        pytest.skip("CUDA compile requires working Triton; cloud acceptance pending")
     trainer = make_trainer(device="cuda", precision="bf16", compile_model=True)
     raw = trainer.raw_model
     before = list(raw.state_dict())

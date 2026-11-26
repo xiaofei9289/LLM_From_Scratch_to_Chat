@@ -2,6 +2,7 @@
 
 import hashlib
 import random
+import re
 from dataclasses import asdict
 from pathlib import Path
 
@@ -224,6 +225,11 @@ def load_checkpoint(
 
         if saved_training_config is not None:
             current_config = asdict(train_config)
+            # 旧 checkpoint 的验证 batch 等于训练 micro batch。
+            saved_eval_batch = saved_training_config.get("eval_batch_size") or saved_training_config.get("micro_batch_size")
+            current_eval_batch = train_config.eval_batch_size or train_config.micro_batch_size
+            if saved_eval_batch is not None and saved_eval_batch != current_eval_batch:
+                raise ValueError("训练配置 eval_batch_size 与 Checkpoint 不一致。")
             # 老 Checkpoint 没有性能开关，其行为对应新配置的默认值。
             performance_fields = (
                 "compile_model", "native_gqa", "flash_attention", "bf16_residual",
@@ -257,3 +263,18 @@ def load_checkpoint(
         restore_rng_state(rng_state, device if parallel_topology is not None else None)
 
     return checkpoint["global_step"]
+
+
+def prune_checkpoints(directory: str | Path, keep_last: int | None) -> None:
+    """仅清理标准步数命名的完整 checkpoint；调用者保证新保存已成功。"""
+    if keep_last is None:
+        return
+    if type(keep_last) is not int or keep_last <= 0:
+        raise ValueError("keep_last must be a positive integer or None.")
+    checkpoints = []
+    for path in Path(directory).glob("checkpoint_step_*.pt"):
+        match = re.fullmatch(r"checkpoint_step_(\d+)\.pt", path.name)
+        if match and path.is_file() and not path.is_symlink():
+            checkpoints.append((int(match.group(1)), path))
+    for _, path in sorted(checkpoints, key=lambda item: item[0])[:-keep_last]:
+        path.unlink()

@@ -225,7 +225,7 @@ BPB = 参与评分的总负对数似然（自然对数） / (ln(2) × 对应原�
 | B03 | Corpus Selection | 语料决定语言能力与可比性 | 数据 revision、分片、划分、格式及身份记录 | 设计完成，完整准备留到云端 |
 | B04 | Tokenizer Design | 原文需先转换成各模型可理解的 Token IDs | 三份独立 BPE、词表实际大小、编码效率 | 设计完成，正式训练留到云端 |
 | B05 | Model Scaling | 词表与 Context Length 决定部分模型参数及训练接口 | 三份最终 Model Config、实际参数统计 | YAML 候选已实现，待本地复验及云端词表核验 |
-| B06 | Distributed Training Architecture & Configuration | 有效训练量和优化策略决定学习过程 | Native DDP、FP32/BF16 AMP、Batch、LR、Checkpoint、监控与验证；B06.5–B06.9 暂缓 | B06.1–4 已实现，真实 GPU 验收待完成，剩余必做 B06.10/11/12 |
+| B06 | Distributed Training Architecture & Configuration | 有效训练量和优化策略决定学习过程 | Native DDP、FP32/BF16 AMP、Batch、LR、Checkpoint、监控与验证；B06.5–B06.9 暂缓 | B06.1–4 已实现，B06.10 用户本地回归通过（177 passed、1 deselected），真实 GPU 验收待完成；B06.11 / B06.12 已交付，下一步 B07-A（本地复验后） |
 | B07 | Pilot Training | 工程验证不等于真实规模稳定性 | B07-A 本地功能验证；B07-B 云端真实规模短跑、显存/吞吐、Loss、续训和推理检查 | 待实施 |
 | B08 | Base Model Pretraining | Pilot 通过后才投入正式训练 | 三组独立 Base Model Checkpoint、训练日志 | 待实施 |
 | B09 | Model Quality Evaluation | 完成训练不代表语言能力达标 | 三组对比报告、能力边界、SFT 候选模型决策 | 待实施 |
@@ -291,4 +291,9 @@ Workflow 按任务复用，使用不同实验配置执行，不复制多套核�
 - 如果某组未达标，记录原因、结果和下一步决策，不用更换评估标准掩盖差距。
 - Phase C 依据目标语言及能力选择 Base Model；不默认所有模型都必须进行 SFT，也不默认英文 185M 比中文 104M 更适合所有任务。
 
-**当前下一步：B06.10 Distributed Optimizer Semantics；B06.4 已实现；B06.3 Native DDP + FP32/BF16 AMP 已接入，GPU 性能待验收，B06.5–B06.9 暂缓；完成 B06.10/11/12 并通过本地验收后进入 B07。** B01 能力目标及评估设计见 [B01_model_capability_target.md](B01_model_capability_target.md)。参考权重下载、加载与复评、语料 revision、最终阈值及训练预算的可行性仍待落实；不宣布正式训练完成。
+**当前下一步：B06.11 / B06.12 本地复验后进入 B07-A；B06.11 已交付；B06.10 专项验证已交付、CPU 专项通过；B06.4 已实现；B06.3 Native DDP + FP32/BF16 AMP 已接入，GPU 性能待验收，B06.5–B06.9 暂缓；完成 B06.11/12 并通过必要本地验收后进入 B07。** B01 能力目标及评估设计见 [B01_model_capability_target.md](B01_model_capability_target.md)。参考权重下载、加载与复评、语料 revision、最终阈值及训练预算的可行性仍待落实；不宣布正式训练完成。
+
+
+## 最新维护状态（113445 合并交付）
+
+三组正式候选配置及对标目标不变。新增独立 tiny Pilot 配置，仅为工程验证，不作为第四组正式实验。B06 收尾与 B07-A/Cloud Readiness 的实现入口已交付，实际锁定环境与真实语料 Pilot 待执行。详见 [B07 实施手册](B07_local_pilot_and_cloud_readiness.md)。EXP001 Token Budget 保持未定。
