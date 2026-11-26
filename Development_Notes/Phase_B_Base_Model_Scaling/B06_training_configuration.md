@@ -1,6 +1,6 @@
 # B06 — Distributed Training Architecture & Configuration
 
-> 更新：2026-11-26。源码基准：`LLM_From_Scratch_to_Chat_20261126_092134.zip`。三组正式模型：EXP001 104M、EXP002 185M、EXP003 经典 d20 561M；d32 取消。本次正式确定四卡 Native DDP + BF16 AMP + FP32 主权重 + Muon + AdamW 主线，B06.5–B06.9 暂缓，保留原编号及扩展基础。保留 FP32 对照，不引入 FP16/FP8 或自研通信算法。
+> 更新：2026-11-26。源码基准：`LLM_From_Scratch_to_Chat_20261126_092134.zip`；结构整理后入库 Commit：`8f66e38`。三组正式模型：EXP001 104M、EXP002 185M、EXP003 经典 d20 561M；d32 取消。本次正式确定四卡 Native DDP + BF16 AMP + FP32 主权重 + Muon + AdamW 主线，B06.5–B06.9 暂缓，保留原编号及扩展基础。保留 FP32 对照，不引入 FP16/FP8 或自研通信算法。
 
 ## 1. 本轮已交付边界
 

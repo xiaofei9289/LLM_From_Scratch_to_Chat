@@ -445,8 +445,9 @@ LLM_From_Scratch_to_Chat/
 | Phase B — B00 总体设计 | 路线已确定 | MiniMind2、sh-lee Nanochat d12、经典 d20 三组系统级对照；B00_overview.md |
 | Phase B — B.1 能力目标 | 设计已整理 | 能力边界与评估协议见 B01；权重下载复评及具体阈值待落实 |
 | Phase B — B02–B04 | 设计完成 | 完整语料、Tokenizer、Dataset 与资源实测留到云端 |
-| Phase B — B05 | 候选 YAML 已实现，待本地复验 | 参数量已核验；正式词表待云端核对 |
-| Phase B — B06 / B07-A | 下一步 | Training Config、局部功能验证、Cloud Readiness & Git Freeze |
+| Phase B — B05 | 候选 YAML 已实现，待本地复验 | Commit `1e1bd92`；参数量已核验；正式词表待云端核对 |
+| Phase B — B06.1–B06.4 + 结构整理 | 已入库，GPU 验收待完成 | Commit `8f66e38`：Native DDP、BF16 AMP、分布式 Checkpoint、包边界与 Workflow 路径规范化；下一步 B06.10 |
+| Phase B — B06.10–B06.12 / B07-A | 下一步 | Optimizer 语义、监控、候选 YAML 入口、Local Pilot、Cloud Readiness & Git Freeze |
 | Phase B — B07-B / B08 / B09 | 待实施 | 云端 Pilot、正式配置冻结、训练及评估 |
 | Phase C / D / E | 未开始 | 依赖前置阶段的实际能力与验收结果 |
 
@@ -456,8 +457,8 @@ LLM_From_Scratch_to_Chat/
 2. [x] 按已讨论方案规划文档与 Workflow 归档；保留 Step00–05，迁移后完成必要验证。
 3. [x] 将已整理的 `B00_overview.md` 放入 Phase B 文档目录，确立三组实验路线。
 4. [x] 整理 `B01_model_capability_target.md`，确定新参考对象、目标语言、能力边界及评估设计；具体版本与阈值仍待核验。
-5. [x] 整理 B02–B04 设计；建立 B05 YAML 候选配置，不在本地准备完整语料。
-6. 完成 B06.3 Native DDP + FP32/BF16 AMP 基础实现及性能开关；B06.4 分布式 Checkpoint 已实现，下一步 B06.10。剩余必做 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。B07-A 本地验证后再做 B07-B 四卡云端 Pilot，正式配置冻结后方可启动 B08。
+5. [x] 整理 B02–B04 设计；建立 B05 YAML 候选配置，不在本地准备完整语料（Commit `1e1bd92`）。
+6. [x] 完成 B06.3 Native DDP + FP32/BF16 AMP、B06.4 分布式 Checkpoint，以及 092134 结构整理（Commit `8f66e38`）。下一步 B06.10 → B06.11 → B06.12；B06.5–B06.9 保留编号但暂缓。
 7. 完成 B07-A 本地验证和 Cloud Readiness；迁移云端后完成正式语料、Tokenizer、Dataset，执行 B07-B 后冻结配置并开始 B08/B09。
 
 ## 10. Roadmap 维护原则
