@@ -1,7 +1,7 @@
 # Development Log — 项目开发过程记录
 
-> 基准：`LLM_From_Scratch_to_Chat_20261126_092134.zip` + `Structure_Refactoring_092134_patch.zip`（参考合并版本，用户本地是否已应用尚未确认）。整理日期：2026-11-26。
-> 本文是源码与既有设计记录的整理，不是本次重新执行测试。真实多 GPU / NCCL 验收延后至 B07-B。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`。更新日期：2026-11-26。
+> 历史开发记录按当时状态保留；最新结论见本文件末尾的 B07-A.1 验收记录。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
 
@@ -97,6 +97,50 @@
 - 用户本地需执行全项目 pytest 及真实小语料 Pilot；Triton、CUDA/NCCL、WandB 真实服务和正式语料吞吐仍待验收。当前环境也缺 pyarrow。
 - 参考 [B06 收尾笔记](Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md) 和 [B07 手册](Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。下一步：用户应用合并补丁 → 全量回归 → 本地 Pilot → 云端准备。
 - 用户本地已应用 All_in_One 补丁并入库：Commit `ba1c0d8`；源码包 `LLM_From_Scratch_to_Chat_20261126_132413.zip`。锁定环境全量复验与真实语料 Pilot 仍待执行。
+
+### 2026-11-26 — B07 数据下载与 Dataset 向量化
+
+- 用户最新源码基准：`LLM_From_Scratch_to_Chat_20261126_133612.zip`，SHA256 `a3039b51924a7eff02ae277ea536fc2300fb6836bd96845e66ece3d79bdf63bb`。
+- 新增 `hf://` 专用下载路径，明确固定 commit，保留 HTTP/local；复用数据来源校验与 Reader。不改变正式模型 YAML/预算，不新增强制依赖；离线保留原依赖锁，联网后可安装/锁定可选 hf extra。
+- Sample Index 使用 offsets/cumsum/searchsorted，分块控制内存；Dataset 使用 concatenate(dtype=int64)/from_numpy，保持索引格式、shuffle、跨文档 X/Y。
+- 新增 `Test/test_phase_B/test_phaseb10_data_performance.py`；本地 Linux Python 3.13.5 / NumPy 2.3.5 / PyTorch 2.10.0+cpu，已安装 Hub 1.16.1（真实网络调用未执行）。专项与相关 Phase A/B 回归：46 passed, 1 skipped, 4 deselected in 7.49s；skip 为缺 tiktoken 的真实 Pilot，排除为 Parquet 与 3 个真实 tokenizer fixture（缺 pyarrow/tiktoken）；两条 fork 警告。不是全量验收。原锁 `uv lock --check --offline --python /opt/pyvenv/bin/python` 解析 41 packages 成功。
+- 合成 CPU 微基准：100k 文档 context512 索引 0.059844→0.003773s（15.86x）；3000 样本读取 context512 0.131150→0.042390s（3.09x），context2048 0.390887→0.065967s（5.93x），5 轮中位数；不是正式训练吞吐。
+- 下一步：用户应用本次增量补丁，联网验证 Hub 下载和可选依赖，运行锁定环境全量回归、真实 Local Pilot，再进入云端真实 IO/性能验证。
+
+### 2026-11-26 — Windows 回归与 Linux 替代验收决策
+
+- 基准 `144326.zip`；Windows 安装并锁定 HF SDK 1.16.1 后，环境 61/61、数据向量化专项 10/10；Local Pilot 专项先 14 passed / 2 failed（GBK 解码与 torchrun TCPStore/libuv）。
+- 设置 `PYTHONUTF8=1`、`USE_LIBUV=0` 后 15 passed / 1 failed：真实 Tokenizer/Dataset Pilot fixture 通过，Rank 0 异常传播仍在 launcher 初始化失败，未进入训练。未修改五个分布式测试或核心代码，未声称 Windows 问题已修复。
+- 决策：使用 Linux 双卡服务器进行功能替代验收；Windows 跨平台兼容性单独保留，不阻塞 Linux 训练路线。
+
+### 2026-11-26 — B07-A.1 云端环境修复与完整功能验收
+
+- 环境：Ubuntu 22.04.5 LTS；24 CPU 核、116 GB RAM；2 × RTX 2080 Ti（SM 7.5，每卡实际可见 21.66 GiB）；Driver 580.178.04，nvidia-smi CUDA 13.0，PyTorch 2.15.0+cu132 / CUDA runtime 13.2；Python 3.12.13、uv 0.13.10。项目位于 `/workspace/LLM_From_Scratch_to_Chat`。双卡原生 BF16 不支持，本次 GPU 验收采用 FP32。
+- 首轮诊断 `./verify_cloud_environment.sh`：19 PASS / 5 FAIL / 3 SKIP；pytest、HF SDK 未声明和未安装，项目环境 Workflow 缺 pytest/packaging；CPU/GPU DeviceMesh 与 FP32 计算已通过。
+- 修复命令：`uv add --dev --no-sync "pytest==9.2.0"`；`uv add --optional hf --no-sync "huggingface-hub==1.16.1"`；`uv sync --locked --inexact --extra hf --group dev`；`uv lock --check`；`uv pip check`。锁定 64 packages，安装兼容性检查 62 packages；无需更换驱动/PyTorch。
+- 第二轮环境诊断：24 PASS / 0 FAIL / 3 SKIP（两卡原生 BF16 不支持、full 未开启）。项目 Readiness 62/62 = 环境 22/22 + 模块导入 40/40。
+- 完整命令：`set -o pipefail`；`./verify_cloud_environment.sh --full 2>&1 | tee cloud_full_verification.txt`。证据：[完整原始日志](../cloud_full_verification.txt)；脚本 [verify_cloud_environment.sh](../verify_cloud_environment.sh)。
+
+| 实测项目 | 结果 |
+|---|---|
+| Local Pilot 专项 | 16 passed in 36.25s（含 CPU Gloo Rank 0 故障注入、真实 Tokenizer fixture 与独立进程 Pilot） |
+| GPU 可见全量 pytest | 212 passed, 2 skipped, 2 warnings in 135.92s |
+| CPU/GPU DeviceMesh | 两 Rank 分别读取样本 0–3 / 4–7，通过 |
+| 双卡 FP32 DDP | 三步 DDP/Reference Loss 分别为 3.488497、3.454386、3.497199（显示精度一致），专项断言通过 |
+| Distributed Optimizer | semantics verification passed |
+| DDP Bucket View | 开启后同样通过 DDP 与 optimizer 检查 |
+| Distributed Resume | verification passed（同一任务内重建 Trainer，不等于跨 torchrun 重启） |
+| 完整脚本 | 29 PASS / 0 FAIL / 2 SKIP |
+
+- 统计口径：16 项专项包含于全量 pytest 的覆盖范围，不叠加；29 项是脚本检查计数，不是 pytest 用例数。pytest 两项 skip 均为 native CUDA BF16 required；脚本两项 skip 为两张卡原生 BF16 检查。没有把 skip 当成通过。
+- 警告：DataLoader 多线程 fork 的两条 DeprecationWarning；DDP `broadcast_buffers` FutureWarning（不能直接替换为 `forward_sync_buffers=False`，初始化同步语义不同）。暂不修改，正式环境监控稳定性并评估升级。
+- 范围：Linux 双卡 FP32 功能验收通过；尚未验收正式四卡、原生 BF16/Flash/GQA/compile、NCCL 故障传播、真实 HF 网络下载/缓存、真实语料独立运行、正式模型规模吞吐/显存/成本、真实 WandB 服务。Windows launcher 仍待处理。
+
+### 2026-11-26 — 验收基准同步与开发记录更新
+
+- 用户上传 `LLM_From_Scratch_to_Chat_20261126_162254.zip`，SHA256 `a949d91ec18ca94c5aec29179eab0bd3f1c64000f854e5ae53488a96d416693c`（原始输入包）。与 `144326.zip` 比较：修改 `pyproject.toml`、`uv.lock`，新增 `verify_cloud_environment.sh`、`cloud_full_verification.txt`，无删除；核心源码、测试、实验 YAML 不变。
+- 当前验收源码基准为 162254；本次仅更新 Roadmap、Development Log、Pending Verification、B07 手册四份 Markdown，未执行新测试、未创建或核验新的 Git commit。用户覆盖后可独立提交文档与已同步依赖。
+- 下一任务 B07-A.2：固定真实小语料版本，确认真实 HF 下载及缓存（若使用 SDK），执行 CPU 单设备与单卡 FP32 Pilot，检查身份、暂停/恢复、指标与推理产物。完成后才进入正式语料准备、Cloud Readiness 与四卡 B07-B；不直接开始正式预训练。
 
 ## 3. 后续追加模板
 

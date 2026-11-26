@@ -646,3 +646,7 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local
 ```
 
 这不是正式模型训练；真实多卡测试仍在 B07-B。正式数据准备使用 workflow05；云端预算/环境检查使用 workflow07。详见实施手册。不要跳过云端验收直接执行 formal。
+
+### B07 数据来源与 Dataset 向量化更新
+
+原 HTTP/本地路径保持不变；新增固定 commit 的 `hf://datasets/<组织>/<仓库>@<SHA>/<文件>` 路径，使用可选 `huggingface_hub`。索引构建使用 NumPy cumsum/searchsorted，样本读取使用 concatenate/from_numpy，旧索引及 X/Y 语义不变。安装方式、EXP001 示例及验收步骤见 [B07 手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。

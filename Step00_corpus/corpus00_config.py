@@ -6,6 +6,7 @@ from pathlib import Path
 
 @dataclass
 class SourceConfig:
+    # 支持本地路径、HTTP URL 和 hf://datasets/组织/仓库@commit SHA/文件路径。
     # 未提供独立验证集时，train_source 表示待划分的原始语料。
     train_source: str | Path | list[str | Path] = "datasets/raw"
     val_source: str | Path | list[str | Path] | None = None

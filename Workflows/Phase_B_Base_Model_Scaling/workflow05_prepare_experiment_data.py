@@ -12,7 +12,7 @@ import yaml
 
 from Experiment_Settings.config_loader.config_loader import load_experiment, build_model_config
 from Step00_corpus.corpus00_config import SourceConfig
-from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents, get_source_files
+from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents, get_source_files, parse_hf_source
 from Step00_corpus.corpus02_reader import iter_documents
 
 
@@ -30,10 +30,19 @@ def _source_items(value):
 
 
 def mutable_hf_urls(config):
-    """HF /resolve/<revision> 只有固定 commit SHA 才认定已固定版本。"""
+    """HTTP HF URL 与 hf:// 均需固定 commit；无效 hf:// 不允许正式训练。"""
     values = _source_items(config.train_source) + _source_items(config.val_source)
-    return [str(url) for url in values if 'huggingface.co/' in str(url)
-            and not re.search(r'/resolve/[0-9a-fA-F]{40}/', str(url))]
+    mutable = []
+    for value in values:
+        url = str(value)
+        if url.startswith('hf://'):
+            try:
+                parse_hf_source(url)
+            except ValueError:
+                mutable.append(url)
+        elif 'huggingface.co/' in url and not re.search(r'/resolve/[0-9a-fA-F]{40}/', url):
+            mutable.append(url)
+    return mutable
 
 
 def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=()):

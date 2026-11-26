@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from itertools import islice
 from pathlib import Path
 from urllib.parse import urlparse
@@ -132,6 +133,41 @@ def download_shards(
         return list(pool.map(download_one, urls))
 
 
+# Hugging Face 专用数据源：明确指定 dataset、commit 和文件，不影响原 HTTP 路径。
+def parse_hf_source(source: str) -> tuple[str, str, str]:
+    match = re.fullmatch(
+        r"hf://datasets/([^/@]+/[^/@]+)@([0-9a-fA-F]{40})/([^?#]+)", source
+    )
+    if not match:
+        raise ValueError("HF 数据源格式：hf://datasets/组织/仓库@40位commit SHA/文件路径")
+    repo_id, revision, filename = match.groups()
+    if any(part in ("", ".", "..") for part in filename.split("/")) or "\\" in filename or ":" in filename:
+        raise ValueError("HF 文件路径无效")
+    return repo_id, revision.lower(), filename
+
+
+def download_hf_file(source: str, storage_dir: str | Path) -> Path:
+    repo_id, revision, filename = parse_hf_source(source)
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as exc:
+        raise ImportError(
+            'HF 数据源需要 huggingface_hub；可用 uv run --with huggingface-hub 启动。'
+        ) from exc
+
+    # local_dir 保留文件名及扩展名（Reader 依赖扩展名），避免缓存 symlink
+    # resolve 后变成无扩展名的 blob。不同仓库和 revision 不共用目录。
+    key = hashlib.sha256(f"{repo_id}@{revision}".encode()).hexdigest()
+    local_dir = Path(storage_dir) / "huggingface" / key
+    return Path(hf_hub_download(
+        repo_id=repo_id,
+        repo_type="dataset",
+        filename=filename,
+        revision=revision,
+        local_dir=local_dir,
+    ))
+
+
 # 4. 统一入口
 def get_source_files(
     source: str | Path,
@@ -142,6 +178,14 @@ def get_source_files(
 ) -> list[Path]:
 
     source = str(source)
+
+    # 显式 hf:// 使用 Hub；原有 http(s) URL 仍走原下载器。
+    if source.startswith("hf://"):
+        if storage_dir is None:
+            raise ValueError("网络数据源必须指定 storage_dir")
+        if filename is not None:
+            raise ValueError("HF 数据源的文件名由 URI 指定")
+        return [download_hf_file(source, storage_dir)]
 
     # 网络数据源
     if source.startswith(("http://", "https://")):

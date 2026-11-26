@@ -41,46 +41,39 @@ def build_sample_index(
     if context_length <= 0:
         raise ValueError("context_length 必须大于 0")
 
+    document_index = np.asarray(document_index, dtype=np.int64)
     if len(document_index) == 0:
         raise ValueError("document_index 不能为空")
 
-    # 取得排序后每篇文档的 Token 数量
-    lengths = [
-        corpus.document_length(int(doc_id))
-        for doc_id in document_index
-    ]
+    # 直接从 Memmap 文档边界取得长度，不逐篇调用 Python 方法。
+    if document_index.min() < 0 or document_index.max() >= len(corpus):
+        raise IndexError("文档 ID 超出范围")
+    lengths = corpus.offsets[document_index + 1] - corpus.offsets[document_index]
 
-    total_tokens = sum(lengths)
+    # 文档在拼接 Token 流中的起点，最后一个元素为总 Token 数。
+    doc_starts = np.empty(len(document_index) + 1, dtype=np.int64)
+    doc_starts[0] = 0
+    np.cumsum(lengths, dtype=np.int64, out=doc_starts[1:])
+    del lengths
+    total_tokens = int(doc_starts[-1])
 
-    # 每个样本需要 context_length + 1 个 Token
+    # 每个样本需要 context_length + 1 个 Token。
     num_samples = (total_tokens - 1) // context_length
-
-    if num_samples == 0:
+    if num_samples <= 0:
         raise ValueError("Token 数量不足")
 
-    # 每行存储 [文档位置, 文档内偏移]
-    sample_index = np.empty(
-        (num_samples + 1, 2),
-        dtype=np.int64,
-    )
+    # 每行仍存储 [文档位置, 文档内偏移]，最后一行是终点边界。
+    sample_index = np.empty((num_samples + 1, 2), dtype=np.int64)
 
-    doc_pos = 0
-    doc_start = 0
-
-    for sample_id in range(num_samples + 1):
-
-        # 当前样本的边界在整个 Token 流中的位置
-        token_pos = sample_id * context_length
-
-        # 找出这个位置属于哪篇文档
-        while token_pos >= doc_start + lengths[doc_pos]:
-            doc_start += lengths[doc_pos]
-            doc_pos += 1
-
-        sample_index[sample_id] = [
-            doc_pos,
-            token_pos - doc_start,
-        ]
+    # 批量查找边界；分块避免大语料额外产生多个完整样本长度的数组。
+    block_size = 1_000_000
+    for first in range(0, num_samples + 1, block_size):
+        last = min(first + block_size, num_samples + 1)
+        positions = np.arange(first, last, dtype=np.int64) * context_length
+        # right：恰好到达文档末尾时，归入下一篇文档。
+        doc_positions = np.searchsorted(doc_starts[1:], positions, side="right")
+        sample_index[first:last, 0] = doc_positions
+        sample_index[first:last, 1] = positions - doc_starts[doc_positions]
 
     return sample_index
 

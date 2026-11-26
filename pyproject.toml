@@ -14,6 +14,11 @@ dependencies = [
     "torch>=2.15.0",
 ]
 
+[project.optional-dependencies]
+hf = [
+    "huggingface-hub==1.16.1",
+]
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
@@ -41,6 +46,11 @@ namespaces = false
 [tool.uv.sources]
 torch = [
     { index = "pytorch-cu132", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
 ]
 
 [[tool.uv.index]]

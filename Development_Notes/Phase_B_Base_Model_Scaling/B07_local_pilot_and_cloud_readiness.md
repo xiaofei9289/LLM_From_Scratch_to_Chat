@@ -1,6 +1,6 @@
 # B07-A / Cloud Readiness — 实施与验收手册
 
-> 基准：113445.zip + 合并补丁。实现已交付，真实语料与用户锁定环境待验收；真实多卡统一云端。
+> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`。B07-A.1 已通过 Linux 双卡 FP32 环境与功能验收，B07-A.2 真实小语料 Pilot 尚未执行。正式四卡、原生 BF16 和实际规模性能仍待 B07-B。
 
 ## 1. 目的与因果关系
 ```mermaid
@@ -20,19 +20,44 @@ flowchart TD
 
 仍调用现有 SourceConfig / resolve_sources / labeled_documents / train_tokenizer / prepare_dataset / run_experiment / InferenceEngine。不创建新的 BPE、Trainer、Dataset 或 Inference 实现。
 
-## 2. 本地安装及回归
-在项目根目录应用补丁（无删除）。备份或独立 Git commit。保持原有本地 Windows torchrun 兼容性调整。
-```powershell
-uv lock --check
-uv sync --locked --inexact
-uv run --no-sync python -m Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment --step 5
-uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb09_local_pilot.py -v -rs
-uv run --no-sync python -m pytest Test -q -rs
-```
-真实多卡不执行；CPU Gloo 可按本地支持情况执行。Triton 不可用时测试会跳过，不能称 CUDA compile 已通过。测试报告需记录所有失败、跳过、排除项。
+## 2. B07-A.1 环境及回归（已验收）
 
-## 3. 配置真实小语料
-复制 `Experiment_Settings/pretraining_configures/local_pilot_tiny.yaml` 到 `outputs/local_pilot.yaml`（如 outputs 不存在先创建）。填写 `preparation.source.train_source` 和独立 `val_source`，支持 TXT/JSONL/Parquet，路径相对项目工作目录或绝对路径。没有独立 val_source 时使用现有确定性 hash split。验证集必须有足够 Token 构造 context_length 的样本。用几十至几百篇小文档即可，实际数量与词表/样本构造有关。
+2026-11-26 用户在 Ubuntu 22.04.5、2 × RTX 2080 Ti（每卡 21.66 GiB，SM 7.5）、Python 3.12.13、uv 0.13.10、PyTorch 2.15.0+cu132 环境实际运行。依赖声明与锁文件已同步回 162254.zip；不需要再次应用历史补丁或重新添加相同依赖。
+
+```bash
+cd /workspace/LLM_From_Scratch_to_Chat
+uv lock --check
+uv sync --locked --inexact --extra hf --group dev
+uv pip check
+set -o pipefail
+bash verify_cloud_environment.sh --full 2>&1 | tee cloud_full_verification.txt
+```
+
+以上是复验命令，仅在环境或源码变化后按需执行，保存原日志后再覆盖同名文件。本轮证据见 [云端原始日志](../../cloud_full_verification.txt)。
+
+| 验收项 | 实测结果 |
+|---|---|
+| 默认环境诊断 | 24 PASS / 0 FAIL / 3 SKIP |
+| 项目环境及模块导入 | 22/22 + 40/40 = 62/62 |
+| Local Pilot 专项 | 16/16 |
+| GPU 可见全量 pytest | 212 passed / 2 skipped / 2 warnings |
+| CPU/GPU DeviceMesh、Gloo/NCCL | 通过 |
+| 双卡 FP32 DDP / optimizer / bucket view / resume | 通过 |
+| 完整脚本 | 29 PASS / 0 FAIL / 2 SKIP |
+
+Windows 的 GBK 读取问题可用 `PYTHONUTF8=1` 临时绕过；torchrun/libuv 问题仍未修复。本次 Linux 替代验收不代表 Windows 全量通过。RTX 2080 Ti 不支持原生 BF16，两个 CUDA pytest 跳过（native CUDA BF16 required）；正式 GPU 上必须补验。fork 与 broadcast_buffers 警告已记录，不直接变更同步语义。GPU resume 专项不是四卡独立 torchrun 重启验收。
+
+## 3. B07-A.2 配置真实小语料（当前任务）
+建议复用 Phase A 的 WikiText-2 小语料，固定具体 revision/文件并记录真实来源。当前未选定实际文件或执行网络下载；若使用 `hf://`，按第 5 节固定 commit，并记录首次下载及缓存复用证据。不要下载大型正式语料来做 tiny Pilot。
+
+在当前云端项目根目录复制配置：
+
+```bash
+mkdir -p outputs
+cp -n Experiment_Settings/pretraining_configures/local_pilot_tiny.yaml outputs/local_pilot.yaml
+```
+
+保留原 tiny YAML，编辑副本。填写 `preparation.source.train_source` 和独立 `val_source`，支持 TXT/JSONL/Parquet，路径相对项目工作目录或绝对路径。没有独立 val_source 时使用现有确定性 hash split。验证集必须有足够 Token 构造 context_length 的样本。用几十至几百篇小文档即可，实际数量与词表/样本构造有关。
 
 ```yaml
 preparation:
@@ -49,11 +74,23 @@ preparation:
 ```
 `model.vocab_size` 为 Tokenizer 唯一目标词表；`model.context_length` 为 Dataset 唯一 context 来源。tiny 配置 280 vocab（含 15 merge）、32 context、64 hidden、2 layers、FP32 CPU，不是正式实验。如果语料不足以达到目标词表大小，停止并调整真实小语料或 tiny 配置；不自动缩小正式模型。
 
-## 4. 一键 Pilot（本地单设备）
-```powershell
-uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local_pilot --config outputs/local_pilot.yaml --prepared-dir outputs/prepared/local_pilot_v001 --run-id pilot_001 --steps 4 --pause-step 2 --device cpu
+## 4. 一键 Pilot（当前 Linux 云端单设备）
+
+先运行 CPU Pilot，验收通过后再运行单卡 FP32 Pilot；两个任务必须使用新准备目录与 Run ID（如以下标识已存在，改用新的标识）。不要使用 torchrun，也不要使用双卡或 BF16 tiny 配置。
+
+```bash
+set -o pipefail
+uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local_pilot --config outputs/local_pilot.yaml --prepared-dir outputs/prepared/local_pilot_v001 --run-id pilot_001 --steps 4 --pause-step 2 --device cpu 2>&1 | tee outputs/local_pilot_cpu.log
 ```
-`prepared-dir` 与 `run-id` 必须是新目录/标识。workflow06 先调用 workflow05，再以两个独立 Python 进程分别训练到暂停步和严格恢复到最终步，最后使用现有 InferenceEngine 加载 Run 的词表快照生成 8 token。该短训练仅验证功能，不要求生成有意义文本。连续训练与恢复权重/优化器一致性另由专项测试比较。
+
+CPU 通过并核对产物后：
+
+```bash
+CUDA_VISIBLE_DEVICES=0 uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local_pilot --config outputs/local_pilot.yaml --prepared-dir outputs/prepared/local_pilot_gpu_v001 --run-id pilot_gpu_001 --steps 4 --pause-step 2 --device cuda 2>&1 | tee outputs/local_pilot_gpu.log
+```
+
+上述命令为待执行方案，不是已取得的实验结果。
+`prepared-dir` 与 `run-id` 必须是新目录/标识。workflow06 先调用 workflow05，再以两个独立 Python 进程分别训练到暂停步和严格恢复到最终步，最后使用现有 InferenceEngine 加载 Run 的词表快照，最多生成 8 token。该短训练仅验证功能，不要求生成有意义文本。连续训练与恢复权重/优化器一致性另由专项测试比较。
 
 产物：
 ```
@@ -74,19 +111,55 @@ outputs/experiments/local_pilot_tiny/pilot_001/
 ```
 应检查：准备目录完成标记、字典大小、context、train/val 样本、SHA；manifest sessions 顺序 paused/completed、最终 step=4、推理加载成功；日志按 step 记录 train/eval/summary，暂停和恢复各有独立 summary。不可变数据目录和 run 不能并发写。失败的准备目录保留作诊断，不覆盖重跑。
 
+CPU 与 GPU 两次的准备目录、实验目录、日志均须保留；不以短训练的生成质量或 CPU/GPU 位级一致作为本阶段条件。两次通过后更新 Development Log 与 Pending Verification；尚未完成前不关闭 B07-A.2。
+
 ## 5. 正式数据准备（待确认来源）
 对三个候选 YAML 分别填写正式语料，明确 tokenizer max_chars，保持现有 model/budget。EXP001 target_tokens 仍为空；禁止擅自冻结。
 ```powershell
 uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow05_prepare_experiment_data --config Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml --prepared-dir outputs/prepared/exp002_v001
 ```
-- `source_manifest.json` 固定读取文件列表、路径、字节数、SHA256；HF 网络 URL 必须在正式前固定 40 位 commit 的 `/resolve/<sha>/`，或先用成熟 Hugging Face Hub 客户端按固定 revision 下载再使用本地文件。当前不新增 huggingface_hub 依赖、不替换 Step00 既有 HTTP 下载。
+- `source_manifest.json` 固定读取文件列表、路径、字节数、SHA256；HF 网络 URL 必须在正式前固定 40 位 commit 的 `/resolve/<sha>/`；新增显式 `hf://` 路径使用同一固定 commit 的可选 Hub SDK，保留原 HTTP 下载。
 - `corpus_audit.json` 使用 SQLite 磁盘哈希表统计实际读取/限制范围内的文档、字符、UTF-8 字节、同 split 重复及跨 split 精确全文重合。训练/验证或训练/benchmark 全文重合直接拒绝。空值和空文档已经由现有 Reader 过滤，不能从此统计推断原始缺失比例。无近似/子串重复检查，不等于完整污染检测。
 - `benchmark_sources` 填真实独立评估文本，使用相同 reader 文本字段。正式评估集及文本协议需另行冻结；不能把占位 benchmark 文档作为最终证据。近似重复或长文中含评估题时，可按风险调用现成去重工具并做针对性评估。
 - 实际数据统计包括原始编码 token、样本数、可用训练 token（sample_count × context_length）。Effective Epochs = planned_tokens / usable_train_tokens，解释循环采样重用次数，不代表独立文档轮次，也不等于准确的唯一 token 数。
 - 大规模 SHA、SQLite 审计及 Python BPE 消耗需测量；准备前后原始文件各扫描一次，且会校验生成数据。不要使用 20 亿字符默认值盲目训练 BPE。
 
+### Hugging Face 数据下载（可选）
+
+原本的本地文件、普通 HTTP/HTTPS 下载保持不变。显式 `hf://datasets/<组织>/<仓库>@<40位commit SHA>/<文件路径>` 才走 `huggingface_hub.hf_hub_download`。`train_source`、`val_source` 和 `benchmark_sources` 均可使用；多个 shard 用有序 YAML 列表，不自动下载整个仓库。固定 commit，不允许 `main` 或 branch；不同仓库/revision 各自缓存，保留扩展名。文件实际字节数与 SHA256 仍由 workflow05 记录。
+
+EXP001 的候选示例（历史版本文件已核对存在，**非冻结正式语料**；仍需指定 tokenizer.max_chars 和确认预算）：
+
+```yaml
+preparation:
+  source:
+    train_source: "hf://datasets/jingyaogong/minimind_dataset@f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl"
+    val_source: null
+    use_manifest: false
+```
+
+来源：[固定 revision 文件页](https://huggingface.co/datasets/jingyaogong/minimind_dataset/blob/f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl)；网页公布 SHA256 为 `82b19375460d44feb15937ea3712121b5292271cf18eb87407b6d3e27427c18b`，实际下载后再核对。此示例不会修改正式 YAML 或自动启动下载。
+
+依赖为可选；普通 HTTP/本地数据不需要 Hub SDK。当前 162254 已声明 `hf` extra（huggingface-hub==1.16.1）、`dev` group（pytest==9.2.0），并同步 `uv.lock`（64 packages）。Linux 已实测通过安装、版本和锁文件检查；新节点按需同步：
+
+```bash
+uv lock --check
+uv sync --locked --inexact --extra hf --group dev
+uv pip check
+```
+
+之后使用 `uv run --no-sync ...`，或 `uv run --locked --extra hf ...`。不要求所有训练节点都安装下载 SDK；只在使用 HF URI 的准备节点安装。真实 Hub 下载及缓存复用仍待验收，不将模拟测试或安装成功等同真实下载。若需要更换 SDK 版本，应先锁定并复验。
+
+当前服务器项目盘可用约 19.54 GiB、`/root/rivermind-data` 可用约 97.85 GiB（验收时记录，并非实时值）；tiny Pilot 可使用项目 outputs，正式大型数据/缓存/Checkpoint 应按实际容量放到数据盘并备份。释放实例可能丢失数据盘内容，不把镜像当作数据盘备份。
+
+### Dataset 向量化优化
+
+- Sample Index：直接从 offsets 取得文档长度，`np.cumsum` 计算全局文档边界，`np.searchsorted(side="right")` 批量找到边界；每 100 万个样本边界分块，控制额外临时数组。Document/Shuffle Index 的 RNG 与语义不变。
+- Dataset：Memmap 文档切片 → `np.concatenate(..., dtype=np.int64)` → `torch.from_numpy` → X/Y。只保留文档切片列表，不再创建逐 token 的 Python int；生成的新数组可写且独立于原 Memmap，Tensor 共享该数组内存。跨文档、最后一个 token、uint16/uint32、样本长度及顺序保持一致。
+- 无数据格式变更，无需重建既有不可变 Dataset；新数据仍使用独立版本目录。实际 IO、GPU 利用率和训练吞吐待 B07-B 验收；Python BPE 和每 Step 指标同步暂不修改。
+
 ## 6. Cloud Readiness
-正式预算与独立评估文本准备后：
+B07-A.2 通过，且正式预算与独立评估文本准备后（目前未执行）：
 ```powershell
 uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow07_check_cloud_readiness --config outputs/prepared/exp002_v001/prepared_experiment.yaml --world-size 4 --plan-only
 ```
@@ -95,10 +168,10 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow07_check
 云端去掉 `--plan-only`，如计划开启 compile 加 `--require-compile`。调用既有环境验证入口、CUDA / NCCL / GPU 数量 / BF16 / Triton 能力检查。该步骤不能证明真实通信可用，也不代替四卡测试。迁移机器路径变化时应在新环境生成准备配置或按实际绝对路径重新验证身份，不直接使用 Windows 绝对路径。
 
 ## 7. B07-B 云端实测和正式 Go/No-Go
-按 Pending_Verification C01–C13 执行：四卡 FP32/BF16 DDP、Strict Resume、实际推理、FlashAttention/GQA/compile、通信精度、I/O、显存和吞吐，三组实际模型规模及真实语料。不要只验证微型模型。实测后冻结 GPU、batch、tokens、warmup、预算、参考权重、评估协议、代码 commit。失败或未验收不得运行 `--confirm-formal`。该开关是人为确认，不自动替代验收证据。
+按 Pending_Verification C01–C13 在正式四卡硬件执行（双卡 FP32 只作为预验证证据）：四卡 FP32/BF16 DDP、Strict Resume、实际推理、FlashAttention/GQA/compile、通信精度、I/O、显存和吞吐，三组实际模型规模及真实语料。不要只验证微型模型。实测后冻结 GPU、batch、tokens、warmup、预算、参考权重、评估协议、代码 commit。失败或未验收不得运行 `--confirm-formal`。该开关是人为确认，不自动替代验收证据。
 
 ## 8. 后续非本批实现
-- B07-B 性能分析：profile 每步 loss 同步、Python BPE、Memmap→List→Tensor、Index Builder；有证据才进行 NumPy 向量化或 Rust 后端替换。
+- B07-B 性能分析：profile 每步 loss 同步、Python BPE、已向量化的 Dataset/Index Builder 真实 IO；有证据再考虑 Rust BPE 或进一步重构。
 - B09：统一同一原始评估文本、BPB / Log-Likelihood 评分与 lm-evaluation-harness 适配，预训练前先冻结评估协议。不同 tokenizer 的 PPL 不直接横向比较。
 - Phase C/D：Chat Template、Assistant Loss Mask、有效监督 Token 加权、通用 stop_token_ids、多轮对话状态与上下文；共享现有训练/推理系统。
 - FSDP/ZeRO/TP/PP、高级推理调度继续暂缓；不自研优化器或通信算子。

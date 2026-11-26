@@ -110,7 +110,7 @@ class GPTDataset(Dataset):
         start_doc, start_offset = self.sample_idx[sample_id]
         end_doc, end_offset = self.sample_idx[sample_id + 1]
 
-        tokens = []
+        parts = []
 
         # 第三步：从对应的文档读取 Token
         for doc_pos in range(int(start_doc), int(end_doc) + 1):
@@ -128,14 +128,16 @@ class GPTDataset(Dataset):
                 doc_id, start, end
             )
 
-            tokens.extend(part.tolist())
+            parts.append(part)
 
-        # 第四步：检查 Token 数量
+        # 第四步：直接合并 NumPy 切片，转换为可写的 int64 数组。
+        # 不创建逐 Token 的 Python int，也不把只读 Memmap 交给 Tensor。
+        tokens = np.concatenate(parts, dtype=np.int64)
         if len(tokens) != self.context_length + 1:
             raise ValueError("Token 数量不正确，请检查索引")
 
-        # 第五步：转换成 PyTorch Tensor
-        tokens = torch.tensor(tokens, dtype=torch.long)
+        # 第五步：Tensor 共享新数组的内存，避免再次复制。
+        tokens = torch.from_numpy(tokens)
 
         # 第六步：构造 Next-Token Prediction
         input_ids = tokens[:-1]
