@@ -1,0 +1,57 @@
+[VERIFY] all 244 raw files (SHA256)
+[VERIFIED] EXP001: 350,781,894 train tokens
+[VERIFIED] EXP002: 4,244,519,648 train tokens
+[RESUME] prepare EXP003 only; reuse verified FineWeb split
+[EXP003] /root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0
+[SAMPLE] 20/240 files
+[SAMPLE] 40/240 files
+[SAMPLE] 60/240 files
+[SAMPLE] 80/240 files
+[SAMPLE] 100/240 files
+[SAMPLE] 120/240 files
+[SAMPLE] 140/240 files
+[SAMPLE] 160/240 files
+[SAMPLE] 180/240 files
+[SAMPLE] 200/240 files
+[SAMPLE] 220/240 files
+[SAMPLE] 240/240 files
+Tokenizer 已保存：/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/tokenizer_10000000.json
+最终词表大小：65536
+[BPE] EXP003 10,000,000 chars, vocab=65536, B/token=4.8437, seconds=10.80
+Tokenizer 已保存：/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/tokenizer_20000000.json
+最终词表大小：65536
+[BPE] EXP003 20,000,000 chars, vocab=65536, B/token=4.8702, seconds=19.27
+[ENCODE] 10/241 files ready (built or reused)
+[ENCODE] 20/241 files ready (built or reused)
+[ENCODE] 30/241 files ready (built or reused)
+[ENCODE] 40/241 files ready (built or reused)
+[ENCODE] 50/241 files ready (built or reused)
+[ENCODE] 60/241 files ready (built or reused)
+[ENCODE] 70/241 files ready (built or reused)
+[ENCODE] 80/241 files ready (built or reused)
+[ENCODE] 90/241 files ready (built or reused)
+[ENCODE] 100/241 files ready (built or reused)
+[ENCODE] 110/241 files ready (built or reused)
+[ENCODE] 120/241 files ready (built or reused)
+[ENCODE] 130/241 files ready (built or reused)
+[ENCODE] 140/241 files ready (built or reused)
+[ENCODE] 150/241 files ready (built or reused)
+[ENCODE] 160/241 files ready (built or reused)
+[ENCODE] 170/241 files ready (built or reused)
+[ENCODE] 180/241 files ready (built or reused)
+[ENCODE] 190/241 files ready (built or reused)
+[ENCODE] 200/241 files ready (built or reused)
+[ENCODE] 210/241 files ready (built or reused)
+[ENCODE] 220/241 files ready (built or reused)
+[ENCODE] 230/241 files ready (built or reused)
+[ENCODE] 240/241 files ready (built or reused)
+[ENCODE] 241/241 files ready (built or reused)
+train: 12789760 篇，12731199336 个 Token
+val: 47700 篇，47460676 个 Token
+数据准备完成：/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/prepared/dataset
+[PASS] EXP003 prepared; candidate plan={'budget': {'global_batch_size': 256, 'tokens_per_step': 524288, 'target_tokens': 11219763200, 'planned_tokens': 11219763200, 'max_steps': 21400, 'warmup_steps': 1070}, 'model_parameters': 560712960, 'usable_train_tokens': 12731197440, 'effective_epochs': 0.8812810619642704, 'checkpoint_peak_estimate_bytes': 26914222080, 'disk_free_bytes': 120749404160, 'disk_estimate_ok': True, 'tokenizer_sha256': '3f7839f3aaf9b793bb59419db918fe73ffdef1bdab0cdf642905f1d8eb3e0a83', 'benchmark_audit_scope': 'exact UTF-8 document hashes; reader-filtered documents; no near-duplicate or substring detection'}
+[VERIFY] all 244 raw files (SHA256)
+[VERIFIED] EXP001: 350,781,894 train tokens
+[VERIFIED] EXP002: 4,244,519,648 train tokens
+[VERIFIED] EXP003: 12,731,199,336 train tokens
+PASS: all three accepted; no GPT training. /root/rivermind-data/llm_experiments/formal_preparation/formal_v002/final_summary.json

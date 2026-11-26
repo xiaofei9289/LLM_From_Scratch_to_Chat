@@ -1,0 +1,74 @@
+{
+  "selection": "highest calibration bytes/token among exact-vocab roundtrip-passing trials; ties smaller budget",
+  "trials": [
+    {
+      "vocab_size": 65536,
+      "target_vocab": 65536,
+      "train_chars": 10000000,
+      "elapsed_seconds": 10.802975512109697,
+      "peak_rss_bytes": 754335744,
+      "calibration_chars": 1000000,
+      "calibration_bytes": 1004579,
+      "calibration_tokens": 207398,
+      "bytes_per_token": 4.843725590410708,
+      "calibration_encode_decode_seconds": 0.14386429823935032,
+      "roundtrip": true,
+      "tokenizer": {
+        "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/tokenizer_10000000.json",
+        "bytes": 4169605,
+        "sha256": "8214093b09b400f8617ba9a4249ce78c3d731d344c7fd5263daaaa67d3ef97fd"
+      },
+      "sample": {
+        "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/sample_10000000.jsonl",
+        "bytes": 10137890,
+        "sha256": "02d80abac1fbf9bec43d781db556c38da48b6cd4030bdf0a0492ed6839a606d5"
+      }
+    },
+    {
+      "vocab_size": 65536,
+      "target_vocab": 65536,
+      "train_chars": 20000000,
+      "elapsed_seconds": 19.271700780838728,
+      "peak_rss_bytes": 754335744,
+      "calibration_chars": 1000000,
+      "calibration_bytes": 1004579,
+      "calibration_tokens": 206271,
+      "bytes_per_token": 4.870190186696142,
+      "calibration_encode_decode_seconds": 0.14227358158677816,
+      "roundtrip": true,
+      "tokenizer": {
+        "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/tokenizer_20000000.json",
+        "bytes": 4145936,
+        "sha256": "3f7839f3aaf9b793bb59419db918fe73ffdef1bdab0cdf642905f1d8eb3e0a83"
+      },
+      "sample": {
+        "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/sample_20000000.jsonl",
+        "bytes": 20271244,
+        "sha256": "17ced1fd73f6fbc8a54d9b55ac5693ba4d7dc4f44b118178fe9e8e935ca4447b"
+      }
+    }
+  ],
+  "selected": {
+    "vocab_size": 65536,
+    "target_vocab": 65536,
+    "train_chars": 20000000,
+    "elapsed_seconds": 19.271700780838728,
+    "peak_rss_bytes": 754335744,
+    "calibration_chars": 1000000,
+    "calibration_bytes": 1004579,
+    "calibration_tokens": 206271,
+    "bytes_per_token": 4.870190186696142,
+    "calibration_encode_decode_seconds": 0.14227358158677816,
+    "roundtrip": true,
+    "tokenizer": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/tokenizer_20000000.json",
+      "bytes": 4145936,
+      "sha256": "3f7839f3aaf9b793bb59419db918fe73ffdef1bdab0cdf642905f1d8eb3e0a83"
+    },
+    "sample": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/EXP003_sfq4owl0/sample_20000000.jsonl",
+      "bytes": 20271244,
+      "sha256": "17ced1fd73f6fbc8a54d9b55ac5693ba4d7dc4f44b118178fe9e8e935ca4447b"
+    }
+  }
+}

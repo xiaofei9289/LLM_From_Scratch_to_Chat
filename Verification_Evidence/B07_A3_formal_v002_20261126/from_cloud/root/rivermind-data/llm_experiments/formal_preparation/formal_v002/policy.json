@@ -1,0 +1,528 @@
+{
+  "schema": "workflow10_legacy_resume_v1",
+  "source_run": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001",
+  "target_run": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002",
+  "legacy_anchors": {
+    "policy.json": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/policy.json",
+      "bytes": 1598,
+      "sha256": "18cefaf69a536cbfe03768999f7a0b7e8f9b3dc6cc99eab10f377037c46475b7"
+    },
+    "EXP001_accepted.json": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_accepted.json",
+      "bytes": 4597,
+      "sha256": "5631348877f95e19b17ed6aecdfd756209248ca00aa6eb818002bc9fd9c7617d"
+    },
+    "EXP002_accepted.json": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_accepted.json",
+      "bytes": 113303,
+      "sha256": "fa0adfb6a72e564e0e656686dfac7deef094d0c235b94f158e1d4410de6363b0"
+    },
+    "raw_corpus_exp003_verified.json": {
+      "path": "/root/rivermind-data/llm_experiments/reports/raw_corpus_exp003_verified.json",
+      "bytes": 109804,
+      "sha256": "7c0defe849ce87db6d2aa0c5d6b98f53c0905854d73ec21b13979f03487d9f3a"
+    }
+  },
+  "seed": 42,
+  "fine_budgets": [
+    10000000,
+    20000000
+  ],
+  "parallel": {
+    "audit_workers": 7,
+    "encoding_workers": 7,
+    "encoding_threads": 8,
+    "sampling_workers": 8,
+    "shard_cache_dir": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/shard_cache"
+  },
+  "templates": {
+    "EXP001": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp001_minimind_104m.yaml",
+      "bytes": 2079,
+      "sha256": "f7721a2f2d00a285f0e360acc56088ffce24eb082fb89294970b5fb130159c33"
+    },
+    "EXP002": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml",
+      "bytes": 2056,
+      "sha256": "112dc40b9205eb40555be4fb9de7b4712b6f152f594a6cdcf9cf2aa85652c595"
+    },
+    "EXP003": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp003_nanochat_d20_561m.yaml",
+      "bytes": 2195,
+      "sha256": "d2d419ab8a8b639291a4f6948134e712dfdc5fbaa17140ef347c0bf92ad8ef5c"
+    }
+  },
+  "scripts": [
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/uv.lock",
+      "bytes": 269044,
+      "sha256": "abf40b2312558afd4109154d65c0ff4d3b1dab2e906a4617aa3a8057b75ff289"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/pyproject.toml",
+      "bytes": 1332,
+      "sha256": "8a63d503cea53402476b409cc13b514551d8600896e655e570f87a58152cbfa7"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/download_formal_corpus.sh",
+      "bytes": 36564,
+      "sha256": "c150828b3a721ba3c078bb536557b04802afeec13ac79b13a4129b4b469aef9f"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/__init__.py",
+      "bytes": 57,
+      "sha256": "26f00b2ec2008d0c603996ebdd0876bbb502cd0c9a53f335645a4a3e1a4443fb"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/corpus00_config.py",
+      "bytes": 1035,
+      "sha256": "7fe877dc53136668327807b7aaf662dcfe1c2fc8e44c236a4faa1426318ee67d"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/corpus01_sources.py",
+      "bytes": 8941,
+      "sha256": "fb151d431e7363fe0110452c40c9af16630a43437cc2aeebb0dd0cf9f13a302a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/corpus02_reader.py",
+      "bytes": 3836,
+      "sha256": "d8fcbc96bbf34174a3b9d22a485348f8c2d830f88465e76f6a5429733d9654a9"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/corpus03_split_train_val.py",
+      "bytes": 839,
+      "sha256": "e3dd1d1f7a717a7f705908d0fc5caf5c2f7f896b2847d60e5d1b1a65a9ed5a69"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step00_corpus/corpus04_parallel_audit.py",
+      "bytes": 7428,
+      "sha256": "7226a41344a46476620daeb7227a0358c565553933fb80d87cf1f319cd7ce96b"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/__init__.py",
+      "bytes": 217,
+      "sha256": "9595a57610a4ea9988d4cc394bc353eb8d3e27a8030a8237bf2a780a2a5afdc2"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/tokenizer00_config.py",
+      "bytes": 329,
+      "sha256": "b7fee1a57382dfa430eb4d069e9db4062281da76849cb8339f6d265ae0293c8d"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/tokenizer01_bpe_core.py",
+      "bytes": 1652,
+      "sha256": "b4d40fc69d616c3b204644908cd3e3cbf8a7fc5e4fc958f53dcaacb33cf0694e"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/tokenizer02_tokenizer.py",
+      "bytes": 4875,
+      "sha256": "d81b491bbe35c43f325309ae294833de73c561726892bd2056e87863d92bae22"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/tokenizer03_train_bpe.py",
+      "bytes": 8953,
+      "sha256": "51542e9c027b97529beb80004ca11831c8243f20634c090d769bf72fb7cc6a7e"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step01_tokenizer/tokenizer04_train_tokenizer.py",
+      "bytes": 1454,
+      "sha256": "fddf3bcd217688702b54b99904917e45566bc40050106a5a478632510389d238"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data00_config.py",
+      "bytes": 708,
+      "sha256": "ffe38a915cf6724812c941a18b05128dde8440b050362422104d130f6ca06f96"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data01_preparation.py",
+      "bytes": 2706,
+      "sha256": "22da01a2cad738837cac57807b2d7995d8f955f28cbac3a54e56a462fce164f0"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data02_binary_writer.py",
+      "bytes": 3465,
+      "sha256": "fd383f82bd586c1a9bd9492c56b06d79322205b22a2e84fd5fd844406d066908"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data03_indexed_corpus.py",
+      "bytes": 2824,
+      "sha256": "e3be118bb6fe7679b863e32da0ba4b6d9650d049889fc9dbd4cd5766b3e12dbe"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data04_index_builder.py",
+      "bytes": 4119,
+      "sha256": "5742a6f9c5819e0bd70ea5ada97380eb0d258d5b81c7256ec46ca7952d46576b"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data05_get_dataset.py",
+      "bytes": 4773,
+      "sha256": "c2219d9f6c2529814843d6973dd5907b86c2014bb70aba46cfcbb75f75d96ede"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data06_data_loader.py",
+      "bytes": 2636,
+      "sha256": "440abd7cd3fae7e773fe751ed688e7d26bd18a96807d75f8754a1ce88793915f"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data07_prepare_dataset.py",
+      "bytes": 4279,
+      "sha256": "e98fefa8f824e9255ae820c8fda1e6e88b055c8a60657c2a40012bdf1ee6d5a8"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step02_data/data08_parallel_encoding.py",
+      "bytes": 4933,
+      "sha256": "1dc32ca56541208837fdb4f0c71d7ab01ad6c4b22e7d23dd586fdc02ff8e46e9"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model00_configure/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model00_configure/model00_config.py",
+      "bytes": 2388,
+      "sha256": "adb3f8574a17e0be1300ef095e326c65446a7085ae85641844007248953d75de"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component01_embedding.py",
+      "bytes": 489,
+      "sha256": "13b028aefc5534758eb20824611a0ba325e32d318097084cd3623b67538bb585"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component02_norm.py",
+      "bytes": 1091,
+      "sha256": "5226e34825b2af356b00968bb248963172944223b6702c9d1e5ba788db2b8fa0"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component03_rope.py",
+      "bytes": 2722,
+      "sha256": "ba387973c697122cc8efa8b7d4b1d5ebe19f2896a6100ef38091ca7d67637d53"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component04_attention.py",
+      "bytes": 5146,
+      "sha256": "7e487f770d80af0c7a3796fcbb21e597da7c62d598f2a78a13598fc12eb6b529"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component05_mlp.py",
+      "bytes": 2620,
+      "sha256": "6304cf632699c8eae70c64f81d120ec99441fcc2747c835ca9149ad89b835312"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model01_components/component06_kv_cache.py",
+      "bytes": 2522,
+      "sha256": "78ec8f102a32ae524c0652df135d07501a5b119b778ffd31345e0095630d3cc8"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model02_transformer_blocks/__init__.py",
+      "bytes": 34,
+      "sha256": "9ebac70940f7b600e0b4e76744d1e7bff2a64fb95e67c01ceec09ef6f7ed03d5"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model02_transformer_blocks/transformer_block.py",
+      "bytes": 1805,
+      "sha256": "9e2807b79c20ea91436360ffabefd81ec26df8eac9c088fc7d33558673cb6fb3"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model03_GPT_model/__init__.py",
+      "bytes": 26,
+      "sha256": "1cdaf91e93e2dc3233533accaf3efb550f3785ce5b9317db0740c54b52dcd4ec"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step03_model/model03_GPT_model/gpt_model.py",
+      "bytes": 4382,
+      "sha256": "b8376c30b25835c3ddd0ff7ea20251b827edeb3221a55b3060bed6ce80867306"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/__init__.py",
+      "bytes": 41,
+      "sha256": "d16d32862cb06421d3925cc27fc84a1a00883b1e94e7b0d41dbeee9aeacd83a4"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline01_configure.py",
+      "bytes": 3294,
+      "sha256": "83690b4506deae9bc714ee01a3c636533886db401d89b6d56ab808b449c59aab"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline02_loss.py",
+      "bytes": 391,
+      "sha256": "fc7cc61b7ffe65661ed74916e5b093d22a415af85be76bd49f55f987c9949bd2"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline03_optimizer.py",
+      "bytes": 2022,
+      "sha256": "4d5017b9ca309ad9a4d4f2c8606e4727a4cdc51592dfe2410916ff8fb21bebfe"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline04_scheduler.py",
+      "bytes": 1498,
+      "sha256": "0044490879e7a80c17e829f47cd6d2c2696f2261ff1d270c39f916d067116c4c"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline05_checkpoint.py",
+      "bytes": 11826,
+      "sha256": "be83e657b58824a9ae1d2dd160a094d6bcd0556e7b6b6524981a8901d9c5860a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline06_evaluator.py",
+      "bytes": 1950,
+      "sha256": "db8ed65b576fba3724eafe0608f8140e7acabf708227f61f5e62edebe9302ec3"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline07_trainer.py",
+      "bytes": 14841,
+      "sha256": "0ebe17e6a99401cd1ec988ed1ce4ae518302c8e5f24797336794c03fd0b4db57"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline08_pretrain.py",
+      "bytes": 12635,
+      "sha256": "25cb710a3d23ec7fa7b3d8efb16d8287c353a535477b0ae86904c5f2c1e45796"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline09_parallelism/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline09_parallelism/parallel01_configure.py",
+      "bytes": 2595,
+      "sha256": "6a68683641e028981dc528a0cd8a1df98f9f7a8f656b288a3dae07686d5554ab"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline09_parallelism/parallel02_runtime.py",
+      "bytes": 2044,
+      "sha256": "6917dc781faa458c4a5072900ded93d46e4339eb9c2a866b3f6a165345644ae5"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline09_parallelism/parallel03_data_parallel.py",
+      "bytes": 1737,
+      "sha256": "f47835fc09dec78ebfab6e12d6e6d3943006c00fd0aae06e73eca583c7d5d8cf"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Step04_training_pipeline/pipeline10_monitor.py",
+      "bytes": 8576,
+      "sha256": "3cc7346ecd8a68455412b62e21d93feab7e965c1f2052842fcc553d9034902e7"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/config_loader/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/config_loader/config_loader.py",
+      "bytes": 4242,
+      "sha256": "2de0fa0c54bed343ea2b769ae14a8a3342b08417bfe338da4c8eda934105a605"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/end_to_end/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/end_to_end/workflow01_verify_end_to_end.py",
+      "bytes": 14267,
+      "sha256": "ada60c763ef2b035b75b820d5c8a662b69a85016d3711980aff401ac10aa9fe2"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/environment_validation/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/environment_validation/workflow01_check_environment.py",
+      "bytes": 9889,
+      "sha256": "50444dd206a42c1540a831de2d9be54e515fcd4dec841079dab7fb2b01299f08"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step00_corpus/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step00_corpus/workflow01_verify_corpus.py",
+      "bytes": 4892,
+      "sha256": "374d9da66dbe9c0144fa49bf77db69395a437034b9330fbfd423ef37f85e7cbe"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step01_tokenizer/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step01_tokenizer/workflow01_train_tokenizer.py",
+      "bytes": 905,
+      "sha256": "ba8bc149df3aebea2b17396fff8ae42f455f14c3be13a42a617d36138b9a22ea"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step01_tokenizer/workflow02_verify_tokenizer.py",
+      "bytes": 9261,
+      "sha256": "71fb7fd6a0ad4a2e57b3f01fe99408c2b35d5aa2ed1977a8b70203f0ea63b65a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step02_data/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step02_data/workflow01_prepare_dataset.py",
+      "bytes": 738,
+      "sha256": "6cfcc162b8786ba1062985300bb9b4f444495313bafaf6e1b2cc40415dfb1cae"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step02_data/workflow02_verify_data.py",
+      "bytes": 10158,
+      "sha256": "218c7e20ef31431180644838e0e917e0876e768059fc61a4f4112418988310ab"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step03_model/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step03_model/workflow01_verify_model.py",
+      "bytes": 8574,
+      "sha256": "756f91873da525fc8019a107379231ea94c9e819a354733cbe8f8e193ecd4e26"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step04_training/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step04_training/workflow01_verify_overfit.py",
+      "bytes": 5219,
+      "sha256": "c5ce98a7ca020d127d7e9f2370a16e2cd3133069175a66a55e6d8b9931562ed4"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step04_training/workflow02_verify_resume.py",
+      "bytes": 10234,
+      "sha256": "6ac29d11f8a9d76378e69fb897e5776d598fee0f9e1debec4bf0ec6b432fa28a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step04_training/workflow03_verify_pretraining.py",
+      "bytes": 8709,
+      "sha256": "c6e428c944102098733631c3e83a9d5b4bc87fe488ea3e6c06364b584933d2af"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/workflow01_verify_loading.py",
+      "bytes": 5833,
+      "sha256": "c64e76d068f2d4bff4246252bb08551350cedfedb54eab27b661b4ac9aaf6c17"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/workflow02_verify_generation.py",
+      "bytes": 9670,
+      "sha256": "c52c0860cf4ee1b5fe1a6ba657687b2171154f8f92aca44f1590f249a54992d2"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/workflow03_verify_streaming.py",
+      "bytes": 8350,
+      "sha256": "06275208f06e33e1b4f01c08deefd99e555c3ec69a4011bc9e2bd18734335aeb"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/workflow04_verify_batch.py",
+      "bytes": 13334,
+      "sha256": "55cb072ee3d2b6ceca0a59ef9a502339a2beef2301b1a84bf2669e4fcde7c10f"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_A_Base_Pipeline/step05_inference/workflow05_evaluate_generation.py",
+      "bytes": 10986,
+      "sha256": "4f95eaf465c17f09617410fc30cc66868222b7c0be489335ee877ff9f2f78cb3"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/._workflow10_resume_formal_preparation.py",
+      "bytes": 249,
+      "sha256": "dc8e3dbd35989d69e961f026aa87ccb63a454890df967d71df31ccb2f65bc779"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow00_verify_parallel_mesh.py",
+      "bytes": 2051,
+      "sha256": "36fd69aff7d9fbba9e3193ed3ed5e65a61a2c05ead23927b7d05d38ed97364cf"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow01_verify_ddp.py",
+      "bytes": 9102,
+      "sha256": "8df2db36607c17622ee345b88499cbfee560a435d1dba2ea0ac8017b05b15e98"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow02_benchmark_precision.py",
+      "bytes": 6517,
+      "sha256": "c05f299cce12553cfef3265589a9fee00c392ac621075c14ef0a93a0f222d71c"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow03_verify_distributed_resume.py",
+      "bytes": 5794,
+      "sha256": "90af0d6aea3fa6c0e9710187e5d57f41342a2a31f441ab483d32dc2ffd97ae2d"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow04_run_experiment.py",
+      "bytes": 171,
+      "sha256": "c194f2c00b051688e67c699e680d03ac7dddb51d6df89df3ac2120a29d0e59d6"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow05_prepare_experiment_data.py",
+      "bytes": 12662,
+      "sha256": "f4077a09816ca92b2f0a00f8e775bac6d4615dda0800ec81a819975dfac4c228"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow06_local_pilot.py",
+      "bytes": 3279,
+      "sha256": "74879a1fd84933b53164da5f5ba70b671d251a913b93ba568f390e791a9d2b2a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow07_check_cloud_readiness.py",
+      "bytes": 6392,
+      "sha256": "0128021cca3187d48ee7c1817ec682e7eabbd38439d31ee773b08d0dc02b35d8"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow08_prepare_formal_corpus.py",
+      "bytes": 22584,
+      "sha256": "1b79eb7dd0cd416f3989eb6b1e8ab973fb61f41bf822e29a4a9e85de1463745a"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow09_benchmark_data_preparation.py",
+      "bytes": 6803,
+      "sha256": "201db56777b9f5df4266295faee0025adbbe4c6c0f65448c80ae5665c771abb5"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow10_resume_formal_preparation.py",
+      "bytes": 13867,
+      "sha256": "bade5937b51cbc311bd2f784936aad2e475f0fc6b8d4949fbe35f93a2a6270d5"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

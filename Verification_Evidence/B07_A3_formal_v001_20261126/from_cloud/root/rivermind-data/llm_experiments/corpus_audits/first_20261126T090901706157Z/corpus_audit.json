@@ -1,0 +1,202 @@
+{
+  "source_manifest": "/root/rivermind-data/llm_experiments/reports/raw_corpus_first_verified.json",
+  "raw_files": [
+    {
+      "source": "hf://datasets/jingyaogong/minimind_dataset@f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl",
+      "path": "/root/rivermind-data/llm_experiments/raw/minimind/huggingface/0301deb2fa7e887178eefd86c6d01a0a05536e1c05d9928d230556b4bff2dd59/pretrain_hq.jsonl",
+      "bytes": 1627188411,
+      "sha256": "82b19375460d44feb15937ea3712121b5292271cf18eb87407b6d3e27427c18b",
+      "candidate_role": "unsplit"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00000.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00000.parquet",
+      "bytes": 94511680,
+      "sha256": "6a3450ea745ee6b6830c09819c0f2c72682eba443022de595bcb50ceb3092c22",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00001.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00001.parquet",
+      "bytes": 94233382,
+      "sha256": "30a72934cb85581f88c701fc4b6f389a7215d2af99ee1d3f65e1a99d16c06adf",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00002.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00002.parquet",
+      "bytes": 93549094,
+      "sha256": "3f90859d36510630529c32990b0269a867bb6967652ddca9e8c8ee69879360e6",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00003.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00003.parquet",
+      "bytes": 93774109,
+      "sha256": "0116631ad3c33debdf292328b24133a9ef5ef35517a844dfa8f08bf62166cf52",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01820.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01820.parquet",
+      "bytes": 93706900,
+      "sha256": "42d64f32fa2f9ec85ec7fc52005da1007c028b3a48cb1f973dd4ea0ee58d8a80",
+      "candidate_role": "calibration"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01821.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01821.parquet",
+      "bytes": 93951027,
+      "sha256": "7fb342a5e523ebf6d91286f6daaa93a89da2932554fd495f5a1f1363af471a8b",
+      "candidate_role": "test"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01822.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01822.parquet",
+      "bytes": 93814108,
+      "sha256": "a97e7f2f4680561c1fdf0461295b0cfc38d85f497ba03851ab267ac1b8165990",
+      "candidate_role": "validation"
+    }
+  ],
+  "scope": "exact UTF-8 text only, existing reader yields nonempty strings; whitespace-only skipped; no near-duplicate audit; no tokenizer or model training",
+  "EXP001": {
+    "seed": 42,
+    "hash": "sha256(42:text), first 32 bits / 2**32",
+    "ratios": [
+      0.99,
+      0.005,
+      0.0025,
+      0.0025
+    ],
+    "stats_before_eval_dedup": {
+      "train": {
+        "reader_documents": 1398764,
+        "whitespace_only": 0,
+        "documents": 1398764,
+        "characters": 569218403,
+        "utf8_bytes": 1585207644,
+        "min_chars": 260,
+        "max_chars": 543,
+        "duplicate_documents": 816,
+        "retained_documents": 1398764
+      },
+      "validation": {
+        "reader_documents": 7256,
+        "whitespace_only": 0,
+        "documents": 7256,
+        "characters": 2940035,
+        "utf8_bytes": 8187408,
+        "min_chars": 260,
+        "max_chars": 543,
+        "duplicate_documents": 2,
+        "retained_documents": 7254
+      },
+      "calibration": {
+        "reader_documents": 3559,
+        "whitespace_only": 0,
+        "documents": 3559,
+        "characters": 1446615,
+        "utf8_bytes": 4027426,
+        "min_chars": 260,
+        "max_chars": 543,
+        "duplicate_documents": 1,
+        "retained_documents": 3558
+      },
+      "test": {
+        "reader_documents": 3524,
+        "whitespace_only": 0,
+        "documents": 3524,
+        "characters": 1434233,
+        "utf8_bytes": 3994392,
+        "min_chars": 260,
+        "max_chars": 543,
+        "duplicate_documents": 1,
+        "retained_documents": 3523
+      }
+    },
+    "exact_overlap": {
+      "train__validation": 0,
+      "train__calibration": 0,
+      "train__test": 0,
+      "validation__calibration": 0,
+      "validation__test": 0,
+      "calibration__test": 0
+    },
+    "split_files": {
+      "train": {
+        "path": "/root/rivermind-data/llm_experiments/corpus_audits/first_20261126T090901706157Z/EXP001/train.jsonl",
+        "bytes": 1610717747,
+        "sha256": "b306ad07e313acb3c5ab51fdfe1f45fa659b8b5120ed08654fee4194e175958d"
+      },
+      "validation": {
+        "path": "/root/rivermind-data/llm_experiments/corpus_audits/first_20261126T090901706157Z/EXP001/validation.jsonl",
+        "bytes": 8317844,
+        "sha256": "c6addc02bfab0091649c5bcce11454147a6551e75121a56fe27d5e2d8548ecc5"
+      },
+      "calibration": {
+        "path": "/root/rivermind-data/llm_experiments/corpus_audits/first_20261126T090901706157Z/EXP001/calibration.jsonl",
+        "bytes": 4091494,
+        "sha256": "7bb5b9bf205377447bacbd28c772b87e374c2f08dea09c8a4189bd1ce398b07f"
+      },
+      "test": {
+        "path": "/root/rivermind-data/llm_experiments/corpus_audits/first_20261126T090901706157Z/EXP001/test.jsonl",
+        "bytes": 4057495,
+        "sha256": "02933be7a1c95a96bb090afbe2ef1059bc3a5141e4898233cf729cfa37d5416c"
+      }
+    }
+  },
+  "fineweb_first": {
+    "train_shards": 4,
+    "stats": {
+      "train": {
+        "reader_documents": 212992,
+        "whitespace_only": 0,
+        "documents": 212992,
+        "characters": 1009162322,
+        "utf8_bytes": 1014424434,
+        "min_chars": 179,
+        "max_chars": 517276,
+        "duplicate_documents": 210
+      },
+      "validation": {
+        "reader_documents": 53248,
+        "whitespace_only": 0,
+        "documents": 53248,
+        "characters": 251834213,
+        "utf8_bytes": 253121739,
+        "min_chars": 190,
+        "max_chars": 542006,
+        "duplicate_documents": 11
+      },
+      "calibration": {
+        "reader_documents": 53248,
+        "whitespace_only": 0,
+        "documents": 53248,
+        "characters": 251226180,
+        "utf8_bytes": 252532634,
+        "min_chars": 227,
+        "max_chars": 520371,
+        "duplicate_documents": 17
+      },
+      "test": {
+        "reader_documents": 53248,
+        "whitespace_only": 0,
+        "documents": 53248,
+        "characters": 251906592,
+        "utf8_bytes": 253225872,
+        "min_chars": 199,
+        "max_chars": 571194,
+        "duplicate_documents": 17
+      }
+    },
+    "exact_overlap": {
+      "train__validation": 110,
+      "train__calibration": 100,
+      "train__test": 99,
+      "validation__calibration": 29,
+      "validation__test": 32,
+      "calibration__test": 30
+    },
+    "status": "provisional; no evaluation set frozen; rescan full train before final eval selection"
+  }
+}

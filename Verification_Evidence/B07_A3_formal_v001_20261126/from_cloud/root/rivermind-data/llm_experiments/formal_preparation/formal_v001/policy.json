@@ -1,0 +1,45 @@
+{
+  "mini_budgets": [
+    5000000,
+    10000000
+  ],
+  "fine_budgets": [
+    10000000,
+    20000000
+  ],
+  "seed": 42,
+  "scripts": [
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow08_prepare_formal_corpus.py",
+      "bytes": 19364,
+      "sha256": "e72cad4611710e1517d124c82a25bb40dfe1df75e433040c9022471d3813e269"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Workflows/Phase_B_Base_Model_Scaling/workflow05_prepare_experiment_data.py",
+      "bytes": 10857,
+      "sha256": "5d54b1fb3fbb9f428f5456f3e6456bb1f04cf24ff5deae9ccee37cb74afa77b8"
+    },
+    {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/download_formal_corpus.sh",
+      "bytes": 36564,
+      "sha256": "c150828b3a721ba3c078bb536557b04802afeec13ac79b13a4129b4b469aef9f"
+    }
+  ],
+  "templates": {
+    "EXP001": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp001_minimind_104m.yaml",
+      "bytes": 2079,
+      "sha256": "f7721a2f2d00a285f0e360acc56088ffce24eb082fb89294970b5fb130159c33"
+    },
+    "EXP002": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml",
+      "bytes": 2056,
+      "sha256": "112dc40b9205eb40555be4fb9de7b4712b6f152f594a6cdcf9cf2aa85652c595"
+    },
+    "EXP003": {
+      "path": "/workspace/LLM_From_Scratch_to_Chat/Experiment_Settings/pretraining_configures/exp003_nanochat_d20_561m.yaml",
+      "bytes": 2195,
+      "sha256": "d2d419ab8a8b639291a4f6948134e712dfdc5fbaa17140ef347c0bf92ad8ef5c"
+    }
+  }
+}

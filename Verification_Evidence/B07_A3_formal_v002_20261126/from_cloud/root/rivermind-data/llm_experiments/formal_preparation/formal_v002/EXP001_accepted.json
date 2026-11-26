@@ -1,0 +1,110 @@
+{
+  "experiment": "EXP001",
+  "prepared_config": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/prepared_experiment.yaml",
+  "prepared_dir": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared",
+  "raw_records": [
+    {
+      "source": "hf://datasets/jingyaogong/minimind_dataset@f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl",
+      "path": "/root/rivermind-data/llm_experiments/raw/minimind/huggingface/0301deb2fa7e887178eefd86c6d01a0a05536e1c05d9928d230556b4bff2dd59/pretrain_hq.jsonl",
+      "bytes": 1627188411,
+      "sha256": "82b19375460d44feb15937ea3712121b5292271cf18eb87407b6d3e27427c18b",
+      "candidate_role": "unsplit"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "global_batch_size": 128,
+      "tokens_per_step": 65536,
+      "target_tokens": 701562880,
+      "planned_tokens": 701562880,
+      "max_steps": 10705,
+      "warmup_steps": 535
+    },
+    "model_parameters": 104030976,
+    "usable_train_tokens": 350781440,
+    "effective_epochs": 2.0,
+    "checkpoint_peak_estimate_bytes": 4993486848,
+    "disk_free_bytes": 204407857152,
+    "disk_estimate_ok": true,
+    "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3",
+    "benchmark_audit_scope": "exact UTF-8 document hashes; reader-filtered documents; no near-duplicate or substring detection"
+  },
+  "stats": {
+    "train": {
+      "documents": 1398764,
+      "tokens": 350781894,
+      "samples": 685120,
+      "usable_tokens": 350781440
+    },
+    "val": {
+      "documents": 7254,
+      "tokens": 1809181,
+      "samples": 3533,
+      "usable_tokens": 1808896
+    },
+    "fingerprint_includes_validation": true,
+    "dataset_sha256": "830566ea3b97f5f555644735c93e3f1e044336d1f01bed4d74558277f9c1a1a3",
+    "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+  },
+  "selected_tokenizer": {
+    "vocab_size": 6400,
+    "target_vocab": 6400,
+    "train_chars": 10000000,
+    "elapsed_seconds": 223.00299277435988,
+    "peak_rss_bytes": 5589532672,
+    "calibration_chars": 1000000,
+    "calibration_bytes": 2766886,
+    "calibration_tokens": 611041,
+    "bytes_per_token": 4.528151138794287,
+    "calibration_encode_decode_seconds": 0.442714586853981,
+    "roundtrip": true,
+    "tokenizer": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/tokenizer_10000000.json",
+      "bytes": 351325,
+      "sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+    },
+    "sample": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/sample_10000000.jsonl",
+      "bytes": 28292513,
+      "sha256": "f8a4de86a1fe992cdace6449ef97fa5306a948632a307f0b5dd3222601439121"
+    }
+  },
+  "evidence": [
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/split_report.json",
+      "bytes": 1750,
+      "sha256": "8df77c0bccdab6c31883c6e3076f0da2cccc98dbe5b44f9bddc9beb4159e7853"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/tokenizer_trials.json",
+      "bytes": 2942,
+      "sha256": "2fc7eb656e7decc2a29bda19abf659045ce06da56888320919553b8b81a54027"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/input.yaml",
+      "bytes": 1845,
+      "sha256": "4eddc0d62b1dd9cefaef8a302c93c3060ca9a3b5593369ead2a280dd6d145f6c"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/prepared_experiment.yaml",
+      "bytes": 2161,
+      "sha256": "9d6b5649a4a9aa8ac96a22c5f37595d5eeba80c8c88656e6ac45ae819d9a025e"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/dataset_stats.json",
+      "bytes": 458,
+      "sha256": "fe2a21b9d48c45456144240eaa846973274484746941e701521d715ab9267553"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/corpus_audit.json",
+      "bytes": 896,
+      "sha256": "d157e7614e38c3d7fe1de022d7a54829e568bb64e6db6e399bb4d708fcf372d3"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/source_manifest.json",
+      "bytes": 2209,
+      "sha256": "cfb950903fe2146fc9381a9a6b23cb6a178a748eb1feb06cb2a5210e2e924834"
+    }
+  ],
+  "formal_training_frozen": false
+}

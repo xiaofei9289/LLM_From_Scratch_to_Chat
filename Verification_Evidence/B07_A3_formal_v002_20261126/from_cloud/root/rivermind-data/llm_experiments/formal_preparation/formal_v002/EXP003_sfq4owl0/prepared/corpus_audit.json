@@ -1,0 +1,36 @@
+{
+  "splits": {
+    "train": {
+      "documents": 12789760,
+      "characters": 60551779483,
+      "utf8_bytes": 60867259924,
+      "whitespace_only": 0,
+      "min_chars": 144,
+      "max_chars": 671067,
+      "duplicate_documents": 700856
+    },
+    "val": {
+      "documents": 47700,
+      "characters": 225879794,
+      "utf8_bytes": 227035315,
+      "whitespace_only": 0,
+      "min_chars": 190,
+      "max_chars": 542006,
+      "duplicate_documents": 0
+    },
+    "benchmark": {
+      "documents": 95428,
+      "characters": 451829236,
+      "utf8_bytes": 454186936,
+      "whitespace_only": 0,
+      "min_chars": 199,
+      "max_chars": 571194,
+      "duplicate_documents": 0
+    }
+  },
+  "train_val_overlap": 0,
+  "train_benchmark_overlap": 0,
+  "val_benchmark_overlap": 0,
+  "benchmark_checked": true,
+  "scope": "exact UTF-8 document hashes; reader-filtered documents; no near-duplicate or substring detection"
+}

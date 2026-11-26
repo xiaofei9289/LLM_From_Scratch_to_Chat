@@ -1,0 +1,17 @@
+{
+  "train": {
+    "documents": 4269056,
+    "tokens": 4244519648,
+    "samples": 2072519,
+    "usable_tokens": 4244518912
+  },
+  "val": {
+    "documents": 47700,
+    "tokens": 47470115,
+    "samples": 23178,
+    "usable_tokens": 47468544
+  },
+  "fingerprint_includes_validation": true,
+  "dataset_sha256": "83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6",
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f"
+}

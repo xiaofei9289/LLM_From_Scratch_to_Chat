@@ -1,0 +1,23 @@
+{
+  "vocab_size": 65536,
+  "target_vocab": 65536,
+  "train_chars": 20000000,
+  "elapsed_seconds": 19.753409781493247,
+  "peak_rss_bytes": 958275584,
+  "calibration_chars": 1000000,
+  "calibration_bytes": 1004579,
+  "calibration_tokens": 206252,
+  "bytes_per_token": 4.87063883016892,
+  "calibration_encode_decode_seconds": 0.1587267890572548,
+  "roundtrip": true,
+  "tokenizer": {
+    "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/tokenizer_20000000.json",
+    "bytes": 4139844,
+    "sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f"
+  },
+  "sample": {
+    "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/sample_20000000.jsonl",
+    "bytes": 20271500,
+    "sha256": "10d5e102b97279d59927ccb122d02f96dadb362a36da66c26098b20c0ba659ed"
+  }
+}

@@ -1,6 +1,7 @@
 """准备 GPT 预训练数据：读取文本 -> Token IDs -> .bin -> 训练索引。"""
 
 from pathlib import Path
+import time
 
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step00_corpus.corpus00_config import ResolvedSources
@@ -40,20 +41,32 @@ def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = Non
 
     index_dir = output_dir / "indices"
 
-    # 分批编码文档，逐篇写入 Train / Val 的二进制文件
-    with (
-        TokenBinWriter(output_dir / "train", dtype, tokenizer_sha256) as train_writer,
-        TokenBinWriter(output_dir / "val", dtype, tokenizer_sha256) as val_writer,
-    ):
-        writers = {"train": train_writer, "val": val_writer}
-
-        for split, token_ids in encode_split_documents(
-            labeled_documents(config.train_limit, config.val_limit, sources=sources),
-            tokenizer,
-            bos_token_id=bos_id,
+    if min(config.num_workers, config.num_threads, config.encode_batch_size) < 1:
+        raise ValueError("Parallel preparation parameters must be positive")
+    explicit = sources.val_files is not None and config.train_limit is None and config.val_limit is None
+    started = time.perf_counter()
+    if explicit and (config.num_workers > 1 or config.shard_cache_dir is not None):
+        from Step02_data.data08_parallel_encoding import parallel_encode_shards
+        timings = parallel_encode_shards(sources, config, output_dir, dtype, tokenizer_sha256)
+    else:
+        # 分批编码文档，逐篇写入 Train / Val 的二进制文件
+        with (
+            TokenBinWriter(output_dir / "train", dtype, tokenizer_sha256) as train_writer,
+            TokenBinWriter(output_dir / "val", dtype, tokenizer_sha256) as val_writer,
         ):
-            writers[split].append_document(token_ids)
+            writers = {"train": train_writer, "val": val_writer}
 
+            for split, token_ids in encode_split_documents(
+                labeled_documents(config.train_limit, config.val_limit, sources=sources),
+                tokenizer,
+                bos_token_id=bos_id,
+                batch_size=config.encode_batch_size,
+                num_threads=config.num_threads,
+            ):
+                writers[split].append_document(token_ids)
+        timings = dict(encoding_seconds=time.perf_counter()-started, merge_seconds=0.0)
+
+    started = time.perf_counter()
     # 从二进制文件创建 Memmap，并生成三个训练索引
     for split in ("train", "val"):
         corpus = IndexedTokenCorpus(output_dir / split)
@@ -78,6 +91,7 @@ def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = Non
     # 语料文件已关闭，所需索引全部构建成功后才发布完成标记。
     (output_dir / "_SUCCESS").touch()
     print(f"数据准备完成：{output_dir}")
+    return {**timings, "index_seconds": time.perf_counter()-started}
 
 
 if __name__ == "__main__":

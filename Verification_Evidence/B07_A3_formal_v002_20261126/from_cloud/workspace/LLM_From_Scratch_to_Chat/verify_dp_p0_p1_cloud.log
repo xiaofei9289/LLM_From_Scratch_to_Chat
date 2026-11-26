@@ -1,0 +1,61 @@
+DP01–DP05 acceptance; no full corpus preparation or model training.
+Report: /workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z
+
+=== lock_check ===
+uv lock --check
+Resolved 64 packages in 2ms
+
+=== dependency_check ===
+pytest: 9.2.0
+numpy: 2.5.5
+torch: 2.15.0+cu132
+tiktoken: 0.14.0
+pyarrow: 26.0.1
+
+=== dp_tests ===
+/workspace/LLM_From_Scratch_to_Chat/.venv/bin/python -u -m pytest Test/test_phase_B/test_phaseb11_parallel_data_preparation.py -v -ra --junitxml /workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z/dp_tests.xml
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /workspace/LLM_From_Scratch_to_Chat/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_audit_equivalence_and_resume PASSED [ 11%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_merge_bytes_and_empty_shard PASSED [ 22%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_sampling_order PASSED [ 33%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_fine_split_heldout_changed PASSED [ 44%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_scan_worker_failure PASSED [ 55%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_real_tokenizer_encoding_and_resume PASSED [ 66%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_real_parquet_audit_and_encoding PASSED [ 77%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_encoded_shard_cache_with_fake_encoder PASSED [ 88%]
+Test/test_phase_B/test_phaseb11_parallel_data_preparation.py::test_real_worker_failure_no_dataset_success PASSED [100%]
+
+- generated xml file: /workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z/dp_tests.xml -
+============================== 9 passed in 6.92s ===============================
+dp_tests: {'failure': 0, 'error': 0, 'skipped': 0, 'total': 9, 'passed': 9}
+
+=== full_regression ===
+/workspace/LLM_From_Scratch_to_Chat/.venv/bin/python -u -m pytest Test -q -ra --junitxml /workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z/full_regression.xml
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+..........................ss............................................ [ 96%]
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+Test/test_phase_A/test_step02_data.py::test_multiprocess_dataloader
+Test/test_phase_A/test_step02_data.py::test_multiprocess_dataloader
+  /opt/conda/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=194082) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] Test/test_phase_B/test_phaseb04_mixed_precision.py:141: native CUDA BF16 required
+SKIPPED [1] Test/test_phase_B/test_phaseb04_mixed_precision.py:150: native CUDA BF16 required
+221 passed, 2 skipped, 2 warnings in 110.68s (0:01:50)
+full_regression: {'failure': 0, 'error': 0, 'skipped': 2, 'total': 223, 'passed': 221}
+NOTE: full-suite skips require review in the log; not a blanket acceptance.
+
+PASS: requested checks completed.
+Performance benchmark NOT run; no speedup claim.
+Saved report: /workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z

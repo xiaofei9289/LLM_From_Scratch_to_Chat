@@ -45,8 +45,11 @@ def mutable_hf_urls(config):
     return mutable
 
 
-def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=()):
+def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=(), workers=1, cache_dir=None):
     """审计实际送入准备流程的文档；SQLite 避免全部哈希常驻内存。只检查精确全文重复。"""
+    if sources.val_files is not None and train_limit is None and val_limit is None and (workers > 1 or cache_dir is not None):
+        from Step00_corpus.corpus04_parallel_audit import parallel_audit
+        return parallel_audit(sources, benchmark_files, workers=workers, cache_dir=cache_dir)
     counts = {split: dict(documents=0, characters=0, utf8_bytes=0, whitespace_only=0,
                           min_chars=None, max_chars=0, duplicate_documents=0)
               for split in ('train', 'val', 'benchmark')}
@@ -80,11 +83,14 @@ def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=(
                         scope='exact UTF-8 document hashes; reader-filtered documents; no near-duplicate or substring detection')
 
 
-def prepare_experiment_data(config_path, prepared_dir):
-    # 数据准备是单进程任务；不在 torchrun 中重复训练 tokenizer。
+def prepare_experiment_data(config_path, prepared_dir, *, existing_tokenizer=None, audit_workers=1, encoding_workers=1, encoding_threads=8, shard_cache_dir=None):
+    # 数据准备只由一个协调器执行，可使用内部 CPU workers；不在 torchrun 中重复执行。
     import os
     if int(os.environ.get('WORLD_SIZE', '1')) != 1:
         raise ValueError('Prepare data once before torchrun.')
+    if min(audit_workers, encoding_workers, encoding_threads) < 1:
+        raise ValueError("Worker and thread counts must be positive")
+    cache = Path(shard_cache_dir).resolve() if shard_cache_dir is not None else None
     settings = load_experiment(config_path)
     model = build_model_config(settings)
     prep = settings.get('preparation', {})
@@ -112,11 +118,15 @@ def prepare_experiment_data(config_path, prepared_dir):
                             for path in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark'))
     paths = list(dict.fromkeys([*sources.train_files, *(sources.val_files or ()), *benchmark_files]))
     before = [file_identity(p) for p in paths]
-    audit = audit_corpus(sources, **limits, benchmark_files=benchmark_files)
+    audit = audit_corpus(sources, **limits, benchmark_files=benchmark_files, workers=audit_workers,
+                         cache_dir=None if cache is None else cache/'audit')
     provenance = dict(source_config=source_values, resolved_train_files=[str(p) for p in sources.train_files],
                       resolved_val_files=None if sources.val_files is None else [str(p) for p in sources.val_files],
                       resolved_benchmark_files=[str(p.resolve()) for p in benchmark_files],
                       mutable_hf_urls=mutable_hf_urls(source) + mutable_hf_urls(SourceConfig(train_source=benchmark_sources)), files=before)
+    provenance['parallel_preparation'] = dict(audit_workers=audit_workers, encoding_workers=encoding_workers,
+                                              encoding_threads=encoding_threads, shard_cache_enabled=cache is not None,
+                                              explicit_unlimited_splits=sources.val_files is not None and all(v is None for v in limits.values()))
     (root/'corpus_audit.json').write_text(json.dumps(audit, indent=2), encoding='utf-8')
     (root/'source_manifest.json').write_text(json.dumps(provenance, indent=2, default=str), encoding='utf-8')
     if audit['train_val_overlap'] or audit['train_benchmark_overlap']:
@@ -131,13 +141,24 @@ def prepare_experiment_data(config_path, prepared_dir):
     from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
     import numpy as np
     tokenizer_path = root/'tokenizer.json'
-    documents = (text for split, text in labeled_documents(**limits, sources=sources) if split == 'train')
-    tokenizer = train_tokenizer(TokenizerConfig(vocab_size=model.vocab_size, **tok), documents, tokenizer_path)
+    if existing_tokenizer is None:
+        documents = (text for split, text in labeled_documents(**limits, sources=sources) if split == 'train')
+        tokenizer = train_tokenizer(TokenizerConfig(vocab_size=model.vocab_size, **tok), documents, tokenizer_path)
+    else:
+        # 正式数据准备可复用已经验收的词表；调用者负责训练来源及抽样证据。
+        from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
+        raw = Path(existing_tokenizer).read_bytes()
+        tokenizer_path.write_bytes(raw)
+        tokenizer = ByteLevelBPETokenizer.load(tokenizer_path)
+        provenance['reused_tokenizer'] = {'path': str(Path(existing_tokenizer).resolve()),
+                                          'sha256': hashlib.sha256(raw).hexdigest()}
+        (root/'source_manifest.json').write_text(json.dumps(provenance, indent=2, default=str), encoding='utf-8')
     if len(tokenizer.vocab) != model.vocab_size:
         raise ValueError(f'Tokenizer produced {len(tokenizer.vocab)} tokens, expected {model.vocab_size}; increase corpus or change candidate config.')
     dataset = root/'dataset'
     prepare_dataset(DataConfig(context_length=model.context_length, output_dir=dataset,
-                               tokenizer_path=tokenizer_path, **limits), sources=sources)
+                               tokenizer_path=tokenizer_path, num_workers=encoding_workers, num_threads=encoding_threads,
+                               shard_cache_dir=None if cache is None else cache/'encoding', **limits), sources=sources)
     if [file_identity(p) for p in paths] != before:
         raise ValueError('Source files changed during preparation; use a new preparation directory.')
     stats = {}
@@ -166,8 +187,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
     parser.add_argument('--prepared-dir', required=True)
+    parser.add_argument('--existing-tokenizer', help='Reuse a frozen tokenizer; caller must verify its training provenance.')
+    parser.add_argument('--audit-workers', type=int, default=1)
+    parser.add_argument('--encoding-workers', type=int, default=1)
+    parser.add_argument('--encoding-threads', type=int, default=8)
+    parser.add_argument('--shard-cache-dir', help='Stable cache directory owned by this preparation job.')
     args = parser.parse_args(argv)
-    print(prepare_experiment_data(args.config, args.prepared_dir))
+    print(prepare_experiment_data(args.config, args.prepared_dir, existing_tokenizer=args.existing_tokenizer,
+                                  audit_workers=args.audit_workers, encoding_workers=args.encoding_workers,
+                                  encoding_threads=args.encoding_threads, shard_cache_dir=args.shard_cache_dir))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,65 @@
+{
+  "batch": "first",
+  "verified_at_utc": "2026-11-26T09:01:52.554984+00:00",
+  "file_count": 8,
+  "total_bytes": 2284728711,
+  "files": [
+    {
+      "source": "hf://datasets/jingyaogong/minimind_dataset@f66c92ca277fe7a71a217a1d1e8d43a84684f934/pretrain_hq.jsonl",
+      "path": "/root/rivermind-data/llm_experiments/raw/minimind/huggingface/0301deb2fa7e887178eefd86c6d01a0a05536e1c05d9928d230556b4bff2dd59/pretrain_hq.jsonl",
+      "bytes": 1627188411,
+      "sha256": "82b19375460d44feb15937ea3712121b5292271cf18eb87407b6d3e27427c18b",
+      "candidate_role": "unsplit"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00000.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00000.parquet",
+      "bytes": 94511680,
+      "sha256": "6a3450ea745ee6b6830c09819c0f2c72682eba443022de595bcb50ceb3092c22",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00001.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00001.parquet",
+      "bytes": 94233382,
+      "sha256": "30a72934cb85581f88c701fc4b6f389a7215d2af99ee1d3f65e1a99d16c06adf",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00002.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00002.parquet",
+      "bytes": 93549094,
+      "sha256": "3f90859d36510630529c32990b0269a867bb6967652ddca9e8c8ee69879360e6",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_00003.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00003.parquet",
+      "bytes": 93774109,
+      "sha256": "0116631ad3c33debdf292328b24133a9ef5ef35517a844dfa8f08bf62166cf52",
+      "candidate_role": "train"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01820.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01820.parquet",
+      "bytes": 93706900,
+      "sha256": "42d64f32fa2f9ec85ec7fc52005da1007c028b3a48cb1f973dd4ea0ee58d8a80",
+      "candidate_role": "calibration"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01821.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01821.parquet",
+      "bytes": 93951027,
+      "sha256": "7fb342a5e523ebf6d91286f6daaa93a89da2932554fd495f5a1f1363af471a8b",
+      "candidate_role": "test"
+    },
+    {
+      "source": "hf://datasets/karpathy/fineweb-edu-100b-shuffle@4c8f30d6756da75362432a4d5569e1b229263b71/shard_01822.parquet",
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_01822.parquet",
+      "bytes": 93814108,
+      "sha256": "a97e7f2f4680561c1fdf0461295b0cfc38d85f497ba03851ab267ac1b8165990",
+      "candidate_role": "validation"
+    }
+  ],
+  "scope": "raw bytes only; content audit, data split, token counts and licensing not verified"
+}

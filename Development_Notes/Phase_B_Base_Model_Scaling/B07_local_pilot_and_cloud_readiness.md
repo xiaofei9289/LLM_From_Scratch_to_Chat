@@ -1,6 +1,8 @@
 # B07-A / Cloud Readiness — 实施与验收手册
 
-> 当前基准：`LLM_From_Scratch_to_Chat_20261126_162254.zip`。B07-A.1 已通过 Linux 双卡 FP32 环境与功能验收，B07-A.2 真实小语料 CPU/单卡 FP32 Pilot 已通过；当前 B07-A.3.1 Corpus Selection。正式四卡、原生 BF16 和实际规模性能仍待 B07-B。
+> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。正式训练配置尚未冻结；Git commit/tag 未独立确认。
+> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B.0 当前任务为333项/57.89 GiB持久备份与迁移工具（尚未实现及执行）；B08 No-Go。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-26 — B07-A.3 证据审查、源码冻结与 B07-B.0（最新）”为准。
 
 ## 1. 目的与因果关系
 ```mermaid
@@ -137,10 +139,10 @@ CPU 与 GPU 两次的准备目录、实验目录、日志均建议归档；不�
 - 风险：HF 报过去 30 天 egress 较高，可能限速/阻断；本次下载成功。正式数据先核验版本/文件/许可/容量，分批下载；数据盘释放实例不保留，先归档脚本、日志、配置、manifest、审计及关键 checkpoint（按需）。
 - 下一任务：B07-A.3.1 Corpus Selection，复核 B03 三组候选来源及历史参考映射；正式语料清单、BPE 字符预算、Token 预算仍未冻结。随后分批下载、划分与审计、正式 BPE/Dataset、Cloud Readiness、四卡 B07-B；B08 仍 No-Go。
 
-## 5. B07-A.3 正式数据准备（当前：5.1 Corpus Selection）
+## 5. B07-A.3 正式数据准备（历史实施说明；最新见文末）
 
-先复核 [B03 Corpus Selection](B03_corpus_selection.md) 的三组候选；不可直接把 WikiText-2 用作正式对标语料。EXP001 使用 MiniMind2 `pretrain_hq.jsonl` 候选，EXP002 使用固定 FineWeb-Edu shuffle 分片，EXP003 核实经典 d20 历史数据版本后决定独立 manifest（原始缓存可复用）。先核对远端元数据、许可、文件列表、容量及 egress，再小批下载；不在此阶段冻结正式训练 Token 数。
-对三个候选 YAML 分别填写正式语料，明确 tokenizer max_chars，保持现有 model/budget。EXP001 target_tokens 仍为空；禁止擅自冻结。
+[B03 Corpus Selection](B03_corpus_selection.md) 三组候选已确定，不用 WikiText-2 作正式语料。首批8文件下载验收及 MiniMind 四组审计通过，FineWeb 初审重合待清理；完整流程见本节末尾最新实施方案。历史参考精确对应和许可仍需核验；不在此阶段冻结正式训练 Token 数。
+以下为历史手动 Workflow 示例；当前改用本节末尾 All-in-One 入口自动生成候选配置，不修改原 YAML。EXP001 原始 target_tokens 仍为空，依据实际 usable_train_tokens 生成候选预算，不直接冻结。
 ```powershell
 uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow05_prepare_experiment_data --config Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml --prepared-dir outputs/prepared/exp002_v001
 ```
@@ -174,15 +176,41 @@ uv sync --locked --inexact --extra hf --group dev
 uv pip check
 ```
 
-之后使用 `uv run --no-sync ...`，或 `uv run --locked --extra hf ...`。不要求所有训练节点都安装下载 SDK；只在使用 HF URI 的准备节点安装。WikiText-2 真实 Hub 下载及离线路径复用已验收；正式大语料下载、缓存容量及吞吐仍待验证。若需要更换 SDK 版本，应先锁定并复验。
+之后使用 `uv run --no-sync ...`，或 `uv run --locked --extra hf ...`。不要求所有训练节点都安装下载 SDK；只在使用 HF URI 的准备节点安装。WikiText-2 真实 Hub 下载及离线路径复用已验收；正式首批8文件下载校验通过，完整244文件下载、缓存吞吐仍待验证。若需要更换 SDK 版本，应先锁定并复验。
 
-当前服务器项目盘可用约 19.54 GiB、`/root/rivermind-data` 可用约 97.85 GiB（验收时记录，并非实时值）；本次 tiny Pilot 已实际使用数据盘独立目录，正式大型数据/缓存/Checkpoint 应按实际容量放到数据盘并备份。释放实例可能丢失数据盘内容，不把镜像当作数据盘备份。
+最新预算日志：项目盘可用 19.49 GiB、`/root/rivermind-data` 可用 196.26 GiB、56 logical CPU、MemTotal 263977672 kB。用户已明确 RAM/磁盘按需扩容，不作为设计约束；正式训练计划4 × RTX 6000（型号未确认）。本次 tiny Pilot 已实际使用数据盘独立目录，正式大型数据/缓存/Checkpoint 应按实际容量放到数据盘并备份。释放实例可能丢失数据盘内容，不把镜像当作数据盘备份。
 
 ### Dataset 向量化优化
 
 - Sample Index：直接从 offsets 取得文档长度，`np.cumsum` 计算全局文档边界，`np.searchsorted(side="right")` 批量找到边界；每 100 万个样本边界分块，控制额外临时数组。Document/Shuffle Index 的 RNG 与语义不变。
 - Dataset：Memmap 文档切片 → `np.concatenate(..., dtype=np.int64)` → `torch.from_numpy` → X/Y。只保留文档切片列表，不再创建逐 token 的 Python int；生成的新数组可写且独立于原 Memmap，Tensor 共享该数组内存。跨文档、最后一个 token、uint16/uint32、样本长度及顺序保持一致。
 - 无数据格式变更，无需重建既有不可变 Dataset；新数据仍使用独立版本目录。实际 IO、GPU 利用率和训练吞吐待 B07-B 验收；Python BPE 和每 Step 指标同步暂不修改。
+
+### 5.1–5.3 最新实测验收（2026-11-26）
+
+- 远端元数据：`check_formal_corpus_budget.sh`，244文件、22.791 GiB；MiniMind 固定 revision `f66c92ca277fe7a71a217a1d1e8d43a84684f934`，FineWeb `4c8f30d6756da75362432a4d5569e1b229263b71`。EXP002 80、EXP003 240 个 Train 分片，Val 01822、Calibration 01820、Test 01821。
+- `download_formal_corpus.sh first`：8/8 size/SHA256 通过，共2.128 GiB，清单 `/root/rivermind-data/llm_experiments/reports/raw_corpus_first_verified.json`。HF egress 警告未阻断本次下载，剩余236片仍待下载。
+- `audit_first_corpus.sh`：MiniMind Train 1,398,764文档、569,218,403字符、1,585,207,644 UTF-8 bytes，内部重复816保留，Val/Calibration/Test 去重后7254/3558/3523；四组跨集合精确全文重合0。FineWeb 4个 Train 分片共212,992文档，与 Val/Calibration/Test 重合110/100/99，评估集间29/32/30（按 Val-Cal、Val-Test、Cal-Test），仅初步审计。完整数值见 [Development Log](../Development_Log.md)。
+- 产物：`/root/rivermind-data/llm_experiments/corpus_audits/first_20261126T090901706157Z`；已通过的初审不替代 All-in-One 完整清理。保留源及日志。未开始正式 BPE/训练。
+
+### 5.4–5.6 All-in-One 正式数据准备（历史交付说明；最新状态见文末，不直接重启 v001）
+
+交付 `B07_Formal_Data_Preparation_All_In_One.zip`，适用 162254 基准。新增 workflow08 / shell 入口 / README，替换 workflow05 增加 `existing_tokenizer` 可选路径，附原下载脚本。未确认用户已合并；如自行修改过 workflow05，先比较差异。默认不修改核心 Step、依赖和原候选 YAML。
+
+```bash
+cd /workspace/LLM_From_Scratch_to_Chat
+unzip -o B07_Formal_Data_Preparation_All_In_One.zip
+set -o pipefail
+bash run_formal_data_preparation.sh 2>&1 | tee formal_data_preparation.log
+```
+
+- 默认 `formal_v001`，复用已校验下载；重新生成正式审计目录。EXP001 先完成，随后下载全部 FineWeb（240 Train + 3 Eval），扫描全部240片后从评估集剔除 Train 重合；评估集按 Validation→Calibration→Test 优先级精确去重。两组英文实验共享清理评估文本、独立 BPE 与 Dataset。
+- Train-only 确定性抽样，MiniMind 5M/10M 字符（6400 vocab），FineWeb 各自10M/20M（65536 vocab）。完整词表且 roundtrip 通过者按固定 Calibration 样本 bytes/token 最大选择，平局取较小预算；记录耗时、RSS、词表与指纹，Test 不用于筛选。失败不自动缩减词表。
+- 复用已选 Tokenizer 直接构建完整 Dataset；EXP001 候选 `2 × usable_train_tokens`，EXP002/003 保留 3,711,959,040 / 11,219,763,200 目标 tokens。静态 `workflow07.check_plan` 不等于正式硬件验收；保存每组 `*_accepted.json`，全部通过生成 `final_summary.json` 与 `tokenizers_and_reports.zip`。
+- 默认目录 `/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/`；每组 `prepared/` 含 tokenizer.json、dataset、source_manifest、corpus_audit、dataset_stats、prepared_experiment.yaml、_SUCCESS。重复执行同策略同 run-id 复核已完成阶段；未完成 BPE 或半成品 Dataset 重新构建。可单独 `--only-minimind`；如扩大字符预算使用新 `--run-id`，参见包内 README。
+- 本地交付只做语法/编译及模拟测试，缺 tiktoken/PyArrow，真实集成和修改后回归待验。建议先复验 `Test/test_phase_B/test_phaseb09_local_pilot.py`，再做必要全量回归；避免把修改前的212 passed 当作新 Workflow 的结果。
+- 备份轻量 Tokenizer/report ZIP 及完整 prepared、对应原始/划分文本、评估文件、manifest；绝对路径迁移后须重绑并校验，现有 check_plan 会复核 source_manifest 的源文件身份。轻量 ZIP 本身不够直接训练。释放实例之前保存必要数据。
+- 最终仍须独立核验语料许可、近似/子串污染、评估协议、正式 B07-B 四卡正确性及性能，不能自动开启 B08。
 
 ## 6. Cloud Readiness
 B07-A.2 已通过；待正式数据、预算与独立评估文本准备后执行（目前未执行）：
@@ -201,3 +229,327 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow07_check
 - B09：统一同一原始评估文本、BPB / Log-Likelihood 评分与 lm-evaluation-harness 适配，预训练前先冻结评估协议。不同 tokenizer 的 PPL 不直接横向比较。
 - Phase C/D：Chat Template、Assistant Loss Mask、有效监督 Token 加权、通用 stop_token_ids、多轮对话状态与上下文；共享现有训练/推理系统。
 - FSDP/ZeRO/TP/PP、高级推理调度继续暂缓；不自研优化器或通信算子。
+
+### DP01–DP05 候选实现说明（2026-11-26）
+以 203925 为基准，CLI 并行参数默认仍为 1/1/8/1，`--resume-shards` 默认关闭。审计缓存保留全文哈希，重算 eval 交集，SQLite 全局统计语义保持一致；编码缓存绑定词表 SHA256，按原顺序合并 bin 和 offsets 后全局建索引。缓存位于新 run 的稳定目录，失败分片不发布，已完成分片复用；抽样/BPE 和最终合并/索引仍非内部断点恢复。所有新参数纳入 policy，旧 run ID 不兼容。仅在独立代码副本及新 run ID 中验收，正式 v001 不变。Benchmark 使用固定已验收词表及同一子集，逐字节比较并报告耗时、吞吐、父进程及子进程最大 RSS（不是进程树总峰值）。详细命令见 README_DP_P0_P1.md。当前真实 Parquet/tiktoken 测试和正式加速比仍待确认。
+
+
+## 2026-11-26 — 云端验收与续跑决策（历史快照，已由文末 DP05 结果更新）
+
+### 正式数据准备暂停快照（用户报告）
+
+运行目录：`/root/rivermind-data/llm_experiments/formal_preparation/formal_v001`。原串行版本已停止（`PAUSED_AFTER_EXP002`，进程/tmux 已停）；云端已同步 P0/P1 代码。
+
+| 项目 | 状态 |
+|---|---|
+| ModelScope 补齐 | FineWeb 243/243 PASS（新下56、复用187；此前用户报告） |
+| Raw Corpus | 244/244 PASS，约22.8 GiB |
+| FineWeb split | 240/240扫描完成；清理报告及身份仍需复核 |
+| EXP001 | accepted，约351M train tokens；6400 vocab，选10M chars，B/token约4.528；候选 max_steps10705 / warmup535 / 约702M计划 tokens |
+| EXP002 | accepted，约4.24B train tokens，prepared 约8.2G，65536 vocab |
+| EXP003 | 未完成；仅空/半截 `EXP003_lfuayo_u`，不作为验收产物 |
+| final_summary.json | 未生成 |
+| 数据盘 | 约36G/197G；释放实例不保留数据盘，镜像亦不包含数据盘 |
+
+已报告 accepted 不等同本次独立验证 marker、Dataset SHA256、源文件和评估集身份。保留两个正式产物及旧 policy；最终核对 ModelScope 来源与固定 HF SHA256 清单、评估集清理证据和训练预算。实际可用 CPU/RAM 需用 nproc/free/lscpu 重查（欢迎界面24核/116GB与历史56逻辑核/约252GiB不一致）。
+
+### 云端验收证据（2026-11-26 UTC 13:22:52）
+
+- 命令：`UV_DEFAULT_INDEX=https://pypi.org/simple uv run --no-sync python verify_dp_p0_p1.py 2>&1 | tee verify_dp_p0_p1_cloud.log`。
+- 首次报告 `20261126T131908408702Z` 在 lock_check 失败：清华默认索引与 uv.lock 中官方 PyPI 来源不一致；临时覆盖环境变量后 64 packages lock check 通过。保留原锁文件，不重新 lock，也不永久改变镜像配置。
+- 环境：Linux，Python 3.12.13，pytest 9.2.0，NumPy 2.5.5，PyTorch 2.15.0+cu132，tiktoken 0.14.0，PyArrow 26.0.1。
+- 专项：9 passed / 0 failed / 0 skipped，6.92s；全量：221 passed / 2 skipped / 2 warnings，110.68s（223 项）。此前 212 passed / 2 skipped / 2 warnings；新增9项通过，不把专项与全量相加。
+- 两项 skip 均为 `test_phaseb04_mixed_precision.py` 的 native CUDA BF16 required（RTX 2080 Ti 环境）；两条 warning 均为 Phase A `test_multiprocess_dataloader` 的多线程进程 fork DeprecationWarning。正式 GPU BF16 仍待验，fork 警告保留跟踪。
+- 报告目录 `/workspace/LLM_From_Scratch_to_Chat/outputs/verification/dp_p0_p1/20261126T132252874154Z/`，含 `dp_tests.xml`、`full_regression.xml`、`verification.log`、`summary.json`；建议归档原文件。用户贴出的终端日志为本次证据，未直接读取远端报告或重跑。
+- 终端明确 `Performance benchmark NOT run; no speedup claim.`。不能把正确性通过等同性能通过、正式240片规模验收或跨版本迁移通过。
+
+### DP01–DP06 状态
+
+| ID | 最新状态 | 证据或未完成事项 |
+|---|---|---|
+| DP01 · P0 | 测试范围内通过 | 审计串并行等价、真实 Parquet、评估集变化、抽样顺序、Worker 失败 |
+| DP02 · P0 | 测试范围内通过 | 真实 tiktoken 与 Parquet 编码；正式 EXP003 未跑 |
+| DP03 · P0 | 测试范围内通过 | bin/offset/meta 有序合并及空分片、真实编码对照 |
+| DP04 · P1 | 测试范围内通过 | 审计及编码缓存复用、失效、Worker 异常不发布成功标记；正式长任务重启待验 |
+| DP05 · P1 | 待性能实测 | Workflow09 已同步，未运行真实语料 Benchmark；不声明加速倍数 |
+| DP06 · P2 | 未实施 | 自研 BPE 核心不改，按实测决定 |
+
+### 下一步与跨版本边界
+
+1. 用 `nproc`、`free -h`、`lscpu`、`df -h /root/rivermind-data` 核实资源。使用 EXP002 accepted marker 定位 prepared config 与已冻结 tokenizer，固定8个 FineWeb 训练分片，独立数据盘输出运行 Workflow09，初选 1x8、4x4、7x4、7x8；逐字节与串行比较，记录 audit/dataset 时间、吞吐、资源统计及加速倍数。必要时32片扩展测试14/28 workers。RSS 指标按 benchmark 实际口径（非完整进程树峰值）解释。
+2. 根据实测选择 Worker/Thread 参数，保留 PyArrow 线程与 I/O 余量。无需重复已通过的全量 pytest，除非代码或环境变更。
+3. **Workflow10 尚未实现、未交付、未同步、未测试**。拟新增 `Workflows/Phase_B_Base_Model_Scaling/workflow10_resume_formal_preparation.py`，不是 Workflow09 的依赖。
+4. 实现并测试跨版本继承：核对旧 policy、EXP001/002 markers、prepared、Tokenizer/Dataset 指纹、raw 与清理后的 heldout 及扫描证据；保留旧 run 不变，使用新 run-id（候选 formal_v002），记录来源及配置。只有证据完整才复用旧 split；缺失则重新验证或扫描。新旧 workflow08 policy/schema/源码指纹不同，不能直接用新版重启 formal_v001，不删除/修改旧 policy 规避保护。新 run 默认也不会自动继承已有实验。
+5. 仅准备未完成 EXP003（并行模式），保留其旧半成品但不信任为完成产物；三组统一静态计划、指纹及产物验收，生成 final_summary 和归档。数据迁移需完整 prepared、源与 heldout、证据及路径重绑；轻量 reports ZIP 不含完整数据。
+6. 冻结合并后的源码及证据，再进行 B07-B 正式硬件验收和 B08。GPU 具体型号、最终配置、BF16、跨 torchrun 恢复与 NCCL 尚未验收。正式训练目前 No-Go。
+
+## 2026-11-26 — DP05 实测验收与 Workflow10 接续（历史快照，已由文末最终验收更新）
+
+### 当前决策与证据边界
+
+- 最新证据归档：`cloud_sync_from_gpuhome_20261126_214043.zip`，CRC 检查通过；建议将其原目录 `Verification_Evidence/B07_A3_formal_v001_20261126/from_cloud/` 原样归档入项目。归档包含日志、marker、报告、配置与正式 tokenizer，不包含完整 raw、clean heldout 文本或 Dataset 二进制文件。此次未连接云端、未重跑 benchmark/pytest；实际远端文件仍须在迁移前校验。
+- 原串行 `formal_v001` 已在 EXP002 accepted 后暂停（`pause_after_exp002.log`: `PAUSED_AFTER_EXP002 2026-11-26T13:13:26Z`）。保留旧 run、旧 policy 与两个正式产物；`EXP003_lfuayo_u` 半成品不得当作完成产物。未见 EXP003 accepted 或 final_summary，B07-A.3 尚未关闭。
+- DP01–04：云端 9/9 专项、全量 221 passed / 2 skipped / 2 warnings；真实 tiktoken、Parquet、失败传播、缓存复用与有序合并已通过测试范围内的验收。DP05：8 train shards + clean val 实测与指纹验收已完成。DP06 自研 BPE 优化未实施，不是当前阻塞项。
+- 推荐结束本轮 CPU 并行性能探索，采用 `audit_workers=7, encoding_workers=7, encoding_threads=8, sampling_workers=8, resume_shards=True` 作为 EXP003 的候选运行参数（不是模型 YAML 参数）。7×8 为本轮四组中最快；sampling_workers=8 未单独跑性能对照，审计规模与正式240片不同。32片扩展测试可选，不作前置门槛；没有证据证明全局最优或正式全量任务必然获得同样加速。
+- 下一项开发任务：`Workflows/Phase_B_Base_Model_Scaling/workflow10_resume_formal_preparation.py`，尚未实现、交付、同步或测试。新 run 候选 `formal_v002`；旧 policy 不修改、不删除，不直接用新源码恢复旧 run。完整迁移验收后只处理 EXP003；不得无验证复制 accepted marker。保留跨版本 provenance，最终统一校验三组数据、静态训练计划和产物并生成 final_summary。正式 GPU 验收与训练仍 No-Go。
+
+### 正式语料与已验收产物（归档报告级核验）
+
+Raw manifest `reports/raw_corpus_exp003_verified.json`：UTC 12:14:26，244文件，24,471,528,657 bytes（约22.791 GiB）。ModelScope 补齐日志保留，原始固定来源身份仍需迁移时实际复验。
+
+| 指标 | EXP001 | EXP002 |
+|---|---:|---:|
+| 模型参数 | 104,030,976 | 184,830,720 |
+| Vocab | 6,400 | 65,536 |
+| 选中 BPE 字符预算 | 10,000,000 | 20,000,000 |
+| 候选 BPE 耗时(s) | 223.003 | 19.753 |
+| Calibration B/token | 4.528151 | 4.870639 |
+| Train documents | 1,398,764 | 4,269,056 |
+| Train tokens | 350,781,894 | 4,244,519,648 |
+| Usable train tokens | 350,781,440 | 4,244,518,912 |
+| Val documents | 7,254 | 47,700 |
+| Val tokens | 1,809,181 | 47,470,115 |
+| Planned tokens | 701,562,880 | 3,711,959,040 |
+| Max steps | 10,705 | 7,080 |
+| Warmup steps | 535 | 354 |
+| Effective epochs | 2.0 | 0.87453 |
+
+两组 `*_accepted.json` 各引用7份证据，已逐份核对归档 bytes+SHA256，14/14 匹配；两份 `prepared/tokenizer.json` 的 SHA256 与 marker stats 匹配。`formal_training_frozen` 均为 false。候选训练预算不是最终 GPU 训练配置。EXP001 目录 `EXP001_eix_di_l/prepared`，EXP002 `EXP002_4r1qb1d0/prepared`。完整 Dataset、原始语料及清理后的文本未归档，不能直接在本地据此复算实际 Dataset 指纹。EXP003 仍待正式 BPE 与建库，不能默认复用 EXP002 tokenizer（独立实验）。
+
+| ID | Dataset SHA256（marker） | Tokenizer SHA256（已复算） |
+|---|---|---|
+| EXP001 | `830566ea3b97f5f555644735c93e3f1e044336d1f01bed4d74558277f9c1a1a3` | `f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3` |
+| EXP002 | `83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6` | `5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f` |
+
+FineWeb `fineweb_split_zsd7fnpd/split_report.json`：扫描240个 Train 分片，Validation→Calibration→Test 优先级精确去重，Train 保留。清理记录：
+
+| Split | 原始 | Train overlap removed | Eval duplicate removed | Retained |
+|---|---:|---:|---:|---:|
+| validation | 53,248 | 5,540 | 8 | 47,700 |
+| calibration | 53,248 | 5,401 | 34 | 47,813 |
+| test | 53,248 | 5,569 | 64 | 47,615 |
+| 合计 | 159,744 | 16,510 | 106 | 143,128 |
+
+共移除16,616篇（10.40%），unique_train_eval_matches=16,480；重复出现次数不等于唯一哈希数。清理范围为精确全文哈希，未验证近似重复、语义重复或子串污染。EXP002 审计报告 train 内重复81,905篇（保留），train-val/train-benchmark/val-benchmark 精确交集均0。实际 clean 文件需依照 split report 中的 bytes/SHA256 在云端复验，不仅检查目录存在。
+
+### DP05 实测：真实 FineWeb 8 分片
+
+证据：`benchmarks/dp_8shards_20261126_132657/` 下 `data_preparation_benchmark.csv`、`data_preparation_benchmark.json` 和 `profile_0.json`–`profile_3.json`（均位于上述归档的 `from_cloud/root/rivermind-data/llm_experiments/` 下）。固定 EXP002 65,536 词表 tokenizer，8个训练 Parquet + 1个清理后的 validation 文件；审计同时绑定 calibration/test。Train 427,008 documents / 424,368,521 tokens；Val 47,700 / 47,470,115；合计 474,708 documents / 471,838,636 tokens。BPE Training 不计入 benchmark。
+
+| Profile | Audit (s) | Encoding (s) | Merge (s) | Index (s) | Dataset (s) | Audit+Dataset (s) | Dataset tokens/s | 整体 Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1×8 | 33.846 | 223.643 | 0.000 | 0.063 | 224.178 | 258.024 | 2,104,750 | 1.000× |
+| 4×4 | 15.047 | 89.840 | 1.014 | 0.049 | 91.455 | 106.502 | 5,159,246 | 2.423× |
+| 7×4 | 12.368 | 62.674 | 1.103 | 0.057 | 64.466 | 76.834 | 7,319,212 | 3.358× |
+| 7×8 | 12.122 | 49.029 | 1.242 | 0.080 | 50.934 | 63.056 | 9,263,795 | 4.092× |
+
+- 最快已测 7×8：Audit 2.79×、Encoding 4.56×、Dataset 4.40×、Audit+Dataset 4.09×；合计耗时 258.024s → 63.056s（减少75.56%）。Dataset 吞吐 2.105M → 9.264M tokens/s（包括 train+val，CPU 数据处理，非模型训练吞吐）。Ordered Merge 1.242s，Index 0.080s，非当前主要瓶颈。
+- 四份 profile 的输入记录、15个产物文件 SHA256（bin、offsets、meta、indices、_SUCCESS）、dataset 与 audit 哈希记录完全一致。Dataset SHA256 `033fe8b4d38604c47a4ed839c09033ee3773a13a5e427b695faff21f386672b6`；Audit SHA256 `b7597a1b52580241120a1474adc99b14d5c652b27ee5add7d5fc8bb7488594bf`。这是归档哈希记录一致性及云端 benchmark 的逐字节比较结果，不是本次重新读取所有 bin 文件计算哈希。
+- 机器实测：2× Intel Xeon E5-2680 v4 @2.40GHz，28物理核 / 56逻辑 CPU，2 NUMA nodes，251 GiB RAM / 230 GiB available，数据盘197G、36G已用、161G可用（benchmark 前）。CPU cgroup 配额未验证，56逻辑核不等于56物理核。资源字段以报告实际定义为准，父进程 RSS / 子进程最大 RSS 不是同时刻进程树峰值；不声称已测 CPU 饱和度。7×8 父峰值640,659,456 bytes、子峰值634,621,952 bytes（报告字段）。
+
+### DP05 完成时实施操作边界（历史快照）
+
+已执行的 benchmark 命令（供复现，当前不必重跑）：
+
+```bash
+cd /workspace/LLM_From_Scratch_to_Chat
+RUN=/root/rivermind-data/llm_experiments/formal_preparation/formal_v001
+CONFIG=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["prepared_config"])' "$RUN/EXP002_accepted.json")
+TOKENIZER="$(dirname "$CONFIG")/tokenizer.json"
+BENCH=/root/rivermind-data/llm_experiments/benchmarks/dp_8shards_$(date -u +%Y%m%d_%H%M%S)
+mkdir -p "$(dirname "$BENCH")"
+set -o pipefail
+uv run --no-sync python -u -m Workflows.Phase_B_Base_Model_Scaling.workflow09_benchmark_data_preparation \
+  --config "$CONFIG" --tokenizer "$TOKENIZER" --output-dir "$BENCH" \
+  --max-train-shards 8 --profiles 1x8 4x4 7x4 7x8 2>&1 | tee "${BENCH}.log"
+```
+
+本次仅更新笔记，Workflow10 的 CLI 尚未设计完成；不提供假定已可执行的迁移命令。先实现并测试迁移，再用新的 run-id 续跑；不要直接重启 formal_v001，不删除任何旧产物。完整数据及评估文本仍在云端，必须保留可访问路径并验证真实文件。
+
+### DP05 完成时验收清单（历史快照）
+
+- [x] DP01–DP04：9项云端专项通过，221项回归通过（2项原生 BF16 skip 保留待正式 GPU 验收）。
+- [x] DP05：8片真实语料四组性能对照及串并行哈希一致性通过；7×8 为已测最快，作为候选。
+- [ ] 可选：32片扩展性、多次重复、随机化执行顺序及 I/O 缓存/NUMA/CPU 配额控制；不阻塞 EXP003。
+- [ ] DP06：BPE 性能优化按证据决定，暂不实施。
+- [ ] M01：实现 Workflow10，验证旧 policy 与源版本、accepted schema、证据文件、实际 Dataset/Tokenizer 指纹、raw manifest 及清理后的 heldout 身份；失败关闭，不绕过验证。
+- [ ] M02：迁移测试覆盖损坏/缺失 marker、源/评估文本/Tokenizer/索引改变、旧 run 不变、已完成实验跳过、重复运行及失败不发布 final_summary；明确哪些证据不足需重扫，不能仅凭归档路径声称可复用。
+- [ ] M03：新 run formal_v002 记录继承关系、源路径及策略；只生成 EXP003 独立 tokenizer 与 Dataset，分片缓存实际恢复验收；不修改或重建已接受的 EXP001/002。
+- [ ] M04：三组最终完整验收、静态 plan、final_summary、完整数据备份及源码冻结；释放实例前确认数据备份（数据盘不随镜像保存，释放实例丢失）。
+- [ ] B07-B / B08：正式 GPU 选型、真实规模 FP32/BF16、四卡或最终确定的 DP 规模、跨 torchrun resume、NCCL、吞吐、显存与评估协议；未通过不正式训练。
+
+## 2026-11-26 — B07-A.3 三组正式数据统一验收（历史快照，归档结果见文末）
+
+### 1. 最终验收结论与证据边界
+
+- 2026-11-26 UTC 14:46（北京时间/新加坡时间 22:46，日本时间 23:46），用户贴出的真实云端终端日志显示 `PASS: all three accepted; no GPT training.`，并返回 Bash 提示符。B07-A.3 执行及三组统一数据验收通过；归档、源码冻结和目标 GPU 迁移仍未完成。不是 B08 正式训练成功。
+- 原 `formal_v001` UTC 13:13:26 在 EXP002 后安全暂停；P0/P1 优化、DP05 性能测试之后，使用 Workflow10 创建 `formal_v002`，验证并引用 EXP001/002 的旧产物及完整 FineWeb Split，仅准备 EXP003。旧目录不改、不删；旧半成品 `EXP003_lfuayo_u` 不作为验收产物。
+- 新增交付 `B07_Workflow10_Resume_Formal_Preparation.zip`：`Workflows/Phase_B_Base_Model_Scaling/workflow10_resume_formal_preparation.py`、`Test/test_phase_B/test_phaseb12_formal_resume.py`、`README_Workflow10.md`。不新增依赖，不替换已验收的 Workflow05/08/09，不改变模型 YAML 或训练核心。当前合并版本以文首组合基准记录，尚无最新完整源码包或 commit 可复核。
+- 此次更新依据用户贴出的 Workflow10 测试、只读验收、实际续跑及最终 PASS 日志，并沿用上一轮已读取的 `cloud_sync_from_gpuhome_20261126_214043.zip` 证据（该归档止于 v001/DP05）。尚未取得 v002 最终 JSON、报告 ZIP、全部数据文件或最新合并源码；本次不连接服务器、不独立复算远端 SHA256、不重跑测试。最终 PASS 是实际云端日志证据，不是本地报告内容已验收或 GPU 已可正式训练的证明。
+
+### 2. Workflow10 云端测试与真实迁移
+
+| 项目 | 实际结果 |
+|---|---|
+| Workflow10 专项 | 8 passed，0 failed，0 skipped；7.75s |
+| 全量回归 | 229 passed，0 failed，2 skipped，2 warnings；101.57s（231项） |
+| 与 P0/P1 版本比较 | 221 → 229 passed；原两项 skip、两项 warning 保持；专项8项已包含于全量，不重复累计 |
+| 原生 CUDA BF16 | 两项 skip：test_phaseb04_mixed_precision.py:141/150；2080 Ti 不支持原生 BF16，目标 GPU 补验 |
+| DataLoader fork | 原 Phase A test_multiprocess_dataloader 两条 DeprecationWarning；保留跟踪，不归因于 Workflow10 |
+| `--check-only` | 244 raw 文件 SHA256、EXP001/002 实际产物、split 身份校验通过；未启动建库 |
+| 正式续跑 | `[RESUME] prepare EXP003 only; reuse verified FineWeb split`；无重复准备 EXP001/002，无重复执行完整污染扫描 |
+| 统一验收 | 最后一次 raw 244/244 SHA256、EXP001/002/003 `[VERIFIED]`、最终 PASS；final_summary 路径已打印 |
+
+专项8项覆盖：只读检查/重复执行，旧信任锚变化、raw 变化、heldout 变化、Dataset fingerprint 损坏、新 policy 不符、失败不发布 summary、继承 marker 变化。真实长任务中断再恢复未在本轮执行，不把专项测试等同正式长任务重启验收。
+
+实际执行命令（历史证据，已完成，不必重跑）：
+
+```bash
+cd /workspace/LLM_From_Scratch_to_Chat
+uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb12_formal_resume.py -v -ra
+uv run --no-sync python -m pytest Test -q -ra
+set -o pipefail
+uv run --no-sync python -u -m Workflows.Phase_B_Base_Model_Scaling.workflow10_resume_formal_preparation \
+  --run-id formal_v002 --check-only 2>&1 | tee workflow10_check_only.log
+# 在 tmux formal_resume 中执行：
+uv run --no-sync python -u -m Workflows.Phase_B_Base_Model_Scaling.workflow10_resume_formal_preparation \
+  --run-id formal_v002 2>&1 | tee -a formal_v002_resume.log
+```
+
+### 3. EXP003 正式规模实测与三组数据汇总
+
+- UTC 14:08 创建 `formal_v002/EXP003_sfq4owl0`；14:11 已报告240/240抽样完成、首个10M字符 BPE 候选 vocab=65536、B/token=4.8437、10.80s；最终入选候选和20M试验详情待读取 `tokenizer_trials.json`，不能从第一候选推断最终选中结果。
+- UTC 14:40 241/241 编码文件 ready（240 train shards + 1 clean validation），建库完成；UTC 14:46 全局 PASS。自创建 EXP003 工作目录至建库约32分钟，至全局验收约38分钟（分钟级终端时间，不是精确分阶段计时；包含最终验证，不包含此前只读检查和初次迁移校验）。
+- Workflow10 默认参数 audit_workers=7、encoding_workers=7、encoding_threads=8、sampling_workers=8、resume_shards=True；本次命令未覆盖这些默认值。7×8 是8片 benchmark 已测最快，未证明全局最优。正式240片没有同规模串行对照，不能宣称全量4.09×，不由38分钟反推 encoding-only 吞吐。
+- DP05 实测仍以此前8片 + clean val、471,838,636 tokens 为准：Audit+Dataset 258.024→63.056s，4.092×，减少75.56%；Encoding 223.643→49.029s，4.56×；15个文件哈希一致。DP06 BPE 核心优化暂缓，32片扩展测试可选。
+
+| 指标 | EXP001 | EXP002 | EXP003 |
+|---|---:|---:|---:|
+| 参数量 | 104,030,976 | 184,830,720 | 560,712,960 |
+| Vocab | 6,400 | 65,536 | 65,536 |
+| Context | 512 | 2,048 | 2,048 |
+| Train docs | 1,398,764 | 4,269,056 | 12,789,760 |
+| Train tokens | 350,781,894 | 4,244,519,648 | 12,731,199,336 |
+| Usable train tokens | 350,781,440 | 4,244,518,912 | 12,731,197,440 |
+| Val docs | 7,254 | 47,700 | 47,700 |
+| Val tokens | 1,809,181 | 47,470,115 | 47,460,676 |
+| Global batch（候选） | 128 | 256 | 256 |
+| Tokens/step | 65,536 | 524,288 | 524,288 |
+| Target / planned tokens | 701,562,880 | 3,711,959,040 | 11,219,763,200 |
+| Max steps | 10,705 | 7,080 | 21,400 |
+| Warmup steps | 535 | 354 | 1,070 |
+| Effective epochs（约） | 2.000 | 0.875 | 0.881281 |
+| 数据准备 | 串行 | 串行 | 并行 7×8 |
+| 最终统一验收 | PASS | PASS | PASS |
+
+实际 train tokens 合计 17,326,500,878（含共享原始文本、独立词表编码，非全局去重规模）；候选累计训练预算 15,633,285,120 tokens。EXP001 预算为可用语料约两遍，EXP002/003 为约20 tokens/parameter 的既定候选预算，均不要求恰好一遍。训练预算尚未冻结；参考模型训练量/许可及严格对标仍需核对。数据准备 PASS 不代表已训练或已达到模型质量目标。
+
+EXP003 日志中的 tokenizer SHA256：`3f7839f3aaf9b793bb59419db918fe73ffdef1bdab0cdf642905f1d8eb3e0a83`。Dataset SHA256、最终 tokenizer 候选、各 split audit 详细值待读取最终报告，不编造。候选静态计划 checkpoint 峰值估算 26,914,222,080 bytes（约25.07 GiB），检查时可用磁盘 120,749,404,160 bytes（约112.46 GiB），`disk_estimate_ok=True`；不代表最终训练节点磁盘/显存已通过。污染检测范围为 reader-filtered 文档的精确 UTF-8 全文哈希，不含近似重复、子串或语义检测。
+
+### 4. 当时归档与迁移门槛（历史快照）
+
+正式运行根目录 `/root/rivermind-data/llm_experiments/formal_preparation/`。`formal_v001` 内实际保留 EXP001 `EXP001_eix_di_l/prepared`、EXP002 `EXP002_4r1qb1d0/prepared`、MiniMind split、`fineweb_split_zsd7fnpd`；`formal_v002` 内 EXP003 `EXP003_sfq4owl0/prepared`、继承 markers、policy、migration_report、shard_cache、final_summary 和轻量 reports ZIP。Workflow10 `finish()` 源码先发布 migration_report、轻量 ZIP，再发布 final_summary；最终日志证明成功分支已返回，但仍须实际检查文件及归档 CRC/内容。
+
+```bash
+BASE=/root/rivermind-data/llm_experiments
+RUN=$BASE/formal_preparation/formal_v002
+ls -lh "$RUN"/*accepted.json "$RUN"/policy.json \
+  "$RUN"/migration_report.json "$RUN"/final_summary.json "$RUN"/tokenizers_and_reports.zip
+cat "$RUN/final_summary.json"
+unzip -t "$RUN/tokenizers_and_reports.zip"
+du -sh "$BASE"/* "$BASE"/formal_preparation/formal_v001 "$RUN"
+df -h /root/rivermind-data
+```
+
+- 归档证据：完整 `formal_v002_resume.log`、`workflow10_check_only.log`、专项与全量测试原始日志（若未持久化则保留用户贴出的记录）、三份 accepted、policy、migration_report、final_summary、tokenizers_and_reports.zip、三组 tokenizer/trials/input/prepared YAML/stats/audit/source_manifest、split_report、raw manifest、既有 DP05 四组 profile 与 CSV/JSON。核对 marker 引用证据的 bytes/SHA256，复核 EXP003 新 Dataset 指纹及选中候选；归档不等于完整数据备份。
+- 备份或迁移完整三套 `prepared/dataset`（bin、offsets、meta、全局 indices、_SUCCESS）及 tokenizer、配置、必要 raw 和全部 clean heldout/mini split、旧新 policy 和来源证据；优先保留目录关系与原始证据。旧 `formal_v001` 是新 run 的真实数据依赖，不可仅备份 v002；轻量 `tokenizers_and_reports.zip` 不含大型 Dataset、raw 或 clean 文本。
+- 若目标路径变更，保留原始报告与身份，制定明确的路径重绑与 provenance 方案，不能直接篡改旧 policy/marker/sha 或复制后假定通过；在新服务器用现有 Workflow07 等核验实际来源、Tokenizer、Dataset、模型词表/Context 与预算。Workflow10 的历史绝对路径及信任锚约束不是自动跨机器迁移工具。
+- 最新合并完整源码 ZIP/commit、证据归档及备份可恢复性确认后再冻结当前源码/数据基准。不要释放当前实例直到备份及迁移可用性验证通过；云平台明确 `/root/rivermind-data` 不随镜像保存，释放实例数据丢失。Shard cache/benchmark 临时目录是否清理需另行核查依赖并确认备份，不盲目删除。
+
+### 5. 下一阶段 B07-B / B08：未开始
+
+先确定正式 GPU（此前讨论 RTX PRO 6000 Blackwell 96GB ×4、A800 80GB ×2/×4；具体型号、数量与价格未冻结）。在目标节点完成环境/驱动/NCCL/拓扑、数据迁移、真实模型 FP32 对照、BF16 原生正确性、SDPA/GQA 实际后端、Micro Batch/显存、DDP 扩展、必要的 compile/通信/优化器对照、独立 torchrun 恢复及真实规模短 Pilot。记录吞吐、显存峰值、数值误差、估算总训练时间及费用，再确定 global batch/accumulation、训练预算、LR/评估/Checkpoint 策略。正式四卡或经确认的替代 DP 规模必须实际验收；不把候选 GPU 性能估算当跑分，不把当前 2080 Ti 的测试替代目标环境。B08 仍 No-Go，Phase C/D/E 未开始。
+
+### 当时验收清单（历史快照，已由文末更新）
+
+- [x] B07-A.1/A.2 环境、真实小语料 Pilot。
+- [x] D01–D09 执行层：244 raw、完整 split、三组正式 Tokenizer/Dataset 及实际云端校验（最终报告细节待归档）。
+- [x] DP01–DP04 专项正确性（9/9），DP05 真实8片性能及一致性（4.09×），正式 EXP003 应用成功。
+- [x] M01 Workflow10 实现与交付；M02 云端专项8/8、全量229 PASS/2 SKIP；M03 真实旧产物校验与继承、只准备 EXP003。
+- [x] M04 执行层：三组全局验收 PASS，final_summary 路径已报告（2026-11-26 UTC14:46）。
+- [ ] M04 归档层：实际读取 final_summary、migration_report、EXP003 marker/trials、轻量 ZIP 并核对证据与哈希；收集完整日志。
+- [ ] 完整源码/数据基准冻结、外部备份、恢复验证、目标节点路径重绑及复验；旧 run 仍需保留。
+- [ ] DP04 正式长任务实际中断/恢复专项（可选工程研究）；DP05 32片扩展/重复实验（可选）；DP06 BPE 优化暂缓，均不阻塞当前归档。
+- [ ] 许可及参考模型版本/训练预算准确对照；近似污染评估如需要另做，不扩大已有验收声明。
+- [ ] B07-B 目标 GPU 全部必要门槛及计划启用的优化通过；2个 native BF16 skip 补验；独立 torchrun 严格恢复/NCCL/真实模型资源与吞吐。
+- [ ] B08 正式配置、预算及质量评估协议确认并冻结后才启动 GPT 预训练。
+
+## 2026-11-26 — B07-A.3 证据审查、源码冻结与 B07-B.0（最新）
+
+### 1. 当前唯一基准与证据边界
+
+- 冻结源码：`LLM_From_Scratch_to_Chat_20261126_230626.zip`，5,081,521 bytes，385 ZIP 条目（293 文件），CRC PASS；SHA256 `1107c7794b94809333e6d8daf38e579947bc8ef066b6ab027786da5f49f5f7a4`。取代 203925 + P0/P1 + Workflow10 等分散补丁，不重复应用旧补丁。前次源码审查：126 个 Python AST 通过，P0/P1、Workflow10、专项测试、两个验收脚本、四份笔记均与交付一致，原模型、训练、推理和锁文件未改变。Git commit/tag 未独立确认；源码冻结不等于训练配置冻结。
+- 最终证据：`B07_A3_final_evidence_20261126T145820Z.zip`，4,414,230 bytes，70 个文件，CRC PASS；SHA256 `b02025cf424ba1fdebc97996dc1ddac3e0bc277b70440cd5cfca288793356ae4`。已从云端下载并上传审查。建议独立保留原 ZIP，或放入 `Verification_Evidence/B07_A3_Final_Acceptance/`；230626 ZIP 未内嵌原始 Evidence ZIP（已有部分报告），无需为此改变冻结源码。若需 Git 跟踪，注意 `.gitignore` 的 `*.zip`。不要将完整 Dataset 放入源码 ZIP。
+- 实际云端 `collect_b07_final_evidence.py` 报告三组 Dataset SHA256 与 tokenizer 均通过，归档 PASS。此次笔记更新重新读取两个 ZIP 并复核内部证据；未重跑 pytest，未读取未上传的大型 bin/raw 文件。229 passed、2 native BF16 skipped、2 既有 fork warnings 来自用户终端日志；Workflow10 8/8 同样来自实际日志。DP 专项9/9、221 回归有归档 XML；不将不同轮次测试相加。
+- Final Summary 与三份 v002 Accepted 内容完全相等；v001/v002 EXP001/002 marker 逐字节相同；21 项引用证据与三个正式 tokenizer SHA256、5 项迁移锚点均匹配；内部 `tokenizers_and_reports.zip` CRC PASS；迁移清单中 52 个实际归档文件复算 bytes/SHA256 均一致。244 raw 的实际内容验收依据云端记录，非本次本地读取。
+- 前次 Policy 对照 97 项记录中96项匹配；唯一缺失 `Workflows/Phase_B_Base_Model_Scaling/._workflow10_resume_formal_preparation.py` 为 macOS AppleDouble 元数据，不是真实源码。历史 policy 保持原样，不恢复元数据；未来新 policy 过滤 `._*`，旧 Workflow10 严格重跑可能因此拒绝。已完成产物不受影响，不要求重建数据。
+
+### 2. 最终 Tokenizer、Dataset 与污染检测细节
+
+| 实验 | 最终 BPE 字符数 | BPE 耗时(s) | Calibration bytes/token | Train 内重复 | Dataset SHA256 |
+|---|---:|---:|---:|---:|---|
+| EXP001 | 10,000,000 | 223.003 | 4.528151 | 816 | `830566ea3b97f5f555644735c93e3f1e044336d1f01bed4d74558277f9c1a1a3` |
+| EXP002 | 20,000,000 | 19.753 | 4.870639 | 81,905 | `83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6` |
+| EXP003 | 20,000,000 | 19.272 | 4.870190 | 700,856 | `f3ec0f2dd43da9e134350179fa52b0e7135e90259a425adb2c07f11d3220197f` |
+
+EXP003 的 10M 候选为 10.803s、4.843726 bytes/token；20M 候选为 19.272s、4.870190 bytes/token，精确 vocab=65536、round-trip 通过，依据校准压缩率选20M。三组 train/val、train/benchmark、val/benchmark 精确全文重合均为0，val/benchmark 内部重复均为0；训练内部重复按既定策略保留。不外推为近似/语义/子串零污染。原三组 token、step 与预算表继续有效，`formal_training_frozen=false`。
+
+### 3. 迁移清单与实际备份边界
+
+清单 `migration_inventory.json` 在最终 Evidence ZIP 根目录，`source_root=/root/rivermind-data/llm_experiments`，333个不同相对路径，共62,157,003,149 bytes（57.89 GiB）。清单不是备份；raw/split 哈希继承已验收报告并检查大小，Dataset/Tokenizer 重新计算哈希。目标端必须实际逐文件重算哈希。
+
+| 类别 | 文件数 | Bytes | GiB（约） |
+|---|---:|---:|---:|
+| raw | 244 | 24,471,528,657 | 22.7909 |
+| dataset | 42 | 35,360,023,685 | 32.9316 |
+| split | 7 | 2,313,553,078 | 2.1547 |
+| tokenizer | 3 | 8,637,105 | 0.0080 |
+| report | 26 | 2,911,509 | 0.0027 |
+| accepted | 5 | 349,115 | 0.0003 |
+| marker | 6 | 0 | 0.0000 |
+
+同时保留原始 Evidence ZIP 和冻结源码 ZIP（不属于333个数据文件的容量统计）。`formal_v002` 引用 `formal_v001` 的 EXP001/002、split 及信任锚；必须保持相对目录结构及原始 JSON/YAML 内容。迁移清单不含失败尝试、Shard Cache、Benchmark 临时 Dataset；不因此自动删除源端任何数据。目标路径优先保持原路径；若不同，生成独立运行配置和重绑报告，不能就地修改历史报告/指纹。完整持久备份和恢复均未完成，禁止释放当前源实例。
+
+### 4. B07-B.0 当前任务：正式数据备份、断点迁移和完整性验收
+
+用户已确认优先实施此任务，本轮先更新笔记，尚未交付迁移代码。设计原则：独立 Workflow，复用现有指纹函数、标准库及成熟文件传输工具（候选 rsync/SSH），不自研网络协议，不改变核心 Dataset/Trainer，不重新编码。以最终 Evidence 内清单作为可信输入，固定清单哈希；目标端校验路径约束、文件数、总大小及逐文件 SHA256；复制时保留部分文件用于续传，完成校验才发布成功记录。支持重复执行、只读验证、损坏/缺失文件拒绝、断点恢复、目标容量预检；无自动删除源端和无校验覆盖。持久备份优先于 GPU 租用；建议预留至少70 GiB 备份空间（工程余量建议，不含训练 checkpoint）。
+
+候选文件：`Workflows/Phase_B_Base_Model_Scaling/workflow11_migrate_formal_data.py`、`Test/test_phase_B/test_phaseb13_data_migration.py`；最终接口及实现待源码审查后决定。验收要求：合成样例验证中断/重复执行/损坏/缺失/越界路径拒绝；实际333项备份后逐项验证；目标服务器同样验收，验证 Dataset 指纹、Tokenizer、Prepared YAML 路径、读取真实 batch，形成独立迁移报告；任何失败均不得标记迁移 PASS。保留至少一份独立可恢复持久备份，目标节点恢复及验收完成后才考虑释放源实例。
+
+### 5. B07-B 正式实施路线（候选，未实施）
+
+| 阶段 | 工作 | 状态 |
+|---|---|---|
+| B07-B.0 | 数据备份、迁移及验收工具 | 当前，待实现/实测 |
+| B07-B.1 | 230626 训练性能专项 Code Review | 待执行 |
+| B07-B.2 | FP32 baseline、BF16 AMP、SDPA/Flash/GQA、优化器及 compile 组合验证 | 待执行 |
+| B07-B.3 | Micro Batch/Accumulation/VRAM 调优 | 待执行 |
+| B07-B.4 | 1/2/4卡 DDP strong/weak scaling、通信性能 | 待执行 |
+| B07-B.5 | 真实 Dataset 短 Pilot、监控、独立 torchrun checkpoint resume 与推理 | 待执行 |
+| B07-B.6 | 正式硬件、吞吐/显存、成本、训练与评估配置冻结 | 待执行 |
+| B08/B09 | 正式预训练及 Base Model Evaluation | No-Go，依赖前置门槛 |
+
+现有 2080 Ti 适合提前做基础功能测试，native CUDA BF16 两项仍需目标硬件补验。GPU 型号/数量未冻结；现有原生 DDP 优先，不先引入 FSDP/TP/PP、自定义 kernel。保留全 FP32 对照并明确 TF32 状态；训练性能收益以实际测量为准。三组候选训练预算不变。Phase C/D/E 未开始。
+
+### 当前验收清单（唯一最新状态）
+
+- [x] B07-A.1/A.2 环境与真实小语料 Pilot；B07-A.3 三组正式数据统一验收。
+- [x] DP01–05 阶段验收、8片4.09×实测及一致性；Workflow10 云端实际续跑；229 PASS/2 SKIP。
+- [x] M04 最终 Evidence 云端生成、本地同步及实际报告/归档核验；三组最终 tokenizer/数据指纹已记录。
+- [x] 230626 完整源码基准冻结（Git commit/tag 未确认）；最终数据身份已确定，正式训练配置未冻结。
+- [ ] B07-B.0 迁移工具实现及专项测试（包括中断恢复、损坏拒绝）。
+- [ ] 333个文件实际持久备份、逐项大小/SHA256 校验及恢复验证；目标节点迁移、路径绑定、真实 batch 验收；不提前释放源实例。
+- [ ] B07-B.1 性能专项审查及必要修复；B07-B.2–B07-B.6 目标 GPU/NCCL/BF16/性能/续训全部必要门槛通过。
+- [ ] 许可、参考模型精确版本和训练预算对照、评估协议及正式配置冻结，B08 才 Go。
+- [ ] 可选工程研究：DP04 正式长任务中断、DP05 32片复测、DP06 BPE 优化（暂缓）；不阻塞迁移。
+

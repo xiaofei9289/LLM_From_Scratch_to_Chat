@@ -1,0 +1,73 @@
+experiment_name: exp001_minimind_104m
+model:
+  vocab_size: 6400
+  context_length: 512
+  d_model: 768
+  n_layers: 16
+  n_heads: 8
+  n_kv_heads: 2
+  qk_norm_scale: 1.0
+  mlp_type: swiglu
+  d_ff: 2048
+  norm_eps: 1.0e-05
+  rope_theta: 10000.0
+  tie_weights: true
+  use_residual_scaling: false
+  use_embedding_residual: false
+parallelism:
+  dp_strategy: ddp
+  tp_size: 1
+  pp_size: 1
+training:
+  precision: bf16
+  micro_batch_size: 8
+  gradient_accumulation_steps: 4
+  max_steps: null
+  warmup_steps: null
+  learning_rate: 0.0003
+  muon_learning_rate: 0.0003
+  muon_momentum: 0.95
+  betas:
+  - 0.9
+  - 0.95
+  weight_decay: 0.1
+  grad_clip: 1.0
+  keep_last_n_checkpoints: 3
+  min_lr_ratio: 0.1
+  compile_model: false
+  native_gqa: false
+  flash_attention: false
+  bf16_residual: false
+  fused_adamw: false
+  gradient_as_bucket_view: false
+  gradient_communication: fp32
+  pin_memory: false
+  persistent_workers: false
+budget:
+  world_size: 4
+  target_tokens: 701562880
+  warmup_ratio: 0.05
+data:
+  corpus_dir: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/dataset
+  tokenizer_path: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared/tokenizer.json
+  num_workers: 0
+  use_validation: true
+  preparation_dir: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/prepared
+output:
+  root_dir: /root/rivermind-data/llm_experiments/experiments
+preparation:
+  source:
+    train_source:
+    - /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/train.jsonl
+    val_source: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/validation.jsonl
+    use_manifest: false
+    seed: 42
+    download_dir: /root/rivermind-data/llm_experiments/raw
+  tokenizer:
+    max_chars: 10000000
+    doc_cap: 10000
+  train_limit: null
+  val_limit: null
+  benchmark_sources:
+  - /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/calibration.jsonl
+  - /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/test.jsonl

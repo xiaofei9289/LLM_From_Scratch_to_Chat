@@ -1,0 +1,48 @@
+{
+  "source_config": {
+    "use_manifest": false,
+    "train_source": [
+      "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/train.jsonl"
+    ],
+    "val_source": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/validation.jsonl",
+    "seed": 42,
+    "download_dir": "/root/rivermind-data/llm_experiments/raw"
+  },
+  "resolved_train_files": [
+    "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/train.jsonl"
+  ],
+  "resolved_val_files": [
+    "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/validation.jsonl"
+  ],
+  "resolved_benchmark_files": [
+    "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/calibration.jsonl",
+    "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/test.jsonl"
+  ],
+  "mutable_hf_urls": [],
+  "files": [
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/train.jsonl",
+      "bytes": 1610717747,
+      "sha256": "b306ad07e313acb3c5ab51fdfe1f45fa659b8b5120ed08654fee4194e175958d"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/validation.jsonl",
+      "bytes": 8317844,
+      "sha256": "c6addc02bfab0091649c5bcce11454147a6551e75121a56fe27d5e2d8548ecc5"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/calibration.jsonl",
+      "bytes": 4091494,
+      "sha256": "7bb5b9bf205377447bacbd28c772b87e374c2f08dea09c8a4189bd1ce398b07f"
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/test.jsonl",
+      "bytes": 4057495,
+      "sha256": "02933be7a1c95a96bb090afbe2ef1059bc3a5141e4898233cf729cfa37d5416c"
+    }
+  ],
+  "reused_tokenizer": {
+    "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/tokenizer_10000000.json",
+    "sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+  }
+}

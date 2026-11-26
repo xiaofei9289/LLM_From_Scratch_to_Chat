@@ -1,0 +1,1483 @@
+{
+  "train": [
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00000.parquet",
+      "documents": 53248,
+      "characters": 253426213,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00001.parquet",
+      "documents": 53248,
+      "characters": 252718897,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00002.parquet",
+      "documents": 53248,
+      "characters": 251151969,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00003.parquet",
+      "documents": 53248,
+      "characters": 251865243,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00004.parquet",
+      "documents": 54272,
+      "characters": 254785994,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00005.parquet",
+      "documents": 53248,
+      "characters": 251539428,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00006.parquet",
+      "documents": 53248,
+      "characters": 250829290,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00007.parquet",
+      "documents": 53248,
+      "characters": 251583936,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00008.parquet",
+      "documents": 53248,
+      "characters": 250340455,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00009.parquet",
+      "documents": 53248,
+      "characters": 251399085,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00010.parquet",
+      "documents": 53248,
+      "characters": 253414506,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00011.parquet",
+      "documents": 53248,
+      "characters": 253286868,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00012.parquet",
+      "documents": 53248,
+      "characters": 252124742,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00013.parquet",
+      "documents": 52224,
+      "characters": 250331545,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00014.parquet",
+      "documents": 53248,
+      "characters": 252400020,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00015.parquet",
+      "documents": 54272,
+      "characters": 253707287,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00016.parquet",
+      "documents": 53248,
+      "characters": 253068818,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00017.parquet",
+      "documents": 54272,
+      "characters": 254862049,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00018.parquet",
+      "documents": 54272,
+      "characters": 254570013,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00019.parquet",
+      "documents": 53248,
+      "characters": 251839679,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00020.parquet",
+      "documents": 53248,
+      "characters": 252650081,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00021.parquet",
+      "documents": 53248,
+      "characters": 250770836,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00022.parquet",
+      "documents": 53248,
+      "characters": 251931906,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00023.parquet",
+      "documents": 54272,
+      "characters": 253595121,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00024.parquet",
+      "documents": 53248,
+      "characters": 250536176,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00025.parquet",
+      "documents": 54272,
+      "characters": 254367972,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00026.parquet",
+      "documents": 53248,
+      "characters": 253785799,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00027.parquet",
+      "documents": 53248,
+      "characters": 253522843,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00028.parquet",
+      "documents": 53248,
+      "characters": 250669307,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00029.parquet",
+      "documents": 53248,
+      "characters": 251533032,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00030.parquet",
+      "documents": 53248,
+      "characters": 252484242,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00031.parquet",
+      "documents": 54272,
+      "characters": 254470339,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00032.parquet",
+      "documents": 53248,
+      "characters": 250460040,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00033.parquet",
+      "documents": 53248,
+      "characters": 253902021,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00034.parquet",
+      "documents": 54272,
+      "characters": 254576005,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00035.parquet",
+      "documents": 53248,
+      "characters": 253818638,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00036.parquet",
+      "documents": 54272,
+      "characters": 254500223,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00037.parquet",
+      "documents": 54272,
+      "characters": 253998452,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00038.parquet",
+      "documents": 53248,
+      "characters": 251619278,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00039.parquet",
+      "documents": 53248,
+      "characters": 252614063,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00040.parquet",
+      "documents": 53248,
+      "characters": 252307626,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00041.parquet",
+      "documents": 53248,
+      "characters": 254206860,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00042.parquet",
+      "documents": 53248,
+      "characters": 254095499,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00043.parquet",
+      "documents": 53248,
+      "characters": 250018119,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00044.parquet",
+      "documents": 53248,
+      "characters": 250130174,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00045.parquet",
+      "documents": 53248,
+      "characters": 254267463,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00046.parquet",
+      "documents": 53248,
+      "characters": 251642158,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00047.parquet",
+      "documents": 53248,
+      "characters": 251168546,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00048.parquet",
+      "documents": 53248,
+      "characters": 252086753,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00049.parquet",
+      "documents": 53248,
+      "characters": 251148224,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00050.parquet",
+      "documents": 53248,
+      "characters": 253222935,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00051.parquet",
+      "documents": 53248,
+      "characters": 250085439,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00052.parquet",
+      "documents": 53248,
+      "characters": 250130059,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00053.parquet",
+      "documents": 53248,
+      "characters": 252510342,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00054.parquet",
+      "documents": 53248,
+      "characters": 250684169,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00055.parquet",
+      "documents": 54272,
+      "characters": 253889341,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00056.parquet",
+      "documents": 52224,
+      "characters": 250766464,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00057.parquet",
+      "documents": 53248,
+      "characters": 253601556,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00058.parquet",
+      "documents": 53248,
+      "characters": 252632559,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00059.parquet",
+      "documents": 53248,
+      "characters": 251743364,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00060.parquet",
+      "documents": 53248,
+      "characters": 251513356,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00061.parquet",
+      "documents": 53248,
+      "characters": 253016115,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00062.parquet",
+      "documents": 54272,
+      "characters": 254013947,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00063.parquet",
+      "documents": 53248,
+      "characters": 250504507,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00064.parquet",
+      "documents": 53248,
+      "characters": 251606121,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00065.parquet",
+      "documents": 53248,
+      "characters": 251279681,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00066.parquet",
+      "documents": 53248,
+      "characters": 253293087,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00067.parquet",
+      "documents": 53248,
+      "characters": 252398975,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00068.parquet",
+      "documents": 53248,
+      "characters": 252872984,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00069.parquet",
+      "documents": 53248,
+      "characters": 252489214,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00070.parquet",
+      "documents": 53248,
+      "characters": 250509798,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00071.parquet",
+      "documents": 53248,
+      "characters": 251397737,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00072.parquet",
+      "documents": 53248,
+      "characters": 253016028,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00073.parquet",
+      "documents": 52224,
+      "characters": 251111050,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00074.parquet",
+      "documents": 53248,
+      "characters": 254134058,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00075.parquet",
+      "documents": 53248,
+      "characters": 252250941,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00076.parquet",
+      "documents": 53248,
+      "characters": 251313061,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00077.parquet",
+      "documents": 53248,
+      "characters": 251953147,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00078.parquet",
+      "documents": 53248,
+      "characters": 250917064,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00079.parquet",
+      "documents": 53248,
+      "characters": 252085503,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00080.parquet",
+      "documents": 53248,
+      "characters": 253028675,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00081.parquet",
+      "documents": 53248,
+      "characters": 252262572,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00082.parquet",
+      "documents": 53248,
+      "characters": 251285523,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00083.parquet",
+      "documents": 53248,
+      "characters": 252177653,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00084.parquet",
+      "documents": 53248,
+      "characters": 252448620,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00085.parquet",
+      "documents": 53248,
+      "characters": 253139368,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00086.parquet",
+      "documents": 52224,
+      "characters": 251205402,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00087.parquet",
+      "documents": 54272,
+      "characters": 254381150,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00088.parquet",
+      "documents": 53248,
+      "characters": 252817137,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00089.parquet",
+      "documents": 53248,
+      "characters": 250024631,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00090.parquet",
+      "documents": 52224,
+      "characters": 250167783,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00091.parquet",
+      "documents": 52224,
+      "characters": 250060945,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00092.parquet",
+      "documents": 53248,
+      "characters": 252333474,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00093.parquet",
+      "documents": 53248,
+      "characters": 251363729,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00094.parquet",
+      "documents": 53248,
+      "characters": 253015112,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00095.parquet",
+      "documents": 53248,
+      "characters": 251724793,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00096.parquet",
+      "documents": 52224,
+      "characters": 250326875,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00097.parquet",
+      "documents": 53248,
+      "characters": 251295340,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00098.parquet",
+      "documents": 53248,
+      "characters": 252050016,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00099.parquet",
+      "documents": 53248,
+      "characters": 250173101,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00100.parquet",
+      "documents": 53248,
+      "characters": 253631071,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00101.parquet",
+      "documents": 53248,
+      "characters": 251316812,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00102.parquet",
+      "documents": 53248,
+      "characters": 250251802,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00103.parquet",
+      "documents": 53248,
+      "characters": 254622046,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00104.parquet",
+      "documents": 53248,
+      "characters": 253781950,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00105.parquet",
+      "documents": 54272,
+      "characters": 254384952,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00106.parquet",
+      "documents": 53248,
+      "characters": 252403529,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00107.parquet",
+      "documents": 53248,
+      "characters": 251048995,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00108.parquet",
+      "documents": 53248,
+      "characters": 251983202,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00109.parquet",
+      "documents": 53248,
+      "characters": 254236323,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00110.parquet",
+      "documents": 53248,
+      "characters": 251426031,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00111.parquet",
+      "documents": 53248,
+      "characters": 252910457,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00112.parquet",
+      "documents": 54272,
+      "characters": 254308069,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00113.parquet",
+      "documents": 53248,
+      "characters": 251510027,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00114.parquet",
+      "documents": 53248,
+      "characters": 251730048,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00115.parquet",
+      "documents": 53248,
+      "characters": 252612847,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00116.parquet",
+      "documents": 53248,
+      "characters": 250437188,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00117.parquet",
+      "documents": 53248,
+      "characters": 253372141,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00118.parquet",
+      "documents": 53248,
+      "characters": 250211170,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00119.parquet",
+      "documents": 53248,
+      "characters": 252378830,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00120.parquet",
+      "documents": 53248,
+      "characters": 252152315,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00121.parquet",
+      "documents": 53248,
+      "characters": 252906496,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00122.parquet",
+      "documents": 53248,
+      "characters": 252579166,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00123.parquet",
+      "documents": 53248,
+      "characters": 252409503,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00124.parquet",
+      "documents": 52224,
+      "characters": 250095000,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00125.parquet",
+      "documents": 53248,
+      "characters": 252935456,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00126.parquet",
+      "documents": 53248,
+      "characters": 251300913,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00127.parquet",
+      "documents": 53248,
+      "characters": 253160194,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00128.parquet",
+      "documents": 52224,
+      "characters": 252103627,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00129.parquet",
+      "documents": 53248,
+      "characters": 250921603,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00130.parquet",
+      "documents": 53248,
+      "characters": 252464140,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00131.parquet",
+      "documents": 53248,
+      "characters": 250216660,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00132.parquet",
+      "documents": 53248,
+      "characters": 252990545,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00133.parquet",
+      "documents": 53248,
+      "characters": 252429694,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00134.parquet",
+      "documents": 53248,
+      "characters": 251603383,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00135.parquet",
+      "documents": 53248,
+      "characters": 250807184,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00136.parquet",
+      "documents": 54272,
+      "characters": 255088578,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00137.parquet",
+      "documents": 53248,
+      "characters": 251991508,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00138.parquet",
+      "documents": 53248,
+      "characters": 252766320,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00139.parquet",
+      "documents": 54272,
+      "characters": 252677994,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00140.parquet",
+      "documents": 53248,
+      "characters": 251183101,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00141.parquet",
+      "documents": 52224,
+      "characters": 251381090,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00142.parquet",
+      "documents": 53248,
+      "characters": 251420664,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00143.parquet",
+      "documents": 53248,
+      "characters": 255028905,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00144.parquet",
+      "documents": 53248,
+      "characters": 250680230,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00145.parquet",
+      "documents": 53248,
+      "characters": 253396525,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00146.parquet",
+      "documents": 54272,
+      "characters": 252762071,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00147.parquet",
+      "documents": 53248,
+      "characters": 252893351,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00148.parquet",
+      "documents": 53248,
+      "characters": 251100090,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00149.parquet",
+      "documents": 53248,
+      "characters": 250394884,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00150.parquet",
+      "documents": 53248,
+      "characters": 252631136,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00151.parquet",
+      "documents": 53248,
+      "characters": 254258123,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00152.parquet",
+      "documents": 53248,
+      "characters": 254351734,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00153.parquet",
+      "documents": 53248,
+      "characters": 250349321,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00154.parquet",
+      "documents": 53248,
+      "characters": 250606719,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00155.parquet",
+      "documents": 53248,
+      "characters": 254570086,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00156.parquet",
+      "documents": 52224,
+      "characters": 250696840,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00157.parquet",
+      "documents": 53248,
+      "characters": 254017101,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00158.parquet",
+      "documents": 53248,
+      "characters": 252458497,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00159.parquet",
+      "documents": 53248,
+      "characters": 252380142,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00160.parquet",
+      "documents": 53248,
+      "characters": 252324876,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00161.parquet",
+      "documents": 53248,
+      "characters": 251983349,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00162.parquet",
+      "documents": 53248,
+      "characters": 253107889,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00163.parquet",
+      "documents": 53248,
+      "characters": 253475540,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00164.parquet",
+      "documents": 54272,
+      "characters": 254095649,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00165.parquet",
+      "documents": 52224,
+      "characters": 250660079,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00166.parquet",
+      "documents": 53248,
+      "characters": 252555853,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00167.parquet",
+      "documents": 53248,
+      "characters": 252316299,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00168.parquet",
+      "documents": 54272,
+      "characters": 253473649,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00169.parquet",
+      "documents": 53248,
+      "characters": 253515996,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00170.parquet",
+      "documents": 53248,
+      "characters": 253595798,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00171.parquet",
+      "documents": 52224,
+      "characters": 250123202,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00172.parquet",
+      "documents": 53248,
+      "characters": 252753842,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00173.parquet",
+      "documents": 53248,
+      "characters": 250550500,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00174.parquet",
+      "documents": 53248,
+      "characters": 250543419,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00175.parquet",
+      "documents": 53248,
+      "characters": 252033714,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00176.parquet",
+      "documents": 53248,
+      "characters": 251106687,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00177.parquet",
+      "documents": 53248,
+      "characters": 250479018,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00178.parquet",
+      "documents": 53248,
+      "characters": 251914788,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00179.parquet",
+      "documents": 53248,
+      "characters": 252146672,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00180.parquet",
+      "documents": 53248,
+      "characters": 254485335,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00181.parquet",
+      "documents": 53248,
+      "characters": 250200268,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00182.parquet",
+      "documents": 53248,
+      "characters": 250251976,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00183.parquet",
+      "documents": 53248,
+      "characters": 252139651,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00184.parquet",
+      "documents": 53248,
+      "characters": 253988099,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00185.parquet",
+      "documents": 54272,
+      "characters": 254428734,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00186.parquet",
+      "documents": 53248,
+      "characters": 253622699,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00187.parquet",
+      "documents": 53248,
+      "characters": 250163788,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00188.parquet",
+      "documents": 53248,
+      "characters": 253545876,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00189.parquet",
+      "documents": 53248,
+      "characters": 250930471,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00190.parquet",
+      "documents": 53248,
+      "characters": 252637156,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00191.parquet",
+      "documents": 53248,
+      "characters": 252232829,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00192.parquet",
+      "documents": 53248,
+      "characters": 253415920,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00193.parquet",
+      "documents": 53248,
+      "characters": 251850179,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00194.parquet",
+      "documents": 53248,
+      "characters": 251578357,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00195.parquet",
+      "documents": 53248,
+      "characters": 252427533,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00196.parquet",
+      "documents": 53248,
+      "characters": 251756895,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00197.parquet",
+      "documents": 53248,
+      "characters": 253737598,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00198.parquet",
+      "documents": 53248,
+      "characters": 254051939,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00199.parquet",
+      "documents": 52224,
+      "characters": 250543858,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00200.parquet",
+      "documents": 53248,
+      "characters": 252762302,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00201.parquet",
+      "documents": 53248,
+      "characters": 252893748,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00202.parquet",
+      "documents": 53248,
+      "characters": 250940676,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00203.parquet",
+      "documents": 53248,
+      "characters": 250045886,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00204.parquet",
+      "documents": 53248,
+      "characters": 251972925,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00205.parquet",
+      "documents": 53248,
+      "characters": 254149173,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00206.parquet",
+      "documents": 53248,
+      "characters": 252660652,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00207.parquet",
+      "documents": 53248,
+      "characters": 251929737,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00208.parquet",
+      "documents": 53248,
+      "characters": 250354842,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00209.parquet",
+      "documents": 53248,
+      "characters": 251578663,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00210.parquet",
+      "documents": 53248,
+      "characters": 250937501,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00211.parquet",
+      "documents": 54272,
+      "characters": 255079629,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00212.parquet",
+      "documents": 53248,
+      "characters": 253749275,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00213.parquet",
+      "documents": 53248,
+      "characters": 253891086,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00214.parquet",
+      "documents": 53248,
+      "characters": 250972188,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00215.parquet",
+      "documents": 53248,
+      "characters": 252237788,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00216.parquet",
+      "documents": 53248,
+      "characters": 250647683,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00217.parquet",
+      "documents": 52224,
+      "characters": 251160477,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00218.parquet",
+      "documents": 53248,
+      "characters": 253146826,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00219.parquet",
+      "documents": 53248,
+      "characters": 252863980,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00220.parquet",
+      "documents": 53248,
+      "characters": 252163953,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00221.parquet",
+      "documents": 53248,
+      "characters": 252462804,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00222.parquet",
+      "documents": 53248,
+      "characters": 254161766,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00223.parquet",
+      "documents": 53248,
+      "characters": 253364171,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00224.parquet",
+      "documents": 54272,
+      "characters": 254544339,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00225.parquet",
+      "documents": 53248,
+      "characters": 250293472,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00226.parquet",
+      "documents": 53248,
+      "characters": 254154779,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00227.parquet",
+      "documents": 54272,
+      "characters": 253743816,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00228.parquet",
+      "documents": 54272,
+      "characters": 253244633,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00229.parquet",
+      "documents": 53248,
+      "characters": 253071514,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00230.parquet",
+      "documents": 52224,
+      "characters": 250353862,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00231.parquet",
+      "documents": 53248,
+      "characters": 252692502,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00232.parquet",
+      "documents": 52224,
+      "characters": 250400472,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00233.parquet",
+      "documents": 54272,
+      "characters": 253918213,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00234.parquet",
+      "documents": 53248,
+      "characters": 254439939,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00235.parquet",
+      "documents": 54272,
+      "characters": 254325984,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00236.parquet",
+      "documents": 53248,
+      "characters": 253659377,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00237.parquet",
+      "documents": 53248,
+      "characters": 251822250,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00238.parquet",
+      "documents": 53248,
+      "characters": 251033149,
+      "whitespace_only": 0
+    },
+    {
+      "path": "/root/rivermind-data/llm_experiments/raw/fineweb_edu/huggingface/75e408622e55426cc5f55da5fb0be94041d3334e9a311a35be5f23e011e140a5/shard_00239.parquet",
+      "documents": 53248,
+      "characters": 252140758,
+      "whitespace_only": 0
+    }
+  ],
+  "eval_stats": {
+    "validation": {
+      "retained": 47700,
+      "blank": 0,
+      "train_overlap_removed": 5540,
+      "eval_duplicate_removed": 8
+    },
+    "calibration": {
+      "retained": 47813,
+      "blank": 0,
+      "train_overlap_removed": 5401,
+      "eval_duplicate_removed": 34
+    },
+    "test": {
+      "retained": 47615,
+      "blank": 0,
+      "train_overlap_removed": 5569,
+      "eval_duplicate_removed": 64
+    }
+  },
+  "unique_train_eval_matches": 16480,
+  "files": {
+    "validation": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/fineweb_split_zsd7fnpd/validation.jsonl",
+      "bytes": 228752284,
+      "sha256": "ed8b0fa616d8c9c4c21b9da5bb357d9083bfb10ea891f6393bd8b8c356312d63"
+    },
+    "calibration": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/fineweb_split_zsd7fnpd/calibration.jsonl",
+      "bytes": 228635222,
+      "sha256": "3ba813a5f54922f3916d33d52088da07ed3866b34456d82bffd718e930f96d50"
+    },
+    "test": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/fineweb_split_zsd7fnpd/test.jsonl",
+      "bytes": 228980992,
+      "sha256": "a99cd13223fd30583afbba54bd51aef5866e516dfbefe2fa4f34c69b260a4bfc"
+    }
+  },
+  "scope": "exact text; shared across both English experiments; raw train preserved including whitespace; no near-duplicate audit"
+}

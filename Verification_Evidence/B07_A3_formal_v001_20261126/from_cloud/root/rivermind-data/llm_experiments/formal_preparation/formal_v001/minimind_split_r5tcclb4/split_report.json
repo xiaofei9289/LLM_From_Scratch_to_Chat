@@ -1,0 +1,59 @@
+{
+  "seed": 42,
+  "ratios": [
+    0.99,
+    0.005,
+    0.0025,
+    0.0025
+  ],
+  "blank": 0,
+  "stats": {
+    "train": {
+      "documents": 1398764,
+      "retained": 1398764,
+      "duplicate_eval": 0,
+      "characters": 569218403
+    },
+    "validation": {
+      "documents": 7256,
+      "retained": 7254,
+      "duplicate_eval": 2,
+      "characters": 2939474
+    },
+    "calibration": {
+      "documents": 3559,
+      "retained": 3558,
+      "duplicate_eval": 1,
+      "characters": 1446256
+    },
+    "test": {
+      "documents": 3524,
+      "retained": 3523,
+      "duplicate_eval": 1,
+      "characters": 1433790
+    }
+  },
+  "files": {
+    "train": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/train.jsonl",
+      "bytes": 1610717747,
+      "sha256": "b306ad07e313acb3c5ab51fdfe1f45fa659b8b5120ed08654fee4194e175958d"
+    },
+    "validation": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/validation.jsonl",
+      "bytes": 8317844,
+      "sha256": "c6addc02bfab0091649c5bcce11454147a6551e75121a56fe27d5e2d8548ecc5"
+    },
+    "calibration": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/calibration.jsonl",
+      "bytes": 4091494,
+      "sha256": "7bb5b9bf205377447bacbd28c772b87e374c2f08dea09c8a4189bd1ce398b07f"
+    },
+    "test": {
+      "path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/minimind_split_r5tcclb4/test.jsonl",
+      "bytes": 4057495,
+      "sha256": "02933be7a1c95a96bb090afbe2ef1059bc3a5141e4898233cf729cfa37d5416c"
+    }
+  },
+  "scope": "exact text; train duplicates retained; evaluation deduplicated"
+}

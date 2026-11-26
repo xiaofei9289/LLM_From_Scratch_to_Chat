@@ -1,0 +1,8 @@
+2026-11-26T12:38:17Z watching for /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_accepted.json
+2026-11-26T13:13:25Z EXP002_accepted found; pausing pipeline
+PAUSED_AFTER_EXP002 2026-11-26T13:13:26Z
+-rw-r--r-- 1 root root   4597 Nov 26 09:27 /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_accepted.json
+-rw-r--r-- 1 root root 113303 Nov 26 13:13 /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_accepted.json
+/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP001_eix_di_l/
+/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/
+/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP003_lfuayo_u/
