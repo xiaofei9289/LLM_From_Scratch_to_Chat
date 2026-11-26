@@ -1,6 +1,6 @@
 # LLM From Scratch to Chat — Project Roadmap
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。正式训练配置尚未冻结；Git commit/tag 未独立确认。
+> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。本轮落地提交 Commit ID `64da3e9`（`64da3e9907b4525fc76f6d4fea04dffe76c2cd73`）；附带打包 `LLM_From_Scratch_to_Chat_20261126_232455.zip`（含冻结笔记与证据目录；SHA256 `4e32bad7b66077dcf00e4c5ce2cc1d2c7a72505202149ec409350cdd1a52c949`）。正式训练配置尚未冻结。
 > 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B.0 当前任务为333项/57.89 GiB持久备份与迁移工具（尚未实现及执行）；B08 No-Go。
 > 历史记录保留为当时快照；最新状态以文末“2026-11-26 — B07-A.3 证据审查、源码冻结与 B07-B.0（最新）”为准。
 > 更新日期：2026-11-26
