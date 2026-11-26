@@ -1,8 +1,8 @@
 # LLM From Scratch to Chat — Project Roadmap
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。本轮落地提交 Commit ID `64da3e9`（`64da3e9907b4525fc76f6d4fea04dffe76c2cd73`）；附带打包 `LLM_From_Scratch_to_Chat_20261126_232455.zip`（含冻结笔记与证据目录；SHA256 `4e32bad7b66077dcf00e4c5ce2cc1d2c7a72505202149ec409350cdd1a52c949`）。正式训练配置尚未冻结。
-> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B.0 当前任务为333项/57.89 GiB持久备份与迁移工具（尚未实现及执行）；B08 No-Go。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-26 — B07-A.3 证据审查、源码冻结与 B07-B.0（最新）”为准。
+> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。正式训练配置尚未冻结。
+> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B All-in-One 代码已合并入库（Workflow11/YAML/专项测试），持久备份、目标迁移与 GPU 验收尚未执行；B08 No-Go。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B07-B All-in-One 合并入库（最新）”为准。
 > 更新日期：2026-11-26
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
@@ -786,3 +786,5 @@ EXP003 的 10M 候选为 10.803s、4.843726 bytes/token；20M 候选为 19.272s�
 ## B07-B All-in-One — 当前候选实施（取代此前 B07-B.0–B.6 的独立开发里程碑）
 
 基于 232455：统一 Workflow11 + 验收 YAML + 专项 Test，复用 Workflow01/02/03/04/07；迁移传输用 rsync，保留冻结清单及历史报告原字节。一次性交付，不新增核心训练模块，不要求重复正式数据准备。EXP003 优先有限性能组合，其他模型独立短程验收；实际显存、吞吐、续训、推理和预算/配置均需目标 GPU 实测。详见根目录 `README_Final_Training_Readiness.md`。当前代码为待验收候选，尚未执行持久备份/目标迁移、GPU 验收与人工配置冻结；B08 仍 No-Go。旧阶段记录作为历史证据保留。正式训练预算和 Global Batch 不变；模型架构与数据身份不变。
+
+合并入库记录：Commit `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。代码已入库，不等于 GPU/迁移验收通过。

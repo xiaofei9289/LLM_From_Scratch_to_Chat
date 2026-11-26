@@ -1,8 +1,8 @@
 # Development Log — 项目开发过程记录
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。本轮落地提交 Commit ID `64da3e9`（`64da3e9907b4525fc76f6d4fea04dffe76c2cd73`）；附带打包 `LLM_From_Scratch_to_Chat_20261126_232455.zip`（含冻结笔记与证据目录；SHA256 `4e32bad7b66077dcf00e4c5ce2cc1d2c7a72505202149ec409350cdd1a52c949`）。正式训练配置尚未冻结。
-> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B.0 当前任务为333项/57.89 GiB持久备份与迁移工具（尚未实现及执行）；B08 No-Go。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-26 — B07-A.3 证据审查、源码冻结与 B07-B.0（最新）”为准。
+> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。正式训练配置尚未冻结。
+> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B All-in-One 代码已合并入库（Workflow11/YAML/专项测试），持久备份、目标迁移与 GPU 验收尚未执行；B08 No-Go。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B07-B All-in-One 合并入库（最新）”为准。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -533,3 +533,23 @@ EXP003 的 10M 候选为 10.803s、4.843726 bytes/token；20M 候选为 19.272s�
 - 本轮落地打包：`LLM_From_Scratch_to_Chat_20261126_232455.zip`（约11MB，含冻结后笔记与本地证据目录；`*.zip` 证据本体仍由 `.gitignore` 排除，见 `Verification_Evidence/B07_A3_Final_Acceptance/README.md`）。
 - B07-A.3 冻结 ZIP 仍为 `LLM_From_Scratch_to_Chat_20261126_230626.zip`；本包不替代该冻结基准，仅作为提交落地快照。
 
+## 2026-11-27 — B07-B All-in-One 合并入库（最新）
+
+### 1. 合并方式与边界
+
+- 采用代码直接合并 + 文档增量合并 + 历史证据保留：新增 Workflow11、`final_training_readiness.yaml`、`test_phaseb13`、`README_Final_Training_Readiness.md`、`B07_B_implementation_validation.txt`；替换 `workflow02`/`workflow07`；四份开发笔记仅末尾追加 All-in-One 段落。
+- 保留既有 B07-A.3 记录、`Verification_Evidence/`、Final Acceptance README、`outputs/verification/`；不修改 Step00–05、`uv.lock`、正式数据身份。
+- B07-A.3 冻结 ZIP 仍为 `LLM_From_Scratch_to_Chat_20261126_230626.zip`；本合并不替代该冻结基准。B08 仍 No-Go；持久备份、目标迁移、GPU 验收与正式配置冻结尚未执行。
+
+### 2. 当前验收清单增量
+
+- [x] B07-B All-in-One 候选代码合并入库（Commit `51400d2`）。
+- [ ] 锁定环境专项/全量复验；333 项持久备份与 verify-data；目标节点迁移、路径重绑与真实 batch 验收。
+- [ ] Workflow11 目标 GPU 集中验收（显存/吞吐/续训/推理）；人工确认独立备份后才考虑释放源实例。
+- [ ] 正式训练预算、配置与评估协议冻结后，B08 才 Go。
+
+### 3. Git / 打包记录
+
+- Commit ID：`51400d2a4e8305647fb3e68ba28d171a4f95093b`（短哈希 `51400d2`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_000358.zip`（约 11.1MB，395 条目，CRC PASS；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。
+- B07-A.3 冻结 ZIP 仍为 `LLM_From_Scratch_to_Chat_20261126_230626.zip`；`64da3e9` / `232455.zip` 记录保留为上一轮落地快照。
