@@ -1,5 +1,7 @@
 # B06.14 — Training Reproducibility（训练可复现性）
 
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+
 ## 1. 为什么有这个阶段
 
 原目标：A 从 Step 0 连续训练到 8，B 从 Step 0 到 4 保存 Checkpoint，关闭进程，再恢复到 8。同条件下，训练指标、模型、优化器、RNG 及数据调度应满足原有严格标准。`rtol=1e-4, atol=1e-5` 未改变，整数、身份、采样等仍要求一致。严格数值容差通过不等于每个浮点数逐位相同。
@@ -57,7 +59,7 @@ Workflow11 在生成的新候选 YAML 上应用 deterministic，验证 Benchmark
 - [x] 实测吞吐、显存、Loss、严格重复和续训、推理、候选 YAML。
 - [ ] 独立持久化备份、候选身份/评估协议人工冻结，B08 才可放行。
 
-## 7. 正式实现的云端验收（2026-11-27，最新）
+## 7. 正式实现的云端验收（2026-11-27，独立备份前快照）
 
 - MacBook：`outputs/mac_b0614_20261127T051504Z_78273/local_report.json`；用户终端显示 `LOCAL PASS` 与 `SOURCE RELEASE PASS`，25 个替换、2 个新增文件已应用。新版 pytest 的精确通过/跳过数量尚未提供，不沿用旧版265项作为新版实测数量。
 - 正式发布：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip` 及同名 `.release.json`；云端实际部署 `/root/rivermind-data/source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`，发布身份检查 PASS。完整发布 SHA256 和原始 ZIP/receipt 尚未提供本次独立复核；目录名中的哈希前缀不是完整哈希。
@@ -111,3 +113,9 @@ Workflow11 在生成的新候选 YAML 上应用 deterministic，验证 Benchmark
 - [ ] B09：模型质量评估与产物验收；用户确认通过才启动 EXP002，再 EXP003。
 
 B06.14 的实现和 EXP001 技术验收已完成。无需为该配置重复搜索或修改核心算法；若改变运行时策略、版本、硬件拓扑等，应重新评估相关验收证据。B08 仍 No-Go。
+
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+
+证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
+
+B06.14 实现及短程 strict_repeat/strict_resume 验收结论不变。独立归档备份已通过，B08 已由操作者明确授权并以冻结 deterministic 候选启动。正式 Step 10 loss 8.918522834777832，tokens/s 148564.03690032466，PID 35391；此为启动证据，不是长程可复现性证明。不得放宽原容差或在续训中改变计算策略。B08 长程质量、checkpoint 与 B09 尚待验收。详细记录见 B07/B08 笔记。

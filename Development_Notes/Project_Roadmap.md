@@ -1,8 +1,10 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
-> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 GPU_PASS_BACKUP_REQUIRED，B08 No-Go；独立备份与人工冻结待完成。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 > 更新日期：2026-11-27
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
@@ -814,7 +816,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 B06 新增 [B06.14](Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)；B07-B 新源码验收后再 B08。目标双卡；Windows 不再验收。先完成 EXP001 质量验收，再开展 EXP002/003。旧记录保留为历史。
 
-## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）
+## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（历史快照：独立备份前）
 
 - MacBook：`outputs/mac_b0614_20261127T051504Z_78273/local_report.json`；用户终端显示 `LOCAL PASS` 与 `SOURCE RELEASE PASS`，25 个替换、2 个新增文件已应用。新版 pytest 的精确通过/跳过数量尚未提供，不沿用旧版265项作为新版实测数量。
 - 正式发布：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip` 及同名 `.release.json`；云端实际部署 `/root/rivermind-data/source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`，发布身份检查 PASS。完整发布 SHA256 和原始 ZIP/receipt 尚未提供本次独立复核；目录名中的哈希前缀不是完整哈希。
@@ -846,3 +848,29 @@ flowchart TD
 - [ ] B09：模型质量评估与产物验收；用户确认通过才启动 EXP002，再 EXP003。
 
 EXP001 采用方案 A 系统级对比（非严格复现 MiniMind2）。已验收候选为 BF16+Native DDP 双卡+deterministic+Compile，micro16/accum4/global128，seed42；原701562880 token预算保持不变。吞吐和费用详见 B06.14/B07。后续实验仍需各自验收、冻结、训练及评估，不能继承 EXP001 的 GPU 放行结论。
+
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+
+证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
+
+### 三组正式实验状态
+
+| 实验 | 自研模型规模 / 参考 | Tokenizer 与 Dataset | 独立冻结数据备份 | GPU 验收及授权 | 正式训练 / 评估 |
+|---|---|---|---|---|---|
+| EXP001 | 104.03M / MiniMind2 104M | 已完成 | PASS | PASS / AUTHORIZED_BY_OPERATOR | RUNNING / 待 B09 |
+| EXP002 | 约184.83M / sh-lee Nanochat d12 185.60M | 已完成 | PASS | 待独立验收、冻结与授权 | 待执行 |
+| EXP003 | 约560.7M / 经典 Nanochat d20 561M | 已完成 | PASS | 待独立验收、冻结与授权 | 待执行 |
+
+当前路线：B07 三组数据准备 → EXP001 GPU 验收 → 独立归档备份 → EXP001 授权 → **EXP001 正式训练（当前）** → EXP001 产物验收及独立保存 → B09 对照评估 → 用户确认 → EXP002 独立验收/训练/评估 → EXP003 独立验收/训练/评估。数据与配置不变时不重复数据准备；三组数据已备份不等于三组模型权重已备份。参考权重实际版本及评估协议仍待 B09 确认。
+
+### 当前验收清单（以最后提供的终端状态为准）
+
+- [x] 三组冻结 Tokenizer / Dataset / 语料准备及 333 项独立归档备份、SHA256 全量回验。
+- [x] EXP001 B06.14 原容差 strict_repeat / strict_resume GPU 技术验收（短程）。
+- [x] EXP001 正式候选冻结、归档凭证人工接受、正式授权及启动身份检查。
+- [x] EXP001 首次训练指标落盘（Step 10，有限 loss、吞吐非零）。
+- [ ] Step 500 首次 Validation Loss/PPL；Step 1000 首次 checkpoint；记录真实曲线、两卡利用率、LR、gradient norm、吞吐、显存及异常。
+- [ ] EXP001 10705 steps / 701562880 tokens，末步 validation + checkpoint；worker `COMPLETED`、manifest `completed`，最终 `collect` 成功。
+- [ ] 最终 checkpoint、Tokenizer、resolved config、manifest、CSV、日志、授权及备份证据独立持久化；检查恢复能力。旧备份仅覆盖冻结数据，不覆盖训练后权重。
+- [ ] B09：固定评估文本/任务、参考权重及版本、生成协议、完整评估与系统效率报告；不同 tokenizer 的 token-level PPL 不直接比较；最终质量尚未验收。
+- [ ] 用户确认 EXP001 结果后，EXP002 单独进行目标 GPU/配置/严格重复与续训验收、冻结、授权、训练及评估，随后 EXP003。不得继承 EXP001 授权。

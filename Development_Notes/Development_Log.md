@@ -1,8 +1,10 @@
 # Development Log — 项目开发过程记录
 
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
-> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 GPU_PASS_BACKUP_REQUIRED，B08 No-Go；独立备份与人工冻结待完成。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -584,7 +586,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 基准 `LLM_From_Scratch_to_Chat_20261127_130423.zip`，commit d36e41c 的快照；293 项项目文件与上一正式发布清单一致，另有 SNAPSHOT_IDENTITY.txt 快照元数据。本轮改动集中于运行时配置、训练入口、Checkpoint 兼容、Benchmark、Workflow11、专项测试和笔记；冻结数据模板/Evidence/uv.lock 不变。用户旧版云端265项回归、333项数据、双卡28GiB测试 PASS。诊断 det_auto 通过不等于新源码已验收。新版本 MacBook 发布及目标 GPU 无追踪验收待执行；正式训练未授权。
 
-## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）
+## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（历史快照：独立备份前）
 
 - MacBook：`outputs/mac_b0614_20261127T051504Z_78273/local_report.json`；用户终端显示 `LOCAL PASS` 与 `SOURCE RELEASE PASS`，25 个替换、2 个新增文件已应用。新版 pytest 的精确通过/跳过数量尚未提供，不沿用旧版265项作为新版实测数量。
 - 正式发布：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip` 及同名 `.release.json`；云端实际部署 `/root/rivermind-data/source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`，发布身份检查 PASS。完整发布 SHA256 和原始 ZIP/receipt 尚未提供本次独立复核；目录名中的哈希前缀不是完整哈希。
@@ -596,3 +598,38 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 实测短程136716.63 tokens/s，真实稳定144964.54 tokens/s；峰值 allocated/reserved 6645886464/7067402240 bytes；Pilot val_loss=8.572641372680664、PPL=5285.071212558654。预计净训练1.3443189h/5.3772757元（整机4元/h，不含额外开销）。没有实际正式训练结果。完整配置与性能见 B06.14 和 B07 笔记。
 
 后续：独立备份 → 候选与证据核对、人工冻结及授权 → B08 → B09 → EXP002 → EXP003。最新状态不是正式授权。此次仅更新笔记，不修改训练源码、冻结数据或发布档案。
+
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+
+证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
+
+### 独立数据备份及故障恢复
+
+- 冻结资产：333 项，62,157,003,149 bytes（57.89 GiB），inventory SHA256 `0f741fe7ecf9a836a27b2d6498f92a784f326efdfe605962ce9ac7b26d069129`，覆盖 EXP001/002/003。源数据留在 `/root/rivermind-data/llm_experiments`。
+- 通过 OpenList 挂载 Quark，云端直传至 `/QuarkBackup/LLM_From_Scratch_to_Chat/formal_v002_backup_openlist`。不经 MacBook 转存；本地 TAR 对原始 333 项逐项校验，分为 63 个数据分卷（part000–062），另有 inventory、archive manifest，共 65 项。每项远端流式下载并计算 SHA256；不使用仅大小校验或抽样替代。全量上传与全量回验名义数据传输量约 115.78 GiB，未计重试及协议开销；不是实际计费流量。
+- V1 单路上传/回验，先成功上传两份元数据及 part000。V2 默认 4 upload + 2 readback；首次复用 3/65，暂停时 11/65、8.38 GiB 已验证，日志有效吞吐 4.35 MB/s。SIGTERM 安全暂停，排空在途任务后保存进度，未强杀。
+- 8 upload + 2 readback 试验：总带宽收益有限；阶段有效吞吐曾约 4.72–4.85 MB/s，但 6 个分卷 part042–047 出现 `PUT uncertain` 后 `ApiError`，OpenList 日志相应多条 PUT 在 30m0s 结束。重点怀疑超时和共享带宽，并不能确定是 Python、OpenList 还是上游接口单独造成。完成在途 part049/050 后 `FAIL: Transfer failed; verified progress preserved`，47/65、41.91 GiB 保留。
+- 修复：停止旧任务后将云端外部 V2 脚本第147行 HTTPConnection `timeout=1800` 改为 `timeout=3600`，保留 `.py.bak`，py_compile 无报错；恢复 4 upload + 2 readback，PID 33039。复用已有归档与 47/65 进度，失败的六卷全部补传并 SHA256 PASS。两个参数同时调整，不能归因于单一参数。
+- 最终日志 `PROGRESS 65/65 | 57.89/57.89 GiB verified | effective 4.31 MB/s | ETA 0.00h | uploaded 15.98 GiB, read back 15.98 GiB`；`ARCHIVE_READBACK_PASS`。最后一轮有效吞吐为该轮日志口径，不是整次备份平均速度。未测完整灾难恢复耗时，不宣称已从网盘重建整个原始目录。
+- 凭证：`/root/rivermind-data/independent_backup_staging/quark_openlist_v002/quark_archive_backup_receipt.json`，同目录 `run_status.json`、`migration_inventory.json`、`archive_manifest.json`、`readback_progress.json`、`backup.log` 应保留。该凭证是独立归档回验证据，而非 Workflow11 原生 unpacked verify-data receipt；人工授权须明确接受。不得释放实例直至训练产物另行安全保存。
+
+### B08 准备、正式授权与启动
+
+- 正式发布基准保持 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`，云端部署 `source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`；候选 YAML SHA256 `dfd9545bf5f6e39f0418c49d1d9edbf64924f1ffbf70ad50070c510a84204710` 不变。B08 外部工具 `/root/rivermind-data/B08_EXP001.py`，虚拟环境 `/root/rivermind-data/venvs/llm_from_scratch_to_chat`，运行目录标识 `EXP001_B0614_formal_001`。
+- `prepare` 已返回 `PREPARED_NOT_AUTHORIZED`；生成 `b08_exp001/resolved_plan.json`、`EXP001_formal_frozen.yaml`、`preparation.json`。
+- `authorize --accept-archive-backup` 复核冻结源数据 SHA256、备份凭证及准备计划，返回 `AUTHORIZED_BY_OPERATOR — training has NOT started`。授权只覆盖 EXP001；历史 `preparation.json` 和 GPU-only 报告不覆盖。
+- `start` 返回 `Target runtime identity PASS`、worker PID 35391，日志 `/root/rivermind-data/b08_exp001/train_20261127T112406251638Z.log`。日志名时间为 UTC 2026-11-27 11:24:06（UTC+8 19:24:06），不将其冒充独立计时测量。
+- 首次 `status`：`preparation.json: PREPARED_NOT_AUTHORIZED`（历史准备状态）；备份 `ARCHIVE_READBACK_PASS`；授权 `AUTHORIZED_BY_OPERATOR`；训练 `RUNNING`；worker 存活；Step 10/10705 (0.09%)，loss 8.918522834777832，tokens/s 148564.03690032466，已处理 655,360 tokens；`Latest checkpoint: (0, None)`（尚未达到 1000 步）。尚无正式 Validation 结果、最终 checkpoint、长程稳定性或模型质量结论。
+- 配置保持 104,030,976 参数，16层/768 hidden/8 Q/2 KV/FFN2048/SwiGLU/vocab6400；BF16 AMP + Native DDP + deterministic + compile，双 RTX4090，micro16×accum4×DP2 = global128，context512，seed42，Muon+AdamW，LR 3e-4，warmup535；10705 steps、701562880 tokens。初期窗口吞吐不是完整训练平均值。按已验收稳态 Pilot 144964.54 tokens/s 估算净训练 1.3443h、5.38元（4元/h），不含评估、保存、编译等；正式成本待实际 wall time 与账单。
+
+### 当前验收清单（以最后提供的终端状态为准）
+
+- [x] 三组冻结 Tokenizer / Dataset / 语料准备及 333 项独立归档备份、SHA256 全量回验。
+- [x] EXP001 B06.14 原容差 strict_repeat / strict_resume GPU 技术验收（短程）。
+- [x] EXP001 正式候选冻结、归档凭证人工接受、正式授权及启动身份检查。
+- [x] EXP001 首次训练指标落盘（Step 10，有限 loss、吞吐非零）。
+- [ ] Step 500 首次 Validation Loss/PPL；Step 1000 首次 checkpoint；记录真实曲线、两卡利用率、LR、gradient norm、吞吐、显存及异常。
+- [ ] EXP001 10705 steps / 701562880 tokens，末步 validation + checkpoint；worker `COMPLETED`、manifest `completed`，最终 `collect` 成功。
+- [ ] 最终 checkpoint、Tokenizer、resolved config、manifest、CSV、日志、授权及备份证据独立持久化；检查恢复能力。旧备份仅覆盖冻结数据，不覆盖训练后权重。
+- [ ] B09：固定评估文本/任务、参考权重及版本、生成协议、完整评估与系统效率报告；不同 tokenizer 的 token-level PPL 不直接比较；最终质量尚未验收。
+- [ ] 用户确认 EXP001 结果后，EXP002 单独进行目标 GPU/配置/严格重复与续训验收、冻结、授权、训练及评估，随后 EXP003。不得继承 EXP001 授权。

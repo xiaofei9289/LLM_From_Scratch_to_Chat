@@ -1,7 +1,9 @@
 # Phase B — Base Model Scaling：实验总体设计
 
-> 更新日期：2026-11-25
-> 状态：三组实验及新参考对象、候选架构已确定；权重身份、资源可行性与最终训练配置待核验，尚未正式训练。
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+
+> 更新日期：2026-11-27
+> 状态：EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
 > 前置阶段：Phase A — Base Pipeline Implementation（已完成）。
 > 参考版本：MiniMind2、sh-lee/nanochat-d12-base（185.60M，社区复现）。
 > 本文档采用最终方案 C：MiniMind2 104M 替代 MiniMind3 64M；保留 sh-lee Nanochat d12 对照，原 Miniseries v1 d12 135M / 1.08B 路线仍已取消。2026-11-25 决策更新：新增 EXP003 经典 d20（561M），取消 d32；既有 EXP001/002 不变。
@@ -323,3 +325,29 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
 - `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
+
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+
+证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
+
+### 三组正式实验状态
+
+| 实验 | 自研模型规模 / 参考 | Tokenizer 与 Dataset | 独立冻结数据备份 | GPU 验收及授权 | 正式训练 / 评估 |
+|---|---|---|---|---|---|
+| EXP001 | 104.03M / MiniMind2 104M | 已完成 | PASS | PASS / AUTHORIZED_BY_OPERATOR | RUNNING / 待 B09 |
+| EXP002 | 约184.83M / sh-lee Nanochat d12 185.60M | 已完成 | PASS | 待独立验收、冻结与授权 | 待执行 |
+| EXP003 | 约560.7M / 经典 Nanochat d20 561M | 已完成 | PASS | 待独立验收、冻结与授权 | 待执行 |
+
+当前路线：B07 三组数据准备 → EXP001 GPU 验收 → 独立归档备份 → EXP001 授权 → **EXP001 正式训练（当前）** → EXP001 产物验收及独立保存 → B09 对照评估 → 用户确认 → EXP002 独立验收/训练/评估 → EXP003 独立验收/训练/评估。数据与配置不变时不重复数据准备；三组数据已备份不等于三组模型权重已备份。参考权重实际版本及评估协议仍待 B09 确认。
+
+### 当前验收清单（以最后提供的终端状态为准）
+
+- [x] 三组冻结 Tokenizer / Dataset / 语料准备及 333 项独立归档备份、SHA256 全量回验。
+- [x] EXP001 B06.14 原容差 strict_repeat / strict_resume GPU 技术验收（短程）。
+- [x] EXP001 正式候选冻结、归档凭证人工接受、正式授权及启动身份检查。
+- [x] EXP001 首次训练指标落盘（Step 10，有限 loss、吞吐非零）。
+- [ ] Step 500 首次 Validation Loss/PPL；Step 1000 首次 checkpoint；记录真实曲线、两卡利用率、LR、gradient norm、吞吐、显存及异常。
+- [ ] EXP001 10705 steps / 701562880 tokens，末步 validation + checkpoint；worker `COMPLETED`、manifest `completed`，最终 `collect` 成功。
+- [ ] 最终 checkpoint、Tokenizer、resolved config、manifest、CSV、日志、授权及备份证据独立持久化；检查恢复能力。旧备份仅覆盖冻结数据，不覆盖训练后权重。
+- [ ] B09：固定评估文本/任务、参考权重及版本、生成协议、完整评估与系统效率报告；不同 tokenizer 的 token-level PPL 不直接比较；最终质量尚未验收。
+- [ ] 用户确认 EXP001 结果后，EXP002 单独进行目标 GPU/配置/严格重复与续训验收、冻结、授权、训练及评估，随后 EXP003。不得继承 EXP001 授权。
