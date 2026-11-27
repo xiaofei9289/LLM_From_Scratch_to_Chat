@@ -551,3 +551,5 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 | 正式 SFT 授权及规模训练 | No-Go，尚未放行 |
 
 不得以本次 CPU 局部回归替代 CUDA 正式验收。建议先运行 `Test/test_phase_C` 再执行原全量测试，真实词表测试不可继续 skip；随后真实小规模 pilot、双卡梯度与断点续训验收，最后才冻结 SFT 正式配置。
+
+合并入库记录：Commit `a080339`（`a080339750f0179ed8ad7894ad3c040a0b0743f0`）；打包 `LLM_From_Scratch_to_Chat_20261127_215433.zip`（SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。MacBook 已合并并本地验证（Phase C 11 passed；全量 288 passed、2 skipped）。不等于正式 SFT 授权。

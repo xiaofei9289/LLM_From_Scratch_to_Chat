@@ -882,3 +882,5 @@ EXP001 采用方案 A 系统级对比（非严格复现 MiniMind2）。已验收
 ## 2026-11-27 — D++ Phase C/D 候选代码交付（最新）
 
 EXP001 B08 已完成训练（用户报告），最终验证、收集与独立备份仍待确认；B09 尚未通过。新增 C00/C01–C07 SFT 及最小 D00 Chat Engine；独立任务 Loop、Global Token Mean、公共 Checkpoint、共享模板及通用推理引擎。当前仅允许开发和小规模功能 pilot，正式 SFT 数据、训练预算、Base 质量门槛及授权未确定。冻结 B0614 不被本维护补丁覆盖；三组实验依原独立验收顺序推进。见 [C00](Phase_C_SFT/C00_overview.md) 与 [D00](Phase_D_Chat_Pipeline/D00_chat_engine.md)。
+
+合并入库记录：Commit `a080339`（`a080339750f0179ed8ad7894ad3c040a0b0743f0`）；打包 `LLM_From_Scratch_to_Chat_20261127_215433.zip`（11,696,787 bytes，424 条目，CRC PASS；SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。MacBook 已合并并本地验证（Phase C 11 passed；全量 288 passed、2 skipped）。不等于正式 SFT 授权。

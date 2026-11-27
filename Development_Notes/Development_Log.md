@@ -648,3 +648,14 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 基于 201721 完整维护快照及用户提出的四项问题：独立 SFT Loop、Global Token Mean、共享 Checkpoint、独立 ChatEngine。新增 Step06/07、SFT pilot YAML 和专项测试。原 Step04 Pretrain Trainer/入口、Step03 GPT、Step05 Generator 字节不变；公共 loss/optimizer/checkpoint/inference loader 向后兼容扩展，pyproject 添加包发现/数据配置。
 - 本次容器实际运行：72 passed、2 skipped（CPU PyTorch 2.10.0，2 项真实 tiktoken 测试跳过）；63 项原 Step03/04 测试通过，SFT 9/11 通过含双进程 Gloo 梯度与 resume。未执行全量项目、uv lock/sync、真实 CUDA/正式词表/训练验收。源码候选未获用户合并确认，不编造 commit。
 - 详见 `README_SFT_DPP.md`、`Phase_C_SFT/C00_overview.md`、`Phase_C_SFT/C01_C07_sft_implementation.md` 和 `Phase_D_Chat_Pipeline/D00_chat_engine.md`。
+
+### MacBook 合并与本地验证（后续）
+
+- 用户确认将 `LLM_SFT_DPP_201721_replacement.zip` 落到维护分支；基准 `201721.zip` SHA 与 manifest 一致。三份笔记因先前打包记录提交与 before SHA 不完全匹配，按替换包覆盖。
+- MacBook：`uv lock --check` 通过；`uv sync --locked --inexact --extra hf --group dev` 通过；`Test/test_phase_C` 11 passed；全量 `Test` 288 passed、2 skipped。不等于 GPU/NCCL 正式验收，不等于正式 SFT 授权。
+
+### Git / 打包记录
+
+- Commit ID：`a080339750f0179ed8ad7894ad3c040a0b0743f0`（短哈希 `a080339`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_215433.zip`（11,696,787 bytes，424 条目，CRC PASS；SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。
+- 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧 D++ 候选落地快照，不等于正式 SFT 授权或训练已开始。
