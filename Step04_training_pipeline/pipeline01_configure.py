@@ -28,6 +28,7 @@ class TrainingConfig:
     device: str = "auto"
     precision: str = "fp32"
     seed: int = 42
+    deterministic: bool = False  # 显式开启确定性运行时；默认保持原训练路径
 
     # 5.1 Performance：默认保留 Phase A 路径，逐项启用并验证。
     compile_model: bool = False
@@ -57,6 +58,8 @@ class TrainingConfig:
     wandb_project: str | None = None  # 可选；不安装或不配置则不导入 WandB
 
     def __post_init__(self):
+        if type(self.deterministic) is not bool:
+            raise ValueError("deterministic must be a boolean.")
         for name in ("micro_batch_size", "gradient_accumulation_steps", "max_steps",
                      "eval_interval", "eval_batches", "checkpoint_interval", "log_interval", "warmup_steps", "seed"):
             if type(getattr(self, name)) is not int:

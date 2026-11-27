@@ -18,7 +18,7 @@ from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline07_trainer import Trainer
 from Step04_training_pipeline.pipeline08_pretrain import set_seed
-from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel, deterministic_runtime_state
 from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel, require_ddp
 
 
@@ -31,6 +31,7 @@ def benchmark(args, settings, runtime):
         gradient_accumulation_steps=args.accumulation_steps,
         max_steps=args.warmup + args.steps + int(args.profile), warmup_steps=0,
         precision=args.precision, tokenizer_path=None,
+        deterministic=settings["training"].get("deterministic", False),
         gradient_communication=args.gradient_communication,
         **{name: True for name in args.optimize},
     )
@@ -92,7 +93,8 @@ def benchmark(args, settings, runtime):
                   peak_reserved_bytes=int(reserved), precision=config.precision, dp=dp,
                   micro_batch_size=args.micro_batch_size, accumulation_steps=args.accumulation_steps,
                   optimize=args.optimize, torch_version=str(torch.__version__), cuda_version=torch.version.cuda,
-                  matmul_precision=torch.get_float32_matmul_precision())
+                  matmul_precision=torch.get_float32_matmul_precision(),
+                  runtime_policy=deterministic_runtime_state())
     result.update(warmup_steps=args.warmup, measurement_steps=args.steps,
                   warmup_seconds=warmup_seconds, measurement_seconds=elapsed,
                   tokens_per_step=tokens//args.steps, measured_tokens=tokens)
@@ -134,7 +136,8 @@ def main():
     settings = load_experiment(args.experiment)
     config = build_parallel_config(settings, int(os.environ.get("WORLD_SIZE", "1")))
     require_ddp(config)
-    runtime = initialize_parallel(config, args.device)
+    runtime = initialize_parallel(config, args.device,
+                                  deterministic=settings["training"].get("deterministic", False))
     try:
         benchmark(args, settings, runtime)
     finally:

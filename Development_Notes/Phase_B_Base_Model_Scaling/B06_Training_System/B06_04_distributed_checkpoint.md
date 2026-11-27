@@ -74,3 +74,8 @@ uv run --no-sync python -m pytest Test/test_phase_B/test_phaseb05_distributed_ch
 ## 113445 合并交付补充
 
 新增正式候选最近三份 checkpoint 保留策略；底层默认关闭。 详见 [B06 Final Hardening](B06_13_final_hardening.md) 和 [B07 手册](../B07_local_pilot_and_cloud_readiness.md)。原历史测试证据保持不变。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+原容差 rtol=1e-4, atol=1e-5 不变。先比较两次独立连续训练再比较暂停恢复；真实模型普通 A/A2 在第3步已出现 grad_norm 差异。确定性模式通过原标准，未证明某个单一算子。Checkpoint 新字段 deterministic 必须一致；缺字段旧 checkpoint 仅普通模式兼容并警告，不能当确定性续训起点。Manifest 同时绑定实际策略。 详见 [B06.14](B06_14_training_reproducibility.md)。

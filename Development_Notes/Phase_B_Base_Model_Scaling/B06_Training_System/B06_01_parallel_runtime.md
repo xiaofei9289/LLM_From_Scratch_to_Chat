@@ -50,3 +50,8 @@ flowchart TD
 - [B06 总体设计](../B06_training_configuration.md)
 - [开发日志](../../Development_Log.md)
 - [待验收清单](../../Pending_Verification.md)
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+每 Rank 在 `initialize_parallel` 前段应用 `configure_deterministic_runtime`，设置 cuBLAS workspace、TF32、cuDNN benchmark 和严格确定性算法；CUDA 已初始化且环境不符时拒绝。Manifest 记录实际策略。 详见 [B06.14](B06_14_training_reproducibility.md)。

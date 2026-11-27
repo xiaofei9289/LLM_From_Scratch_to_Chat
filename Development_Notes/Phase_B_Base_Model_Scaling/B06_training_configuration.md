@@ -186,3 +186,8 @@ uv run --no-sync torchrun --standalone --nproc-per-node=4 -m Workflows.Phase_B_B
 ## B06 Final Hardening（当前交付）
 
 正式候选默认 `keep_last_n_checkpoints: 3`，底层默认 None；只清理标准步数命名的 checkpoint。关键 Rank 0 边界广播错误，CSV/WandB 独立配置。Manifest 新增词表快照、实际数据统计及 session 状态，Pilot 可以在计划总步数之前保存并暂停，不改变 LR 计划。详见 [收尾笔记](B06_Training_System/B06_13_final_hardening.md) 和 [B07 实施手册](B07_local_pilot_and_cloud_readiness.md)。历史证据保留；新实现仍需本地和云端验收。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+新增 [B06.14 Training Reproducibility](B06_Training_System/B06_14_training_reproducibility.md)。`training.deterministic` 默认 False；Workflow11 验收选项 `deterministic: true` 在新候选配置中生效，不改数据准备冻结 YAML。

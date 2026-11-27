@@ -222,6 +222,14 @@ def load_checkpoint(
 
     if train_config is not None:
         saved_training_config = checkpoint.get("training_config")
+        # 旧 Checkpoint 未记录实际计算策略，不能作为确定性续训起点。
+        if saved_training_config is None or "deterministic" not in saved_training_config:
+            if train_config.deterministic:
+                raise ValueError("旧 Checkpoint 缺少 deterministic 配置，拒绝确定性续训。")
+            print("提示：旧 Checkpoint 缺少 deterministic 配置，无法验证历史计算策略。")
+        elif (type(saved_training_config["deterministic"]) is not bool
+              or saved_training_config["deterministic"] != train_config.deterministic):
+            raise ValueError("训练配置 deterministic 与 Checkpoint 不一致。")
 
         if saved_training_config is not None:
             current_config = asdict(train_config)

@@ -38,12 +38,12 @@ def assert_state_close(actual, expected):
         assert actual == expected
 
 
-def verify_resume(runtime, path, precision):
+def verify_resume(runtime, path, precision, deterministic=False):
     model_config = BaseModelConfig(vocab_size=32, context_length=8, d_model=32,
                                   n_layers=1, n_heads=4, n_kv_heads=2, d_ff=64)
     config = TrainingConfig(micro_batch_size=2, gradient_accumulation_steps=2,
                             max_steps=4, warmup_steps=1, tokenizer_path=None,
-                            precision=precision)
+                            precision=precision, deterministic=deterministic)
     rows = (torch.arange(19)[:, None] + torch.arange(9)) % 32
     dataset = TensorDataset(rows[:, :-1], rows[:, 1:])
 
@@ -111,12 +111,13 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--precision", choices=["fp32", "bf16"], default="fp32")
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--deterministic", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     config = ParallelConfig(world_size=int(os.environ.get("WORLD_SIZE", "1")))
-    runtime = initialize_parallel(config, args.device)
+    runtime = initialize_parallel(config, args.device, deterministic=args.deterministic)
     try:
-        verify_resume(runtime, args.checkpoint, args.precision)
+        verify_resume(runtime, args.checkpoint, args.precision, args.deterministic)
     finally:
         cleanup_parallel()
 

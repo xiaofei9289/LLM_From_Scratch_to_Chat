@@ -109,6 +109,7 @@ def run_experiment(config_path, *, mode, run_id, pilot_steps=None, pilot_warmup=
             raise ValueError('Resume must use the latest checkpoint of this run.')
         previous = load_experiment(resolved_path)
         previous['training'].setdefault('keep_last_n_checkpoints', None)
+        previous['training'].setdefault('deterministic', False)
         if previous != resolved:
             raise ValueError('Resolved configuration differs from the existing run; strict resume rejected.')
 
@@ -141,6 +142,8 @@ def run_experiment(config_path, *, mode, run_id, pilot_steps=None, pilot_warmup=
             for key in ('dataset_sha256', 'tokenizer_sha256', 'dp_size', 'model_parameters'):
                 if original[key] != info[key]:
                     raise ValueError(f'Experiment identity differs: {key}')
+            if training.deterministic and original.get('runtime_policy') != info['runtime_policy']:
+                raise ValueError('Deterministic runtime policy differs from the original session.')
         # 保存实际校验过的字节，避免重新读取到不同版本而静默归档。
         tokenizer_bytes = Path(training.tokenizer_path).read_bytes()
         if hashlib.sha256(tokenizer_bytes).hexdigest() != info['tokenizer_sha256']:

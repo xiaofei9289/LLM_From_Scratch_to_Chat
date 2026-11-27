@@ -23,6 +23,7 @@ from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
 from Step04_training_pipeline.pipeline07_trainer import Trainer
 from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import configure_deterministic_runtime
 
 SEED = 42
 TOTAL_STEPS = 12
@@ -49,7 +50,7 @@ def make_trainer(device, seed):
     config = TrainingConfig(
         micro_batch_size=BATCH_SIZE, gradient_accumulation_steps=ACCUMULATION,
         max_steps=TOTAL_STEPS, warmup_steps=1, device=device,
-        tokenizer_path=None, learning_rate=0.01, muon_learning_rate=0.01,
+        tokenizer_path=None, learning_rate=0.01, muon_learning_rate=0.01, deterministic=True,
         eval_interval=3, eval_batches=3,
     )
     model = GPT(BaseModelConfig(
@@ -78,9 +79,7 @@ def rng_probe(device):
 def run_worker(device, phase, folder):
     """每个 phase 均在全新 Python 进程中执行。"""
     torch.set_num_threads(1)
-    torch.use_deterministic_algorithms(True)
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
+    configure_deterministic_runtime(True)
     # 恢复进程故意使用另一 Seed，避免重新初始化恰好掩盖恢复错误。
     trainer = make_trainer(device, SEED + 1 if phase == "resume" else SEED)
     if phase == "resume":

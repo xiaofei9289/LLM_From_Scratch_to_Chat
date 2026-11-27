@@ -47,3 +47,8 @@ BF16 的指数范围与 FP32 相同，因此不采用 FP16 常用的动态 loss 
 - [B06 总体设计](../B06_training_configuration.md)
 - [开发日志](../../Development_Log.md)
 - [待验收清单](../../Pending_Verification.md)
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+BF16 不等于非确定性，FP32 也可能不确定。普通模式的真实模型失败，确定性 BF16+DDP+自动 SDPA 诊断通过；无需将 BF16 改回 FP32。 详见 [B06.14](B06_14_training_reproducibility.md)。

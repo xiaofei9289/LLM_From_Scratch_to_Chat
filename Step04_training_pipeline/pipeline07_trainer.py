@@ -53,6 +53,9 @@ class Trainer:
 
         # 2. Runtime
         self.device = next(model.parameters()).device
+        if config.deterministic and (not torch.are_deterministic_algorithms_enabled()
+                                     or torch.is_deterministic_algorithms_warn_only_enabled()):
+            raise ValueError("Configure deterministic runtime before constructing Trainer.")
 
         # AMP 仅控制算子计算精度，不转换模型主权重。
         self.amp_dtype = torch.bfloat16 if config.precision == "bf16" else None

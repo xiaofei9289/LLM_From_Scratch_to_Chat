@@ -306,7 +306,7 @@ def test_independent_performance_search(tmp_path, monkeypatch, exp):
     assert set(obj.report['experiments']) == {exp}
     assert {micro for name,micro,flags,kw in calls if '_mb' in name} == {2,4,8,16,32,64}
     assert len([1 for name,micro,flags,kw in calls if '_opt' in name]) == 3
-    assert len([1 for name,micro,flags,kw in calls if kw.get('final')]) == 2
+    assert len([1 for name,micro,flags,kw in calls if kw.get('final')]) == 3
     assert all(name.startswith(exp+'_') for name, *_ in calls)
     assert obj.report['experiments'][exp]['status'] == 'RUNNING'
     assert not (tmp_path/f'{exp}_formal_candidate.yaml').exists()

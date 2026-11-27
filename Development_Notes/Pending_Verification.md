@@ -484,3 +484,8 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
 - `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+旧发布版本云端265项测试、333项数据校验及28GiB显存读写通过；确定性短程带追踪诊断通过。本轮为新源码候选，待 MacBook 全量回归发布、Linux 新发布无追踪确定性 A/A2/B、性能/显存/推理、独立备份及人工冻结。`GPU_PASS_BACKUP_REQUIRED` 不放行 B08；保持串行 EXP001→002→003。

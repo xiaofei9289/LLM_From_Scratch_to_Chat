@@ -3,6 +3,7 @@
 import argparse
 import importlib
 import importlib.metadata
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,9 +41,11 @@ def check_environment(step):
 
     # 1. Python 和项目虚拟环境
     results.append(report(sys.version_info >= (3, 12), "Python", sys.version.split()[0]))
+    # uv 支持将项目虚拟环境放在数据盘；相对路径按项目根目录解析。
+    expected_env = (ROOT / os.environ.get("UV_PROJECT_ENVIRONMENT", ".venv")).resolve()
     results.append(report(
-        Path(sys.prefix).resolve() == (ROOT / ".venv").resolve(),
-        "Project .venv", sys.prefix,
+        Path(sys.prefix).resolve() == expected_env and (expected_env / "pyvenv.cfg").is_file(),
+        "Project virtual environment", f"{sys.prefix} (expected: {expected_env})",
     ))
 
     # 2. 项目配置、锁文件和 uv

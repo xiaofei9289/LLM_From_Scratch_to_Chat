@@ -179,7 +179,20 @@ def select_final(candidates, memory, fraction):
     return min(near, key=lambda row: (len(row['optimize']), -row['tokens_per_s']))
 
 
+def verify_runtime_policy(policy, deterministic):
+    """拒绝把普通模式的吞吐量或 Pilot 当作确定性证据。"""
+    if not isinstance(policy, dict) or policy.get('deterministic') is not deterministic:
+        raise ValueError('Runtime deterministic policy mismatch.')
+    if deterministic and any(policy.get(k) != v for k, v in {
+        'warn_only': False, 'cublas': ':4096:8', 'tf32_override': '0',
+        'cudnn_benchmark': False, 'matmul_precision': 'highest', 'cudnn_allow_tf32': False,
+    }.items()):
+        raise ValueError('Incomplete deterministic runtime policy.')
+
+
 def validate_options(options):
+    if type(options.get('deterministic', False)) is not bool:
+        raise ValueError('deterministic must be a boolean.')
     ints = ('benchmark_warmup', 'benchmark_steps', 'final_benchmark_warmup', 'final_benchmark_steps', 'pilot_steps', 'pilot_pause_step', 'pilot_eval_batches', 'command_timeout_seconds')
     if any(type(options[k]) is not int or options[k] <= 0 for k in ints):
         raise ValueError('Positive integer validation controls required.')
@@ -208,7 +221,9 @@ class Readiness:
                        'selected_experiment': args.experiment, 'scope': 'single_experiment',
                        'readiness_config_sha256': sha256(args.config),
                        'commands': [], 'experiments': {}, 'options': options,
-                       'backup_receipt': read_json(args.backup_receipt), 'node_hourly_price': args.hourly_price,
+                       'backup_receipt': read_json(args.backup_receipt) if args.backup_receipt else None,
+                       'backup_verified': False, 'gpu_only': args.gpu_only,
+                       'deterministic': options.get('deterministic', False), 'node_hourly_price': args.hourly_price,
                        'currency': args.currency, 'tf32_override': '0', 'python': sys.version,
                        'source_files': {str(p.relative_to(ROOT)): sha256(p) for d in ('Step00_corpus','Step01_tokenizer','Step02_data','Step03_model','Step04_training_pipeline','Step05_inference_pipeline','Experiment_Settings','Workflows','Test') for p in sorted((ROOT/d).rglob('*.py'))},
                        'uv_lock_sha256': sha256(ROOT/'uv.lock')}
@@ -230,10 +245,15 @@ class Readiness:
         try:
             with log.open('w', encoding='utf-8') as f:
                 # Linux 独立进程组：失败/超时后清理 torchrun 所有 worker，避免残留占用显存。
+                env = {**os.environ, 'PYTHONUTF8': '1', 'OMP_NUM_THREADS': '1',
+                       'MKL_NUM_THREADS': '1', 'NVIDIA_TF32_OVERRIDE': '0'}
+                if self.options.get('deterministic', False) and distributed and module in {
+                    MODULE+'workflow02_benchmark_precision', MODULE+'workflow03_verify_distributed_resume',
+                    MODULE+'workflow04_run_experiment',
+                }:
+                    env['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8'
                 with subprocess.Popen(command, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT,
-                                      env={**os.environ, 'PYTHONUTF8': '1', 'OMP_NUM_THREADS': '1',
-                                           'MKL_NUM_THREADS': '1', 'NVIDIA_TF32_OVERRIDE': '0'},
-                                      start_new_session=True) as process:
+                                      env=env, start_new_session=True) as process:
                     try:
                         code = process.wait(timeout=self.options['command_timeout_seconds'])
                     except BaseException:
@@ -271,6 +291,7 @@ class Readiness:
         result = read_json(result_path)
         if result['dp'] != self.args.world_size or result['optimize'] != flags or result['micro_batch_size'] != micro or result['accumulation_steps'] != accumulation:
             raise ValueError('Benchmark result does not match requested configuration.')
+        verify_runtime_policy(result.get('runtime_policy'), self.options.get('deterministic', False))
         return dict(status='PASS', **result)
 
     def pilot(self, exp, settings, name, *, resume=False):
@@ -292,12 +313,16 @@ class Readiness:
                      [*cmd, '--resume', run_dir/'checkpoints'/f'checkpoint_step_{pause}.pt'], distributed=True)
         else:
             self.run(f'{exp}_{name}', MODULE+'workflow04_run_experiment', cmd, distributed=True)
-        return read_pilot(run_dir, steps, pause if resume else None,
-                          measurement_warmup=self.options['pilot_measurement_warmup'])
+        result = read_pilot(run_dir, steps, pause if resume else None,
+                            measurement_warmup=self.options['pilot_measurement_warmup'])
+        for policy in result['runtime_policies']:
+            verify_runtime_policy(policy, config['training']['deterministic'])
+        return result
 
     def experiment(self, exp, memory):
         from .workflow07_check_cloud_readiness import check_plan
         settings, accepted, source_config = load_prepared(exp, self.inventory, self.root, self.args.world_size, self.args.formal_output_root)
+        settings['training']['deterministic'] = self.options.get('deterministic', False)
         report = self.report['experiments'][exp] = {'source_config': source_config, 'status': 'RUNNING', 'candidates': []}
         path = self.out/f'{exp}_rebound.yaml'
         write_yaml(path, settings)
@@ -310,13 +335,17 @@ class Readiness:
         self.flush()
         batch = plan['budget']['global_batch_size']
         candidates = report['candidates']
-        for micro in candidate_batches(batch, self.args.world_size, self.options['micro_batch_candidates'], settings['training']['micro_batch_size']):
+        fixed = getattr(self.args, 'fixed_micro_batch', None)
+        if fixed is not None and (fixed < 1 or batch % (fixed*self.args.world_size)):
+            raise ValueError('Fixed micro batch must divide global batch across DP ranks.')
+        micros = [fixed] if fixed is not None else candidate_batches(batch, self.args.world_size, self.options['micro_batch_candidates'], settings['training']['micro_batch_size'])
+        for micro in micros:
             candidates.append(self.benchmark(f'{exp}_mb{micro}', path, micro, batch//(micro*self.args.world_size), []))
             self.flush()
         try:
             baseline = select_best(candidates, memory, self.options['max_reserved_fraction'])
         except RuntimeError:
-            if any(r['micro_batch_size'] == 1 for r in candidates):
+            if fixed is not None or any(r['micro_batch_size'] == 1 for r in candidates):
                 raise
             candidates.append(self.benchmark(f'{exp}_mb1', path, 1, batch//self.args.world_size, []))
             baseline = select_best(candidates, memory, self.options['max_reserved_fraction'])
@@ -331,32 +360,75 @@ class Readiness:
                 continue
             candidates.append(self.benchmark(f'{exp}_opt{i}', path, baseline['micro_batch_size'], baseline['accumulation_steps'], flags))
             self.flush()
-        # 当前实验独立复测最多两个有效候选，不做全排列。
+        # 最多两个最快候选；确定性模式额外保留基线，不做全排列。
         fraction = self.options['max_reserved_fraction']
         finalists = top_candidates(candidates, memory, fraction)
+        if settings['training']['deterministic'] and baseline not in finalists:
+            finalists.append(baseline)  # 确定性模式保留无显式优化的回退候选
         retests = report['final_retests'] = []
         for i, row in enumerate(finalists):
             retests.append(self.benchmark(f'{exp}_final{i}', path, row['micro_batch_size'],
                                           row['accumulation_steps'], row['optimize'], final=True))
             self.flush()
-        best = select_final(retests, memory, fraction)
-        settings['training'].update(micro_batch_size=best['micro_batch_size'], gradient_accumulation_steps=best['accumulation_steps'],
-                                    **{k: k in best['optimize'] for k in OPTIMIZATIONS})
-        report['selected'] = best
+        # 选择最快且严格续训、独立重复训练及显存检查均通过的候选。
+        # 仅数值/显存比较失败时尝试其他候选；子进程错误、数据错误不掩盖。
+        remaining = list(retests)
+        attempts = report['pilot_attempts'] = []
+        remaining = [row for row in remaining if row.get('status') == 'PASS' and
+                     0 < row['peak_reserved_bytes'] <= memory*fraction and
+                     math.isfinite(row['tokens_per_s']) and row['tokens_per_s'] > 0]
+        while remaining:
+            best = select_final(remaining, memory, fraction)
+            remaining.remove(best)
+            label = f"candidate{len(attempts)}"
+            settings['training'].update(micro_batch_size=best['micro_batch_size'],
+                                        gradient_accumulation_steps=best['accumulation_steps'],
+                                        **{k: k in best['optimize'] for k in OPTIMIZATIONS})
+            attempt = dict(candidate=best, status='RUNNING')
+            attempts.append(attempt)
+            self.flush()
+            continuous = self.pilot(exp, settings, label+'_continuous')
+            resumed = self.pilot(exp, settings, label+'_resumed', resume=True)
+            repeated = self.pilot(exp, settings, label+'_repeat') if settings['training']['deterministic'] else None
+            attempt.update(continuous=continuous, resumed=resumed, repeated=repeated)
+            self.flush()
+            try:
+                compare_pilots(continuous, resumed, strict=True)
+                if repeated is not None:
+                    compare_pilots(continuous, repeated, strict=True)
+                if max(x['peak_reserved_bytes'] for x in (continuous, resumed, repeated) if x is not None) > memory*fraction:
+                    raise ValueError('Actual Pilot exceeds configured memory headroom.')
+            except (ValueError, AssertionError) as exc:
+                # 身份不匹配不是可接受的性能回退理由。
+                if 'identity mismatch' in str(exc).lower() or 'runtime policy' in str(exc).lower():
+                    raise
+                attempt.update(status='FAIL', error=f'{type(exc).__name__}: {exc}')
+                self.flush()
+                continue
+            if best['optimize']:
+                ref = copy.deepcopy(settings)
+                ref['training'].update(dict.fromkeys(OPTIMIZATIONS, False))
+                baseline_pilot = self.pilot(exp, ref, label+'_bf16_reference')
+                attempt['bf16_reference'] = baseline_pilot
+                try:
+                    compare_pilots(baseline_pilot, continuous, strict=False, rtol=self.options['optimized_loss_rtol'], atol=self.options['optimized_loss_atol'])
+                except ValueError as exc:
+                    if 'identity mismatch' in str(exc).lower() or 'runtime policy' in str(exc).lower():
+                        raise
+                    attempt.update(status='FAIL', error=str(exc))
+                    self.flush()
+                    continue
+                report['bf16_reference'] = baseline_pilot
+            attempt['status'] = 'PASS'
+            report.update(selected=best, continuous=continuous, resumed=resumed,
+                          repeated=repeated, strict_resume='PASS',
+                          strict_repeat='PASS' if repeated is not None else 'NOT_RUN')
+            self.flush()
+            break
+        else:
+            raise RuntimeError('No candidate passed unchanged Pilot readiness criteria.')
         report['backend_profile'] = self.benchmark(f'{exp}_selected_profile', path, best['micro_batch_size'], best['accumulation_steps'], best['optimize'], profile=True, optional=False)
         self.flush()
-        continuous = self.pilot(exp, settings, 'continuous')
-        resumed = self.pilot(exp, settings, 'resumed', resume=True)
-        compare_pilots(continuous, resumed, strict=True)
-        report['continuous'], report['resumed'] = continuous, resumed
-        if best['optimize']:
-            ref = copy.deepcopy(settings)
-            ref['training'].update(dict.fromkeys(OPTIMIZATIONS, False))
-            baseline_pilot = self.pilot(exp, ref, 'bf16_reference')
-            compare_pilots(baseline_pilot, continuous, strict=False, rtol=self.options['optimized_loss_rtol'], atol=self.options['optimized_loss_atol'])
-            report['bf16_reference'] = baseline_pilot
-        if max(continuous['peak_reserved_bytes'], resumed['peak_reserved_bytes']) > memory*self.options['max_reserved_fraction']:
-            raise ValueError('Actual Pilot exceeds configured memory headroom.')
         from Step05_inference_pipeline.inference00_config import InferenceConfig
         from Step05_inference_pipeline.inference04_engine import InferenceEngine
         engine = InferenceEngine(InferenceConfig(checkpoint_path=resumed['checkpoint'], tokenizer_path=resumed['tokenizer'],
@@ -381,7 +453,9 @@ class Readiness:
     def execute(self):
         from .workflow07_check_cloud_readiness import check_devices
         self.report['target_data'] = verify_inventory(self.inventory, self.root)
-        check_backup_receipt(self.report['backup_receipt'], self.inventory, self.root)
+        if not getattr(self.args, 'gpu_only', False):
+            check_backup_receipt(self.report['backup_receipt'], self.inventory, self.root)
+            self.report['backup_verified'] = True
         devices = check_devices(self.args.world_size)
         self.report['devices'] = devices
         self.flush()
@@ -390,7 +464,8 @@ class Readiness:
         # 预留连续、暂停、恢复及可选参考组 checkpoint 的磁盘空间；保守估计。
         exp = self.args.experiment
         params = read_json(local_path(self.root, f'formal_preparation/formal_v002/{exp}_accepted.json'))['plan']['model_parameters']
-        pilot_disk_estimate = params * 12 * 5
+        # 最多 3 个候选；保留连续、重复、暂停、恢复、参考 checkpoint 证据。
+        pilot_disk_estimate = params * 12 * (15 if self.report.get('deterministic', False) else 5)
         if shutil.disk_usage(self.out).free < pilot_disk_estimate:
             raise RuntimeError(f'Insufficient Pilot disk space: conservative estimate {pilot_disk_estimate} bytes.')
         self.report['pilot_disk_estimate_bytes'] = pilot_disk_estimate
@@ -398,7 +473,10 @@ class Readiness:
         self.run('regression', 'pytest', ['Test', '-q', '-k', 'not test_cuda_flash_gqa_fused_adamw and not test_cuda_compile_preserves_parameter_identity', f'--junitxml={self.out}/regression.xml'])
         self.run('ddp_fp32', MODULE+'workflow01_verify_ddp', ['--device', 'cuda', '--precision', 'fp32'], distributed=True)
         self.run('ddp_bf16', MODULE+'workflow01_verify_ddp', ['--device', 'cuda', '--precision', 'bf16'], distributed=True)
-        self.run('resume_bf16', MODULE+'workflow03_verify_distributed_resume', ['--device', 'cuda', '--precision', 'bf16', '--checkpoint', self.out/'tiny_resume.pt'], distributed=True)
+        resume_args = ['--device', 'cuda', '--precision', 'bf16', '--checkpoint', self.out/'tiny_resume.pt']
+        if self.report.get('deterministic', False):
+            resume_args += ['--deterministic']
+        self.run('resume_bf16', MODULE+'workflow03_verify_distributed_resume', resume_args, distributed=True)
         # GPU 专项测试：必须实际通过而不是 pytest skip；未通过的可选优化不参与筛选。
         test = 'Test/test_phase_B/test_phaseb04_mixed_precision.py'
         self.report['optional_cuda_tests'] = {}
@@ -418,7 +496,8 @@ class Readiness:
         self.report['estimate_scope'] = 'selected experiment only'
         self.report['estimated_total_training_hours'] = sum(r['estimated_training_hours'] for r in self.report['experiments'].values())
         self.report['estimated_total_training_cost'] = sum(r['estimated_training_cost'] for r in self.report['experiments'].values())
-        self.report['status'] = 'PASS_PENDING_MANUAL_FREEZE'
+        self.report['status'] = ('GPU_PASS_BACKUP_REQUIRED' if getattr(self.args, 'gpu_only', False)
+                                 else 'PASS_PENDING_MANUAL_FREEZE')
         self.flush()
 
 
@@ -449,7 +528,8 @@ def read_pilot(run, steps, pause=None, *, measurement_warmup=1):
     return dict(checkpoint=str(run/'checkpoints'/f'checkpoint_step_{steps}.pt'), tokenizer=str(run/'tokenizer.json'),
                 metrics=metrics, validation=val, peak_reserved_bytes=max(int(r['peak_reserved_bytes']) for r in rows if r['peak_reserved_bytes']),
                 steady_tokens_per_s=len(steady)/sum(1/v for v in steady),
-                dataset_sha256=sessions[0]['dataset_sha256'], tokenizer_sha256=sessions[0]['tokenizer_sha256'], steps=steps)
+                dataset_sha256=sessions[0]['dataset_sha256'], tokenizer_sha256=sessions[0]['tokenizer_sha256'], steps=steps,
+                runtime_policies=[s.get('runtime_policy') for s in sessions])
 
 
 def compare_pilots(reference, actual, *, strict, rtol=1e-4, atol=1e-5):
@@ -458,6 +538,10 @@ def compare_pilots(reference, actual, *, strict, rtol=1e-4, atol=1e-5):
     for key in ('dataset_sha256', 'tokenizer_sha256', 'steps'):
         if reference[key] != actual[key]:
             raise ValueError(f'Pilot identity mismatch: {key}')
+    if 'runtime_policies' in reference and 'runtime_policies' in actual:
+        policies = [*reference['runtime_policies'], *actual['runtime_policies']]
+        if any(p != policies[0] for p in policies):
+            raise ValueError('Pilot runtime policy mismatch.')
     if len(reference['metrics']) != len(actual['metrics']):
         raise ValueError('Pilot length mismatch.')
     for a, b in zip(reference['metrics'], actual['metrics']):
@@ -470,11 +554,20 @@ def compare_pilots(reference, actual, *, strict, rtol=1e-4, atol=1e-5):
         return  # 优化对照只声明短程 loss 稳定，不声称逐参数等价。
     a = torch.load(reference['checkpoint'], map_location='cpu', weights_only=True, mmap=True)
     b = torch.load(actual['checkpoint'], map_location='cpu', weights_only=True, mmap=True)
-    for key in ('global_step','dataset_sha256','tokenizer_sha256','data_schedule','model_config','model','optimizers'):
-        assert_state_close(a[key], b[key])
-    for key in ('parallel_topology','rank_rng_states','rng_state'):
+    for key in ('global_step','dataset_sha256','tokenizer_sha256','data_schedule','model_config',
+                'parallel_topology','rank_rng_states','rng_state'):
         if key in a or key in b:
-            assert_state_close(a[key], b[key])
+            try:
+                assert_state_close(a[key], b[key])
+            except (AssertionError, KeyError) as exc:
+                raise ValueError(f'Pilot checkpoint identity mismatch: {key}') from exc
+    a_det = (a.get('training_config') or {}).get('deterministic', False)
+    b_det = (b.get('training_config') or {}).get('deterministic', False)
+    if a_det != b_det or ('runtime_policies' in reference and reference['runtime_policies'][0] is not None
+                          and a_det is not reference['runtime_policies'][0]['deterministic']):
+        raise ValueError('Pilot checkpoint runtime policy mismatch.')
+    for key in ('model','optimizers'):
+        assert_state_close(a[key], b[key])
 
 
 def main(argv=None):
@@ -488,8 +581,10 @@ def main(argv=None):
     run = sub.add_parser('run', help='Run target GPU readiness for one experiment, never formal training')
     run.add_argument('--experiment', required=True, choices=EXPERIMENTS)
     run.add_argument('--data-root', required=True, type=Path)
-    run.add_argument('--backup-receipt', required=True, type=Path)
-    run.add_argument('--confirm-independent-backup', action='store_true', required=True)
+    run.add_argument('--backup-receipt', type=Path)
+    run.add_argument('--confirm-independent-backup', action='store_true')
+    run.add_argument('--gpu-only', action='store_true', help='GPU evidence only; backup and B08 authorization remain pending')
+    run.add_argument('--fixed-micro-batch', type=int, help='Optional measured micro batch to avoid repeating the full search')
     run.add_argument('--world-size', required=True, type=int)
     run.add_argument('--output-dir', required=True, type=Path)
     run.add_argument('--formal-output-root', required=True, type=Path)
@@ -509,6 +604,13 @@ def main(argv=None):
         write_json(args.receipt, receipt)
         print(json.dumps(receipt, indent=2))
         return 0
+    if args.gpu_only:
+        if args.backup_receipt or args.confirm_independent_backup:
+            parser.error('--gpu-only cannot be combined with backup arguments.')
+    elif not args.backup_receipt or not args.confirm_independent_backup:
+        parser.error('Use an independent backup receipt and confirmation, or explicitly --gpu-only.')
+    if args.fixed_micro_batch is not None and args.fixed_micro_batch < 1:
+        parser.error('--fixed-micro-batch must be positive.')
     if sys.platform != 'linux':
         parser.error('Target GPU readiness runner requires Linux; list-files and verify-data are cross-platform.')
     if args.world_size < 1 or not math.isfinite(args.hourly_price) or args.hourly_price < 0:

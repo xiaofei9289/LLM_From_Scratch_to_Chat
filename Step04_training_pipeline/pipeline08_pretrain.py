@@ -25,7 +25,7 @@ from .pipeline07_trainer import Trainer
 from .pipeline10_monitor import TrainingMonitor
 from .pipeline09_parallelism.parallel01_configure import ParallelConfig
 from .pipeline09_parallelism.parallel02_runtime import (
-    initialize_parallel, cleanup_parallel, ParallelRuntime, get_device,
+    initialize_parallel, cleanup_parallel, ParallelRuntime, get_device, deterministic_runtime_state,
 )
 from .pipeline09_parallelism.parallel03_data_parallel import require_ddp, wrap_data_parallel
 
@@ -125,7 +125,8 @@ def run_pretraining(
     )
     require_ddp(parallel_config)
 
-    runtime = initialize_parallel(parallel_config, train_config.device)
+    runtime = initialize_parallel(parallel_config, train_config.device,
+                                  deterministic=train_config.deterministic)
     try:
         _run_pretraining(
             model_config, train_config, corpus_dir, resume_path,
@@ -288,7 +289,7 @@ def _run_pretraining(
     if runtime.is_main:
         print(f"DP Size: {runtime.config.dp_size}")
         print(f"Device: {device}")
-        print(f"Precision: {train_config.precision}; compile: {train_config.compile_model}")
+        print(f"Precision: {train_config.precision}; compile: {train_config.compile_model}; deterministic: {train_config.deterministic}")
         print(f"Vocabulary Size: {model_config.vocab_size:,}")
         print(f"Model Parameters: {num_parameters:,}")
         print(f"Training Samples: {len(train_loader.dataset):,}")
@@ -320,6 +321,7 @@ def _run_pretraining(
                     "torch_version": str(torch.__version__),
                     "cuda_version": torch.version.cuda,
                     "backend": str(dist.get_backend()) if dist.is_initialized() else None,
+                    "runtime_policy": deterministic_runtime_state(),
                 })
             except Exception as exc:
                 if runtime.config.dp_size == 1:

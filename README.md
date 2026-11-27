@@ -671,3 +671,8 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local
 - 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
 - `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+Runtime 支持 `training.deterministic: true`；Checkpoint 与 Manifest 绑定计算策略，Benchmark 与 Pilot 统一配置。详见 [B06.14](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)。正式数据模板和历史证据不变。当前以 README_Final_Training_Readiness.md 最新 B06.14 段落及新补丁脚本为执行入口。

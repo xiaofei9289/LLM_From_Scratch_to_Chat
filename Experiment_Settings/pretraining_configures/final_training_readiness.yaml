@@ -1,4 +1,6 @@
 # 仅控制 B07-B 验收，不是正式训练 YAML。保持原有效 global batch 和 tokens 预算。
+# 正式候选统一使用确定性计算；旧冻结数据模板不改写。
+deterministic: true
 benchmark_warmup: 2
 benchmark_steps: 3
 # 当前实验最多两个候选进行延长复测

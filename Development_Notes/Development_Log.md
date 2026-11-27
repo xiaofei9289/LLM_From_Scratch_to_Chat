@@ -578,3 +578,8 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
 - `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+基准 `LLM_From_Scratch_to_Chat_20261127_130423.zip`，commit d36e41c 的快照；293 项项目文件与上一正式发布清单一致，另有 SNAPSHOT_IDENTITY.txt 快照元数据。本轮改动集中于运行时配置、训练入口、Checkpoint 兼容、Benchmark、Workflow11、专项测试和笔记；冻结数据模板/Evidence/uv.lock 不变。用户旧版云端265项回归、333项数据、双卡28GiB测试 PASS。诊断 det_auto 通过不等于新源码已验收。新版本 MacBook 发布及目标 GPU 无追踪验收待执行；正式训练未授权。

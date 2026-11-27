@@ -1,3 +1,25 @@
+# 当前入口 — B06.14 Training Reproducibility（2026-11-27）
+
+以下新入口优先于历史记录。基于 130423 源码快照增加确定性计算运行时支持。MacBook 更新、完整回归、发布后，Linux 新发布目录执行 Workflow11。原始冻结实验模板及数据清单不变；默认验收选项 `deterministic: true`，生成的候选 YAML 保存 `training.deterministic: true`。正式训练与续训从新进程使用该候选，统一调用项目内 Runtime，不再使用旧外部注入脚本。
+
+```bash
+# 当前双卡 EXP001；固定已诊断 Micro Batch 16，Global Batch 不变。
+uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow11_final_training_readiness run \
+  --experiment EXP001 --gpu-only --fixed-micro-batch 16 \
+  --data-root /root/rivermind-data/llm_experiments \
+  --world-size 2 --hourly-price 4 --currency CNY \
+  --output-dir /root/rivermind-data/readiness/det_native_001 \
+  --formal-output-root /root/rivermind-data/experiments
+```
+
+`--gpu-only` 和备份凭证参数互斥。没有独立备份时成功报告 `GPU_PASS_BACKUP_REQUIRED`，`backup_verified=false`，正式训练仍 No-Go。已有实际独立备份时使用 `--backup-receipt <真实凭证> --confirm-independent-backup` 代替 `--gpu-only`；验收成功 `PASS_PENDING_MANUAL_FREEZE`，仍需人工核对。不要伪造凭证。当前默认验收在确定性模式下复测最多两个最快候选加基线，尝试未改变的严格比较、独立重复及暂停恢复、Loss 对照、显存余量和 Inference；失败不生成通过报告。新发布应在目标 GPU 重新验收，旧结果不自动继承。只在真实独立备份和人工冻结完成后才使用 `--confirm-formal`，不自动启动 B08。
+
+详细理论见 [B06.14](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)，配套补丁内有一键更新及部署操作说明。
+
+---
+
+## 历史文档（以下内容保留历史，旧入口已被上文取代）
+
 # B07-B Single-Experiment Readiness（当前执行说明）
 
 基准：MacBook `20261127_011502` 的 293 个源码文件，与 `002240_repaired` 发布清单内容一致。本轮仅调整验收编排、配置、测试及文档；Step00–05、Workflow00–10、正式实验原始 YAML、冻结 Evidence 与 `uv.lock` 不变。

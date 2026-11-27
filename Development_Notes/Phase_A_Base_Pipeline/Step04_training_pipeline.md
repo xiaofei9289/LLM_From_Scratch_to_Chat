@@ -305,3 +305,8 @@ Development_Notes/Phase_A_Base_Pipeline/Step04_training_pipeline.md
 尚未验证的范围：大规模训练稳定性、混合精度、多 GPU/分布式训练、非确定性算子的严格恢复、长期收敛、生成质量及推理性能。200步训练是功能验收，不是最终模型训练目标。由于严格续训绑定原 max_steps=200 和调度计划，若从 Step200 继续训练，应设计新的 Continued Pretraining 计划，而不是直接修改 max_steps 后宣称严格 Resume。
 
 Step05 的真实推理验收应使用 `outputs/verification/step04/v002/checkpoint_step_200.pt` 及原 Tokenizer，必要时比较 Step50/100/150/200 的生成结果；先完成 Step05 Readiness 和独立自动化测试，再进行真实 Checkpoint 加载、Sampling、Generation、Streaming、Batch Generation 的功能验证。
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+Seed 固定随机序列；Checkpoint 恢复训练状态；底层 GPU 算法还需确定性约束。真实 EXP001 两次连续训练普通 BF16 模式也有差异，确定性诊断通过。`TrainingConfig.deterministic` 默认 False，由 Runtime 在 Device/DDP 初始化之前调用 PyTorch；严格续训专项使用同一入口。原训练算法不变。详见 [B06.14](../Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)。

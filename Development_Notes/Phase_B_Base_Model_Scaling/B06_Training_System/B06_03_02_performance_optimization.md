@@ -54,3 +54,8 @@ uv run --no-sync torchrun --standalone --nproc-per-node=4 -m Workflows.Phase_B_B
 - [B06 总体设计](../B06_training_configuration.md)
 - [开发日志](../../Development_Log.md)
 - [待验收清单](../../Pending_Verification.md)
+
+
+## 2026-11-27 — B06.14 训练可复现性（本轮增量）
+
+普通模式约153678 tokens/s 不能作为确定性模式估算。Workflow02/11 使用同一 YAML runtime policy；筛选须通过无追踪严格复现、续训和显存余量检查。保留 BF16 基线回退，不保证编译/Flash 一定可用。 详见 [B06.14](B06_14_training_reproducibility.md)。
