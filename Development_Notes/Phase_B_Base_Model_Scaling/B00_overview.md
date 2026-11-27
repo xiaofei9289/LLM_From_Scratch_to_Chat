@@ -1,9 +1,11 @@
 # Phase B — Base Model Scaling：实验总体设计
 
-> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+> **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
+
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 更新日期：2026-11-27
-> 状态：EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
+> 状态：EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
 > 前置阶段：Phase A — Base Pipeline Implementation（已完成）。
 > 参考版本：MiniMind2、sh-lee/nanochat-d12-base（185.60M，社区复现）。
 > 本文档采用最终方案 C：MiniMind2 104M 替代 MiniMind3 64M；保留 sh-lee Nanochat d12 对照，原 Miniseries v1 d12 135M / 1.08B 路线仍已取消。2026-11-25 决策更新：新增 EXP003 经典 d20（561M），取消 d32；既有 EXP001/002 不变。
@@ -351,3 +353,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - [ ] 最终 checkpoint、Tokenizer、resolved config、manifest、CSV、日志、授权及备份证据独立持久化；检查恢复能力。旧备份仅覆盖冻结数据，不覆盖训练后权重。
 - [ ] B09：固定评估文本/任务、参考权重及版本、生成协议、完整评估与系统效率报告；不同 tokenizer 的 token-level PPL 不直接比较；最终质量尚未验收。
 - [ ] 用户确认 EXP001 结果后，EXP002 单独进行目标 GPU/配置/严格重复与续训验收、冻结、授权、训练及评估，随后 EXP003。不得继承 EXP001 授权。
+
+## 2026-11-27 — 用户报告 EXP001 预训练完成（最新补充）
+
+B08 训练已完成（用户报告），此前 RUNNING Step10 记录为历史日志；最终 step/metrics/权重、产物收集与独立备份尚待证据，B09 评估与人工确认尚未完成。Phase C/D D++ 仅为代码开发候选，不变更 B06.14 云端冻结 release，也不意味着 EXP002/003 自动授权。

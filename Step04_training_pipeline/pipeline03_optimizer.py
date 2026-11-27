@@ -58,13 +58,17 @@ def get_parameter_groups(
 def build_optimizers(
     model: nn.Module,
     config: TrainingConfig,
+    *, adamw_only: bool = False,
 ) -> dict[str, torch.optim.Optimizer]:
-    """创建 Muon 和 AdamW 优化器。"""
+    """默认 Muon + AdamW；SFT 可选全参数 AdamW。"""
 
     muon_params, adamw_groups = get_parameter_groups(
         model,
         config.weight_decay,
     )
+
+    if adamw_only and muon_params:
+        adamw_groups.append({"params": muon_params, "weight_decay": config.weight_decay})
 
     adamw = torch.optim.AdamW(
         adamw_groups,
@@ -72,6 +76,9 @@ def build_optimizers(
         betas=config.betas,
         fused=True if config.fused_adamw else None,
     )
+
+    if adamw_only:
+        return {"adamw": adamw}
 
     muon = torch.optim.Muon(
         muon_params,

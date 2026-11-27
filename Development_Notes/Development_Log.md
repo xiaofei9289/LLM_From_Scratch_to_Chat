@@ -1,9 +1,11 @@
 # Development Log — 项目开发过程记录
 
-> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+> **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
+
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
-> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
 > 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
@@ -640,12 +642,9 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_193546.zip`（11,637,148 bytes，395 条目，CRC PASS；SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。
 - 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧笔记落地快照，不等于训练已完成。
 
-## 2026-11-27 — Phase B 端到端学习笔记入库
+## 2026-11-27 — EXP001 完成训练报告与 D++ 候选交付
 
-新增 [Phase_B_Study_Notes_20261127.md](Phase_B_Base_Model_Scaling/Phase_B_Study_Notes_20261127.md)：串联 B00–B08 设计/实现/实测与 B09 待执行方案的复习笔记。依据既有 Phase B 笔记、YAML、B08 更新笔记与终端日志整理；不替换逐阶段开发笔记，不修改训练源码或冻结数据。未重新连接云端验收；正式训练最新可见状态仍为 Step 10/10705。
-
-### Git / 打包记录
-
-- Commit ID：`3d6afb8f10bdda64cce628a8c865912dd335b5b5`（短哈希 `3d6afb8`）。
-- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_201721.zip`（11,653,767 bytes，396 条目，CRC PASS；SHA256 `5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3`）。
-- 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧学习笔记落地快照，不等于训练已完成。
+- 用户补充：EXP001 正式预训练完成，尚无最终训练日志/指标/权重备份证据。此前 RUNNING 记录仅历史状态。
+- 基于 201721 完整维护快照及用户提出的四项问题：独立 SFT Loop、Global Token Mean、共享 Checkpoint、独立 ChatEngine。新增 Step06/07、SFT pilot YAML 和专项测试。原 Step04 Pretrain Trainer/入口、Step03 GPT、Step05 Generator 字节不变；公共 loss/optimizer/checkpoint/inference loader 向后兼容扩展，pyproject 添加包发现/数据配置。
+- 本次容器实际运行：72 passed、2 skipped（CPU PyTorch 2.10.0，2 项真实 tiktoken 测试跳过）；63 项原 Step03/04 测试通过，SFT 9/11 通过含双进程 Gloo 梯度与 resume。未执行全量项目、uv lock/sync、真实 CUDA/正式词表/训练验收。源码候选未获用户合并确认，不编造 commit。
+- 详见 `README_SFT_DPP.md`、`Phase_C_SFT/C00_overview.md`、`Phase_C_SFT/C01_C07_sft_implementation.md` 和 `Phase_D_Chat_Pipeline/D00_chat_engine.md`。

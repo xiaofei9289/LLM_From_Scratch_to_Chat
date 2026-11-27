@@ -1,9 +1,11 @@
 # Pending Verification — 本地与云端验收清单
 
-> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+> **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
+
+> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
-> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
 > 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 
 ## 1. 验收原则
@@ -532,4 +534,20 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 合并入库记录：Commit `1991959`（`1991959fce938cc37d3d780e36efda8427068ed6`）；打包 `LLM_From_Scratch_to_Chat_20261127_193546.zip`（SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。笔记已入库，不等于 B08 训练完成。
 
-合并入库记录：Commit `3d6afb8`（`3d6afb8f10bdda64cce628a8c865912dd335b5b5`）；打包 `LLM_From_Scratch_to_Chat_20261127_201721.zip`（SHA256 `5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3`）。Phase B 端到端学习笔记已入库，不等于 B08 训练完成。
+## 2026-11-27 — D++ Phase C/D 新增验收门槛
+
+| 项目 | 状态 |
+|---|---|
+| B08 最终 checkpoint / loss / 产物收集 / 独立备份 | 用户报告训练完成；证据待确认 |
+| B09 Base Model 质量评估和人工授权 | 待完成 |
+| C00–C07 源码候选 | 已交付，用户合并待确认 |
+| CPU 合成 SFT mask、身份、梯度、resume | 专项 9 passed，2 skipped |
+| 原 Step03/04 回归 | 63 passed |
+| 真实 tiktoken 端到端与模板测试 | 容器依赖缺失，2 skipped；目标环境必测 |
+| uv lock --check、sync、全量 pytest | 待目标环境执行 |
+| NCCL 双卡 BF16/FP32、compile（如启用）、目标拓扑 strict resume | 待云端短程专项测试 |
+| 实际 EXP001 Base 加载、数据审计/许可、训练预算 | 待 B09 后确认 |
+| D00 Chat 真实 SFT checkpoint / EOS / UTF-8 / 多轮 | CPU 替身初测通过，真实产物待测 |
+| 正式 SFT 授权及规模训练 | No-Go，尚未放行 |
+
+不得以本次 CPU 局部回归替代 CUDA 正式验收。建议先运行 `Test/test_phase_C` 再执行原全量测试，真实词表测试不可继续 skip；随后真实小规模 pilot、双卡梯度与断点续训验收，最后才冻结 SFT 正式配置。

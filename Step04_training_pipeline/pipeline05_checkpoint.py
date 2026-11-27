@@ -119,6 +119,7 @@ def save_checkpoint(
     data_schedule: str = "fixed_epoch_v1",
     parallel_topology: dict | None = None,
     rank_rng_states: list[dict] | None = None,
+    task_identity: dict | None = None,
 ) -> None:
     """保存模型、优化器、训练进度、配置、数据身份和随机状态。"""
     if train_config is not None and train_config.tokenizer_path is not None and tokenizer_sha256 is None:
@@ -139,6 +140,8 @@ def save_checkpoint(
         "tokenizer_sha256": tokenizer_sha256,
         "dataset_sha256": dataset_sha256,
     }
+    if task_identity is not None:
+        checkpoint["task_identity"] = task_identity
     if parallel_topology is None:
         checkpoint["rng_state"] = capture_rng_state()
     else:
@@ -162,9 +165,24 @@ def load_checkpoint(
     parallel_topology: dict | None = None,
     dp_rank: int = 0,
     device: torch.device | None = None,
+    task_identity: dict | None = None,
 ) -> int:
     """检查配置与数据身份后恢复训练状态，返回训练步数。"""
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+
+    # 新阶段身份与旧预训练互斥；旧 checkpoint 保持原行为。
+    if checkpoint.get("task_identity") != task_identity:
+        raise ValueError("训练阶段或任务身份与 Checkpoint 不一致。")
+    if task_identity is not None:
+        if train_config is None or checkpoint.get("training_config") != asdict(train_config):
+            raise ValueError("SFT 严格续训要求完整训练配置一致。")
+        if (checkpoint.get("dataset_sha256") != dataset_sha256 or not dataset_sha256
+                or checkpoint.get("tokenizer_sha256") != tokenizer_sha256 or not tokenizer_sha256
+                or checkpoint.get("model_config") != asdict(model.config)
+                or set(checkpoint["optimizers"]) != set(optimizers)
+                or type(checkpoint.get("global_step")) is not int
+                or not 0 <= checkpoint["global_step"] <= train_config.max_steps):
+            raise ValueError("SFT Checkpoint 缺少完整身份或训练状态。")
 
     # DDP 严格续训只支持相同 DP 拓扑；单卡旧格式仍可加载。
     if checkpoint.get("parallel_topology") != parallel_topology:
@@ -176,6 +194,9 @@ def load_checkpoint(
         rng_state = rank_states[dp_rank]
     else:
         rng_state = checkpoint.get("rng_state")
+
+    if task_identity is not None and rng_state is None:
+        raise ValueError("SFT Checkpoint 缺少 RNG 状态。")
 
     # 旧 Checkpoint 使用固定 Epoch 调度，不允许与循环调度混用续训。
     if checkpoint.get("data_schedule", "fixed_epoch_v1") != data_schedule:
@@ -286,3 +307,18 @@ def prune_checkpoints(directory: str | Path, keep_last: int | None) -> None:
             checkpoints.append((int(match.group(1)), path))
     for _, path in sorted(checkpoints, key=lambda item: item[0])[:-keep_last]:
         path.unlink()
+
+
+def read_parent_checkpoint(path: str | Path, tokenizer_sha256: str) -> tuple[dict, str]:
+    """新训练任务只继承模型权重；用同一打开文件计算父身份并读取。"""
+    with open(path, "rb") as file:
+        fingerprint = hashlib.file_digest(file, "sha256").hexdigest()
+        file.seek(0)
+        checkpoint = torch.load(file, map_location="cpu", weights_only=True)
+    if checkpoint.get("task_identity") is not None:
+        raise ValueError("SFT 初始化要求 Base Model Checkpoint。")
+    if not tokenizer_sha256 or checkpoint.get("tokenizer_sha256") != tokenizer_sha256:
+        raise ValueError("Base Checkpoint Tokenizer 身份不一致或缺失。")
+    if not checkpoint.get("model_config") or "model" not in checkpoint:
+        raise ValueError("Base Checkpoint 缺少模型配置或权重。")
+    return checkpoint, fingerprint

@@ -1,0 +1,7 @@
+Python 3.13.5; torch 2.10.0+cpu
+Command: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m pytest Test/test_phase_C/test_phasec01_sft.py Test/test_phase_A/test_step04_training.py Test/test_phase_A/test_step03_model.py -q
+........s.s............................................................. [ 97%]
+..                                                                       [100%]
+72 passed, 2 skipped in 9.53s
+
+Skipped: 2 real tiktoken tests (not installed). No CUDA/full regression.

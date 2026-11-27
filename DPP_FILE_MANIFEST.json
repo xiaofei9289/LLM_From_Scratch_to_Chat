@@ -1,0 +1,195 @@
+{
+  "baseline": "LLM_From_Scratch_to_Chat_20261127_201721(1).zip",
+  "baseline_sha256": "5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3",
+  "status": "CPU_PARTIAL_PASS_GPU_PENDING_NOT_AUTHORIZED",
+  "deleted": [],
+  "files": [
+    {
+      "path": "Development_Notes/Development_Log.md",
+      "operation": "replace",
+      "before_sha256": "6f7e6cd9ea44c09a408f5d1831ea3952dd4f2732a5f1086c472ada88c4e16edc",
+      "after_sha256": "6572e4624ec9c46e2b8af7445dde9bc1fa4828767f8900efe452062dd5e7fd6c"
+    },
+    {
+      "path": "Development_Notes/Pending_Verification.md",
+      "operation": "replace",
+      "before_sha256": "cb619166fb7d93c46ced86d6a8f679ebff841060742555bfce2b53c2dae35457",
+      "after_sha256": "49d1a7e66cfa818f8d4b6b8492ac4bf55094727b8eb5d2418957da7ce9c17113"
+    },
+    {
+      "path": "Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md",
+      "operation": "replace",
+      "before_sha256": "937013dbb17228132ae3060a62dd9a098c71697587420ae271a3d028d6e29b04",
+      "after_sha256": "537185bf912d70ba38adc4bee6cda695d5bdf3a13fb6e823ce46554bcb801687"
+    },
+    {
+      "path": "Development_Notes/Phase_B_Base_Model_Scaling/B08_formal_pretraining.md",
+      "operation": "replace",
+      "before_sha256": "3cbffdb46fd4fd71a535d366495992e654267020eb200afeefcef764fb76d9d8",
+      "after_sha256": "e642b286b5e7388487ab8a11f9de087e7e19bd14e1be9b513621d60799bb388b"
+    },
+    {
+      "path": "Development_Notes/Phase_C_SFT/C00_overview.md",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "eb356e897b30bfbf16b436b224c1063cf71b907a81a5ccd1aba2a525942779f0"
+    },
+    {
+      "path": "Development_Notes/Phase_C_SFT/C01_C07_sft_implementation.md",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "38d3c7e79618839275ee4783cfc763d8906671a843f0c6eb71d7a0a0a49b73b3"
+    },
+    {
+      "path": "Development_Notes/Phase_D_Chat_Pipeline/D00_chat_engine.md",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "142c612f74c8e1f22bd488919b3700521716e1649d20395ae9368976ad0584ff"
+    },
+    {
+      "path": "Development_Notes/Project_Roadmap.md",
+      "operation": "replace",
+      "before_sha256": "6107bcb04659bb83d5f7dfd13ff879ca49ce3efdbf46426f4ffdfb721a0aadff",
+      "after_sha256": "35d80d0580a15f027128c4faa7028957d00882d74bd2246898e87091330f63fc"
+    },
+    {
+      "path": "Experiment_Settings/sft_configures/__init__.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Experiment_Settings/sft_configures/exp001_sft_pilot.yaml",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "220c8111f8b6b6c94857c6692fb37d7fc6d38289eabcdb60673fa6d23de63ee3"
+    },
+    {
+      "path": "README_SFT_DPP.md",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "a9b9d19a61100ee7b789960f80f80bd0d13c51e35c993eda5da90a71fcee8ba0"
+    },
+    {
+      "path": "Step04_training_pipeline/pipeline02_loss.py",
+      "operation": "replace",
+      "before_sha256": "fc7cc61b7ffe65661ed74916e5b093d22a415af85be76bd49f55f987c9949bd2",
+      "after_sha256": "698b4aa84e26aead8a68322ae7f2021a33c74852041c70eaba9557e4f88e7b2a"
+    },
+    {
+      "path": "Step04_training_pipeline/pipeline03_optimizer.py",
+      "operation": "replace",
+      "before_sha256": "4d5017b9ca309ad9a4d4f2c8606e4727a4cdc51592dfe2410916ff8fb21bebfe",
+      "after_sha256": "ba2df561533ce8356fa330f12e21a262a0032b8b0295ffd222900f53ab7bcf22"
+    },
+    {
+      "path": "Step04_training_pipeline/pipeline05_checkpoint.py",
+      "operation": "replace",
+      "before_sha256": "0b7a6a1075a9fa58b8e2d0bd95a7602deefb69ff21de165a0aa06fc829f2a993",
+      "after_sha256": "a646c04529035201b4845aeb68503f5e5e5b507388d029c507115ea06b3054c6"
+    },
+    {
+      "path": "Step05_inference_pipeline/inference01_loader.py",
+      "operation": "replace",
+      "before_sha256": "60ebbb128962d790de969389664c03fe9183d16dcc1a5068277de45c097daaf9",
+      "after_sha256": "c7e08c0f776f0d5bf09d3e9946693f9486eec258aa6ce631906001ebedc2dbdb"
+    },
+    {
+      "path": "Step06_post_training/__init__.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Step06_post_training/post01_conversation.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "a55532633f09c2c9c356081546342ff022bb7ef5c2adca78e89eef686512eb18"
+    },
+    {
+      "path": "Step06_post_training/post02_chat_template.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "5920ef0527b76f7b8270f1b53421113ea667bedd1dc8fcb6c901c1a25df3963d"
+    },
+    {
+      "path": "Step06_post_training/post03_sft_data.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "1eafe3a5076080619a45ce8335269c2dddfbe1d4e9cdb3715d0dab370c50081c"
+    },
+    {
+      "path": "Step06_post_training/post04_sft_dataset.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "9e1f1369d56e86aaa8a7ea6db874307f485a1a41b298e47c4cf071eeb5fd8d40"
+    },
+    {
+      "path": "Step06_post_training/post05_sft_trainer.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "d645b3f355abd83b489dd98469503fae410e8d1207bd610bfac39161c4e6fdbf"
+    },
+    {
+      "path": "Step06_post_training/post06_sft_train.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "4ac6f05d148b02e286c8ac376e90c42bd45c68dd28b497821d3d6f32808051b1"
+    },
+    {
+      "path": "Step06_post_training/post07_sft_evaluate.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "ead07065d69b719faedda1ce032cb1c9534462222f4533bfbef78528b5a6b56a"
+    },
+    {
+      "path": "Step07_chat/__init__.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Step07_chat/chat01_engine.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "3f599f43798f7a1404cd7e272f5edc61e297a9facdf785fc691b59e5e18e9889"
+    },
+    {
+      "path": "Step07_chat/chat02_cli.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "a2bb38c96151b61b9b820295bcf66a00c2c789dd64058866f0fb21910ac09143"
+    },
+    {
+      "path": "Step07_chat/chat03_evaluate.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "dc8f03e9087f1e30a84d672134125f1bad00acc6021f180b55cbe043d96622c9"
+    },
+    {
+      "path": "Test/test_phase_C/__init__.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Test/test_phase_C/test_phasec01_sft.py",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "83c1c0d993560d8a7a0113c65fcca42ecfb424f8cba4fd2c4a0721c0e059860f"
+    },
+    {
+      "path": "Verification_Evidence/C00_DPP_CPU/cpu_tests.log",
+      "operation": "add",
+      "before_sha256": null,
+      "after_sha256": "dd5b27ebc3263a52f1b5ca1ba468063424b49d8d817db385a8ba6c44619f1a4a"
+    },
+    {
+      "path": "pyproject.toml",
+      "operation": "replace",
+      "before_sha256": "8a63d503cea53402476b409cc13b514551d8600896e655e570f87a58152cbfa7",
+      "after_sha256": "3778056ed67e60e28a68d3e8ce818944c5d6bb2d822886525bc1811133bf2e65"
+    }
+  ],
+  "note": "Manifest itself is new and not self-hashed; original SNAPSHOT_IDENTITY.txt identifies historical base."
+}

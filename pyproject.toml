@@ -34,6 +34,8 @@ include = [
     "Step03_model*",
     "Step04_training_pipeline*",
     "Step05_inference_pipeline*",
+    "Step06_post_training*",
+    "Step07_chat*",
     "Experiment_Settings*",
 ]
 namespaces = false
@@ -41,6 +43,7 @@ namespaces = false
 # 随安装包保留实验 YAML 文件。
 [tool.setuptools.package-data]
 "Experiment_Settings.pretraining_configures" = ["*.yaml"]
+"Experiment_Settings.sft_configures" = ["*.yaml"]
 
 # Windows/Linux 使用 CUDA 13.2 版 torch；macOS 无 CUDA，继续走默认 PyPI。
 [tool.uv.sources]

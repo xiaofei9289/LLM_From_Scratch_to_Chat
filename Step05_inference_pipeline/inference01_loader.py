@@ -8,11 +8,18 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 from .inference00_config import InferenceConfig, build_model_config
 
 
-def load_for_inference(config: InferenceConfig):
+def load_for_inference(config: InferenceConfig, *, require_sft_template: str | None = None):
     """返回 (model, tokenizer, checkpoint_step)，不加载优化器。"""
 
     tokenizer = ByteLevelBPETokenizer.load(config.tokenizer_path)
     checkpoint = torch.load(config.checkpoint_path, map_location="cpu", weights_only=True)
+
+    if require_sft_template is not None:
+        task = checkpoint.get("task_identity") or {}
+        if (task.get("stage") != "sft" or task.get("template_version") != require_sft_template
+                or checkpoint.get("tokenizer_sha256") != tokenizer.fingerprint
+                or not checkpoint.get("model_config")):
+            raise ValueError("Chat requires compatible SFT checkpoint and Tokenizer")
 
     # 新 Checkpoint 自动恢复模型结构，旧版仍可使用原来的小模型配置。
     saved_config = checkpoint.get("model_config")

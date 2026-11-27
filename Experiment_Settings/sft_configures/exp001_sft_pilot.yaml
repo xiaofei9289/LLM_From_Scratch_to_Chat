@@ -1,0 +1,26 @@
+# 仅为 Phase C 功能 pilot 示例；不代表正式 SFT 训练预算或授权。
+# 先替换 tokenizer_path/checkpoint_dir；不要覆盖 B08 的 checkpoint 目录。
+tokenizer_path: outputs/EXP001/tokenizer.json
+checkpoint_dir: outputs/EXP001_sft_pilot/checkpoints
+micro_batch_size: 2
+gradient_accumulation_steps: 2
+max_steps: 20
+warmup_steps: 2
+learning_rate: 0.0001
+weight_decay: 0.01
+betas: [0.9, 0.95]
+grad_clip: 1.0
+min_lr_ratio: 0.1
+seed: 42
+device: cpu
+precision: fp32
+deterministic: true
+compile_model: false
+gradient_communication: fp32
+eval_interval: 5
+eval_batches: 10
+eval_batch_size: 2
+checkpoint_interval: 5
+keep_last_n_checkpoints: 3
+log_interval: 1
+log_csv: true
