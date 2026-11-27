@@ -1,17 +1,21 @@
 # 仅控制 B07-B 验收，不是正式训练 YAML。保持原有效 global batch 和 tokens 预算。
 benchmark_warmup: 2
 benchmark_steps: 3
-micro_batch_candidates: [2, 4, 8]  # 如均不满足余量，自动尝试 1
-# EXP003 先测 baseline micro batch，再按顺序比较下列组合；EXP001/002 复测 EXP003 较优组合；不做全排列。
+# 当前实验最多两个候选进行延长复测
+final_benchmark_warmup: 5
+final_benchmark_steps: 10
+micro_batch_candidates: [2, 4, 8, 16, 32, 64]  # 如均不满足余量，自动尝试 1
+# 当前实验独立搜索 baseline micro batch 与下列组合，不依赖其他实验；不做全排列。
 optimization_candidates:
   - [native_gqa, flash_attention, fused_adamw]
   - [compile_model]
   - [native_gqa, flash_attention, fused_adamw, compile_model]
 # 保留至少 10% 显存余量；合成短测后再跑真实数据。
 max_reserved_fraction: 0.90
-pilot_steps: 6
-pilot_pause_step: 3
-pilot_warmup: 1
+pilot_steps: 8
+pilot_pause_step: 4
+pilot_warmup: 1  # LR warmup
+pilot_measurement_warmup: 2  # 每次进程启动后的性能预热
 pilot_eval_batches: 2
 # 仅对启用新优化的候选，与相同 batch 的 BF16 baseline 比较短程 Loss。
 optimized_loss_rtol: 0.02

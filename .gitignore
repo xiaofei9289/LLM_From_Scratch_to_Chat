@@ -19,3 +19,6 @@ wheels/
 
 # Test cache
 /.pytest_cache/
+
+# Workflow11 冻结迁移清单（必须随源码发布）
+!Verification_Evidence/B07_A3_Final_Acceptance/B07_A3_final_evidence_20261126T145820Z.zip

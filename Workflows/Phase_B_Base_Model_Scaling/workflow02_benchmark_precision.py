@@ -54,6 +54,7 @@ def benchmark(args, settings, runtime):
     group = runtime.mesh["dp"].get_group() if dp > 1 else None
 
     # 先触发编译、分配优化器状态并预热；不将冷启动算入吞吐。
+    warmup_start = time.perf_counter()
     for _ in range(args.warmup):
         if not math.isfinite(trainer.train_step()["train_loss"]):
             raise RuntimeError("Nonfinite warmup loss")
@@ -61,6 +62,7 @@ def benchmark(args, settings, runtime):
         torch.cuda.synchronize(device)
     if dp > 1:
         dist.barrier(group=group)
+    warmup_seconds = time.perf_counter() - warmup_start
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     start = time.perf_counter()
@@ -71,13 +73,13 @@ def benchmark(args, settings, runtime):
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     elapsed = time.perf_counter() - start
-    stats = torch.tensor([elapsed,
+    stats = torch.tensor([elapsed, warmup_seconds,
                           torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0,
                           torch.cuda.max_memory_reserved(device) if device.type == "cuda" else 0],
                          dtype=torch.float64, device=device)
     if dp > 1:
         dist.all_reduce(stats, op=dist.ReduceOp.MAX, group=group)
-    elapsed, allocated, reserved = stats.tolist()
+    elapsed, warmup_seconds, allocated, reserved = stats.tolist()
     tokens = args.steps * dp * args.micro_batch_size * args.accumulation_steps * model_config.context_length
     if runtime.is_main:
         print(f"Precision={config.precision}; DP={dp}; optimize={args.optimize}; communication={config.gradient_communication}")
@@ -91,6 +93,9 @@ def benchmark(args, settings, runtime):
                   micro_batch_size=args.micro_batch_size, accumulation_steps=args.accumulation_steps,
                   optimize=args.optimize, torch_version=str(torch.__version__), cuda_version=torch.version.cuda,
                   matmul_precision=torch.get_float32_matmul_precision())
+    result.update(warmup_steps=args.warmup, measurement_steps=args.steps,
+                  warmup_seconds=warmup_seconds, measurement_seconds=elapsed,
+                  tokens_per_step=tokens//args.steps, measured_tokens=tokens)
     # 单独 profile 一步，所有 Rank 仍参与训练；不计入上述吞吐。
     if args.profile:
         activities = [torch.profiler.ProfilerActivity.CPU]

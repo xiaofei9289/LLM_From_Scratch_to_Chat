@@ -1,10 +1,12 @@
+> **最新执行入口：** [单实验训练验收说明](README_Final_Training_Readiness.md)。旧三组集中运行及 Windows 验收流程仅为历史。
+
 # LLM From Scratch to Chat
 
 从零构建一个模块化 GPT 语言模型，逐步完成 Tokenizer、Data Pipeline、Model Architecture、Pretraining、阶段性验证与 Inference，并为后续 Post-Training 和 Chat Model 开发奠定基础。
 
 本项目参考 Stanford CS336 与 Nanochat 的设计思路，结合自己的 Python / PyTorch 实现。目标是理解各个模块的原理及其相互依赖关系，而不是直接复刻完整的工业级训练框架。
 
-当前维护基准：`LLM_From_Scratch_to_Chat_20261126_113445.zip` + 本次 B06 Final Hardening / B07-A / Cloud Readiness 合并补丁。Phase A 冻结记录（`v0.1.0-base-pipeline`，`b43fa7b`）保持不变；B06 必要代码已实现，B07-A 与云端前置检查代码已交付，待锁定环境实际 Pilot。三组正式模型与四卡 Native DDP / BF16 主线不变，B06.5–9 暂缓，尚未开始正式训练。
+当前维护基准：MacBook 的 `20261127_002240` 源码及其后续 Cleanup 发布版本。MacBook 是唯一源码维护端；Windows 台式机与 Linux 云端仅同步、验证和训练。Phase A 已冻结，B07-A 三组正式数据已验收，B07-B All-in-One 已实现，尚待本地锁定环境回归、独立数据备份/迁移、目标 GPU 验收及人工配置冻结；B08 仍 No-Go。实际发布身份以 Git commit 或冻结源码 ZIP SHA256 为准。
 
 ## 1. 项目进度
 
@@ -16,7 +18,7 @@
 | Step03 | GPT Model Architecture | 已实现 |
 | Step04 | Training Pipeline | 已实现 |
 | Step05 | Inference Pipeline | 已实现模型加载、采样、KV Cache、Streaming、同 Prompt Batch Generation；专项验证与性能测试已完成 |
-| Phase B | Base Model Scaling | B00–B05 三组候选设计；B06.1–3 基础模块与 Native DDP + FP32/BF16 AMP 短测，B06.4 已实现，B06.10 CPU 专项通过，B06.11/12 已合并；B06 收尾、B07-A 与 Cloud Readiness 代码已交付，待本地回归和真实语料 Pilot；B06.5–9 暂缓 |
+| Phase B | Base Model Scaling | B00–B06 必要实现完成；B07-A 正式数据已验收；B07-B All-in-One 待实际验收；B06.5–9 暂缓 |
 | 后续 | Post-Training / SFT / Chat Model | 尚未实现 |
 
 Phase A 历史验收：阶段性检查 595/595（含重复检查）、整体回归 140/140、CPU/CUDA E2E 各 12/12，产物一致性检查通过。目录重组后本地复验已通过：Readiness 61/61、Regression 140/140、Strict Resume 18/18、CUDA v003 和 CPU v004 E2E 各 12/12（累计 243 项检查，非独立用例）。工程通过验收不等于模型生成质量达标。详见 [最终验收记录](Development_Notes/Phase_A_Base_Pipeline/Project_Final_Verification.md)。
@@ -144,6 +146,9 @@ LLM_From_Scratch_to_Chat/
 │   ├── Phase_D_Chat_Pipeline/
 │   ├── Phase_E_Model_Evaluation/
 │   └── Phase_F_Deployment/
+├── Archive/  # 已完成 B07-A 历史脚本与文档
+├── Verification_Evidence/  # 冻结验收证据
+├── README_Final_Training_Readiness.md
 ├── pyproject.toml
 ├── uv.lock
 ├── .python-version
@@ -154,7 +159,7 @@ LLM_From_Scratch_to_Chat/
 
 ### 3.1 Workflow 组织规则
 
-Phase A 按核心 Step 组织模块级验证；环境验证独立于 Step00 Corpus，端到端验证独立于各 Step。每个子目录内独立编号 `workflow01_*.py` 等。Phase B 当前按系统级任务扁平编号 `workflow00_*.py` 至 `workflow03_*.py`，后续任务增加且形成独立功能域时再拆分子目录。
+Phase A 按核心 Step 组织模块级验证；环境验证独立于 Step00 Corpus，端到端验证独立于各 Step。每个子目录内独立编号 `workflow01_*.py` 等。Phase B 当前按系统级任务扁平编号 `workflow00_*.py` 至 `workflow11_*.py`；Workflow11 是当前集中验收入口。
 
 | Phase A Workflow 子目录 | 对应核心模块 |
 | --- | --- |
@@ -419,7 +424,7 @@ if __name__ == "__main__":
 | `workflow08_verify_consistency.py` | 连续训练与恢复训练对比 |
 | `workflow09_verify_learning.py` | 500 步学习能力实验 |
 | `workflow10_generate_text.py` | 500 步模型文本生成 |
-| `workflow11_scaling_experiment.py` | 1000 / 2000 步训练对比 |
+| 旧版 Scaling 实验（历史记录，非当前入口） | 1000 / 2000 步训练对比 |
 | `workflow12_compare_generation.py` | 相同采样设置下比较文本生成 |
 | `workflow13_evaluate_generation.py` | 统一验证集定量评估与多设置生成对比 |
 
@@ -566,7 +571,7 @@ print(engine.generate(prompt, greedy=True, use_kv_cache=False))
 
 ## 14. 后续开发计划
 
-Phase A 已完成验收与版本冻结。Phase B 设置三组正式系统级 Benchmark：EXP001（自研 104.03M，对标 MiniMind2 104M；16 层、词表 6400、FFN 2048、`pretrain_hq.jsonl`、Context Length 512 暂定、训练 Token 预算待核实）、EXP002（自研 184.83M，对标 sh-lee Nanochat d12 185.60M；词表 65536、FFN 4096、目标训练 3.712B Tokens）和 EXP003（自研 560.71M，对标 2025 年经典 d20 561M；20 层、1280 hidden size、10 Q / 2 KV、FFN 5184、词表 65536、T=2048、候选 11.220B Tokens）。取消经典 d32。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将三组结果解释为单独参数量的因果效应。
+Phase A 已完成验收与版本冻结。Phase B 设置三组正式系统级 Benchmark：EXP001（自研 104.03M，对标 MiniMind2 104M；16 层、词表 6400、FFN 2048、`pretrain_hq.jsonl`、Context Length 512、候选训练预算约 0.702B Tokens）、EXP002（自研 184.83M，对标 sh-lee Nanochat d12 185.60M；词表 65536、FFN 4096、目标训练 3.712B Tokens）和 EXP003（自研 560.71M，对标 2025 年经典 d20 561M；20 层、1280 hidden size、10 Q / 2 KV、FFN 5184、词表 65536、T=2048、候选 11.220B Tokens）。取消经典 d32。模型、语料、Tokenizer 与训练预算以 B00 和后续实验设计为准，不将三组结果解释为单独参数量的因果效应。
 
 - [Project Roadmap](Development_Notes/Project_Roadmap.md)
 - [Phase B — B00 Overview](Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md)
@@ -579,22 +584,21 @@ Phase A 已完成验收与版本冻结。Phase B 设置三组正式系统级 Ben
 - [EXP003 历史参考报告](https://huggingface.co/richardprobe/nanochat/blob/main/README.md)（社区复现报告，Base 权重来源待锁定）。
 - [EXP002 参考模型（社区 Nanochat Base）](https://huggingface.co/sh-lee/nanochat-d12-base)；权重下载加载、评估复现及预算可行性待核验。
 
-本地仅完成设计、代码与小规模功能验证：B06 配置、B07-A Local Pilot、Cloud Readiness 与 Git Freeze。完整语料下载/统计/划分、正式 BPE 训练与 Dataset Preparation、B07-B Cloud Pilot、正式配置冻结、B08 训练与 B09 评估留到云端。B03/B04 设计完成不等于正式数据产物已准备。
+B07-A 正式语料、BPE 与 Dataset 已验收并冻结证据。剩余工作统一归入 B07-B All-in-One；参见 [当前验收手册](README_Final_Training_Readiness.md)。不重复数据准备。
 
 B05 本地复验（项目根目录）：
 
 ```powershell
 uv lock --check
-uv sync --locked --inexact
-uv run --with pytest python -m pytest Test/test_phase_B/test_phaseb01_model_configs.py -v
-uv run --with pytest python -m pytest Test/ -v
+uv sync --locked --inexact --extra hf --group dev
+uv run --no-sync python -m pytest Test -q
 ```
 
-如果锁检查失败，先执行 `uv lock` 再检查；保留现有锁文件，不手工修改。Phase B 完整回归尚待在锁定环境执行。
+锁检查失败时先排查原因；仅在 MacBook 经明确决策更新依赖锁。当前发布的完整回归仍待执行。
 
 后续为 Phase C SFT、Phase D Chat Pipeline、Phase E Model Evaluation、可选 Phase F Deployment。
 
-当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching；已支持原生 DDP 短测，但尚不支持多卡 Checkpoint 与正式分布式长程训练。
+当前项目是 Base Model 的预训练与文本续写框架，尚未实现 SFT、Chat Template、指令对齐、多轮对话管理、HTTP 服务、Multi-Prompt Batching、Continuous Batching；已支持原生 DDP 短测，并已实现多卡 Checkpoint；正式分布式长程训练尚未启动。
 
 ## 15. 参考项目
 
@@ -630,10 +634,10 @@ B06 正式训练候选采用 BF16 AMP（FP32 主权重、梯度与优化器持�
 uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow04_run_experiment --config Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml --mode formal --run-id plan --world-size 4 --dry-run
 ```
 
-正式预算以 `budget.target_tokens` 为权威；EXP001 尚未确定，EXP002/003 保留原候选四卡训练量。Pilot 需显式步数。实际运行使用独立 Run 目录与已准备 Dataset/Tokenizer；正式模式需 `--confirm-formal`，待 B07-B 验收及配置冻结后使用。严格续训使用同一 Run 最新 checkpoint；不改变训练算法。见 [B06.12 学习笔记](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_12_training_workflow.md) 和 [Special Token Protocol](Development_Notes/References/Special_Token_Protocol.md)。
+正式预算以 `budget.target_tokens` 为权威；三组均使用冻结数据对应候选预算，最终以 GPU 验收后人工冻结的配置为准。Pilot 需显式步数。实际运行使用独立 Run 目录与已准备 Dataset/Tokenizer；正式模式需 `--confirm-formal`，待 B07-B 验收及配置冻结后使用。严格续训使用同一 Run 最新 checkpoint；不改变训练算法。见 [B06.12 学习笔记](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_12_training_workflow.md) 和 [Special Token Protocol](Development_Notes/References/Special_Token_Protocol.md)。
 
 
-## B06 收尾与 B07-A：当前维护入口
+## B06 收尾与 B07-A：历史复现入口（非当前必跑任务）
 
 - [B06 Final Hardening](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_13_final_hardening.md)：Checkpoint 保留、配置校验、Rank 0 异常、词表快照、实验状态。
 - [B07-A / Cloud Readiness 实施手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)：统一 YAML 数据准备、精确全文审计、单设备暂停/恢复/推理、云端预算及环境门槛。
@@ -650,3 +654,20 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local
 ### B07 数据来源与 Dataset 向量化更新
 
 原 HTTP/本地路径保持不变；新增固定 commit 的 `hf://datasets/<组织>/<仓库>@<SHA>/<文件>` 路径，使用可选 `huggingface_hub`。索引构建使用 NumPy cumsum/searchsorted，样本读取使用 concatenate/from_numpy，旧索引及 X/Y 语义不变。安装方式、EXP001 示例及验收步骤见 [B07 手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。
+
+## 当前发布与同步规则
+
+- MacBook 完成修改、锁定环境回归和源码发布；Windows / Linux 不独立修改源码或依赖锁。
+- 同步源码、实验模板、Test、Workflow、文档及冻结证据；不复制 `.venv`、`datasets`、`outputs`、checkpoint 或缓存。
+- Git 同步必须包含 Workflow11 依赖的冻结 Evidence ZIP；如采用完整源码 ZIP 同步，解压到新目录并核验身份，避免旧文件残留。
+- 本地测试通过不代表目标 GPU 通过；目标验收使用 Workflow11，正式训练使用 Workflow04，B08 必须人工冻结。
+- 历史脚本及说明见 [Archive](Archive/B07_A_completed/README.md)，不作为当前执行入口。
+
+## 2026-11-27：Single-Experiment Readiness（最新决策，优先于旧记录）
+
+- 用户报告 MacBook Cleanup/Repair 后 254 passed、0 failed、2 skipped，002240_repaired 发布成功；011502 内容审查与发布清单一致。本补丁尚需重新执行 MacBook 全量验收与发布。
+- MacBook 唯一源码维护发布，Linux 云端唯一 GPU 验收训练端；Windows 不再是验收门槛。
+- EXP001（104M）采用方案 A 系统级对比，保持自主模型、Tokenizer、Packing、Muon+AdamW、Global Batch 128、Seed 42、原候选预算。仅实测调整计算效率配置。
+- 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
+- 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
+- `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。

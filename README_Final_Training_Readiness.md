@@ -1,10 +1,27 @@
+# B07-B Single-Experiment Readiness（当前执行说明）
+
+基准：MacBook `20261127_011502` 的 293 个源码文件，与 `002240_repaired` 发布清单内容一致。本轮仅调整验收编排、配置、测试及文档；Step00–05、Workflow00–10、正式实验原始 YAML、冻结 Evidence 与 `uv.lock` 不变。
+
+当前路线：MacBook 唯一维护发布；Linux 云端验收训练；Windows 不再是前置门槛。EXP001 → 正式训练 → 模型质量及产物验收 → 用户确认后 EXP002 → 同样验收后 EXP003。只允许每次显式选择一个实验。EXP001 采用方案 A（系统级对比），保留自研 BPE、Packing、Muon+AdamW、Global Batch 128、Seed 42、Context 512、10705 steps、701562880 tokens 的候选计划。不会为了对齐 MiniMind2 修改训练语义。
+
+## 当前入口
+
+- 使用本轮配套 `01_apply_update.py`、`02_verify_local.py`、`04_publish_snapshot.py` 在 MacBook 更新、回归、发布。
+- Linux 使用本轮 `03_cloud_readiness.sh backup/restore` 保存和校验全部 333 项冻结数据；即使只训练 EXP001，也保留全部数据资产。不要提前释放源实例。
+- Linux 使用 `03_cloud_readiness.sh run PROJECT TARGET BACKUP_RECEIPT EXP001 2 NODE_HOURLY_PRICE CURRENCY NEW_OUTPUT_DIR FORMAL_OUTPUT_ROOT`。价格为整机每小时租金。
+- `run` 必须显式指定 `--experiment EXP001|EXP002|EXP003`；不提供 ALL 模式。每个实验独立性能搜索及最多两个最终复测；默认候选 micro batch 为 2/4/8/16/32/64（过滤不能整除有效 Global Batch 的项）。只对当前实验生成 Pilot、候选 YAML 和估算。全量数据校验及公共回归仍保留。
+- `PASS_PENDING_MANUAL_FREEZE` 仅表示报告中 `selected_experiment` 的验收通过，且 `formal_training_authorized` 仍为 false；必须核对该实验候选 YAML SHA256、源码/环境、硬件、成本、许可与评估协议后人工确认。不得用 EXP001 的报告授权 EXP002/003。下一实验的质量门槛由用户验收，不自动跳转。
+- 具体命令见配套执行过程 Markdown。换 GPU/DP 或改变已验收配置后重新验收。
+
+## 历史记录（以下旧三实验命令已失效，不作为当前入口）
+
 # B07-B All-in-One Final Training Readiness
 
 基准：`LLM_From_Scratch_to_Chat_20261126_232455(1).zip`，SHA256 `4e32bad7b66077dcf00e4c5ce2cc1d2c7a72505202149ec409350cdd1a52c949`。本交付仅更新编排/验证，不改变 Step00–05、模型、正式数据、原始证据或 uv.lock。使用新的输出目录，保留旧证据。B08 尚未授权。
 
-## 1. 一次性更新并本地测试
+## 1. MacBook 统一维护与本地测试
 
-将补丁内文件按原相对路径覆盖到 232455 根目录（或解压完整候选 ZIP 到新目录）。无需重复旧补丁，不要覆盖已有 datasets/outputs。Windows / Linux 都可先运行：
+以 `20261127_002240` 为本轮 Cleanup 基准；已合入 Workflow02/11、验收 YAML、25 项专项测试，不重复旧补丁。MacBook 唯一修改端，Windows/Linux 同步同一发布版本，分别建立独立环境。数据和训练输出独立保存。
 
 ```bash
 uv lock --check
@@ -12,7 +29,7 @@ uv sync --locked --inexact --extra hf --group dev
 uv run --no-sync python -m pytest Test -q
 ```
 
-本机专项测试通过不意味着 GPU 验收通过。CUDA optional tests 未通过时不可启用相关优化。
+优先使用配套 002240 执行包生成本地验收报告和冻结源码 ZIP。冻结 Evidence ZIP 必须随源码同步，保留原始字节。锁检查失败不在目标端更新锁文件。CPU 或 Windows 本地通过不意味着 GPU 通过。
 
 ## 2. 独立持久化备份（不要释放源实例）
 
@@ -79,4 +96,14 @@ uv run --no-sync torchrun --standalone --nproc-per-node=4 \
 
 ## 本次交付验证范围
 
-当前执行环境 Python 3.13.5 / PyTorch 2.10.0+cpu，非原锁定 GPU 环境；缺 tiktoken、pyarrow。新增专项与可运行回归子集实际测试见 `B07_B_implementation_validation.txt`。全量 pytest 收集因 tiktoken 缺失失败，不能声明全量通过。无 CUDA、无真实 57.89 GiB 数据，不声明迁移/目标 GPU/真实 Pilot/正式配置冻结完成。
+当前执行环境 Python 3.13.5 / PyTorch 2.10.0+cpu，非原锁定 GPU 环境；缺 tiktoken、pyarrow。新增专项与可运行回归子集实际测试见 `Verification_Evidence/B07_B_All_in_One_Implementation/B07_B_implementation_validation.txt`。全量 pytest 收集因 tiktoken 缺失失败，不能声明全量通过。无 CUDA、无真实 57.89 GiB 数据，不声明迁移/目标 GPU/真实 Pilot/正式配置冻结完成。
+
+## Cleanup & Final Hardening（最新）
+
+EXP003 快速候选最多复测两组，Pilot 改为 8 步、4 步暂停，每次进程启动后排除 2 个性能预热步（与 LR warmup 无关）。代码交付不等于验收通过；本地全量 pytest、独立备份、GPU 验收及人工冻结仍须实际执行。历史测试记录不是本次回归结果。
+
+本地已手工合入 Cleanup 加强版 Workflow02/11、验收 YAML 与专项 Test；未执行执行包一键清理/归档。入库记录 `51400d2` / `82ab9f8` / `000358` 仍有效。
+
+## 002240 Cleanup 发布说明
+
+本轮只处理归档、重复副本、同步规则和文档，不再次替换 Workflow02/11、YAML 或 Test。冻结 Evidence 原始 README 中 gitignored 字样为历史记录；当前 `.gitignore` 已为必需 ZIP 设置例外。实际验收以新报告为准。

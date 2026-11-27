@@ -1,4 +1,4 @@
-"""B07-B 一次性验收。只验证/生成候选配置，不下载数据、不启动正式训练。"""
+"""B07-B 单实验验收（每次明确指定一个实验）。只验证/生成候选配置，不下载数据、不启动正式训练。"""
 import argparse
 import copy
 import csv
@@ -164,12 +164,30 @@ def select_best(candidates, memory_bytes, fraction):
     return max(usable, key=lambda r: r['tokens_per_s'])
 
 
+def top_candidates(candidates, memory, fraction):
+    usable = [row for row in candidates if row.get('status') == 'PASS' and
+              0 < row['peak_reserved_bytes'] <= memory * fraction and
+              math.isfinite(row['tokens_per_s']) and row['tokens_per_s'] > 0]
+    return sorted(usable, key=lambda row: row['tokens_per_s'], reverse=True)[:2]
+
+
+def select_final(candidates, memory, fraction):
+    best = select_best(candidates, memory, fraction)
+    # 性能差异不足 5% 时，优先少开优化开关；不放宽显存限制。
+    near = [row for row in top_candidates(candidates, memory, fraction)
+            if row['tokens_per_s'] >= .95 * best['tokens_per_s']]
+    return min(near, key=lambda row: (len(row['optimize']), -row['tokens_per_s']))
+
+
 def validate_options(options):
-    ints = ('benchmark_warmup', 'benchmark_steps', 'pilot_steps', 'pilot_pause_step', 'pilot_eval_batches', 'command_timeout_seconds')
+    ints = ('benchmark_warmup', 'benchmark_steps', 'final_benchmark_warmup', 'final_benchmark_steps', 'pilot_steps', 'pilot_pause_step', 'pilot_eval_batches', 'command_timeout_seconds')
     if any(type(options[k]) is not int or options[k] <= 0 for k in ints):
         raise ValueError('Positive integer validation controls required.')
     if options['pilot_steps'] < 4 or not 0 < options['pilot_pause_step'] < options['pilot_steps'] or not 0 <= options['pilot_warmup'] < options['pilot_steps']:
         raise ValueError('Invalid Pilot pause/warmup.')
+    warmup = options['pilot_measurement_warmup']
+    if type(warmup) is not int or not 0 <= warmup < min(options['pilot_pause_step'], options['pilot_steps'] - options['pilot_pause_step']):
+        raise ValueError('Invalid Pilot measurement warmup.')
     if not 0 < options['max_reserved_fraction'] < 1 or any(not 0 <= options[k] <= .1 for k in ('optimized_loss_rtol','optimized_loss_atol')):
         raise ValueError('Invalid headroom or comparison tolerances.')
     if not options['micro_batch_candidates'] or any(type(m) is not int or m <= 0 for m in options['micro_batch_candidates']):
@@ -187,6 +205,8 @@ class Readiness:
         self.out.mkdir(parents=True, exist_ok=False)
         self.report = {'status': 'RUNNING', 'formal_training_authorized': False,
                        'inventory_sha256': INVENTORY_SHA, 'world_size': args.world_size,
+                       'selected_experiment': args.experiment, 'scope': 'single_experiment',
+                       'readiness_config_sha256': sha256(args.config),
                        'commands': [], 'experiments': {}, 'options': options,
                        'backup_receipt': read_json(args.backup_receipt), 'node_hourly_price': args.hourly_price,
                        'currency': args.currency, 'tf32_override': '0', 'python': sys.version,
@@ -235,11 +255,12 @@ class Readiness:
             raise RuntimeError(f'{name} failed: see {log}')
         return record['status'] == 'PASS'
 
-    def benchmark(self, name, config, micro, accumulation, flags, *, profile=False, optional=True):
+    def benchmark(self, name, config, micro, accumulation, flags, *, profile=False, optional=True, final=False):
         result_path = self.out/f'{name}.json'
+        prefix = 'final_' if final else ''
         args = ['--experiment', config, '--precision', 'bf16', '--micro-batch-size', micro,
-                '--accumulation-steps', accumulation, '--warmup', self.options['benchmark_warmup'],
-                '--steps', self.options['benchmark_steps'], '--result-json', result_path]
+                '--accumulation-steps', accumulation, '--warmup', self.options[prefix+'benchmark_warmup'],
+                '--steps', self.options[prefix+'benchmark_steps'], '--result-json', result_path]
         for flag in flags:
             args += ['--optimize', flag]
         if profile:
@@ -271,7 +292,8 @@ class Readiness:
                      [*cmd, '--resume', run_dir/'checkpoints'/f'checkpoint_step_{pause}.pt'], distributed=True)
         else:
             self.run(f'{exp}_{name}', MODULE+'workflow04_run_experiment', cmd, distributed=True)
-        return read_pilot(run_dir, steps, pause if resume else None)
+        return read_pilot(run_dir, steps, pause if resume else None,
+                          measurement_warmup=self.options['pilot_measurement_warmup'])
 
     def experiment(self, exp, memory):
         from .workflow07_check_cloud_readiness import check_plan
@@ -282,7 +304,8 @@ class Readiness:
         plan = check_plan(path, self.args.world_size, output_root=self.args.formal_output_root,
                           source_path_mapper=lambda p: map_source(p, self.inventory, self.root))
         report['plan'] = plan
-        if not plan['disk_estimate_ok'] or plan['tokenizer_sha256'] != accepted['stats']['tokenizer_sha256'] or plan['model_parameters'] != accepted['plan']['model_parameters'] or plan['budget']['planned_tokens'] != accepted['plan']['budget']['planned_tokens']:
+        if not plan['disk_estimate_ok'] or plan['tokenizer_sha256'] != accepted['stats']['tokenizer_sha256'] or plan['model_parameters'] != accepted['plan']['model_parameters'] or any(plan['budget'][k] != accepted['plan']['budget'][k]
+                for k in ('global_batch_size', 'planned_tokens', 'max_steps')):
             raise ValueError(f'{exp}: formal plan differs or disk capacity insufficient.')
         self.flush()
         batch = plan['budget']['global_batch_size']
@@ -297,8 +320,8 @@ class Readiness:
                 raise
             candidates.append(self.benchmark(f'{exp}_mb1', path, 1, batch//self.args.world_size, []))
             baseline = select_best(candidates, memory, self.options['max_reserved_fraction'])
-        # 最大模型先完成主要组合搜索；其余模型只复测较优组合，不重复全矩阵。
-        groups = self.options['optimization_candidates'] if exp == 'EXP003' else [self.report['experiments']['EXP003']['selected']['optimize']]
+        # 每个实验独立搜索，不依赖其它实验的结果。
+        groups = self.options['optimization_candidates']
         for i, flags in enumerate(groups):
             if not flags:
                 continue
@@ -308,7 +331,15 @@ class Readiness:
                 continue
             candidates.append(self.benchmark(f'{exp}_opt{i}', path, baseline['micro_batch_size'], baseline['accumulation_steps'], flags))
             self.flush()
-        best = select_best(candidates, memory, self.options['max_reserved_fraction'])
+        # 当前实验独立复测最多两个有效候选，不做全排列。
+        fraction = self.options['max_reserved_fraction']
+        finalists = top_candidates(candidates, memory, fraction)
+        retests = report['final_retests'] = []
+        for i, row in enumerate(finalists):
+            retests.append(self.benchmark(f'{exp}_final{i}', path, row['micro_batch_size'],
+                                          row['accumulation_steps'], row['optimize'], final=True))
+            self.flush()
+        best = select_final(retests, memory, fraction)
         settings['training'].update(micro_batch_size=best['micro_batch_size'], gradient_accumulation_steps=best['accumulation_steps'],
                                     **{k: k in best['optimize'] for k in OPTIMIZATIONS})
         report['selected'] = best
@@ -357,7 +388,8 @@ class Readiness:
         if not devices['ok']:
             raise RuntimeError('Target CUDA/NCCL/native BF16 unavailable.')
         # 预留连续、暂停、恢复及可选参考组 checkpoint 的磁盘空间；保守估计。
-        params = sum(read_json(local_path(self.root, f'formal_preparation/formal_v002/{e}_accepted.json'))['plan']['model_parameters'] for e in EXPERIMENTS)
+        exp = self.args.experiment
+        params = read_json(local_path(self.root, f'formal_preparation/formal_v002/{exp}_accepted.json'))['plan']['model_parameters']
         pilot_disk_estimate = params * 12 * 5
         if shutil.disk_usage(self.out).free < pilot_disk_estimate:
             raise RuntimeError(f'Insufficient Pilot disk space: conservative estimate {pilot_disk_estimate} bytes.')
@@ -380,15 +412,17 @@ class Readiness:
             self.report['optional_cuda_tests'][name] = ok
         self.flush()
         memory = min(d['memory_bytes'] for d in devices['devices'])
-        for exp in ('EXP003', 'EXP001', 'EXP002'):
-            self.experiment(exp, memory)
+        self.experiment(exp, memory)
+        if set(self.report['experiments']) != {exp} or self.report['experiments'][exp].get('status') != 'PASS':
+            raise RuntimeError(f'{exp}: selected experiment did not pass.')
+        self.report['estimate_scope'] = 'selected experiment only'
         self.report['estimated_total_training_hours'] = sum(r['estimated_training_hours'] for r in self.report['experiments'].values())
         self.report['estimated_total_training_cost'] = sum(r['estimated_training_cost'] for r in self.report['experiments'].values())
         self.report['status'] = 'PASS_PENDING_MANUAL_FREEZE'
         self.flush()
 
 
-def read_pilot(run, steps, pause=None):
+def read_pilot(run, steps, pause=None, *, measurement_warmup=1):
     manifest = read_json(run/'experiment_manifest.json')
     sessions = manifest['sessions']
     expected = ['completed'] if pause is None else ['paused', 'completed']
@@ -405,8 +439,12 @@ def read_pilot(run, steps, pause=None):
     val = {k: float(evaluation[0][k]) for k in ('val_loss','perplexity')}
     if not all(math.isfinite(v) for m in [*metrics,val] for v in m.values()):
         raise ValueError('Pilot nonfinite loss/metrics.')
-    steady = [float(r['tokens_per_s']) for r in train if int(r['step']) > 1 and int(r['step']) != (pause or -1)+1]
-    if not steady or any(not math.isfinite(v) or v <= 0 for v in steady):
+    if type(measurement_warmup) is not int or measurement_warmup < 0:
+        raise ValueError('Invalid Pilot measurement warmup.')
+    steady = [float(r['tokens_per_s']) for r in train
+              if int(r['step']) > measurement_warmup and
+              not (pause is not None and pause < int(r['step']) <= pause + measurement_warmup)]
+    if not steady or any(not math.isfinite(float(r['tokens_per_s'])) or float(r['tokens_per_s']) <= 0 for r in train):
         raise ValueError('Invalid Pilot throughput.')
     return dict(checkpoint=str(run/'checkpoints'/f'checkpoint_step_{steps}.pt'), tokenizer=str(run/'tokenizer.json'),
                 metrics=metrics, validation=val, peak_reserved_bytes=max(int(r['peak_reserved_bytes']) for r in rows if r['peak_reserved_bytes']),
@@ -447,7 +485,8 @@ def main(argv=None):
     verify = sub.add_parser('verify-data', help='Full SHA256 verify on backup or target host')
     verify.add_argument('--data-root', required=True, type=Path)
     verify.add_argument('--receipt', required=True, type=Path)
-    run = sub.add_parser('run', help='Run all target GPU readiness checks, never formal training')
+    run = sub.add_parser('run', help='Run target GPU readiness for one experiment, never formal training')
+    run.add_argument('--experiment', required=True, choices=EXPERIMENTS)
     run.add_argument('--data-root', required=True, type=Path)
     run.add_argument('--backup-receipt', required=True, type=Path)
     run.add_argument('--confirm-independent-backup', action='store_true', required=True)

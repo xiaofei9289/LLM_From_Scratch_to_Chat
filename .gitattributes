@@ -1,0 +1,15 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+uv.lock text eol=lf
+*.zip binary
+*.pt binary
+*.bin binary
+*.npy binary
+# 保持所有历史证据及归档原始字节
+Verification_Evidence/** -text
+Archive/** -text
