@@ -633,3 +633,9 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - [ ] 最终 checkpoint、Tokenizer、resolved config、manifest、CSV、日志、授权及备份证据独立持久化；检查恢复能力。旧备份仅覆盖冻结数据，不覆盖训练后权重。
 - [ ] B09：固定评估文本/任务、参考权重及版本、生成协议、完整评估与系统效率报告；不同 tokenizer 的 token-level PPL 不直接比较；最终质量尚未验收。
 - [ ] 用户确认 EXP001 结果后，EXP002 单独进行目标 GPU/配置/严格重复与续训验收、冻结、授权、训练及评估，随后 EXP003。不得继承 EXP001 授权。
+
+### Git / 打包记录
+
+- Commit ID：`1991959fce938cc37d3d780e36efda8427068ed6`（短哈希 `1991959`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_193546.zip`（11,637,148 bytes，395 条目，CRC PASS；SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。
+- 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧笔记落地快照，不等于训练已完成。
