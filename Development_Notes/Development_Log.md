@@ -639,3 +639,13 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - Commit ID：`1991959fce938cc37d3d780e36efda8427068ed6`（短哈希 `1991959`）。
 - 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_193546.zip`（11,637,148 bytes，395 条目，CRC PASS；SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。
 - 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧笔记落地快照，不等于训练已完成。
+
+## 2026-11-27 — Phase B 端到端学习笔记入库
+
+新增 [Phase_B_Study_Notes_20261127.md](Phase_B_Base_Model_Scaling/Phase_B_Study_Notes_20261127.md)：串联 B00–B08 设计/实现/实测与 B09 待执行方案的复习笔记。依据既有 Phase B 笔记、YAML、B08 更新笔记与终端日志整理；不替换逐阶段开发笔记，不修改训练源码或冻结数据。未重新连接云端验收；正式训练最新可见状态仍为 Step 10/10705。
+
+### Git / 打包记录
+
+- Commit ID：`3d6afb8f10bdda64cce628a8c865912dd335b5b5`（短哈希 `3d6afb8`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_201721.zip`（11,653,767 bytes，396 条目，CRC PASS；SHA256 `5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3`）。
+- 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧学习笔记落地快照，不等于训练已完成。

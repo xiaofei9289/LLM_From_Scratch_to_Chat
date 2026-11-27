@@ -531,3 +531,5 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 详细备份和运行证据见 B07/B08 笔记。当前 RUNNING 不能标记为 B08 完成；不得把短程确定性验收或归档回验替代最终训练质量验收。
 
 合并入库记录：Commit `1991959`（`1991959fce938cc37d3d780e36efda8427068ed6`）；打包 `LLM_From_Scratch_to_Chat_20261127_193546.zip`（SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。笔记已入库，不等于 B08 训练完成。
+
+合并入库记录：Commit `3d6afb8`（`3d6afb8f10bdda64cce628a8c865912dd335b5b5`）；打包 `LLM_From_Scratch_to_Chat_20261127_201721.zip`（SHA256 `5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3`）。Phase B 端到端学习笔记已入库，不等于 B08 训练完成。
