@@ -1,8 +1,8 @@
 # Development Log — 项目开发过程记录
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。正式训练配置尚未冻结。
-> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B All-in-One 代码已合并入库（Workflow11/YAML/专项测试），持久备份、目标迁移与 GPU 验收尚未执行；B08 No-Go。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B07-B All-in-One 合并入库（最新）”为准。
+> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地 Commit `51400d2` 仍有效。B06.14 训练可复现性落地提交 Commit ID `0fd9fb3`（`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_133528.zip`（SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）；基线快照 `20261127_130423.zip`（`d36e41c`）。正式训练配置尚未冻结。
+> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据与最终证据已冻结；B06.14 代码已合并入库，目标 GPU 无追踪验收、独立备份与人工冻结尚未完成；B08 No-Go。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 训练可复现性（本轮增量）”为准。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -583,3 +583,9 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 ## 2026-11-27 — B06.14 训练可复现性（本轮增量）
 
 基准 `LLM_From_Scratch_to_Chat_20261127_130423.zip`，commit d36e41c 的快照；293 项项目文件与上一正式发布清单一致，另有 SNAPSHOT_IDENTITY.txt 快照元数据。本轮改动集中于运行时配置、训练入口、Checkpoint 兼容、Benchmark、Workflow11、专项测试和笔记；冻结数据模板/Evidence/uv.lock 不变。用户旧版云端265项回归、333项数据、双卡28GiB测试 PASS。诊断 det_auto 通过不等于新源码已验收。新版本 MacBook 发布及目标 GPU 无追踪验收待执行；正式训练未授权。
+
+### Git / 打包记录
+
+- Commit ID：`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`（短哈希 `0fd9fb3`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_133528.zip`（11,612,235 bytes，394 条目，CRC PASS；SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）。
+- 基线快照：`LLM_From_Scratch_to_Chat_20261127_130423.zip`（`d36e41c`；SHA256 `1cade322b52a256f27b0039b36086c93617b7b403befde13a239d41a92eb508a`）。

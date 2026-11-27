@@ -583,3 +583,5 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 ## 2026-11-27 — B06.14 训练可复现性（本轮增量）
 
 用户报告：旧发布版本 MacBook 263 passed/2 skipped，Linux 265 passed；333 项数据（62157003149 bytes）SHA256 PASS，双 RTX4090 各28 GiB读写 PASS。普通 BF16 实际 Pilot 严格续训失败，四个普通性能组合均失败。独立连续训练也失败；启用确定性策略的带追踪诊断通过（详细见 [B06.14](B06_Training_System/B06_14_training_reproducibility.md)）。本轮将策略纳入源码，须新发布并复验。Workflow11 支持显式 GPU-only，成功仅 GPU_PASS_BACKUP_REQUIRED；独立备份仍是 B08 前提。固定 EXP001 micro batch=16 可避免重复全范围搜索。
+
+合并入库记录：Commit `0fd9fb3`（`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`）；打包 `LLM_From_Scratch_to_Chat_20261127_133528.zip`（SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）。代码已入库，不等于 GPU 验收通过。
