@@ -1,8 +1,8 @@
 # Development Log — 项目开发过程记录
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地 Commit `51400d2` 仍有效。B06.14 训练可复现性落地提交 Commit ID `0fd9fb3`（`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_133528.zip`（SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）；基线快照 `20261127_130423.zip`（`d36e41c`）。正式训练配置尚未冻结。
-> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据与最终证据已冻结；B06.14 代码已合并入库，目标 GPU 无追踪验收、独立备份与人工冻结尚未完成；B08 No-Go。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 训练可复现性（本轮增量）”为准。
+> 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 GPU_PASS_BACKUP_REQUIRED，B08 No-Go；独立备份与人工冻结待完成。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -584,8 +584,15 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 基准 `LLM_From_Scratch_to_Chat_20261127_130423.zip`，commit d36e41c 的快照；293 项项目文件与上一正式发布清单一致，另有 SNAPSHOT_IDENTITY.txt 快照元数据。本轮改动集中于运行时配置、训练入口、Checkpoint 兼容、Benchmark、Workflow11、专项测试和笔记；冻结数据模板/Evidence/uv.lock 不变。用户旧版云端265项回归、333项数据、双卡28GiB测试 PASS。诊断 det_auto 通过不等于新源码已验收。新版本 MacBook 发布及目标 GPU 无追踪验收待执行；正式训练未授权。
 
-### Git / 打包记录
+## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）
 
-- Commit ID：`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`（短哈希 `0fd9fb3`）。
-- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_133528.zip`（11,612,235 bytes，394 条目，CRC PASS；SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）。
-- 基线快照：`LLM_From_Scratch_to_Chat_20261127_130423.zip`（`d36e41c`；SHA256 `1cade322b52a256f27b0039b36086c93617b7b403befde13a239d41a92eb508a`）。
+- MacBook：`outputs/mac_b0614_20261127T051504Z_78273/local_report.json`；用户终端显示 `LOCAL PASS` 与 `SOURCE RELEASE PASS`，25 个替换、2 个新增文件已应用。新版 pytest 的精确通过/跳过数量尚未提供，不沿用旧版265项作为新版实测数量。
+- 正式发布：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip` 及同名 `.release.json`；云端实际部署 `/root/rivermind-data/source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`，发布身份检查 PASS。完整发布 SHA256 和原始 ZIP/receipt 尚未提供本次独立复核；目录名中的哈希前缀不是完整哈希。
+- 云端报告：`/root/rivermind-data/readiness/exp001_b0614_20261127T051822Z_78711/EXP001/readiness_report.json`；用户上传终端日志显示 `GPU_PASS_BACKUP_REQUIRED (B08 NO-GO)`、`strict_repeat=PASS`、`strict_resume=PASS`、`backup_verified=false`、`formal_training_authorized=false`。
+- 候选配置：`/root/rivermind-data/readiness/exp001_b0614_20261127T051822Z_78711/EXP001/EXP001_formal_candidate.yaml`；报告记录 SHA256 `dfd9545bf5f6e39f0418c49d1d9edbf64924f1ffbf70ad50070c510a84204710`。候选文件本身尚未提供，正式冻结前须按实际文件及报告核对。
+
+开发过程：旧版 MacBook/云端回归通过后，普通 BF16 真实规模续训在 grad_norm 与模型/优化器上失败；三组性能备选仍失败；A/A2 无恢复也不一致，实际 Batch 与 RNG 匹配；带追踪 det_auto A/B 通过。B06.14 将确定性策略纳入统一 Runtime、TrainingConfig、Checkpoint、Manifest、Benchmark 与 Workflow11，保留原容差和冻结数据。MacBook 更新发布后，目标 Linux 正式无追踪 A/A2/B 均通过，候选选中 BF16+DDP+deterministic+compile_model，micro16/accum4/global128。
+
+实测短程136716.63 tokens/s，真实稳定144964.54 tokens/s；峰值 allocated/reserved 6645886464/7067402240 bytes；Pilot val_loss=8.572641372680664、PPL=5285.071212558654。预计净训练1.3443189h/5.3772757元（整机4元/h，不含额外开销）。没有实际正式训练结果。完整配置与性能见 B06.14 和 B07 笔记。
+
+后续：独立备份 → 候选与证据核对、人工冻结及授权 → B08 → B09 → EXP002 → EXP003。最新状态不是正式授权。此次仅更新笔记，不修改训练源码、冻结数据或发布档案。

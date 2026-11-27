@@ -1,8 +1,8 @@
 # B07-A / Cloud Readiness — 实施与验收手册
 
-> 当前唯一源码基准（B07-A.3 冻结）：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。正式训练配置尚未冻结。
-> 当前进度：Phase A、B07-A.1/A.2/A.3 已验收；三组正式数据、最终证据审查及源码冻结完成；B07-B All-in-One 代码已合并入库（Workflow11/YAML/专项测试），持久备份、目标迁移与 GPU 验收尚未执行；B08 No-Go。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B07-B All-in-One 合并入库（最新）”为准。
+> 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 GPU_PASS_BACKUP_REQUIRED，B08 No-Go；独立备份与人工冻结待完成。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 
 ## 1. 目的与因果关系
 ```mermaid
@@ -584,4 +584,55 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 用户报告：旧发布版本 MacBook 263 passed/2 skipped，Linux 265 passed；333 项数据（62157003149 bytes）SHA256 PASS，双 RTX4090 各28 GiB读写 PASS。普通 BF16 实际 Pilot 严格续训失败，四个普通性能组合均失败。独立连续训练也失败；启用确定性策略的带追踪诊断通过（详细见 [B06.14](B06_Training_System/B06_14_training_reproducibility.md)）。本轮将策略纳入源码，须新发布并复验。Workflow11 支持显式 GPU-only，成功仅 GPU_PASS_BACKUP_REQUIRED；独立备份仍是 B08 前提。固定 EXP001 micro batch=16 可避免重复全范围搜索。
 
-合并入库记录：Commit `0fd9fb3`（`0fd9fb3925ce7a05ba215cf7ec2a5d164676f53e`）；打包 `LLM_From_Scratch_to_Chat_20261127_133528.zip`（SHA256 `2b4429b90f30e8ca5e823b4e732bdc5e8b810ca5410fc555b80bc866a98006b7`）。代码已入库，不等于 GPU 验收通过。
+## 2026-11-27 — B06.14 / EXP001 云端技术验收通过（最新状态）
+
+- MacBook：`outputs/mac_b0614_20261127T051504Z_78273/local_report.json`；用户终端显示 `LOCAL PASS` 与 `SOURCE RELEASE PASS`，25 个替换、2 个新增文件已应用。新版 pytest 的精确通过/跳过数量尚未提供，不沿用旧版265项作为新版实测数量。
+- 正式发布：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip` 及同名 `.release.json`；云端实际部署 `/root/rivermind-data/source_releases/B0614_e79e352a247664b6/LLM_From_Scratch_to_Chat`，发布身份检查 PASS。完整发布 SHA256 和原始 ZIP/receipt 尚未提供本次独立复核；目录名中的哈希前缀不是完整哈希。
+- 云端报告：`/root/rivermind-data/readiness/exp001_b0614_20261127T051822Z_78711/EXP001/readiness_report.json`；用户上传终端日志显示 `GPU_PASS_BACKUP_REQUIRED (B08 NO-GO)`、`strict_repeat=PASS`、`strict_resume=PASS`、`backup_verified=false`、`formal_training_authorized=false`。
+- 候选配置：`/root/rivermind-data/readiness/exp001_b0614_20261127T051822Z_78711/EXP001/EXP001_formal_candidate.yaml`；报告记录 SHA256 `dfd9545bf5f6e39f0418c49d1d9edbf64924f1ffbf70ad50070c510a84204710`。候选文件本身尚未提供，正式冻结前须按实际文件及报告核对。
+
+### 已验收配置（未人工冻结）
+
+| 项目 | 已验收候选 / 计划约束 |
+|---|---|
+| 模型 | EXP001 MyModel-MiniMind，104,030,976 参数；方案 A 系统级对比 |
+| 硬件 | 2× RTX 4090，驱动报告每卡49,140 MiB；SYS 跨 NUMA |
+| 软件 | PyTorch 2.15.0+cu132，CUDA runtime 13.2 |
+| 计算 | BF16 AMP + Native DDP + deterministic=true + compile_model |
+| 显式优化 | 只选 compile_model；未选择 native_gqa、flash_attention、fused_adamw；自动 SDPA 后端仍可启用 |
+| 批量 | 每卡 micro=16，DP=2，accumulation=4；Global Batch=128，context=512 |
+| 训练计划 | seed42，Muon+AdamW，LR 3e-4，10705 steps，701562880 tokens；原预算不改 |
+| 策略 | warn_only=false，CUBLAS_WORKSPACE_CONFIG=:4096:8，NVIDIA_TF32_OVERRIDE=0，cudnn.benchmark=false，matmul_precision=highest，cudnn.allow_tf32=false |
+
+批量16是本轮固定候选，而非确定性模式下全范围 Micro Batch 搜索证明的全局最优。正式训练与恢复须保持已验收的运行时策略、候选配置、数据身份及并行拓扑一致。
+
+### 实测与成本
+
+| 指标 | 实际报告 |
+|---|---:|
+| 选中候选短程 Benchmark | 136716.6286944621 tokens/s |
+| Benchmark step | 479.3564661871642 ms |
+| Benchmark warmup / measurement | 5 / 10 steps |
+| Benchmark loss | 6.5061354637146 |
+| Peak allocated | 6645886464 bytes（约6.19 GiB） |
+| Peak reserved | 7067402240 bytes（约6.58 GiB） |
+| 真实语料稳定训练吞吐 | 144964.54275092555 tokens/s |
+| Pilot validation loss | 8.572641372680664 |
+| Pilot perplexity | 5285.071212558654 |
+| 预计正式训练净时长 | 1.3443189215766596 h（约1小时21分钟） |
+| 预计净训练费用 | 5.377275686306638 CNY（整机4元/h） |
+
+估算公式：701562880 ÷ 144964.54275092555 ÷ 3600；费用再乘4。仅计稳定真实训练 step，不含编译、I/O、Validation、Checkpoint、重启及租用计费取整等开销。Pilot 为8步、4步暂停的功能验收，PPL 不代表最终 Base Model 质量；与不同 Tokenizer 的参考模型不能直接比较 PPL，后续可采用共同原始文本 BPB 与统一生成/任务评估。普通模式 Compile 短测153677.5369424038 tokens/s，确定性短测约低11%；两轮非严格性能消融，不将全部差异归因于确定性。
+
+### 最新验收清单（覆盖此前历史待办）
+
+- [x] B06.14 本地源码更新、锁定环境回归与发布（用户实测终端 PASS）。
+- [x] 目标 Linux 发布身份及依赖检查，Workflow11 规定回归与必需 DDP/BF16 验证。
+- [x] 333项冻结资产（62157003149 bytes）目标身份复核；此前双卡各28 GiB显存读写 PASS。未证明全部显存或长时间满载绝对稳定。
+- [x] EXP001 确定性模式正常训练入口 A/A2/B、原容差严格比较、优化前后短程 Loss、显存余量、推理及候选生成（Workflow11 完整 GPU-only 成功）。
+- [ ] 独立持久化备份及恢复/身份验证；不能用同实例数据盘内副本冒充独立备份。不得提前释放实例。
+- [ ] 核对真实候选 YAML、发布与完整验收报告、数据/参考版本、评估协议；人工冻结并明确授权后才使用正式训练入口。
+- [ ] B08：EXP001 10,705 steps 正式预训练；保存 Checkpoint、日志与训练状态；正式训练尚未启动。
+- [ ] B09：模型质量评估与产物验收；用户确认通过才启动 EXP002，再 EXP003。
+
+当前正式数据已在目标服务器并通过验证，无须重新下载或编码。GPU-only 技术验收不是备份验收；旧脚本和旧发布 ZIP 保留为历史，不再用作正式运行入口。
