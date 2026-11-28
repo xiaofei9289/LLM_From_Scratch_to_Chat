@@ -1,5 +1,8 @@
 # B09 — Model Quality Evaluation & Benchmark
 
+> **2026-11-28 更新：** EXP001 B08/B09 自动评估、C01–C07 技术验收及 C08 正式 SFT 18262/18262 已完成；操作者已批准 C08，原 B09 归档中的 `HUMAN_GATE_PENDING` 与未填写的盲评表保持原样，不补造 G3 评分或阈值。C09/D06 尚待正式评估；EXP002/003 独立授权。以下原记录、命令与待办仅为当时历史状态，当前行动见 [路线图](../Project_Roadmap.md)、[待验收清单](../Pending_Verification.md) 及 [C09](../Phase_C_SFT/C09_sft_evaluation.md)。
+
+
 > 日期：2026-11-27；EXP001 `B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`；`formal_sft_authorized=false`。EXP002/003 未执行。
 > 基准：`LLM_From_Scratch_to_Chat_20261127_201721.zip`；参考 [B01](B01_model_capability_target.md)、[B08](B08_formal_pretraining.md)。
 

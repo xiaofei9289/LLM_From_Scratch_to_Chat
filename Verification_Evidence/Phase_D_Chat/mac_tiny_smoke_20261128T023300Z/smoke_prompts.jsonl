@@ -1,0 +1,3 @@
+{"messages":[{"role":"user","content":"hi"}]}
+{"messages":[{"role":"user","content":"1+1?"},{"role":"assistant","content":"2"},{"role":"user","content":"2+2?"}]}
+{"system":"短答。","user_turns":["猫","啥？"]}

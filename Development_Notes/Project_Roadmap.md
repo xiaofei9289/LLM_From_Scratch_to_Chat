@@ -1,5 +1,12 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+
+> **历史版本记录（保留原文；不得作为当前待办）：**
+
+> **最新状态（2026-11-28，Phase D C-Lite 候选交付）：** 维护基准为 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。EXP001-SFT 最近确认 20/18262 步、首段通过并获操作者授权；尚无后续训练完成证据。Phase D 在本地并行开发，D01–D05 CPU 功能候选已验收（38 passed / 3 skipped，含 Phase C 回归）；MacBook 实际合并/真实 tokenizer 验收、D06 正式模型集成与 C09 质量审核待执行。**保持云端训练源码冻结**：C08 `source_digest()` 包含全部 Step 目录，Step07 更新也会改变旧 Training Plan 的源码身份。不要覆盖正在使用的训练目录，不重跑旧 run 的 prepare/check，不改变正式数据、YAML 或 resume 配置。旧记录均为历史快照。
+
+
 > **当前执行方案（2026-11-27，最新）：** EXP001-SFT `formal_001` 已完成正式数据准备与 `check --reviewed`；正式训练已跑完首 20/18262 步并保存 checkpoint。方案 C（单次并行编码）补丁已合并并同步云端，**决定不重做当前数据**，从 step 20 严格续训。以后新数据准备用方案 C；EXP002/003 不自动继承授权。无独立 Performance Pilot；不修改冻结 B0614。
 
 > **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 完成；B09 自动评估与最终权重备份有归档，操作者已对 C08 授权确认。Phase C 技术验收与 C08 首 20 步通过；全量 SFT 续训待执行。方案 C 不影响当前续训，供后续数据准备使用。以下旧状态与待办保留为历史快照。
@@ -13,7 +20,7 @@
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
 > 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
 > 历史记录保留为当时快照；最新状态以文首及文末 C01–C07 技术验收记录为准，旧待办和硬件计划不再是当前执行要求。
-> 更新日期：2026-11-27
+> 更新日期：2026-11-28
 > 文档定位：项目级开发总纲，记录最终目标、Phase A–E 的职责、设计逻辑、阶段之间的因果关系及验收条件。
 > 路线参考：Stanford CS336、MiniMind2、sh-lee/nanochat-d12-base；以独立实现、理解原理和可验证的实验为主，而非追求复刻生产级系统。
 
@@ -57,10 +64,11 @@
 | 阶段 | 核心问题 | 主要产出 | 状态 |
 |---|---|---|---|
 | Phase A — Base Pipeline Implementation | 如何正确实现 LLM 基础流水线？ | 已验证的 Step00–05、微型 Base Model | 已完成 |
-| Phase B — Base Model Scaling | 如何训练具备实际语言能力的模型，并与公开项目对照？ | 三组 Base Model 实验、对比报告及 SFT 候选模型 | EXP001 B08 完成，B09 自动评估完成、人工审核待办；EXP002/003 待独立验收 |
-| Phase C — Supervised Fine-Tuning | 如何让模型学习指令与对话响应？ | SFT / Instruction-tuned Model | C01–C07 技术通过；C08 待审核授权 |
-| Phase D — Chat Pipeline | 如何将训练好的模型变成可交互的对话系统？ | Chat Engine、上下文管理、交互入口 | 最小接口短程通过；正式模型及完整系统待验收 |
-| Phase E — Model Evaluation | 如何证明 Chat Model 与系统达到预期目标？ | 综合能力评估、系统验收、迭代建议 | 未开始 |
+| Phase B — Base Model Scaling | 如何训练具备实际语言能力的模型，并与公开项目对照？ | 三组 Base Model 实验、对比报告及 SFT 候选模型 | EXP001 B08/B09 自动评估完成、操作者接受进入 C08；EXP002/003 待独立验收 |
+| Phase C — Supervised Fine-Tuning | 如何让模型学习指令与对话响应？ | SFT / Instruction-tuned Model | C01–C07 技术通过；C08 正式训练完成，C09 待评估 |
+| Phase D — Chat Pipeline | 如何将训练好的模型变成可交互的对话系统？ | Chat Engine、上下文管理、交互入口 | D01–D05 MacBook 41/41、Tiny 接口通过；D06 正式模型及质量待验收 |
+| Phase E — Model Evaluation | 如何证明 Chat Model 与系统达到预期目标？ | 综合能力评估、系统验收、迭代建议 | 待执行 |
+| Phase F — Deployment | 如何提供可用的服务？ | API / Web、部署与运行验收 | 待执行 |
 
 ### 2.1 总体因果关系
 
@@ -446,7 +454,7 @@ LLM_From_Scratch_to_Chat/
 
 如果调整 Phase A Workflow 的目录层级，需要核对模块导入、`Path(__file__).parents`、README 和文档命令路径，重新运行必要回归与 E2E；不能把原目录结构的验收直接视为迁移后验收。保留原 Git Tag，不覆盖既有冻结基线。
 
-## 9. 当前进度与下一步
+## 9. 早期进度与下一步（历史快照；当前清单见文末）
 
 | 里程碑 | 状态 | 说明 |
 |---|---|---|
@@ -935,4 +943,29 @@ C00–C07 核心实现与短程技术验收完成；统一项目环境、独立�
 
 EXP002/003 不自动继承授权。详见 [C08](Phase_C_SFT/C08_formal_sft_training.md) 与 Development_Log 最新条目。
 
-合并入库记录：Commit `12eda4a`（`12eda4a51b8c2f499ee5dbdb3d3ff1a67fc164ec`）；打包 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（12,839,295 bytes，475 条目，CRC PASS；SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。B09/C08 落地快照已入库，不等于 C08 全量续训完成。
+## 2026-11-28 — Phase C / Phase D 并行执行（C-Lite，历史候选交付）
+
+- 云端：保留 EXP001-SFT formal_001 的冻结源码/数据/config；从最近有效 checkpoint 恢复至 18262（如果尚未完成）。最终 checkpoint 独立校验备份、C09 Assistant Loss/PPL 与质量评估。
+- 本地：C-Lite 四个 Chat 文件，复用 Step01/03/05/06；无独立 ConversationManager。D01 架构、D02 会话、D03 上下文、D04 生成/Streaming、D05 CPU 功能验收可独立推进。
+- 汇合：正式 SFT 完成后，在独立维护/评估目录加载最终权重，D06 与 C09 生成评估共用输出；随后 Phase E 综合评估、Phase F 部署。
+- 证据边界：本次 38 passed / 3 skipped（Phase D 21/21，Phase C 17/20）；真实词表/GPU/最终模型质量尚未复核。
+- 见 [D00](Phase_D_Chat_Pipeline/D00_chat_engine.md) 与 [D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。
+
+## 2026-11-28 — EXP001 正式 SFT 完成、D01–D05 实测通过与异地备份（最新）
+
+### 已完成与证据口径
+
+| 项目 | 当前状态 | 证据 |
+|---|---|---|
+| EXP001 Base / B08 | 10705/10705；701,562,880 tokens；Val Loss 2.321105 / PPL 10.186924 | B09 原归档及用户云端报告 |
+| B09 | 自动评估、Base 独立备份完成；操作者已接受 Base 进入 C08 | 既有 B09 归档、用户授权及已完成的 C08；不补造盲评评分或 G3 阈值 |
+| C01–C07 | 技术验收 PASS | 历史 MacBook/Linux CPU、真实双 GPU 短程报告 |
+| C08 | 正式 SFT 18262/18262，训练进程已退出 | 用户云端报告；本地归档凭证 final_step=18262 |
+| C09.01 | 云端本地副本及 TAR 归档 PASS；异地增量备份进行中 | SFT_BACKUP_PASS、C08 最终备份凭证及最新 OpenList 日志 |
+| D01–D05 | MacBook 41 passed、0 failed/errors/skipped；Tiny 接口 smoke 3 cases PASS | `Verification_Evidence/Phase_D_Chat/` 两份成功报告及一次超长拒绝记录 |
+| C09.02 / C09.03 / D06 | PENDING | 尚无正式全量 Assistant 评估、真实最终模型集成及人工质量报告 |
+| Phase E / F | 待执行 | 不将技术 smoke 或训练 Loss 视为综合模型能力验收 |
+
+**当前唯一工作主线（EXP001）：** 完成夸克增量备份与训练源码身份核对 → 持久化冻结源码版本（不要求永久第二套工作目录）→ 原目录同步最新维护源码 → C09.02 全量定量评估与 D06 正式模型接口验收 → C09.03/D06 共用生成样例及人工审核 → Phase E 综合评估 → Phase F 部署。EXP002/003 仍需独立目标 GPU 验收、冻结、授权与训练。
+
+详细资产、云端路径、证据和实际命令见 [C08](Phase_C_SFT/C08_formal_sft_training.md)、[C09](Phase_C_SFT/C09_sft_evaluation.md)、[D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。本次仅更新 Markdown；不修改历史验收 JSON、Python、YAML、依赖、模型或数据，不声称完成新的测试、Git 提交或异地备份。

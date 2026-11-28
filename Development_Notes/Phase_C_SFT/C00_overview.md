@@ -1,5 +1,9 @@
 # C00 — SFT 总体架构（D++ 独立任务流水线 + 公共基础设施）
 
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+
+> **历史版本记录（保留原文；不得作为当前待办）：**
+
 > **当前执行方案（2026-11-27）：** C01–C07 短程技术验收通过，用户已更新本地笔记；C08 改为单组 EXP001-SFT 精简路线（正式数据准备 → 配置生成/人工确认 → 正式训练首20步检查后继续）。准备工具已交付但未在云端实测；正式数据、实际预算、B09 人工审核及 C08 授权仍待完成。无独立性能 Pilot、无额外对照实验，不修改核心算法或冻结 B0614。
 
 **当前基准与状态：** `LLM_From_Scratch_to_Chat_20261127_221030.zip` + 一键验收适配包；EXP001 B08 完成，B09 自动评估与最终备份回验已有归档。C01–C07 技术验收通过，D++ 核心建议阶段性冻结；B09 人工质量审核与 C08 授权仍待完成。历史 B0614 release 保持不变。
@@ -61,9 +65,9 @@ flowchart TD
 
 详见 [C01–C07 实现笔记](C01_C07_sft_implementation.md) 与 [D00](../Phase_D_Chat_Pipeline/D00_chat_engine.md)。
 
-## 5. 当前验收结论与后续工作
+## 5. C08 前验收结论（历史）
 
-### 当前 C08 Go / No-Go 清单
+### 当时 C08 Go / No-Go 清单（历史）
 
 - [x] D++ 合并、锁定环境、真实 tokenizer、CPU 专项/回归与 Tiny Overfit（macOS/Linux）。
 - [x] EXP001 parent 身份校验、单 GPU FP32、双 GPU BF16 短程 DDP、Repeat/Resume 比较、Assistant 评估、Chat/Streaming 接口（终端日志 PASS）。
@@ -78,3 +82,7 @@ flowchart TD
 详细实测和命令见 [C01–C07 一键验收](C01_C07_pre_c08_verification.md)。
 
 当前精简执行方案及全部命令：[C08 正式训练准备](C08_formal_sft_training.md)。不重复已通过的 C01–C07 验收；正式训练尚未开始。
+
+## 6. 最新 Phase C 状态（2026-11-28）
+
+D++ 正式实现、技术验收和 EXP001 全量 SFT 已完成；保留独立 SFT Trainer、全局监督 Token Mean、共享 Checkpoint/Tokenizer/模板。方案 C 仅用于以后新数据准备，不重做 formal_001。实际配置及产物见 [C08](C08_formal_sft_training.md)，当前备份、Assistant 定量评估与 D06 联合生成审核见 [C09](C09_sft_evaluation.md)。本阶段训练完成不等于 C09 质量验收完成。

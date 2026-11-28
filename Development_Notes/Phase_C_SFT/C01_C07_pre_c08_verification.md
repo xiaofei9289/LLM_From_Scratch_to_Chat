@@ -1,5 +1,8 @@
 # C01–C07 一键技术验收（C08 前）
 
+> **2026-11-28 更新：** EXP001 B08/B09 自动评估、C01–C07 技术验收及 C08 正式 SFT 18262/18262 已完成；操作者已批准 C08，原 B09 归档中的 `HUMAN_GATE_PENDING` 与未填写的盲评表保持原样，不补造 G3 评分或阈值。C09/D06 尚待正式评估；EXP002/003 独立授权。以下原记录、命令与待办仅为当时历史状态，当前行动见 [路线图](../Project_Roadmap.md)、[待验收清单](../Pending_Verification.md) 及 [C09](../Phase_C_SFT/C09_sft_evaluation.md)。
+
+
 > **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 已完成，B09 自动评估与最终权重独立备份回验有归档；B09 人工质量门槛尚未通过。Phase C D++ 已完成 macOS/Linux CPU 及真实 EXP001 双 GPU 短程技术验收，状态 `C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING`。建议阶段性冻结核心实现，C08 正式 SFT 未授权；EXP002/003 不继承本次验收。以下旧状态、待办和提交记录保留为历史快照。详见最新验收记录与 Phase C 一键验收笔记。
 
 基准：`LLM_From_Scratch_to_Chat_20261127_221030.zip`（快照记录 commit `756bdb6c4293e41826212f64c469bf3ebd9e9b5c`，含未提交的 B09 evidence）。对比原 D++ 候选包，Step00–07、Test、Experiment_Settings 与 pyproject.toml 中现有文件内容未见变化。新增 `Workflows/Phase_C_SFT/__init__.py` 与 `workflow01_verify_before_c08.py`，本说明放在 `Development_Notes/Phase_C_SFT/C01_C07_pre_c08_verification.md`。不覆盖既有核心模块、配置、数据或 Base Checkpoint，不进入正式 C08。命令在 MacBook/Linux 项目根目录运行（Python 3.12+、uv）。使用 `python3 -m` 启动工作流；内部子进程使用 `uv run --no-sync python -m`，项目根目录由 `parents[2]` 定位。已有 `pyproject.toml` 的 `Workflows*` 包发现规则足够，无需修改依赖或锁文件。
@@ -140,7 +143,7 @@ ls -lh "$ARCHIVE"
 
 下载至 MacBook 的 `Verification_Evidence/C_PreC08/` 并核对 SHA256；该轻量包不含训练权重及二进制数据，不是可恢复备份。保留云端原目录和 checkpoint，必要时独立备份完整产物。本命令尚未确认执行。
 
-### 当前 C08 Go / No-Go 清单
+### C08 前 Go / No-Go 清单（历史）
 
 - [x] D++ 合并、锁定环境、真实 tokenizer、CPU 专项/回归与 Tiny Overfit（macOS/Linux）。
 - [x] EXP001 parent 身份校验、单 GPU FP32、双 GPU BF16 短程 DDP、Repeat/Resume 比较、Assistant 评估、Chat/Streaming 接口（终端日志 PASS）。

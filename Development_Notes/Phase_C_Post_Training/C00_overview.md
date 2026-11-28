@@ -1,4 +1,4 @@
-# C00 — SFT Overall Architecture Design（D+ 候选）
+# C00 — SFT Overall Architecture Design（D+ 历史候选，已被 D++ 取代）
 
 > 2026-11-27；基于 `201721.zip` 的前次源码适配设计。仅候选文档，不表示用户已冻结 D+ 或 Step06 已实现。EXP001 B08/B09 自动化完成，G3 待审核，Formal SFT 未授权。
 

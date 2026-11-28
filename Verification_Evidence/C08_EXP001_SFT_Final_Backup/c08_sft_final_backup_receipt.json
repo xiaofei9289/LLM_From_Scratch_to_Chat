@@ -1,0 +1,56 @@
+{
+  "status": "EXP001_SFT_FINAL_BACKUP_LOCAL_ARCHIVE_PASS_QUARK_PENDING",
+  "created_utc": "2026-11-28T02:36:33.821963+00:00",
+  "run_dir": "/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_SFT_formal_001",
+  "final_step": 18262,
+  "checkpoint_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+  "archive": {
+    "path": "/root/rivermind-data/EXP001_SFT_formal_001_final_backup.tar",
+    "bytes": 1249361920,
+    "sha256": "46ca8b54b3bbdfb9151cf33593672731ab607dac1a50fbe4a3fbdec8a335e4ac"
+  },
+  "checksum_file": {
+    "path": "/root/rivermind-data/EXP001_SFT_formal_001_final_backup.tar.sha256",
+    "sha256": "e11303539f9c5d2f564e1ebf87fcfc2623a5494706eb9caf0b73de54d6e7f736"
+  },
+  "files": [
+    {
+      "name": "checkpoint_step_18262.pt",
+      "sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b"
+    },
+    {
+      "name": "dataset_meta/_SUCCESS",
+      "sha256": "a65094b9e10d38bbbe9ae848b9d0e6d324a6d8d8c25317dfbe8f83b255d77e0b"
+    },
+    {
+      "name": "dataset_meta/audit_report.json",
+      "sha256": "38d567746a32eb3fbc6f377319e06d395d6b3e4fb94e6d328b167d48aae83e63"
+    },
+    {
+      "name": "dataset_meta/manifest.json",
+      "sha256": "8fb702fe38d21ed3acadaffd1dfeacb1be8b8f6008587f8799c8cb9537373594"
+    },
+    {
+      "name": "results/formal_sft.yaml",
+      "sha256": "9d3461d8c9fa50e63d049d31522af5423c910f1436c4756798152dde51a373b6"
+    },
+    {
+      "name": "results/readiness.json",
+      "sha256": "133dda02478f6381987921dec0e3a3c19b2e2a8b9b2ed29a3b0abd43527f8dea"
+    },
+    {
+      "name": "results/run_tokenizer.json",
+      "sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+    },
+    {
+      "name": "results/training_metrics.csv",
+      "sha256": "5cb2589340fbb4b9f16ceb325565320f0917449d59427a437f5675cd39edde53"
+    },
+    {
+      "name": "results/training_plan.json",
+      "sha256": "0be68cd562a21dec9d83063796ec6833db90c65aa369e669f55a948aa225d1ad"
+    }
+  ],
+  "quark_remote": null,
+  "note": "Quark/OpenList not mounted; local data-disk archive verified. Independent Mac download + Quark readback still required for full independent backup."
+}

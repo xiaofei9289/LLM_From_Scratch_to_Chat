@@ -1,5 +1,9 @@
 # C08 — EXP001 Formal SFT Training（精简执行方案）
 
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+
+> **历史版本记录（保留原文；不得作为当前待办）：**
+
 **2026-11-27 当前状态：** C01–C07 短程技术验收通过（用户实际终端日志）；C08 准备工具已交付，正式语料未下载/编码、正式训练未开始、未授权。以最新 221030 项目快照 + 一键验收适配包 + GPU PASS 笔记更新包为维护侧基准。B0614 预训练发布及 B08 产物保持不变。
 
 ## 1. 目标与范围
@@ -172,7 +176,7 @@ uv run --no-sync torchrun --standalone --nproc_per_node=2 \
 - 云端 `ENCODE_BATCH_SIZE=1024 NUM_THREADS=8 bash prepare_exp001_sft_cloud.sh`。可调为 16 线程，但未做性能搜索。`prepare`/`check` 及人工授权保留，不自动训练。
 - 迁移：若旧版准备仍在执行，不要并发运行同一输出路径；若数据已完成，优先复用经验证的 Dataset。源码身份变化导致旧 Training Plan 不能直接通过 check；若尚未开始正式训练，设置 `RUN=/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_SFT_formal_002` 并执行 Shell，它会复用已准备的数据并生成新 plan。若训练已启动，不修改正在执行任务的源码或配置，保留旧版继续恢复。没有删除或覆盖旧数据的操作。中断准备不提供分片断点续做，需重跑尚未发布的数据，已下载 raw 可以复用。
 
-## 2026-11-27 — 云端正式准备 / 首 20 步 / 方案 C 应用决策（最新）
+## 2026-11-27 — 云端正式准备 / 首 20 步 / 方案 C 应用决策（历史）
 
 **状态：** `formal_001` 数据已发布；`check --reviewed` → `C08_READY_FOR_FIRST20`；正式训练已完成 **20/18262** 并保存 `checkpoint_step_20.pt`（Loss 2.800→2.537，稳态约 0.28 s/step）。方案 C 补丁已合并到维护源码并同步云端。
 
@@ -182,3 +186,25 @@ uv run --no-sync torchrun --standalone --nproc_per_node=2 \
 2. **续训路径不变**：从 `checkpoint_step_20.pt` resume 至 18262；训练器未改，Dataset/模板版本未改。
 3. **以后做数据**：新实验/新语料采用方案 C（`encode_batch` + 单次写入）；Chat/评估仍走同一 `TEMPLATE_VERSION`。若要归档“新流程准备身份”，另开 `formal_002`（可 `--reuse-prepared` 或全量重编码），与本 run 隔离。
 4. 重做当前数据的预期耗时：raw 已在盘时约数分钟～10 分钟量级（旧流程约 7 分钟）；**当前无必要重做**。
+
+## 2026-11-28 — EXP001 formal_001 正式训练完成（最新）
+
+| 项目 | 实际结果（用户云端报告） |
+|---|---|
+| Base / 训练数据 | EXP001 MiniMind2 104.03M，继承 step10705；MiniMind2 sft_mini_512，train 1,168,743 / val 5,668 |
+| 正式配置 | BF16 AMP / native DDP / compile / deterministic；FP32 梯度通信；AdamW，LR 5e-5；global batch 64（2×16×2） |
+| 运行 | 2×RTX4090 48GB；首20步后同一 run 严格 resume，18262/18262；进程退出，双卡空闲 |
+| 最终训练期间指标 | Train Loss ≈2.04；Val Loss ≈1.96；PPL ≈7.07 |
+| 续训耗时 | step20 → step18262 约74分钟（不含此前准备/首20步） |
+| 数据策略 | 未重做 formal_001；方案 C 供以后新数据准备 |
+
+最终权重：`/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_SFT_formal_001/checkpoints/checkpoint_step_18262.pt`；SHA256 `18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b`（归档凭证所载，未重新读取权重）。另有17500/18000，暂保留。训练指标为近似用户报告值，不能代替 C09 全量 FP32 Assistant NLL/PPL。
+
+### 本地备份与外部备份状态
+
+- 用户终端 `SFT_BACKUP_PASS`：`/root/rivermind-data/backups/EXP001_SFT_20261128T024734Z`，最终权重、Tokenizer、metrics、YAML、plan、readiness 六项均 OK；同一持久磁盘副本。
+- `Verification_Evidence/C08_EXP001_SFT_Final_Backup/c08_sft_final_backup_receipt.json`：`EXP001_SFT_FINAL_BACKUP_LOCAL_ARCHIVE_PASS_QUARK_PENDING`，最终 TAR `/root/rivermind-data/EXP001_SFT_formal_001_final_backup.tar`，1,249,361,920 bytes，SHA256 `46ca8b54b3bbdfb9151cf33593672731ab607dac1a50fbe4a3fbdec8a335e4ac`，9项内容含数据 manifest/audit/_SUCCESS、权重和训练资产。111133.zip 只含凭证，不包含本机最终 TAR 或其独立校验文件。
+- 增量备份脚本已经恢复 OpenList 连接，旧冻结333项及 Base 归档 PASS（复用历史回读）；最新输出为扫描 `llm_experiments`，尚无新增资产上传/回验完成证据。原始 SFT TAR 在 BASE 根目录，并非增量脚本递归范围内的单独对象；增量目录中的组成文件和恢复清单需核实，若要保留精确 TAR 原字节则另外备份该 TAR 和校验文件。
+- 训练结束后采用“冻结版本而非工作目录”：先完成夸克回验，核对 Training Plan 的 `source_sha256`，保留历史源码归档，才同步原项目目录。当前维护源码含 Step07 变化；不能把它当作历史 C08 训练版本。
+
+**C08 训练阶段结束，不重新训练或重新准备数据。** 下一步参见 [C09](C09_sft_evaluation.md)。

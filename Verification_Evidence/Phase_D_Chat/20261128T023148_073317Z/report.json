@@ -1,0 +1,14 @@
+{
+  "status": "FAILED",
+  "python": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]",
+  "tests": {
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 41
+  },
+  "real_model": "pending",
+  "quality_review": "pending",
+  "error": "Command '['/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/.venv/bin/python3', '-m', 'Step07_chat.chat03_evaluate', '--checkpoint', '/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/tiny/overfit/checkpoint_step_120.pt', '--tokenizer', '/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/tiny/tokenizer.json', '--prompts', '/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/Phase_D_Chat/20261128T023148_073317Z/smoke_prompts.jsonl', '--output', '/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/Phase_D_Chat/20261128T023148_073317Z/chat_generation.json', '--device', 'cpu', '--max-new-tokens', '16']' returned non-zero exit status 1."
+}

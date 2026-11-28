@@ -1,0 +1,86 @@
+{
+  "checkpoint_step": 120,
+  "checkpoint_sha256": "494b61e21caeebf1b6f8dc4b75a7dd5095ddfdde3970448db1caf84652fbcee8",
+  "tokenizer_sha256": "b9e0cd2c37a80464cfba5b8cc70e21ca407176199accde1154a10aeea312b997",
+  "template_version": "messages_v1_system_into_user_assistant_end",
+  "prompts_sha256": "3eba2fc3c8c99c9c8b6d7aec22e3e5827b9d11799982283294d8c7f637b7fbc9",
+  "greedy": true,
+  "max_new_tokens": 4,
+  "context_policy": {
+    "fixed": "strict",
+    "continuous": "trim_oldest_complete_turns"
+  },
+  "generations": [
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "response": "X"
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "1+1?"
+        },
+        {
+          "role": "assistant",
+          "content": "2"
+        },
+        {
+          "role": "user",
+          "content": "2+2?"
+        }
+      ],
+      "response": "X"
+    },
+    {
+      "mode": "continuous",
+      "user_turns": [
+        "猫",
+        "啥？"
+      ],
+      "system": "短答。",
+      "turns": [
+        {
+          "messages": [
+            {
+              "role": "system",
+              "content": "短答。"
+            },
+            {
+              "role": "user",
+              "content": "猫"
+            }
+          ],
+          "response": "XX"
+        },
+        {
+          "messages": [
+            {
+              "role": "system",
+              "content": "短答。"
+            },
+            {
+              "role": "user",
+              "content": "猫"
+            },
+            {
+              "role": "assistant",
+              "content": "XX"
+            },
+            {
+              "role": "user",
+              "content": "啥？"
+            }
+          ],
+          "response": "XX"
+        }
+      ],
+      "status": "completed"
+    }
+  ]
+}

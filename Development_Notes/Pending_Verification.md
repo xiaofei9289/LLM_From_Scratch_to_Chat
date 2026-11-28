@@ -1,5 +1,12 @@
 # Pending Verification — 本地与云端验收清单
 
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+
+> **历史版本记录（保留原文；不得作为当前待办）：**
+
+> **最新状态（2026-11-28，Phase D C-Lite 候选交付）：** 维护基准为 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。EXP001-SFT 最近确认 20/18262 步、首段通过并获操作者授权；尚无后续训练完成证据。Phase D 在本地并行开发，D01–D05 CPU 功能候选已验收（38 passed / 3 skipped，含 Phase C 回归）；MacBook 实际合并/真实 tokenizer 验收、D06 正式模型集成与 C09 质量审核待执行。**保持云端训练源码冻结**：C08 `source_digest()` 包含全部 Step 目录，Step07 更新也会改变旧 Training Plan 的源码身份。不要覆盖正在使用的训练目录，不重跑旧 run 的 prepare/check，不改变正式数据、YAML 或 resume 配置。旧记录均为历史快照。
+
+
 > **当前执行方案（2026-11-27，最新）：** EXP001-SFT `formal_001` 已完成 prepare/`check --reviewed`/首 20 步；方案 C 已合并同步，**不重做当前数据**，从 step 20 续训至 18262。以后新数据准备用方案 C。无独立 Performance Pilot；不修改冻结 B0614。
 
 > **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 已完成，B09 自动评估与最终权重独立备份回验有归档；B09 人工质量门槛尚未通过。Phase C D++ 已完成 macOS/Linux CPU 及真实 EXP001 双 GPU 短程技术验收，状态 `C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING`。建议阶段性冻结核心实现，C08 正式 SFT 未授权；EXP002/003 不继承本次验收。以下旧状态、待办和提交记录保留为历史快照。详见最新验收记录与 Phase C 一键验收笔记。
@@ -604,7 +611,7 @@ MacBook 与 Linux 专项 11/11、全量 CPU 回归 288 passed / 2 skipped，Tiny
 详见文末「C08 云端落地与方案 C 决策」；EXP002/003 不自动继承授权。
 
 
-## C08 方案 C — 当前新增验收
+## C08 方案 C — 首20步阶段验收（历史）
 
 - [x] 交付侧测试替身单次编码、旧新 Dataset 字节一致、失败不发布；Phase C 17 passed / 3 skipped。
 - [x] MacBook 合并方案 C 补丁并同步云端；本地 `test_phasec02_formal_sft` 9 passed（锁定环境）。
@@ -619,4 +626,33 @@ MacBook 与 Linux 专项 11/11、全量 CPU 回归 288 passed / 2 skipped，Tiny
 - **决策：不重做当前数据；续训 formal_001。** 方案 C 供以后新数据准备使用，对当前续训无破坏性影响。
 - EXP002/003 仍独立验收，不自动继承本次授权。
 
-合并入库记录：Commit `12eda4a`（`12eda4a51b8c2f499ee5dbdb3d3ff1a67fc164ec`）；打包 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。B09/C08 笔记与证据已入库，不等于 C08 全量续训完成。
+## 2026-11-28 — Phase D C-Lite 候选验收清单（历史）
+
+- [x] D01 独立 Chat 分层、共享模板/加载/生成接口，Step00–06 不变。
+- [x] D02 CLI Messages、System、Reset、失败轮次不提交。
+- [x] D03 完整轮次裁剪、system 保留、边界/非法历史拒绝。
+- [x] D04 请求级采样、固定 seed 一致性、UTF-8 与流关闭。
+- [x] D05 21 项新增 CPU 测试及 Phase C 回归，38 passed / 3 skipped；一键验收入口本次真实执行。
+- [ ] MacBook 已锁环境运行一键验收，补齐真实 tokenizer 测试；记录新 commit/源码快照（当前未合并确认）。
+- [ ] C08 正式续训完成至 18262、最终权重身份及独立备份。
+- [ ] D06/C09 联合验收：独立评估目录加载最终 SFT checkpoint；固定历史及连续多轮生成、人工质量审核；C09 Assistant Loss/PPL 与模型对照独立完成。
+- [ ] Phase E 综合能力与性能评估、Phase F API/Web 部署。
+
+决策：本地功能候选 GO；真实正式模型验收 PENDING。不要将本次 Step07 更新覆盖到冻结的 formal_001 训练工作树；旧 C08 source_digest 会变化。
+
+## 2026-11-28 — 唯一当前执行清单（EXP001）
+
+- [x] B08 正式 Base 训练、B09 自动评估及 Base 权重异地备份；操作者已批准进入 C08（历史盲评评分证据仍不齐全）。
+- [x] C01–C07 技术验收、C08 正式数据和配置、人工 `check --reviewed`。
+- [x] 首20步检查后同一 `formal_001` 续训至18262；不重做正式 Dataset。
+- [x] 最终 SFT 云端本地副本六项 SHA256 回验及独立 TAR 本地归档凭证（九项内容）。
+- [x] D01–D05 C-Lite MacBook 41/41、Tiny 模型三案例接口 smoke。
+- [x] OpenList 已恢复；旧归档333项/63分卷及 Base 最终 TAR 的历史回读记录复用成功。
+- [ ] 夸克增量备份最终 `EXP001_INCREMENTAL_READBACK_PASS`，检查 `receipt.json`、`remote_audit.json`、`restore_catalog.json`、`backup_plan.json` 范围/排除；确认最终权重、Tokenizer、配置、数据和源码均有可恢复映射。默认复用旧回读证据，不是全部旧分卷重新下载。
+- [ ] 检查 `source_identity.json` 的 `matches_training_plan`；若不匹配，保留当前快照，另找并核验真实 C08 源码版本，不能回填计划指纹。归档至持久磁盘并独立保存；确认备份后才更新原云端目录。
+- [ ] C09.02：最终 18262 checkpoint、全量5668条验证样本、FP32 Assistant NLL/PPL，核对权重/Tokenizer/数据/模板身份。
+- [ ] D06：正式权重加载、真实固定历史和连续多轮、Streaming/Reset/上下文边界；归档运行结果（接口 PASS 不等于质量 PASS）。
+- [ ] C09.03/D06：共用固定生成评估，人工审核基础对话、指令、知识/推理、多轮、重复/乱码/空响应及局限性；记录操作者结论。
+- [ ] Phase E 综合评估；Phase F 部署；EXP002/003 独立验收及授权。
+
+**当前决策：** C08 训练已结束；C09/D06 未通过，当前先完成异地备份。历史授权不要求重跑，不允许用新 Step07 的源码指纹冒充旧 plan。证据及命令详见 [C09](Phase_C_SFT/C09_sft_evaluation.md)。

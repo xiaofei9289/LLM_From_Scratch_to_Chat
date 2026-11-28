@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat03_evaluate.py", line 69, in <module>
+    main()
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat03_evaluate.py", line 59, in main
+    result["generations"].append(evaluate_case(engine, json.loads(line)))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat03_evaluate.py", line 18, in evaluate_case
+    return {"messages": messages, "response": engine.chat(messages, trim_history=False)}
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat01_engine.py", line 43, in chat
+    ids, options = self._prepare(messages, max_new_tokens, greedy=greedy, temperature=temperature,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat01_engine.py", line 34, in _prepare
+    ids, _ = prepare_chat_context(self.tokenizer, messages, self.model.config.context_length,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Step07_chat/chat04_context.py", line 28, in prepare_chat_context
+    raise ValueError("Prompt + max_new_tokens exceeds context; reduce budget or shorten current input/history")
+ValueError: Prompt + max_new_tokens exceeds context; reduce budget or shorten current input/history
