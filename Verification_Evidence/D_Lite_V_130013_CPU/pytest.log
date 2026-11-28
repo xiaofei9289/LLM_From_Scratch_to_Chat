@@ -1,0 +1,20 @@
+.......................................................ssssssssssss..... [ 43%]
+...s.s........s....................................ss................... [ 87%]
+....................                                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:271: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [2] Test/test_phase_A/test_step05_inference.py:286: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:303: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:312: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:325: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:334: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [2] Test/test_phase_A/test_step05_inference.py:344: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:358: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:373: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_A/test_step05_inference.py:395: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_C/test_phasec01_sft.py:183: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_C/test_phasec01_sft.py:228: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_C/test_phasec02_formal_sft.py:191: could not import 'tiktoken': No module named 'tiktoken'
+SKIPPED [1] Test/test_phase_E/test_external_integration.py:8: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] Test/test_phase_E/test_external_integration.py:24: could not import 'transformers': No module named 'transformers'
+147 passed, 17 skipped in 18.11s

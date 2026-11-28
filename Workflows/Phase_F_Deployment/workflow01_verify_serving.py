@@ -56,9 +56,10 @@ def formal_smoke(cfg):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--checkpoint');p.add_argument('--tokenizer');p.add_argument('--devices',default='cpu')
+    p.add_argument('--checkpoint');p.add_argument('--tokenizer');p.add_argument('--registry');p.add_argument('--devices',default='cpu')
     p.add_argument('--output-root',type=Path,default=ROOT/'Verification_Evidence/Phase_F_Deployment')
     a=p.parse_args()
+    if a.registry and (a.checkpoint or a.tokenizer):p.error('Registry and explicit assets are mutually exclusive')
     if bool(a.checkpoint)!=bool(a.tokenizer): p.error('Supply both assets or neither')
     run=a.output_root/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ');run.mkdir(parents=True)
     versions={}
@@ -79,9 +80,9 @@ def main():
     report={'versions':versions,'pytest':totals,'pytest_exit':proc.returncode,'status':'F_CPU_REGRESSION_FAIL','formal_smoke':None}
     if proc.returncode==0:
         report['status']='F_CPU_CANDIDATE_SKIPS_PENDING' if totals['skipped'] else 'F_CPU_PASS_GPU_PENDING'
-        if a.checkpoint and not totals['skipped']:
+        if (a.checkpoint or a.registry) and not totals['skipped']:
             try:
-                cfg=ServingConfig.exp001(a.checkpoint,a.tokenizer,a.devices.split(','))
+                cfg=ServingConfig.from_registry(a.registry,a.devices.split(',')) if a.registry else ServingConfig.exp001(a.checkpoint,a.tokenizer,a.devices.split(','))
                 report['formal_smoke']=formal_smoke(cfg)
                 report['status']='F_FORMAL_INTERFACE_SMOKE_PASS_FULL_ACCEPTANCE_PENDING'
             except Exception as e:
@@ -90,7 +91,7 @@ def main():
                 raise
     (run/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print(report['status'],run)
-    return int(proc.returncode!=0 or (a.checkpoint is not None and report['formal_smoke'] is None))
+    return int(proc.returncode!=0 or ((a.checkpoint is not None or a.registry is not None) and report['formal_smoke'] is None))
 
 
 if __name__=='__main__': raise SystemExit(main())

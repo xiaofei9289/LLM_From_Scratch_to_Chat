@@ -1,0 +1,19 @@
+{
+  "prompts_sha256": "03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a",
+  "cases": 100,
+  "turns": 120,
+  "template_version": "messages_v1_system_into_user_assistant_end",
+  "generation": {
+    "max_new_tokens": 64,
+    "greedy": true,
+    "temperature": 0.8,
+    "top_k": null,
+    "seed": 42,
+    "use_kv_cache": true
+  },
+  "quality_gate": "automatic_metrics_only_no_minimum_quality_threshold",
+  "data_note": "Authored post-training diagnostic; no claim of contamination-free or official IFEval score. Exact match strips outer whitespace only. No human or LLM judge.",
+  "scoring_sha256": "a4958466cae1fc70d5ccce6f1c4d688b0139d13db5e7c2a1390212974022386e",
+  "protocol_id": "Verifiable_Chat_100_shared_v1",
+  "status": "frozen_candidate_before_generation"
+}

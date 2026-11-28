@@ -93,3 +93,13 @@ def test_real_tiny_chat_engine_over_http(monkeypatch):
         assert j.json()['choices'][0]['message']['content']==''.join(x['choices'][0]['delta'].get('content','') for x in ev if x['choices'])
         bad=c.post('/v1/chat/completions',json=body(messages=[{'role':'user','content':'x'*50}]))
         assert bad.status_code==400 and c.get('/readyz').json()['ready']
+
+
+def test_non_exp001_model_discovery_and_api():
+    app,pool=fixture(model_id='exp003-sft')
+    with TestClient(app) as c:
+        assert c.get('/v1/models').json()['data'][0]['id']=='exp003-sft'
+        assert c.post('/v1/chat/completions',json=body(model='exp003-sft')).status_code==200
+        assert c.post('/v1/chat/completions',json=body()).status_code==404
+        js=c.get('/static/app.js').text
+        assert "fetch('/v1/models'" in js and "const model = 'exp001-sft-104m'" not in js

@@ -29,7 +29,7 @@ def fixture_server(port):
             job.emit('你好 <script>alert(1)</script>')
             job.emit(' / messages='+str(len(job.messages)))
             return dict(prompt_tokens=5,completion_tokens=3,finish_reason='stop',stop_token_sampled=True,dropped_turns=0,generation_seconds=.01)
-    cfg=config(('cuda:0','cuda:1'),api_key='browser-test',request_timeout=10)
+    cfg=config(('cuda:0','cuda:1'),api_key='browser-test',request_timeout=10,model_id='exp003-sft')
     uvicorn.run(create_app(cfg,InferenceService(cfg,WorkerPool(cfg,BrowserWorker))),host='127.0.0.1',port=port,access_log=False,log_level='warning')
 
 
@@ -55,7 +55,7 @@ def smoke(chromium):
             page.goto(url);page.locator('#key').fill('browser-test');page.locator('#system').fill('S');page.locator('#tokens').fill('4')
             def send(prompt):
                 page.locator('#prompt').fill(prompt);page.locator('#send').click()
-            send('Q1');expect(page.locator('#status')).to_contain_text('Finished: stop');expect(page.locator('#history')).to_contain_text('你好 <script>alert(1)</script> / messages=2');assert not dialogs
+            send('Q1');expect(page.locator('#status')).to_contain_text('Finished: stop');expect(page.locator('#model-name')).to_have_text('exp003-sft');expect(page.locator('#history')).to_contain_text('你好 <script>alert(1)</script> / messages=2');assert not dialogs
             send('Q2');expect(page.locator('#status')).to_contain_text('Finished: stop');expect(page.locator('#history')).to_contain_text('messages=4')
             send('hold');expect(page.locator('#history')).to_contain_text('partial');page.locator('#stop').click();expect(page.locator('#status')).to_contain_text('Cancelled');expect(page.locator('#prompt')).to_have_value('hold');expect(page.locator('#history')).not_to_contain_text('partial')
             send('Q3');expect(page.locator('#status')).to_contain_text('Finished');expect(page.locator('#history')).to_contain_text('messages=6')
@@ -68,7 +68,7 @@ def smoke(chromium):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             output=os.path.join(tmp,'bench.json')
-            subprocess.run([sys.executable,'-m','Workflows.Phase_F_Deployment.workflow03_benchmark_serving','--url',url,'--workers','2','--requests','4','--max-tokens','4','--output',output],check=True,cwd=ROOT,env=env)
+            subprocess.run([sys.executable,'-m','Workflows.Phase_F_Deployment.workflow03_benchmark_serving','--url',url,'--workers','2','--model-id','exp003-sft','--requests','4','--max-tokens','4','--output',output],check=True,cwd=ROOT,env=env)
             import json
             with open(output) as f:r=json.load(f)
             assert all(level['success']==4 for level in r['levels'])

@@ -1,5 +1,7 @@
 # C-Lite+ Serving — 使用说明
 
+**Universal update (2026-11-28):** old EXP001 CLI remains supported; `workflow02_launch_server --registry /actual/frozen_registry.json` and `workflow01_verify_serving --registry ...` select the experiment's verified `own_sft`. Future EXP002/003 reviewed asset registry required; no training authorization inferred. UI discovers the one served model from authenticated `/v1/models`; `workflow03_benchmark_serving --model-id exp002-sft` selects the corresponding model. Browser smoke fixture now uses synthetic `exp003-sft`; re-run it locally. HTTP FakeWorker wire and JS syntax PASS; current Chromium container blocked navigation, so prior MacBook browser evidence is historical. Common API Top-K 6400 and 128 max generated tokens remain service limits, not model vocab/context. See E07 contract for all future asset constraints.
+
 本目录实现 EXP001 私有实验服务候选。Phase D C-Lite 保持原名；Serving 复用 Step03/05/06/07，单 ASGI 进程、每设备完整 FP32 模型副本、每 Worker 专用执行线程、一个有界 FIFO 等待队列。没有 DDP、vLLM、TP、跨请求动态批处理或持久服务器会话。
 
 ## 1. 安装：独立环境，不污染训练环境

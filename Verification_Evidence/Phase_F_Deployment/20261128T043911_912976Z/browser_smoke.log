@@ -1,0 +1,3 @@
+Benchmark saved: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/tmpes3wkid7/bench.json
+BROWSER_FAKE_WORKER_WIRE_SMOKE_PASS: multi-turn, Unicode, escaped HTML, abort/retry, reset, separate sessions
+HTTP_BENCHMARK_FAKE_WORKER_FUNCTIONAL_PASS (no performance claim)

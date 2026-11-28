@@ -1,5 +1,19 @@
 # F01–F04 — C-Lite+ 实施契约与验收设计
 
+> **最新通用化候选（130013）**：D-Lite-V Universal，全自动评分；100/120题库及规则不变，共享协议+三个独立 profile/registry，C09/D06 可用 `--registry`，Phase E 新增 E07 跨实验报告；Serving 支持 registry 和动态模型发现。此次177项回归160通过/17依赖跳过，JS/真实HTTP FakeWorker PASS，新版浏览器因容器访问策略待Mac复验，真实参考权重/GPU未验。下方通用化前的实现与数值仅作历史，详见 [最新通用化契约](../Phase_E_Model_Evaluation/E07_multi_experiment_generalization.md) 与 [待验收清单](../Pending_Verification.md)。
+
+> **2026-11-28 最新决策：D-Lite-V（可验证自动评估）**。取消人工评分、盲评及 LLM-as-a-Judge 作为模型质量分数或准入条件，历史证据不删除、不修改、不补造。训练配置冻结、资产核验、备份确认和明确操作授权不是质量评分，仍须保留。C09.02 已完成（Assistant NLL 1.9959423282 / PPL 7.3591344815）；B09 已完成自动 BPB 对照并保留旧原件。当前 C09/D06 正式入口使用 v2 100案例/120计划回答轮次；v1 24/29 仅历史，不再运行旧人工流程。Phase E 已交付 E01–E06 候选代码，真实依赖/数据冻结/参考权重/GPU 实测仍待验收。以最新 [评估实施说明](../Phase_E_Model_Evaluation/E00_overview.md) 与 [待验收清单](../Pending_Verification.md) 为准。以下原记录的人工质量门槛、24/29 执行命令和旧待办均为历史，不再作为当前准入条件。
+
+## 最新本地技术验收（2026-11-28）
+
+- C-Lite+ 源码已合并，恢复 C09/D06 后用户 MacBook 执行 `workflow01_verify_serving`：139 passed, 1 warning in 22.74s；0 failure/error/skip。报告 `F_CPU_PASS_GPU_PENDING`，`formal_smoke=null`。替代交付侧124/15 skip作为最新本地结果。
+- Python3.12.13；Torch2.15.0、tiktoken0.14.0、FastAPI0.128.2、Uvicorn0.48.0、Pydantic2.13.5、HTTPX0.28.1、pytest9.2.0；`uv pip check` 38 packages compatible（安装浏览器工具之前）。独立 Serving 安装调整 certifi 2026.5.20、idna3.17；不改原训练锁。
+- Playwright1.65.2、greenlet3.5.6；Chromium v1255 / Chrome for Testing159.0.8154.6（mac-arm64）；实际浏览器 FakeWorker 多轮、Unicode、escaped HTML、abort/retry、reset、separate sessions 全部通过。`HTTP_BENCHMARK_FAKE_WORKER_FUNCTIONAL_PASS (no performance claim)`。
+- 建议汇总状态 `F_CPU_AND_BROWSER_PASS_GPU_PENDING`；非原 Workflow 输出。F03本地浏览器通过，不等于真实模型 Web 部署通过。真实 CUDA 单/双卡、正式权重 API/质量、负载、长期稳定性、第三方兼容均待验。无 GPU 性能数字。
+- 原始证据路径 `Verification_Evidence/Phase_F_Deployment/20261128T043911_912976Z/`：`report.json`、`serving_freeze.txt`、`browser_smoke.log` 已由操作者报告；`serving_browser_freeze.txt` 及安装浏览器后 pip check 尚待补充。不得覆盖原报告。独立摘录见 `Verification_Evidence/Phase_F_Local_Acceptance_20261128/operator_reported_acceptance.md`。
+
+> **阅读顺序：** 以上最新实测状态及最新验收清单优先；下方旧状态、候选交付结果、计划及命令均按当时记录保留，不再作为已完成事项的待办。设计约束仍有效。
+
 > **2026-11-28 实施候选更新：** 本契约已对应实际代码候选；具体签名、依赖及实测边界以实现记录和 Serving README 为准。 [实现与验收](F01_F04_implementation_and_verification.md)。
 
 

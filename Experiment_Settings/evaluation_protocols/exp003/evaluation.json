@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp003",
+  "experiment_name": "exp003_nanochat_d20_561m",
+  "reference_family": "nanochat",
+  "reference_depth": 20,
+  "reference_base_repo": null,
+  "reference_chat_repo": null,
+  "own_model_config": {
+    "vocab_size": 65536,
+    "context_length": 2048,
+    "d_model": 1280,
+    "n_layers": 20,
+    "n_heads": 10,
+    "n_kv_heads": 2,
+    "qk_norm_scale": 1.0,
+    "mlp_type": "swiglu",
+    "d_ff": 5184,
+    "norm_eps": 1e-05,
+    "rope_theta": 10000.0,
+    "tie_weights": true,
+    "use_residual_scaling": false,
+    "use_embedding_residual": false
+  },
+  "pretraining_config": "Experiment_Settings/pretraining_configures/exp003_nanochat_d20_561m.yaml",
+  "pretraining_config_sha256": "d2d419ab8a8b639291a4f6948134e712dfdc5fbaa17140ef347c0bf92ad8ef5c",
+  "expected": {},
+  "status": "candidate_unapproved",
+  "notes": "Future formal assets require explicit provenance and pinned SHA; no training/serving authorization implied."
+}

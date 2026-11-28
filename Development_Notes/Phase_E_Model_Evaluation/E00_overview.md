@@ -1,4 +1,60 @@
+# Phase E — D-Lite-V Verifiable Evaluation
+
+> **最新通用化候选（130013）**：D-Lite-V Universal，全自动评分；100/120题库及规则不变，共享协议+三个独立 profile/registry，C09/D06 可用 `--registry`，Phase E 新增 E07 跨实验报告；Serving 支持 registry 和动态模型发现。此次177项回归160通过/17依赖跳过，JS/真实HTTP FakeWorker PASS，新版浏览器因容器访问策略待Mac复验，真实参考权重/GPU未验。下方通用化前的实现与数值仅作历史，详见 [最新通用化契约](../Phase_E_Model_Evaluation/E07_multi_experiment_generalization.md) 与 [待验收清单](../Pending_Verification.md)。
+
+> 2026-11-28 用户确认 D-Lite-V，全面取消人工评分和 LLM-as-a-Judge。本轮为 E01–E06 实施候选，非真实外部数据/正式模型/GPU 实测通过。D-Lite-V 为项目内部命名。
+
+## 1. 目标
+
+复用历史 B09/C09 证据，标准知识选择题使用 lm-evaluation-harness，原生 Chat 用固定100案例的确定性验证，SFT前后另用70条共同 plain-text 指令，独立单GPU推理性能。四模型（own_base、reference_base、own_sft、reference_chat），仅既有权重，无新训练，不修改Step00–07或Serving。不同tokenizer、语料与训练预算导致系统级比较，不支持单组件因果推断。
+
+```mermaid
+flowchart TD
+ A[已冻结模型与协议] --> B[标准MCQ: E03]
+ A --> C[自动生成规则: E04]
+ A --> D[引擎基准: E05]
+ H[历史B09/C09自动证据] --> E[E06综合报告]
+ B --> E
+ C --> E
+ D --> E
+```
+
+## 2. E01–E06 实现边界
+
+| 阶段 | 实施代码 | 实际状态 |
+|---|---|---|
+| E01 | protocol.py / workflow01 | 候选；lm-eval 0.4.9.2, ARC-Easy test最多100、C-Eval validation五科各最多20；seed42冻结实际索引/文档hash/任务配置/依赖和源码；真实冻结待执行 |
+| E02 | model_registry.py / adapters / workflow02 | 候选；复用B09精确Base资产及Llama严格加载，参考Chat full_sft_768.pth 的正式revision/hash/template仍待核定 |
+| E03 | standard.py / lm_eval_adapter.py | 候选；使用官方任务和评分，zero-shot plain text，同一协议，自定义边界策略明确审计 |
+| E04 | chat.py / scoring.py / workflow04 | 候选；复用C09 v2，reference native及自研Base/SFT plain文本70题，完全自动 |
+| E05 | benchmark.py / workflow05 | Tiny CPU功能验证；正式同单GPU实测待执行 |
+| E06 | evidence.py / report.py / workflow06 | 历史文件校验和partial report测试；正式12条件汇总待执行 |
+
+## 3. 评分及公平性
+
+- B09共同3480文档BPB 0.823391593 vs 0.836429926，原B09 TAR内部清单通过。C09 Assistant NLL1.9959423282/PPL7.3591344815；不跨词表或不同监督目标比较PPL。B09历史盲评原件排除，不再用其分数或人工准入。
+- 标准MCQ保留每题结果与准确率/归一化准确率。多token continuation逐位置条件logprob求和；上下文尾空白转给continuation；联合tokenization前缀稳定时采用联合，边界不稳定显式使用分别编码并计数；超长左截断上下文保留答案目标、计数。自定义策略不是官方排行榜复现。真实dataset选定、版本、题目hash在模型输出前冻结。
+- C09 100/120规则：exact、ordered lines、strict JSON；逐轮/逐规则/全案例通过率；未生成与空答失败。原生多轮真实历史，严格上下文，不静默裁剪。指令诊断不等于官方IFEval分数，后续可单独扩展官方IFEval但不是此次必选。
+- E05单卡FP32 batch1 KV cache，控制32/128/256输入tokens与三档共同文本分别测量，强制32/64输出（屏蔽EOS），5warmup/20repeat，真实token计数、first sampled token TTFT、decode tokens/s、CUDA同步/allocator显存；不是首个可见文本TTFT，不是HTTP服务。F04测并发/排队/聚合吞吐。必须避开备份和其他负载。
+- E06仅匹配的协议/模型registry、样本与逐轮结果，缺失条件明确 PARTIAL；不造混合总分，不人工或LLM评分，不设事后阈值。完成标志只表示完整执行。无法评价开放式表达自然度、创造性、用户偏好；自动也不等于无偏。
+
+## 4. 代码组织及命令
+
+`Evaluation/` 独立于核心Step，`Workflows/Phase_E_Model_Evaluation/` 六个可运行入口，`Test/test_phase_E/` 25项（23核心+2可选真实依赖测试）。依赖独立 `Evaluation/requirements.txt`（候选直接pins），不改原训练/Serving lock。详见仓库 `Evaluation/README.md` 的MacBook、云端、E01–E06真实命令和停止条件。
+
+## 5. 已执行验证
+
+交付环境164项收集，147 passed、17 skipped、0 failed；15 tiktoken 缺失、1 lm_eval 缺失、1 Transformers 缺失。6新版joint+23 E 核心专项通过；B09 TAR清单核验、C09身份通过。尚未安装/运行外部harness/Transformers适配器真实测试、未下载标准题库、未正式加载参考Chat，未实测GPU。MacBook现有139/139及浏览器PASS是130013原始记录，不能宣称本轮外部依赖/正式模型已验。
+
+---
+
+## 历史 E00 设计（旧人工评分条款已废止）
+
 # Phase E — Comprehensive Model Evaluation（评估体系设计）
+
+> **最新状态（2026-11-28）：** E00 设计完成，E01–E06 代码实施仍待开始，可在 MacBook 与云端备份并行构建候选。C09.02 已归档；C09/D06 24/29 固定协议及139项联合 CPU 回归通过，正式生成/人工评分待执行。F04 HTTP benchmark 已通过 FakeWorker 功能验证（无性能结论）。E05 引擎级与 F04 服务级实测继续分开；正式评估不重复 B09/C09 已完成且协议充分的工作。
+
+> **阅读顺序：** 以上最新实测状态及最新验收清单优先；下方旧状态、候选交付结果、计划及命令均按当时记录保留，不再作为已完成事项的待办。设计约束仍有效。
 
 > **2026-11-28 实施候选更新：** F04 HTTP benchmark 入口已实现，仍需实际部署与测量，E05 单设备引擎对照协议不变。 [实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
 

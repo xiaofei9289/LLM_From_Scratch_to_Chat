@@ -1,7 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let history = [], controller = null;
-const model = 'exp001-sft-104m';
 function bubble(role, text) {
   const node = document.createElement('div');
   node.className = `message ${role}`;
@@ -21,13 +20,18 @@ $('form').onsubmit = async e => {
   e.preventDefault(); if(controller) return;
   const prompt = $('prompt').value.trim(); if(!prompt) return;
   const messages = [...($('system').value.trim() ? [{role:'system',content:$('system').value.trim()}] : []), ...history, {role:'user',content:prompt}];
-  const body={model,messages,temperature:Number($('temperature').value),max_tokens:Number($('tokens').value),stream:true,stream_options:{include_usage:true}};
+  const body={messages,temperature:Number($('temperature').value),max_tokens:Number($('tokens').value),stream:true,stream_options:{include_usage:true}};
   if ($('topk').value) body.top_k=Number($('topk').value);
   controller=new AbortController(); busy(true); redraw(); bubble('user',prompt); const answer=bubble('assistant','');
   let text='', done=false, finish=null, tokenUsage=null, reader;
   try {
     const headers={'Content-Type':'application/json'}; if($('key').value) headers.Authorization='Bearer '+$('key').value;
     $('status').textContent='Waiting for worker…';
+    const models=await fetch('/v1/models',{headers,signal:controller.signal});
+    if(!models.ok) throw Error(`Model discovery HTTP ${models.status}`);
+    const available=(await models.json()).data;
+    if(!Array.isArray(available)||available.length!==1||typeof available[0].id!=='string') throw Error('Expected one served model');
+    body.model=available[0].id; $('model-name').textContent=body.model;
     const res=await fetch('/v1/chat/completions',{method:'POST',headers,body:JSON.stringify(body),signal:controller.signal});
     if(!res.ok) { const data=await res.json(); throw Error(data.error?.message || `HTTP ${res.status}`); }
     reader=res.body.getReader(); const decoder=new TextDecoder(); let buf='';

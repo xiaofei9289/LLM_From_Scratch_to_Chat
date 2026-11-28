@@ -1,4 +1,4 @@
-"""C09/D06 protocol tests; no official weights or network needed."""
+"""D-Lite-V: locked protocol, exact scores, missing turns and asset rejection."""
 import json
 from types import SimpleNamespace
 import pytest
@@ -6,13 +6,13 @@ import torch
 from Test.test_phase_C.test_phasec01_sft import ByteTokenizer, tiny_model
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step07_chat.chat01_engine import ChatEngine
-from Step07_chat.chat03_evaluate import evaluate_case
 from Workflows.Phase_D_Chat_Pipeline import workflow02_c09_d06_joint as joint
+from Evaluation import scoring
 
 
 def test_frozen_protocol_and_prompt_budget():
     policy,cases=joint.load_protocol()
-    assert len(cases)==24 and policy['turns']==29
+    assert len(cases)==100 and policy['turns']==120
     engine=SimpleNamespace(tokenizer=ByteTokenizer(),model=SimpleNamespace(config=SimpleNamespace(context_length=512)))
     joint.preflight(engine,cases,64)
 
@@ -27,15 +27,14 @@ def test_modified_prompts_rejected(tmp_path,monkeypatch):
 
 def test_empty_continuous_response_records_unattempted_turns():
     _,cases=joint.load_protocol()
-    case=next(c for c in cases if c['id']=='M02')
-    engine=SimpleNamespace(chat=lambda *a,**kw:'')
-    rows=list(joint.review_rows(case,evaluate_case(engine,case)))
+    case=next(c for c in cases if c['group']=='continuous')
+    rows=list(scoring.score_case(case,{'turns':[{'response':''}]}))
     assert [r['execution_status'] for r in rows]==['empty_response','not_generated','not_generated']
-    assert all(r['task_score_0_1_2']=='' for r in rows)
+    assert not any(r['passed'] for r in rows)
 
 
-def test_review_rows_cover_all_planned_turns(tmp_path,monkeypatch):
-    import csv, sys
+def test_automatic_rows_cover_all_planned_turns(tmp_path,monkeypatch):
+    import sys
     from Step07_chat import chat01_engine
     policy,cases=joint.load_protocol()
     protocol=tmp_path/'protocol'; protocol.mkdir()
@@ -45,6 +44,10 @@ def test_review_rows_cover_all_planned_turns(tmp_path,monkeypatch):
     policy.update(checkpoint_sha256=joint.sha(ckpt),tokenizer_sha256=joint.sha(tok))
     (protocol/'protocol.json').write_text(json.dumps(policy))
     monkeypatch.setattr(joint,'PROTOCOL',protocol)
+    from Evaluation import experiments
+    original_profile=experiments.profile('exp001')
+    original_profile['expected']['own_sft'].update(weights_sha256=joint.sha(ckpt),tokenizer_sha256=joint.sha(tok))
+    monkeypatch.setattr(experiments,'profile',lambda eid='exp001':original_profile)
     class MockEngine:
         def __init__(self,cfg):
             self.config=cfg
@@ -53,18 +56,28 @@ def test_review_rows_cover_all_planned_turns(tmp_path,monkeypatch):
             self.model=tiny_model(265,512).eval()
         def chat(self,*a,**kw): return 'test'
         def stream(self,*a,**kw): yield 'test'
+        def prepare_chat(self,*a,**kw): return None
+        def stream_prepared(self,prepared,metadata):
+            metadata.finish_reason='stop';metadata.completion_tokens=5;yield 'test'
     monkeypatch.setattr(chat01_engine,'ChatEngine',MockEngine)
     out=tmp_path/'out'
     monkeypatch.setattr(sys,'argv',['joint','--checkpoint',str(ckpt),'--tokenizer',str(tok),'--output-root',str(out),'--device','cpu'])
     joint.main()
     run=next(out.iterdir())
     report=json.loads((run/'report.json').read_text())
-    assert report['status']=='C09_D06_INTERFACE_PASS_QUALITY_REVIEW_PENDING' and report['completed_cases']==24
-    assert report['empty_turns']==0 and report['quality_review']=='pending'
-    with (run/'human_review.csv').open(encoding='utf-8-sig') as f: rows=list(csv.DictReader(f))
-    assert len(rows)==29 and len({(r['case_id'],r['turn']) for r in rows})==29
-    assert all(r['execution_status']=='generated' and r['task_score_0_1_2']=='' for r in rows)
-    assert len(json.loads((run/'chat_generation.json').read_text())['generations'])==24
+    assert report['status']=='C09_D06_INTERFACE_PASS_AUTOMATED_EVALUATION_COMPLETE' and report['completed_cases']==100
+    rows=[json.loads(s) for s in (run/'automatic_scores.jsonl').read_text().splitlines()]
+    assert len(rows)==120 and len({(r['case_id'],r['turn']) for r in rows})==120
+    assert all(r['execution_status']=='generated' for r in rows)
+    assert report['metrics']['overall']['passed_cases']==0 # deliberately bad model; completed != quality pass
+    assert not (run/'human_review.csv').exists()
+    assert len(json.loads((run/'chat_generation.json').read_text())['generations'])==100
+    from Evaluation import chat
+    imported=chat.verify_joint(run)
+    assert imported['metrics']==report['metrics']
+    changed=rows.copy();changed[0]=dict(changed[0],passed=True)
+    (run/'automatic_scores.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in changed))
+    with pytest.raises(ValueError,match='per-turn'):chat.verify_joint(run)
 
 
 def test_real_tiny_interface_checks():

@@ -19,10 +19,12 @@ def percentile(xs,p):
 
 async def bench(a):
     key=os.getenv('LLM_SERVING_API_KEY'); headers={'Authorization':'Bearer '+key} if key else {}
-    payload={'model':'exp001-sft-104m','stream':True,'stream_options':{'include_usage':True},'temperature':0,'seed':42,'max_tokens':a.max_tokens}
+    payload={'model':getattr(a,'model_id','exp001-sft-104m'),'stream':True,'stream_options':{'include_usage':True},'temperature':0,'seed':42,'max_tokens':a.max_tokens}
     async with httpx.AsyncClient(base_url=a.url,headers=headers,timeout=a.timeout) as c:
         ready=(await c.get('/readyz'));ready.raise_for_status();actual=ready.json()
         if actual['workers']!=a.workers or actual['busy'] or actual['waiting']: raise RuntimeError('Wrong or busy worker pool')
+        models=await c.get('/v1/models');models.raise_for_status()
+        if payload['model'] not in [m['id'] for m in models.json()['data']]:raise RuntimeError('Benchmark model ID not served')
         async def request(i):
             t=time.monotonic(); first=None; meta=None; usage=None; done=False; finish=None; count=0
             try:
@@ -67,7 +69,7 @@ async def bench(a):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--url',default='http://127.0.0.1:8000');p.add_argument('--workers',type=int,required=True)
-    p.add_argument('--concurrency',type=int,nargs='+',default=[1,2,4]);p.add_argument('--requests',type=int,default=16);p.add_argument('--max-tokens',type=int,default=64);p.add_argument('--timeout',type=float,default=150);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--model-id',default='exp001-sft-104m');p.add_argument('--concurrency',type=int,nargs='+',default=[1,2,4]);p.add_argument('--requests',type=int,default=16);p.add_argument('--max-tokens',type=int,default=64);p.add_argument('--timeout',type=float,default=150);p.add_argument('--output',type=Path,required=True)
     a=p.parse_args()
     if a.workers<1 or a.requests<1 or not 1<=a.max_tokens<=128 or any(c<1 for c in a.concurrency): p.error('Invalid workload')
     if a.output.exists(): p.error('Output exists; will not overwrite')

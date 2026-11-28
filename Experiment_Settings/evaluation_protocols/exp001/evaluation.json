@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp001",
+  "experiment_name": "exp001_minimind_104m",
+  "reference_family": "minimind",
+  "reference_depth": 16,
+  "reference_base_repo": "jingyaogong/MiniMind2-Pytorch",
+  "reference_chat_repo": "jingyaogong/MiniMind2-Pytorch",
+  "own_model_config": {
+    "vocab_size": 6400,
+    "context_length": 512,
+    "d_model": 768,
+    "n_layers": 16,
+    "n_heads": 8,
+    "n_kv_heads": 2,
+    "qk_norm_scale": 1.0,
+    "mlp_type": "swiglu",
+    "d_ff": 2048,
+    "norm_eps": 1e-05,
+    "rope_theta": 10000.0,
+    "tie_weights": true,
+    "use_residual_scaling": false,
+    "use_embedding_residual": false
+  },
+  "pretraining_config": "Experiment_Settings/pretraining_configures/exp001_minimind_104m.yaml",
+  "pretraining_config_sha256": "f7721a2f2d00a285f0e360acc56088ffce24eb082fb89294970b5fb130159c33",
+  "expected": {
+    "own_base": {
+      "step": 10705,
+      "weights_sha256": "94f40fe0039aedf7fb99bd8f7c9ef1de4b30a583ca9103bb30eef5c33f3047a4",
+      "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+    },
+    "own_sft": {
+      "step": 18262,
+      "weights_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+      "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3",
+      "dataset_sha256": "8fb702fe38d21ed3acadaffd1dfeacb1be8b8f6008587f8799c8cb9537373594"
+    },
+    "reference_base": {
+      "weights_repo": "jingyaogong/MiniMind2-Pytorch",
+      "weights_revision": "5a8310e48041044afb85ebee03edf133916f1851",
+      "tokenizer_repo": "jingyaogong/MiniMind2",
+      "tokenizer_revision": "d18103e50a735dfb8ab801183be734bc635dfc22",
+      "legacy_tokenizer_revision": "98a7d9d2261a551cd2ddbff4649efce93d9853fc",
+      "weight_sha256": "cf624cb8f26a4e7bfa474338bbb72a2551e9892e095420864807632420706cfb",
+      "download_endpoint": "https://hf-mirror.com",
+      "layout": "llama_named_native_half_split_rope",
+      "used_tokenizer_revision": "d18103e50a735dfb8ab801183be734bc635dfc22",
+      "tokenizer_sha256": "d98595c6aef70d95f72748582fb9b4f53d76dd58c1ae1dd702ad7c84e1caf5e4",
+      "config_sha256": "736a190ebe19dffc14ba34c58c128fdcbe075759213801f216da5c0904517935",
+      "weights_path": "/root/rivermind-data/b09_exp001/reference/hf_cache/models--jingyaogong--MiniMind2-Pytorch/snapshots/5a8310e48041044afb85ebee03edf133916f1851/pretrain_768.pth",
+      "tokenizer_path": "/root/rivermind-data/b09_exp001/reference/hf_cache/models--jingyaogong--MiniMind2/snapshots/d18103e50a735dfb8ab801183be734bc635dfc22/tokenizer.json",
+      "config_path": "/root/rivermind-data/b09_exp001/reference/hf_cache/models--jingyaogong--MiniMind2/snapshots/d18103e50a735dfb8ab801183be734bc635dfc22/config.json"
+    },
+    "historical": {
+      "b09_path": "Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar",
+      "b09_sha256": "2a56222371e8d3cc1418e179b719b1329ed633752073ffa172ada577026438b7",
+      "c09_path": "Verification_Evidence/C09_EXP001/assistant_evaluation.json",
+      "c09_sha256": "8eb66d4190bf9c807ad9f17ffcbb2937666ff72a20d7bc6f898ab26fbb7fd93d"
+    }
+  },
+  "status": "existing_exp001_assets",
+  "notes": "Future formal assets require explicit provenance and pinned SHA; no training/serving authorization implied."
+}

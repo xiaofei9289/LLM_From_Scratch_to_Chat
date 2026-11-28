@@ -1,0 +1,5 @@
+# Candidate pinned direct evaluation dependencies. Resolve and test in a separate environment.
+lm-eval==0.4.9.2
+transformers==4.57.1
+datasets==3.6.0
+tokenizers==0.22.1

@@ -47,7 +47,7 @@ def main():
     out = args.output_root.resolve() / stamp
     out.mkdir(parents=True, exist_ok=False)
     report = {"status": "FAILED", "python": sys.version, "tests": "pending",
-              "real_model": "not_requested", "quality_review": "pending"}
+              "real_model": "not_requested", "quality_evaluation": "separate_verifiable_protocol_v2"}
     try:
         # 本地功能回归固定 CPU，避免占用正式训练 GPU。
         env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
@@ -83,7 +83,7 @@ def main():
                                     "tokenizer_sha256": result["tokenizer_sha256"],
                                     "cases": len(result["generations"]),
                                     "expected_step": args.expected_step}
-            report["status"] = "D_CHAT_INTERFACE_PASS_QUALITY_REVIEW_PENDING"
+            report["status"] = "D_CHAT_INTERFACE_SMOKE_PASS_AUTOMATED_EVALUATION_PENDING"
     except Exception as exc:
         report["error"] = str(exc)
         raise

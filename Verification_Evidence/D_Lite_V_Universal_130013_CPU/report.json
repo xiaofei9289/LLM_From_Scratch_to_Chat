@@ -1,0 +1,33 @@
+{
+  "status": "D_LITE_V_UNIVERSAL_CPU_CANDIDATE_EXTERNAL_AND_GPU_PENDING",
+  "baseline": "LLM_From_Scratch_to_Chat_20261128_130013.zip",
+  "baseline_sha256": "c6022c2b5c78a189bd86e75e725dfbae829f98e37bd2e983ae3163c8361c8a0f",
+  "supersedes_unapplied_patch": "D_Lite_V_C09_D06_Phase_E_Update_130013.zip",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "tiktoken": null,
+    "lm_eval": null,
+    "transformers": null,
+    "pytest": "9.0.2",
+    "fastapi": "0.128.2",
+    "uvicorn": "0.48.0",
+    "playwright": "1.57.0"
+  },
+  "pytest": {
+    "tests": 177,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 17,
+    "passed": 160
+  },
+  "pytest_exit": 0,
+  "protocol": "C09_D06_PROTOCOL_PREPARED: 100 cases; 120 planned turns; 03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a",
+  "http_fake_worker": "PASS: exp003-sft, discovery, wrong-id rejection, 1/2/4 concurrency x4 successes; no performance claim",
+  "javascript": "PASS",
+  "browser": "BLOCKED_ERR_BLOCKED_BY_ADMINISTRATOR (attempted, exit 1)",
+  "formal_gpu": null,
+  "real_reference_assets": null,
+  "real_lm_eval_transformers": null,
+  "historical_reports_preserved": true
+}

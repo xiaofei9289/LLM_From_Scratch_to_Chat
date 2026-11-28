@@ -1,0 +1,35 @@
+{
+  "protocol_id": "D_Lite_V_shared_standard_mcq_v2",
+  "harness_version": "0.4.9.2",
+  "seed": 42,
+  "context": 512,
+  "num_fewshot": 0,
+  "precision": "fp32_tf32_off",
+  "input_style": "plain_text_all_models",
+  "tasks": {
+    "arc_easy": {
+      "cap": 100,
+      "split": "test"
+    },
+    "ceval-valid_computer_network": {
+      "cap": 20,
+      "split": "val"
+    },
+    "ceval-valid_operating_system": {
+      "cap": 20,
+      "split": "val"
+    },
+    "ceval-valid_middle_school_mathematics": {
+      "cap": 20,
+      "split": "val"
+    },
+    "ceval-valid_middle_school_history": {
+      "cap": 20,
+      "split": "val"
+    },
+    "ceval-valid_high_school_geography": {
+      "cap": 20,
+      "split": "val"
+    }
+  }
+}

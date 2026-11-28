@@ -1,0 +1,59 @@
+{
+  "record_type": "operator_reported_terminal_summary_not_original_report",
+  "date": "2026-11-28",
+  "input_snapshot": "LLM_From_Scratch_to_Chat_20261128_123110.zip",
+  "input_snapshot_sha256": "9bc689aaefa955e24d32b29403e71da3e091977187819ef9463e01cf9ed7471c",
+  "restoration_patch": "C09_D06_Missing_Files_123110_patch.zip",
+  "restoration_patch_sha256": "d9ce632d610b76672a0e21765305c13be5f408247bf3128d61605d8b36ea74d3",
+  "restoration_reported_applied": true,
+  "c09": {
+    "path": "Verification_Evidence/C09_EXP001/assistant_evaluation.json",
+    "file_sha256": "8eb66d4190bf9c807ad9f17ffcbb2937666ff72a20d7bc6f898ab26fbb7fd93d",
+    "checkpoint_step": 18262,
+    "checkpoint_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+    "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3",
+    "evaluation_dataset_sha256": "8fb702fe38d21ed3acadaffd1dfeacb1be8b8f6008587f8799c8cb9537373594",
+    "template_version": "messages_v1_system_into_user_assistant_end",
+    "precision": "fp32",
+    "assistant_loss": 1.9959423281987552,
+    "assistant_ppl": 7.359134481466114
+  },
+  "joint_protocol": {
+    "cases": 24,
+    "planned_turns": 29,
+    "prompts_sha256": "22994664431c505e221fddd4bdf4700ada3b548ffa76c164e992178122a6e8a3",
+    "prepare_only": "PASS",
+    "formal_generation": "PENDING"
+  },
+  "local_cpu": {
+    "run_dir": "Verification_Evidence/Phase_F_Deployment/20261128T043911_912976Z",
+    "tests": 139,
+    "passed": 139,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 22.74,
+    "original_status": "F_CPU_PASS_GPU_PENDING",
+    "formal_smoke": null
+  },
+  "browser": {
+    "reported_status": "BROWSER_FAKE_WORKER_WIRE_SMOKE_PASS",
+    "benchmark_status": "HTTP_BENCHMARK_FAKE_WORKER_FUNCTIONAL_PASS",
+    "performance_claim": false,
+    "playwright": "1.65.2",
+    "chromium": "1255",
+    "chrome_for_testing": "159.0.8154.6"
+  },
+  "suggested_summary_status": "F_CPU_AND_BROWSER_PASS_GPU_PENDING",
+  "pending": [
+    "post_browser_dependency_freeze_and_check",
+    "quark_incremental_final_readback",
+    "historical_training_source_identity_and_archive",
+    "formal_C09_D06_generation_and_review",
+    "E01_E06_implementation_and_evaluation",
+    "formal_single_and_dual_GPU_serving",
+    "F04_real_performance_and_deployment"
+  ],
+  "provenance": "user pasted terminal output; no independent rerun or remote access"
+}

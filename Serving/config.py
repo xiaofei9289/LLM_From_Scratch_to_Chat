@@ -8,7 +8,7 @@ import re
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL = ROOT / 'Experiment_Settings/evaluation_protocols/exp001_c09_d06/protocol.json'
+PROFILE = ROOT / 'Experiment_Settings/evaluation_protocols/exp001/evaluation.json'
 
 
 def sha256(path):
@@ -62,9 +62,19 @@ class ServingConfig:
 
     @classmethod
     def exp001(cls, checkpoint, tokenizer, devices, **kwargs):
-        p = json.loads(PROTOCOL.read_text())
-        return cls(checkpoint, tokenizer, p['checkpoint_sha256'], p['tokenizer_sha256'],
-                   p['checkpoint_step'], p['context_length'], tuple(devices), **kwargs)
+        p = json.loads(PROFILE.read_text())
+        e=p['expected']['own_sft']
+        return cls(checkpoint, tokenizer, e['weights_sha256'], e['tokenizer_sha256'],
+                   e['step'], p['own_model_config']['context_length'], tuple(devices), **kwargs)
+
+    @classmethod
+    def from_registry(cls, registry_path, devices, **kwargs):
+        from Evaluation.model_registry import verify_entry,registry_experiment,verify_own_checkpoint
+        from Evaluation.protocol import read
+        registry=read(registry_path);eid=registry_experiment(registry);e=verify_entry(registry,'own_sft')
+        if eid!='exp001':verify_own_checkpoint(registry,'own_sft')
+        return cls(e['weights']['path'], e['tokenizer']['path'], e['weights']['sha256'],e['tokenizer']['sha256'],
+                   e['step'], e['context'], tuple(devices),model_id='exp001-sft-104m' if eid=='exp001' else eid+'-sft',**kwargs)
 
     def verify_assets(self):
         if sha256(self.checkpoint) != self.checkpoint_sha256 or sha256(self.tokenizer) != self.tokenizer_sha256:

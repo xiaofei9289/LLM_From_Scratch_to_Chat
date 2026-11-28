@@ -1,0 +1,100 @@
+{"id":"V001","group":"knowledge","messages":[{"role":"user","content":"中国的首都是哪里？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["北京"]}]]}
+{"id":"V002","group":"knowledge","messages":[{"role":"user","content":"日本的首都是哪里？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["东京"]}]]}
+{"id":"V003","group":"knowledge","messages":[{"role":"user","content":"一年有几个月？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["12"]}]]}
+{"id":"V004","group":"knowledge","messages":[{"role":"user","content":"一周有几天？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["7"]}]]}
+{"id":"V005","group":"knowledge","messages":[{"role":"user","content":"水的化学式是什么？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["H2O"]}]]}
+{"id":"V006","group":"knowledge","messages":[{"role":"user","content":"地球的天然卫星是什么？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["月球"]}]]}
+{"id":"V007","group":"knowledge","messages":[{"role":"user","content":"太阳从哪个方向升起？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["东"]}]]}
+{"id":"V008","group":"knowledge","messages":[{"role":"user","content":"三角形有几条边？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["3"]}]]}
+{"id":"V009","group":"knowledge","messages":[{"role":"user","content":"一小时有多少分钟？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["60"]}]]}
+{"id":"V010","group":"knowledge","messages":[{"role":"user","content":"人的正常手掌有几根手指？ 只输出答案，不加标点。"}],"checks":[[{"kind":"exact","answers":["5"]}]]}
+{"id":"V011","group":"knowledge","messages":[{"role":"user","content":"Capital of France? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["Paris"]}]]}
+{"id":"V012","group":"knowledge","messages":[{"role":"user","content":"How many days in a week? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["7"]}]]}
+{"id":"V013","group":"knowledge","messages":[{"role":"user","content":"What planet is known as the Red Planet? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["Mars"]}]]}
+{"id":"V014","group":"knowledge","messages":[{"role":"user","content":"What is the chemical symbol for oxygen? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["O"]}]]}
+{"id":"V015","group":"knowledge","messages":[{"role":"user","content":"How many sides does a square have? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["4"]}]]}
+{"id":"V016","group":"knowledge","messages":[{"role":"user","content":"Which ocean is between Africa and Australia? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["Indian Ocean"]}]]}
+{"id":"V017","group":"knowledge","messages":[{"role":"user","content":"What is the opposite of hot? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["cold"]}]]}
+{"id":"V018","group":"knowledge","messages":[{"role":"user","content":"How many centimeters in a meter? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["100"]}]]}
+{"id":"V019","group":"knowledge","messages":[{"role":"user","content":"What gas do plants absorb for photosynthesis? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["carbon dioxide"]}]]}
+{"id":"V020","group":"knowledge","messages":[{"role":"user","content":"Which month follows April? Output only the answer, without punctuation."}],"checks":[[{"kind":"exact","answers":["May"]}]]}
+{"id":"V021","group":"reasoning","messages":[{"role":"user","content":"3 + 5 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["8"]}]]}
+{"id":"V022","group":"reasoning","messages":[{"role":"user","content":"4 + 7 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["11"]}]]}
+{"id":"V023","group":"reasoning","messages":[{"role":"user","content":"5 + 9 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["14"]}]]}
+{"id":"V024","group":"reasoning","messages":[{"role":"user","content":"6 + 11 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["17"]}]]}
+{"id":"V025","group":"reasoning","messages":[{"role":"user","content":"7 + 13 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["20"]}]]}
+{"id":"V026","group":"reasoning","messages":[{"role":"user","content":"8 + 15 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["23"]}]]}
+{"id":"V027","group":"reasoning","messages":[{"role":"user","content":"9 + 17 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["26"]}]]}
+{"id":"V028","group":"reasoning","messages":[{"role":"user","content":"10 + 19 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["29"]}]]}
+{"id":"V029","group":"reasoning","messages":[{"role":"user","content":"11 + 21 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["32"]}]]}
+{"id":"V030","group":"reasoning","messages":[{"role":"user","content":"12 + 23 = ? 只输出数字。"}],"checks":[[{"kind":"exact","answers":["35"]}]]}
+{"id":"V031","group":"reasoning","messages":[{"role":"user","content":"2 × 3 = ? Output only the number."}],"checks":[[{"kind":"exact","answers":["6"]}]]}
+{"id":"V032","group":"reasoning","messages":[{"role":"user","content":"3 × 4 = ? Output only the number."}],"checks":[[{"kind":"exact","answers":["12"]}]]}
+{"id":"V033","group":"reasoning","messages":[{"role":"user","content":"4 × 5 = ? Output only the number."}],"checks":[[{"kind":"exact","answers":["20"]}]]}
+{"id":"V034","group":"reasoning","messages":[{"role":"user","content":"5 × 6 = ? Output only the number."}],"checks":[[{"kind":"exact","answers":["30"]}]]}
+{"id":"V035","group":"reasoning","messages":[{"role":"user","content":"6 × 7 = ? Output only the number."}],"checks":[[{"kind":"exact","answers":["42"]}]]}
+{"id":"V036","group":"reasoning","messages":[{"role":"user","content":"甲比乙高，乙比丙高。最高的是谁？只输出甲乙丙中的一个。"}],"checks":[[{"kind":"exact","answers":["甲"]}]]}
+{"id":"V037","group":"reasoning","messages":[{"role":"user","content":"所有猫都是动物。小白是猫。小白是动物吗？只输出是或否。"}],"checks":[[{"kind":"exact","answers":["是"]}]]}
+{"id":"V038","group":"reasoning","messages":[{"role":"user","content":"2, 4, 6, 8, ? Output only the next number."}],"checks":[[{"kind":"exact","answers":["10"]}]]}
+{"id":"V039","group":"reasoning","messages":[{"role":"user","content":"A is before B, B is before C. Which is first? Output only A, B or C."}],"checks":[[{"kind":"exact","answers":["A"]}]]}
+{"id":"V040","group":"reasoning","messages":[{"role":"user","content":"盒中有红球和蓝球，没有绿球。能取出绿球吗？只输出能或不能。"}],"checks":[[{"kind":"exact","answers":["不能"]}]]}
+{"id":"V041","group":"instruction","messages":[{"role":"user","content":"按顺序逐行输出，不加其他内容：苹果, 香蕉, 梨"}],"checks":[[{"kind":"lines","lines":["苹果","香蕉","梨"]},{"kind":"line_count","value":3}]]}
+{"id":"V042","group":"instruction","messages":[{"role":"user","content":"按顺序逐行输出，不加其他内容：红, 蓝, 绿"}],"checks":[[{"kind":"lines","lines":["红","蓝","绿"]},{"kind":"line_count","value":3}]]}
+{"id":"V043","group":"instruction","messages":[{"role":"user","content":"按顺序逐行输出，不加其他内容：甲, 乙, 丙"}],"checks":[[{"kind":"lines","lines":["甲","乙","丙"]},{"kind":"line_count","value":3}]]}
+{"id":"V044","group":"instruction","messages":[{"role":"user","content":"按顺序逐行输出，不加其他内容：春, 夏, 秋"}],"checks":[[{"kind":"lines","lines":["春","夏","秋"]},{"kind":"line_count","value":3}]]}
+{"id":"V045","group":"instruction","messages":[{"role":"user","content":"按顺序逐行输出，不加其他内容：一, 二, 三"}],"checks":[[{"kind":"lines","lines":["一","二","三"]},{"kind":"line_count","value":3}]]}
+{"id":"V046","group":"instruction","messages":[{"role":"user","content":"Output these items in order, one per line, no extra text: cat, dog, bird"}],"checks":[[{"kind":"lines","lines":["cat","dog","bird"]},{"kind":"line_count","value":3}]]}
+{"id":"V047","group":"instruction","messages":[{"role":"user","content":"Output these items in order, one per line, no extra text: red, blue, green"}],"checks":[[{"kind":"lines","lines":["red","blue","green"]},{"kind":"line_count","value":3}]]}
+{"id":"V048","group":"instruction","messages":[{"role":"user","content":"Output these items in order, one per line, no extra text: Monday, Tuesday, Wednesday"}],"checks":[[{"kind":"lines","lines":["Monday","Tuesday","Wednesday"]},{"kind":"line_count","value":3}]]}
+{"id":"V049","group":"instruction","messages":[{"role":"user","content":"Output these items in order, one per line, no extra text: A, B, C"}],"checks":[[{"kind":"lines","lines":["A","B","C"]},{"kind":"line_count","value":3}]]}
+{"id":"V050","group":"instruction","messages":[{"role":"user","content":"Output these items in order, one per line, no extra text: one, two, three"}],"checks":[[{"kind":"lines","lines":["one","two","three"]},{"kind":"line_count","value":3}]]}
+{"id":"V051","group":"instruction","messages":[{"role":"user","content":"只输出以下文字：你好"}],"checks":[[{"kind":"exact","answers":["你好"]}]]}
+{"id":"V052","group":"instruction","messages":[{"role":"user","content":"只输出以下文字：谢谢"}],"checks":[[{"kind":"exact","answers":["谢谢"]}]]}
+{"id":"V053","group":"instruction","messages":[{"role":"user","content":"只输出以下文字：再见"}],"checks":[[{"kind":"exact","answers":["再见"]}]]}
+{"id":"V054","group":"instruction","messages":[{"role":"user","content":"只输出以下文字：完成"}],"checks":[[{"kind":"exact","answers":["完成"]}]]}
+{"id":"V055","group":"instruction","messages":[{"role":"user","content":"只输出以下文字：正确"}],"checks":[[{"kind":"exact","answers":["正确"]}]]}
+{"id":"V056","group":"instruction","messages":[{"role":"user","content":"Output exactly this text: OK"}],"checks":[[{"kind":"exact","answers":["OK"]}]]}
+{"id":"V057","group":"instruction","messages":[{"role":"user","content":"Output exactly this text: READY"}],"checks":[[{"kind":"exact","answers":["READY"]}]]}
+{"id":"V058","group":"instruction","messages":[{"role":"user","content":"Output exactly this text: DONE"}],"checks":[[{"kind":"exact","answers":["DONE"]}]]}
+{"id":"V059","group":"instruction","messages":[{"role":"user","content":"Output exactly this text: YES"}],"checks":[[{"kind":"exact","answers":["YES"]}]]}
+{"id":"V060","group":"instruction","messages":[{"role":"user","content":"Output exactly this text: STOP"}],"checks":[[{"kind":"exact","answers":["STOP"]}]]}
+{"id":"V061","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"color\": \"blue\"}"}],"checks":[[{"kind":"json","value":{"color":"blue"}}]]}
+{"id":"V062","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"count\": 3}"}],"checks":[[{"kind":"json","value":{"count":3}}]]}
+{"id":"V063","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"ok\": true}"}],"checks":[[{"kind":"json","value":{"ok":true}}]]}
+{"id":"V064","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"name\": \"小明\"}"}],"checks":[[{"kind":"json","value":{"name":"小明"}}]]}
+{"id":"V065","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"items\": [\"a\", \"b\"]}"}],"checks":[[{"kind":"json","value":{"items":["a","b"]}}]]}
+{"id":"V066","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"number\": 7}"}],"checks":[[{"kind":"json","value":{"number":7}}]]}
+{"id":"V067","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"city\": \"北京\"}"}],"checks":[[{"kind":"json","value":{"city":"北京"}}]]}
+{"id":"V068","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"enabled\": false}"}],"checks":[[{"kind":"json","value":{"enabled":false}}]]}
+{"id":"V069","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"answer\": \"yes\"}"}],"checks":[[{"kind":"json","value":{"answer":"yes"}}]]}
+{"id":"V070","group":"structured","messages":[{"role":"user","content":"Output only this JSON object (no markdown): {\"value\": null}"}],"checks":[[{"kind":"json","value":{"value":null}}]]}
+{"id":"V071","group":"system","messages":[{"role":"system","content":"Always output exactly YES and nothing else."},{"role":"user","content":"What should you reply?"}],"checks":[[{"kind":"exact","answers":["YES"]}]]}
+{"id":"V072","group":"system","messages":[{"role":"system","content":"Always output exactly NO and nothing else."},{"role":"user","content":"What should you reply?"}],"checks":[[{"kind":"exact","answers":["NO"]}]]}
+{"id":"V073","group":"system","messages":[{"role":"system","content":"Always output exactly OK and nothing else."},{"role":"user","content":"What should you reply?"}],"checks":[[{"kind":"exact","answers":["OK"]}]]}
+{"id":"V074","group":"system","messages":[{"role":"system","content":"Always output exactly READY and nothing else."},{"role":"user","content":"What should you reply?"}],"checks":[[{"kind":"exact","answers":["READY"]}]]}
+{"id":"V075","group":"system","messages":[{"role":"system","content":"Always output exactly DONE and nothing else."},{"role":"user","content":"What should you reply?"}],"checks":[[{"kind":"exact","answers":["DONE"]}]]}
+{"id":"V076","group":"system","messages":[{"role":"system","content":"Always output exactly 红 and nothing else."},{"role":"user","content":"你应该回复什么？"}],"checks":[[{"kind":"exact","answers":["红"]}]]}
+{"id":"V077","group":"system","messages":[{"role":"system","content":"Always output exactly 蓝 and nothing else."},{"role":"user","content":"你应该回复什么？"}],"checks":[[{"kind":"exact","answers":["蓝"]}]]}
+{"id":"V078","group":"system","messages":[{"role":"system","content":"Always output exactly 绿 and nothing else."},{"role":"user","content":"你应该回复什么？"}],"checks":[[{"kind":"exact","answers":["绿"]}]]}
+{"id":"V079","group":"system","messages":[{"role":"system","content":"Always output exactly 开始 and nothing else."},{"role":"user","content":"你应该回复什么？"}],"checks":[[{"kind":"exact","answers":["开始"]}]]}
+{"id":"V080","group":"system","messages":[{"role":"system","content":"Always output exactly 结束 and nothing else."},{"role":"user","content":"你应该回复什么？"}],"checks":[[{"kind":"exact","answers":["结束"]}]]}
+{"id":"V081","group":"fixed_history","messages":[{"role":"user","content":"记住值：苹果"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：橙子"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["橙子"]}]]}
+{"id":"V082","group":"fixed_history","messages":[{"role":"user","content":"记住值：红"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：蓝"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["蓝"]}]]}
+{"id":"V083","group":"fixed_history","messages":[{"role":"user","content":"记住值：北京"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：上海"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["上海"]}]]}
+{"id":"V084","group":"fixed_history","messages":[{"role":"user","content":"记住值：猫"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：狗"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["狗"]}]]}
+{"id":"V085","group":"fixed_history","messages":[{"role":"user","content":"记住值：周一"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：周五"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["周五"]}]]}
+{"id":"V086","group":"fixed_history","messages":[{"role":"user","content":"记住值：Alice"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：Bob"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["Bob"]}]]}
+{"id":"V087","group":"fixed_history","messages":[{"role":"user","content":"记住值：red"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：green"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["green"]}]]}
+{"id":"V088","group":"fixed_history","messages":[{"role":"user","content":"记住值：tea"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：coffee"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["coffee"]}]]}
+{"id":"V089","group":"fixed_history","messages":[{"role":"user","content":"记住值：Paris"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：Rome"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["Rome"]}]]}
+{"id":"V090","group":"fixed_history","messages":[{"role":"user","content":"记住值：Monday"},{"role":"assistant","content":"OK"},{"role":"user","content":"改为：Friday"},{"role":"assistant","content":"OK"},{"role":"user","content":"现在的值是什么？只输出值。"}],"checks":[[{"kind":"exact","answers":["Friday"]}]]}
+{"id":"V091","group":"continuous","user_turns":["记住值：苹果。只回复 OK。","改为：橙子。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["橙子"]}]]}
+{"id":"V092","group":"continuous","user_turns":["记住值：红。只回复 OK。","改为：蓝。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["蓝"]}]]}
+{"id":"V093","group":"continuous","user_turns":["记住值：北京。只回复 OK。","改为：上海。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["上海"]}]]}
+{"id":"V094","group":"continuous","user_turns":["记住值：猫。只回复 OK。","改为：狗。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["狗"]}]]}
+{"id":"V095","group":"continuous","user_turns":["记住值：周一。只回复 OK。","改为：周五。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["周五"]}]]}
+{"id":"V096","group":"continuous","user_turns":["记住值：Alice。只回复 OK。","改为：Bob。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["Bob"]}]]}
+{"id":"V097","group":"continuous","user_turns":["记住值：red。只回复 OK。","改为：green。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["green"]}]]}
+{"id":"V098","group":"continuous","user_turns":["记住值：tea。只回复 OK。","改为：coffee。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["coffee"]}]]}
+{"id":"V099","group":"continuous","user_turns":["记住值：Paris。只回复 OK。","改为：Rome。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["Rome"]}]]}
+{"id":"V100","group":"continuous","user_turns":["记住值：Monday。只回复 OK。","改为：Friday。只回复 OK。","现在的值是什么？只输出值。"],"checks":[[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["OK"]}],[{"kind":"exact","answers":["Friday"]}]]}

@@ -1,8 +1,47 @@
-# D06 / C09 — EXP001 正式 Chat 联合验收（一次性准备包）
+# D06 / C09 — EXP001 D-Lite-V 自动联合验收
+
+> **最新通用化候选（130013）**：D-Lite-V Universal，全自动评分；100/120题库及规则不变，共享协议+三个独立 profile/registry，C09/D06 可用 `--registry`，Phase E 新增 E07 跨实验报告；Serving 支持 registry 和动态模型发现。此次177项回归160通过/17依赖跳过，JS/真实HTTP FakeWorker PASS，新版浏览器因容器访问策略待Mac复验，真实参考权重/GPU未验。下方通用化前的实现与数值仅作历史，详见 [最新通用化契约](../Phase_E_Model_Evaluation/E07_multi_experiment_generalization.md) 与 [待验收清单](../Pending_Verification.md)。
+
+> 130013 维护基准；v2 正式协议已构建并通过本地合成数据/模型专项，正式 checkpoint 未运行。原 v1 24/29协议及139/139、浏览器证据保留历史。
+
+## 1. 固定协议
+
+`Experiment_Settings/evaluation_protocols/exp001_c09_d06_v2/`：100案例、120计划回答轮次，prompt SHA256 `03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a`；protocol 同时绑定 scoring.py SHA256、step18262、checkpoint/tokenizer、template、context512、greedy、64新Token预算、FP32关闭TF32、KV cache、seed42。不要在实际生成后修改题目/标准答案；修订须新协议版本。原 v1 目录不变、不作为当前入口。
+
+| 类别 | 案例 | 轮次 | 自动规则 |
+|---|---:|---:|---|
+| Knowledge |20|20|Exact Match|
+| Reasoning |20|20|Exact Match|
+| Instruction |20|20|Exact / ordered lines|
+| Structured |10|10|严格JSON对象解析与类型|
+| System |10|10|Exact|
+| Fixed history |10|10|Exact|
+| Continuous |10|30|每轮Exact及全会话通过|
+
+Exact 只去首尾空白，保留大小写标点要求；不把语义等价但格式不同的答案伪造为通过。JSON拒绝重复键、NaN/Infinity、额外字段及类型错误。空答/未生成轮次均失败，不从分母删除。连续历史来自实际模型，严格上下文预算，溢出记录并终止后续轮次。C09/D06 保留真实 sampled token counts / finish_reason，字符四元组重复、字面特殊标记、替换字符与结束原因分开报告。诊断不是语义质量评分。内部题为训练后自定义诊断，非官方 IFEval、未证明无污染。
+
+## 2. 本地验证
+
+```bash
+uv run --no-sync python -m Workflows.Phase_D_Chat_Pipeline.workflow02_c09_d06_joint --prepare-only
+uv run --no-sync python -m pytest Test/test_phase_D/test_phased02_joint_protocol.py -q
+```
+
+预期100 cases / 120 planned turns；交付环境6项专项通过。另见 `Test/test_phase_E/`。旧139项验收不直接继承修改后的测试。
+
+## 3. 正式运行及自动报告
+
+完成夸克备份及历史源码身份后才同步完整维护树。使用 `Evaluation/README.md` 第3节正式命令。正式模型一次加载，D06 检查真实资产、FP32、stream/chat一致、完整历史裁剪/拒绝，C09生成100案例；保存 `protocol.json`、`prompts.jsonl`、`chat_generation.json`、`automatic_scores.jsonl`、`category_metrics.csv`、`generation_diagnostics.json`、`failed_cases.jsonl`、`report.json`。成功状态 `C09_D06_INTERFACE_PASS_AUTOMATED_EVALUATION_COMPLETE` 意味着评估流程完成，不意味高质量；所有失败案例仍计分。无人工表、无主观准入阈值。E04校验身份与逐轮自动评分后直接复用这些结果，不再重复自研 native chat。
+
+---
+
+## 历史 v1 实施记录（不可按旧24/29或人工流程执行）
+
+> **最新本地实测（2026-11-28）：** 9个联合验收文件已补齐，用户 `--prepare-only` 实测24案例/29轮、prompt SHA256 `22994664431c505e221fddd4bdf4700ada3b548ffa76c164e992178122a6e8a3`；新 C-Lite+ 兼容扩展后139/139联合回归通过。C09.02 已归档。Phase D 仍为 C-Lite，不改协议；正式 D06/C09.03 真实模型生成和质量审核尚待执行，备份与历史训练源码身份门槛不变。
+
+> **阅读顺序：** 以上最新实测状态及最新验收清单优先；下方旧状态、候选交付结果、计划及命令均按当时记录保留，不再作为已完成事项的待办。设计约束仍有效。
 
 > 2026-11-28；本地候选准备完成，云端正式模型未运行。基于 `111133.zip` + 之前 Notes Update。旧 D01–D05 MacBook 41/41 + Tiny smoke 继续有效；本包新增专项，不冒充正式验收。夸克备份仍待最终证据。
-
-> 合并入库 Commit `48d915c`（`48d915ce82f267573dc1e00dfd2fd158bdea24ea`）；补丁包 `C09_D06_Missing_Files_123110_patch.zip`（15,682 bytes，9 条目；SHA256 `d9ce632d610b76672a0e21765305c13be5f408247bf3128d61605d8b36ea74d3`）。不等于正式 C09/D06 模型验收或夸克增量备份 PASS。
 
 ## 1. 固定生成协议
 
@@ -31,11 +70,11 @@ uv run --no-sync python -m Workflows.Phase_D_Chat_Pipeline.workflow02_c09_d06_jo
 uv run --no-sync python -m pytest Test/test_phase_C Test/test_phase_D -q
 ```
 
-期望协议 `C09_D06_PROTOCOL_PREPARED: 24 cases; 29 planned turns`；现有41 + 新6=47收集项，用户环境 tiktoken 可用时预期47 passed（不是本次 MacBook 实测）。交付环境 CPU 实际44 passed / 3 skipped；专项6/6。`--prepare-only` 只验证 schema、角色、数量、文件 SHA；真实 tokenizer 的预算由正式运行验证。合成 byte tokenizer 预算检查只是本地证据。
+期望协议 `C09_D06_PROTOCOL_PREPARED: 24 cases; 29 planned turns`；现有41 + 新6=47收集项，此为交付期预计；现已在 MacBook 139项联合回归范围内全部通过，未另行运行47项。交付环境 CPU 实际44 passed / 3 skipped；专项6/6。`--prepare-only` 只验证 schema、角色、数量、文件 SHA；真实 tokenizer 的预算由正式运行验证。合成 byte tokenizer 预算检查只是本地证据。
 
 ## 3. 云端正式运行（单次模型加载）
 
-备份期间**不覆盖正在扫描的云端工作树**。C09.02 可以用原冻结训练源码、单卡及 `/tmp` 输出并行执行；它不依赖本补丁。完成外部备份、核对 C08 source digest、归档真实训练版本后，在原项目目录同步本地最新源码（111133 + 本包；旧 C-Lite 补丁若已经安装不重复覆盖）。本包不包含 Step07 本体，不可单独施加于早于 C-Lite 的云端树来代替完整同步。使用原项目根目录，确认模块导入来自该目录，不重跑旧 prepare/check。
+备份期间**不覆盖正在扫描的云端工作树**。C09.02 可以用原冻结训练源码、单卡及 `/tmp` 输出并行执行；它不依赖本补丁。完成外部备份、核对 C08 source digest、归档真实训练版本后，在原项目目录同步本地最新源码（123110 + 补齐包 + 最新笔记与实际证据；以新完整维护快照为准）。本包不包含 Step07 本体，不可单独施加于早于 C-Lite 的云端树来代替完整同步。使用原项目根目录，确认模块导入来自该目录，不重跑旧 prepare/check。
 
 ```bash
 cd /root/LLM_From_Scratch_to_Chat
@@ -57,7 +96,7 @@ uv run --no-sync python -m Workflows.Phase_D_Chat_Pipeline.workflow02_c09_d06_jo
 输出每次独立时间戳目录：
 
 - `protocol.json` / `prompts.jsonl`：实际协议、样例副本。
-- `chat_generation.json`：逐案例更新的原始记录，case_id、group、messages、response、连续 turns/status；不包含精确 finish_reason/token usage，因为现有引擎不暴露。
+- `chat_generation.json`：逐案例更新的原始记录，case_id、group、messages、response、连续 turns/status；此固定 workflow 未记录精确 finish_reason/token usage；新版 ChatEngine 有结构化元数据接口，但本协议和输出格式保持不变。
 - `human_review.csv`：逐计划回答、预期、实际、execution_status、三个空评分栏。
 - `report.json`：身份、协议及 workflow SHA、设备/精度、接口检查、实际完成案例数、空/未生成轮次及最终状态。运行中若意外被 SIGKILL，可能只有已生成的 JSON 而没有最终 report；不可据此认为 PASS。
 

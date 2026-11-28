@@ -1,0 +1,44 @@
+{
+  "status": "D_LITE_V_CPU_CANDIDATE_EXTERNAL_AND_GPU_PENDING",
+  "baseline": "LLM_From_Scratch_to_Chat_20261128_130013.zip",
+  "baseline_sha256": "c6022c2b5c78a189bd86e75e725dfbae829f98e37bd2e983ae3163c8361c8a0f",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "torch": "2.10.0+cpu",
+  "versions": {
+    "lm_eval": null,
+    "transformers": null,
+    "datasets": null,
+    "tokenizers": null,
+    "torch": "2.10.0+cpu",
+    "tiktoken": null,
+    "numpy": "2.3.5"
+  },
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "pytest": {
+    "tests": 164,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 17,
+    "passed": 147
+  },
+  "pytest_exit": 0,
+  "scoped_tests": "Phase A Step03/05 + C/D/E/F",
+  "skip_reasons": {
+    "tiktoken_missing": 15,
+    "lm_eval_missing": 1,
+    "transformers_missing": 1
+  },
+  "historical_evidence_check": {
+    "B09_archive_sha256": "2a56222371e8d3cc1418e179b719b1329ed633752073ffa172ada577026438b7",
+    "B09_internal_manifest": "PASS",
+    "C09_json_sha256": "8eb66d4190bf9c807ad9f17ffcbb2937666ff72a20d7bc6f898ab26fbb7fd93d"
+  },
+  "v2_protocol_sha256": "dbf2f38171b848f095bdb30c528a13d53dae9cf804ac164fa1eb479a395d0a8d",
+  "prompts_sha256": "03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a",
+  "scoring_sha256": "a4958466cae1fc70d5ccce6f1c4d688b0139d13db5e7c2a1390212974022386e",
+  "formal_generation": null,
+  "external_harness_dataset_freeze": null,
+  "formal_reference_chat_identity": null,
+  "formal_gpu_benchmark": null,
+  "note": "Actual delivery CPU tests; no remote access, no formal model weights, no claim of real external integration or performance."
+}

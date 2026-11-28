@@ -1,0 +1,24 @@
+{
+  "experiment_id": "exp002",
+  "status": "pending",
+  "provenance": "REPLACE with reviewed source release / training acceptance reference",
+  "models": {
+    "own_base": {
+      "status": "unavailable",
+      "reason": "formal asset not established"
+    },
+    "own_sft": {
+      "status": "unavailable",
+      "reason": "formal asset not established"
+    },
+    "reference_base": {
+      "status": "unavailable",
+      "reason": "formal asset not established"
+    },
+    "reference_chat": {
+      "status": "unavailable",
+      "reason": "formal asset not established"
+    }
+  },
+  "historical": {}
+}

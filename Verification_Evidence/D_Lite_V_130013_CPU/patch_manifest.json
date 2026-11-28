@@ -1,0 +1,145 @@
+{
+  "baseline": "LLM_From_Scratch_to_Chat_20261128_130013.zip",
+  "baseline_sha256": "c6022c2b5c78a189bd86e75e725dfbae829f98e37bd2e983ae3163c8361c8a0f",
+  "protected_baseline_files_verified": 269,
+  "deleted": [],
+  "replacements": {
+    "Development_Notes/Development_Log.md": {
+      "before_sha256": "280c3ce96c52750b3f954618916e96422b22fff17c9764edd84bcb05ab2f3667",
+      "after_sha256": "c556a6b07fa4a8fd1dc5d04f39da841225250e966cf2658f162d0b2024f8382c"
+    },
+    "Development_Notes/Pending_Verification.md": {
+      "before_sha256": "f09996bd9b2d5f655758525ccd9448cda4c17209ade3b4d521720a75ea5a1654",
+      "after_sha256": "052f9e0b272d5d510d419e46f6984c9c58d2959a85c086de41603b4172992b26"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/B00_overview.md": {
+      "before_sha256": "95fffb6ef89227eb70c18f3aaafa7b773d92281d4bbf356e6290c1f1c4be72a0",
+      "after_sha256": "c1e02262b5ecc7feed820c0a4e4d85f1dfabb5ae8a253280b7b11a01d65d9381"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/B01_model_capability_target.md": {
+      "before_sha256": "8a6214be2446218315f0d564a39efe34fcdaeda257d53140001e0ed47f1d7ad7",
+      "after_sha256": "510f7e287dd04f2aa36a3462041523e06dc44ef0e1f6a1cb1518de2a461262cb"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md": {
+      "before_sha256": "3fdf3d6d36682955f88468b4143e8435bbd85c10ff94ef698eeacbadd580bcd2",
+      "after_sha256": "fe8ea615e04c615ea614b7dc1c28643c7e50331b05263f181b7830e37072ce5c"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/B08_formal_pretraining.md": {
+      "before_sha256": "70755a0407cfafd71df4c0f8a2ea102aa2347b2234d1ef80fbed38a2c7716df4",
+      "after_sha256": "c2410f042e348cd389279ecf6665215d4915b279a7dddcb278f09b11a6a40f48"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/B09_model_quality_evaluation.md": {
+      "before_sha256": "3c7d2e32edba22d27305196e782309efe5db9db0c6a62684cb07d93b021340fa",
+      "after_sha256": "fefcecec3acc5e24ef419acd8ffc254144f977733628f3c2aa15d386527ca47b"
+    },
+    "Development_Notes/Phase_B_Base_Model_Scaling/Phase_B_Study_Notes_20261127.md": {
+      "before_sha256": "1f596722a4915ee791a41e74e9420fb389d55bf55a6b474efffde03e8c9d344b",
+      "after_sha256": "52fdd2f3532a597fa6bb2136cbf5b60c1733787f0a1ddfc706515c705d190ad7"
+    },
+    "Development_Notes/Phase_C_Post_Training/C00_overview.md": {
+      "before_sha256": "1160f414c61e62f5956bbbfbb26376690bb2d290e739c18816cc0de3afdb1c17",
+      "after_sha256": "d9dc1012750e122a07231dc25fd98835748c8b14bc7e26481ecea40eb3a4b4c5"
+    },
+    "Development_Notes/Phase_C_SFT/C00_overview.md": {
+      "before_sha256": "a1d1f120929d5891aa0db6141473ea9035b5d484ddded0b6b6fa970c15125e12",
+      "after_sha256": "0e816e5260cf625e2f3e63a0322ea622c3614c0b852f148b96bfd37a0fe2a69a"
+    },
+    "Development_Notes/Phase_C_SFT/C01_C07_pre_c08_verification.md": {
+      "before_sha256": "37e3d931b74bb4414b3bdeaee78b0b866ea0480e3581a6a8955c53f68179410d",
+      "after_sha256": "62e054e9a5a0a0143746e202be66fe0769f1434b3a8b5d5ca4263c89d474bcbf"
+    },
+    "Development_Notes/Phase_C_SFT/C01_C07_sft_implementation.md": {
+      "before_sha256": "a41a7340709dee8fc80b50b1b8d0035d256a62ed568cc99a1dbe64db3d1c6c26",
+      "after_sha256": "f84928f0a5cc79a083075ef4576b3930f0c4c7e8d3cbea36d5195b139a9aa939"
+    },
+    "Development_Notes/Phase_C_SFT/C08_formal_sft_training.md": {
+      "before_sha256": "419efebfa1008fb394a249fa03d5413e51d51f299e409f992bc4a8c3f10ad5f7",
+      "after_sha256": "81dec3d8207aceda14a5ad1075273616ce0b8b66b4cc31127c68ebdd34a1e573"
+    },
+    "Development_Notes/Phase_C_SFT/C09_sft_evaluation.md": {
+      "before_sha256": "312eaa49463c87cd5b7e3f8e1af5dd5a85dd5e599c2a88e225dcc12adb9f4dab",
+      "after_sha256": "34c6a9d8c5cb64ea4f83f299bffb33e8622a7ba55fdd4bfeee24eecb9dbae7e9"
+    },
+    "Development_Notes/Phase_D_Chat_Pipeline/D00_chat_engine.md": {
+      "before_sha256": "42cc2318d1f0a51f961c3715f9763f65543c6dd825743d7373d92baec4edbe3e",
+      "after_sha256": "91ffd7911f529bc1a656fadeb64712538424ad6125fd25564144981058e0c575"
+    },
+    "Development_Notes/Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md": {
+      "before_sha256": "3086df6a74ad9bdac482e8706bc63b3c76c17c022112b4a60d309805068c0419",
+      "after_sha256": "2664106b095dd14e84aca2306df33e8d5e52f14a0062ee2144ac95825091a2c4"
+    },
+    "Development_Notes/Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md": {
+      "before_sha256": "c3519072dfc9b7490fea315aa83e4480191b07c222ff83f01aed74ce9381737e",
+      "after_sha256": "88d27eb5ce44092e2cbdc5a36d719384ebabb440960890e77d8af25080b2e3ec"
+    },
+    "Development_Notes/Phase_E_Model_Evaluation/E00_overview.md": {
+      "before_sha256": "69812fea7e7def734442428024f26937b6bcebfa6c919f2ae8f0e177ad6c4e72",
+      "after_sha256": "dd767a0da9268307c5d35fc581d459968dc02140b7260326c8d50e073d34a221"
+    },
+    "Development_Notes/Phase_F_Deployment/F00_overview.md": {
+      "before_sha256": "c37b9ec24d36100eb0d12760543df2b63b3880dd4e4e99abf5dbefe693f7867c",
+      "after_sha256": "59d8ebd5fa38c1a9844ba42cc6819299170596d2a49e27f4576e6075d173e7c7"
+    },
+    "Development_Notes/Phase_F_Deployment/F01_F04_implementation_and_verification.md": {
+      "before_sha256": "bb1d452241426690be1739ffd0453ce18951475cfd6879361b190d3c5b2096b4",
+      "after_sha256": "91117a40e2a6987d5d863852567c79748aa70e72e25dc82db94a6d1e1935bfde"
+    },
+    "Development_Notes/Phase_F_Deployment/F01_F04_implementation_contract.md": {
+      "before_sha256": "f9fce3ebde96ec1dabf402eb46e821ba3afbd6e6cd5d03d5b0638666b9de9d2a",
+      "after_sha256": "e0e8007ffbe7cc08e2c419143bb73b04732d3f101cde3b33d8f21b0e58755c11"
+    },
+    "Development_Notes/Project_Roadmap.md": {
+      "before_sha256": "55fb265069fad8022e167e802291175af709e0e8334ebec221c4a2020960909a",
+      "after_sha256": "a6f4d70a3942037a5a54e50bb48a62078adae481ebe7432adc7bffe67c9c1524"
+    },
+    "Test/test_phase_D/test_phased02_joint_protocol.py": {
+      "before_sha256": "208462d9c834e5a981f34128d5c3b16cb59280f3bb42cfa4f54dbec05fb0dd9c",
+      "after_sha256": "09f0b54fef19dbfbd58e8b0e84e3f09aff7b7de5d428c893c649864dcedcaadf"
+    },
+    "Workflows/Phase_D_Chat_Pipeline/workflow01_verify_chat.py": {
+      "before_sha256": "f2397d29e701d01965daaea928eafa6232e0f6c77b5a60d633da35c1a9e35568",
+      "after_sha256": "b0852b6d73762125d29da25efc052ce3171627fcf57dd69c838614d55d42a14e"
+    },
+    "Workflows/Phase_D_Chat_Pipeline/workflow02_c09_d06_joint.py": {
+      "before_sha256": "f66de96210c710bbbab75457e097106292eee792f264855abf52b1d0ea96b007",
+      "after_sha256": "bcdd5d560e20b28d8469aa4309e1700507ea7a4173da18b9241eb7dd8d9fcbcd"
+    }
+  },
+  "additions": {
+    "Development_Notes/Phase_E_Model_Evaluation/E01_E06_D_Lite_V_implementation_and_verification.md": "02add647fa49ccaa0da0e447421b8d62ac33924f7a215166f7b6c4cac884047b",
+    "Evaluation/README.md": "2c9538545512e05e31c421040b8b30d69fa47c50ca22c724a3dbd42d782e56ba",
+    "Evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Evaluation/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Evaluation/adapters/base.py": "de57972c3534ddf1e6b9460c17d6912de5b802b9cf136dcadb30f6e35e42b8a6",
+    "Evaluation/adapters/lm_eval_adapter.py": "e73ad5241bd3572d28fae44a5d1d110a13671fe7654cf9294da8e7bfbde88c1a",
+    "Evaluation/adapters/minimind.py": "d9e3a417059d22366186d0515be3aa5f43297a22d68ee18e3e846d8ef2864e88",
+    "Evaluation/adapters/mymodel.py": "280630eef38ad26b475507bbf663c3a97bd45694276dcce1936ce9fd24a29067",
+    "Evaluation/benchmark.py": "5d8b79828fae69df5d2e69903e59345f5fb40f16230468df0a6eb5f8c4f358e2",
+    "Evaluation/chat.py": "0422e71c03ad5376555ee2bbe72579dd94c51131e359731aa8bc3429c180373a",
+    "Evaluation/evidence.py": "0117d88ddde8ef9b43a4ef2b39f925cc706b0fb5086baae6ec63248161c622b0",
+    "Evaluation/model_registry.py": "0601c2ab02e7850ecab6e40c33d8ce3e3c3b4195ea23d20acdc1fdd9d63b432a",
+    "Evaluation/protocol.py": "7c8d5cb7223255c1dbf6812fca5d3385be7d7e3043e6bce696f95466070ab47d",
+    "Evaluation/report.py": "9b03b790f016969770761ecd8278ee576cf543b05f44346176bc6f35282de115",
+    "Evaluation/requirements.txt": "c377f95732bb213f98735f939610a97c92322b4c41b471d947a4b93ac0b52853",
+    "Evaluation/scoring.py": "a4958466cae1fc70d5ccce6f1c4d688b0139d13db5e7c2a1390212974022386e",
+    "Evaluation/standard.py": "4ee27f181f91e8d60cc20a10fcc7e444f9d953b72507f46afafe36ba78a5fe09",
+    "Experiment_Settings/evaluation_protocols/exp001_c09_d06_v2/prompts.jsonl": "03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a",
+    "Experiment_Settings/evaluation_protocols/exp001_c09_d06_v2/protocol.json": "dbf2f38171b848f095bdb30c528a13d53dae9cf804ac164fa1eb479a395d0a8d",
+    "Test/test_phase_E/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Test/test_phase_E/test_evaluation_core.py": "3a2e70d8982a49f03646e03388f8fbde5c80ced32a4009832fd9fe3202c6ffed",
+    "Test/test_phase_E/test_external_integration.py": "d215204e9a47e5609edd18dfb5e6378f430bf3685552f66f71da889d56a8facc",
+    "Test/test_phase_E/test_verifiable_scoring.py": "7b4561d6937d1083fed8540ceb09267d55ecd53ccb94fb474d59f819c79a0e88",
+    "Verification_Evidence/D_Lite_V_130013_CPU/protocol.log": "edbcdfa4d90be0fd04e186c45b756963aca250e1af60a5d475af9744b20f4136",
+    "Verification_Evidence/D_Lite_V_130013_CPU/pytest.log": "4e03c73eb5dd3790383c9b6a0ee1bf698a898fe6eca433bc8aca103afd212c9a",
+    "Verification_Evidence/D_Lite_V_130013_CPU/pytest.xml": "d22137cd6d216e77139dc0dc475234b6c1bdaedd7d4d0b30caffc848969b4f2f",
+    "Verification_Evidence/D_Lite_V_130013_CPU/report.json": "1e277aecad6c523c2cc054e8c47591f2fc246030a9832eeb9ea74369a2649598",
+    "Workflows/Phase_E_Model_Evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Workflows/Phase_E_Model_Evaluation/workflow01_freeze_protocol.py": "b29369dd2bb3a67cc8a02740701d34eefba808ff06780fcfa9ce079c142dc430",
+    "Workflows/Phase_E_Model_Evaluation/workflow02_reference_models.py": "bd766cdbb928555325623e9baf1ebf3d5a0f37a570e0af34f620e8cce53dbaee",
+    "Workflows/Phase_E_Model_Evaluation/workflow03_evaluate_base.py": "fe2d4491adb6940db864ce337c62329a3845a906f08d50f13008c6bcaaa369eb",
+    "Workflows/Phase_E_Model_Evaluation/workflow04_evaluate_chat.py": "bb053b2ebab37bf4e73c75222a8cd82129579042bc30769f06ffd854e858935a",
+    "Workflows/Phase_E_Model_Evaluation/workflow05_benchmark_inference.py": "a13d87887ddc4d50e7262e0817d3bc2c83bc6eb37495b36c281117ec2fc60dc6",
+    "Workflows/Phase_E_Model_Evaluation/workflow06_report.py": "7af853b270e94c61786aa530a6268f6d04d721d220a2c28ef555ff587f5c7375"
+  },
+  "note": "Manifest excludes itself; all paths relative to repository root. Core Step00–07, Serving, original evidence and original protocol v1 unchanged."
+}
