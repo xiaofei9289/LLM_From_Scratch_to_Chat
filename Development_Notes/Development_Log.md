@@ -5,7 +5,7 @@
 
 > **历史设计决策（2026-11-28，以下为设计交付时状态）：** 用户已确认合并 `EXP001_C09_D06_Phase_E_F_All_In_One_111133.zip`，并选定 **C-Lite+ Serving**（单 ASGI 进程、每设备一个完整模型副本、可配置单/多 GPU WorkerPool、有界 FIFO、OpenAI 风格 API）。Phase D C-Lite 不改名；F00 设计已定，F01–F04 尚未实施/验收。C09/D06 及 E01–E06 当前验收口径不变；未获得新的实际测试或夸克最终回验证据。见 [F00](Phase_F_Deployment/F00_overview.md) 与 [F01–F04 实施契约](Phase_F_Deployment/F01_F04_implementation_contract.md)。
 
-> **2026-11-28 联合准备更新：** 已交付 C09/D06 固定24案例（29计划回答轮次）与一次性 `workflow02_c09_d06_joint`、Phase E/F 设计。CPU 新专项6/6，合并 Phase C+D 44 passed / 3 skipped（交付环境无 tiktoken；MacBook 预期47/47，尚未实际运行）。本地准备不等于正式模型验收；夸克增量备份、历史源码身份、C09.02、D06/C09人工审核继续待实测。正式入口及评分见 [D06/C09 联合验收](Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md)。
+> **2026-11-28 联合准备更新：** 已交付 C09/D06 固定24案例（29计划回答轮次）与一次性 `workflow02_c09_d06_joint`、Phase E/F 设计。CPU 新专项6/6，合并 Phase C+D 44 passed / 3 skipped（交付环境无 tiktoken；MacBook 预期47/47，尚未实际运行）。本地准备不等于正式模型验收；夸克增量备份、历史源码身份、C09.02、D06/C09人工审核继续待实测。正式入口及评分见 [D06/C09 联合验收](Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md)。 合并入库 Commit `48d915c`（`48d915ce82f267573dc1e00dfd2fd158bdea24ea`）；补丁包 `C09_D06_Missing_Files_123110_patch.zip`（15,682 bytes，9 条目；SHA256 `d9ce632d610b76672a0e21765305c13be5f408247bf3128d61605d8b36ea74d3`）。不等于正式 C09/D06 模型验收或夸克增量备份 PASS。
 
 
 > **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `9bc689aaefa955e24d32b29403e71da3e091977187819ef9463e01cf9ed7471c`，合并入库 Commit `e526c69`（`e526c69fe5cd7c01e570f1806bd521a6e0de0460`）；对应打包 `LLM_From_Scratch_to_Chat_20261128_123110.zip`。前序 C08/Phase D 节点仍为 `111133` / Commit `14ac456`。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
@@ -817,6 +817,12 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 
 基于111133与前一次笔记更新，新增固定协议、联合验收Workflow、6个专项测试、联合操作/评分笔记及 E00/F00 设计。交付环境实测44 passed / 3 skipped，专项6/6；正式模型未加载。核心Step00–07、训练配置及依赖锁不改。E/F不新增尚未实现的代码空壳；下一步待外部备份通过后同步实际最新维护树并执行正式验收。
 
+
+
+## 2026-11-28 — C09/D06 缺失文件补丁入库
+
+- 用户合并 `C09_D06_Missing_Files_123110_patch.zip`（SHA256 `d9ce632d610b76672a0e21765305c13be5f408247bf3128d61605d8b36ea74d3`）到维护树；补齐协议、workflow、专项测试与 CPU 准备证据。
+- 合并入库 Commit `48d915c`（`48d915ce82f267573dc1e00dfd2fd158bdea24ea`）。本地准备证据 `LOCAL_CANDIDATE_PREPARATION_PASS_WITH_SKIPS`；不含 1.2G SFT 最终备份 tar；不等于正式模型验收或夸克 PASS。
 
 ## 2026-11-28 — Phase F 采用 C-Lite+
 

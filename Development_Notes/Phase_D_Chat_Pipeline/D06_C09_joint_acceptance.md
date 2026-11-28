@@ -2,6 +2,8 @@
 
 > 2026-11-28；本地候选准备完成，云端正式模型未运行。基于 `111133.zip` + 之前 Notes Update。旧 D01–D05 MacBook 41/41 + Tiny smoke 继续有效；本包新增专项，不冒充正式验收。夸克备份仍待最终证据。
 
+> 合并入库 Commit `48d915c`（`48d915ce82f267573dc1e00dfd2fd158bdea24ea`）；补丁包 `C09_D06_Missing_Files_123110_patch.zip`（15,682 bytes，9 条目；SHA256 `d9ce632d610b76672a0e21765305c13be5f408247bf3128d61605d8b36ea74d3`）。不等于正式 C09/D06 模型验收或夸克增量备份 PASS。
+
 ## 1. 固定生成协议
 
 - `Experiment_Settings/evaluation_protocols/exp001_c09_d06/prompts.jsonl`：24个固定案例、29个计划回答轮次；16单轮、4固定历史、4连续会话（9个计划回答）。每案例有 ID、分组、消息及逐轮人工评分标准。
