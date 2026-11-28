@@ -1,6 +1,6 @@
 # Phase F — Deployment（C-Lite+ Serving 部署架构）
 
-> **2026-11-28 实施候选更新：** 当前 F01–F04 代码候选已交付；下方设计约束为架构依据。真实 GPU 与浏览器、性能仍待验收。 [实现与验收](F01_F04_implementation_and_verification.md)。
+> **2026-11-28 实施候选更新：** 当前 F01–F04 代码候选已交付；下方设计约束为架构依据。真实 GPU 与浏览器、性能仍待验收。合并入库 Commit `e526c69`；打包 `LLM_From_Scratch_to_Chat_20261128_123110.zip`。[实现与验收](F01_F04_implementation_and_verification.md)。
 
 
 > **2026-11-28 架构决策：C-Lite+ 已选定。** 替代之前 F00 的 C-Lite 单卡固定方案；Phase D 的 C-Lite Chat Pipeline 保持原名与实现。此段为历史设计决策，实际代码候选见文首；不是正式 GPU 验收或部署放行。基于 111133 + 用户确认已合并的 `EXP001_C09_D06_Phase_E_F_All_In_One_111133.zip`，不改 Step00–07、联合评估协议、依赖锁或历史训练资产。

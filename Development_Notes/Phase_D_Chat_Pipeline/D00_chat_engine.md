@@ -1,6 +1,6 @@
 # D00 — Independent Chat Pipeline（C-Lite MacBook 功能与 Tiny 接口通过）
 
-> **2026-11-28 实施候选更新：** Phase D C-Lite 仍独立；Phase F C-Lite+ 扩展兼容生成元数据及取消，不新增 Chat 算法。 [实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
+> **2026-11-28 实施候选更新：** Phase D C-Lite 仍独立；Phase F C-Lite+ 扩展兼容生成元数据及取消，不新增 Chat 算法。合并入库 Commit `e526c69`；打包 `LLM_From_Scratch_to_Chat_20261128_123110.zip`。[实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
 
 
 > **2026-11-28 联合准备更新：** 已交付 C09/D06 固定24案例（29计划回答轮次）与一次性 `workflow02_c09_d06_joint`、Phase E/F 设计。CPU 新专项6/6，合并 Phase C+D 44 passed / 3 skipped（交付环境无 tiktoken；MacBook 预期47/47，尚未实际运行）。本地准备不等于正式模型验收；夸克增量备份、历史源码身份、C09.02、D06/C09人工审核继续待实测。正式入口及评分见 [D06/C09 联合验收](../Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md)。
