@@ -1,6 +1,6 @@
 # B06.14 — Training Reproducibility（训练可复现性）
 
-> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+> **当前状态（2026-11-27）：** EXP001 B08 正式训练、产物收集及最终模型独立备份完成；B09 自动化评价及证据备份完成，人工 G3 质量验收待完成（`B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`）；EXP002/003 未单独放行；正式 SFT 未授权。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 ## 1. 为什么有这个阶段
 
@@ -114,8 +114,14 @@ Workflow11 在生成的新候选 YAML 上应用 deterministic，验证 Benchmark
 
 B06.14 的实现和 EXP001 技术验收已完成。无需为该配置重复搜索或修改核心算法；若改变运行时策略、版本、硬件拓扑等，应重新评估相关验收证据。B08 仍 No-Go。
 
-## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（历史快照）
 
 证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
 
 B06.14 实现及短程 strict_repeat/strict_resume 验收结论不变。独立归档备份已通过，B08 已由操作者明确授权并以冻结 deterministic 候选启动。正式 Step 10 loss 8.918522834777832，tokens/s 148564.03690032466，PID 35391；此为启动证据，不是长程可复现性证明。不得放宽原容差或在续训中改变计算策略。B08 长程质量、checkpoint 与 B09 尚待验收。详细记录见 B07/B08 笔记。
+
+## 2026-11-27 — EXP001 正式预训练与 B09 自动化评价完成（最新状态）
+
+证据：`Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar`（2,703,360 bytes，SHA256 `2a56222371e8d3cc1418e179b719b1329ed633752073ffa172ada577026438b7`，归档内部21个清单文件逐项哈希通过）；云端终端提供 B08 status/collect 与 B09 远端读回 PASS。已核验本地归档，不代表重新连接服务器或独立恢复远程文件。
+
+B06.14 短程 strict_repeat / strict_resume PASS 的证据与原容差保持不变。EXP001 在冻结 deterministic BF16 + Native DDP + compile 配置下完成10705步。最终权重加载及同验证子集复算成功，绝对 Loss 差约3.67e-7，KV Cache greedy smoke PASS。这是长程运行及最终加载证据，不是另一次长程 A/A2/B 或位级复现试验；不能据此声称全部长程梯度/优化器状态严格等价。详见 B08/B09。

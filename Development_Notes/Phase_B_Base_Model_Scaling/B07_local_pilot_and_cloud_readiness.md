@@ -1,10 +1,10 @@
 # B07-A / Cloud Readiness — 实施与验收手册
 
-> **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
+> **当前状态（2026-11-27）：** EXP001 B08 正式训练、产物收集及最终模型独立备份完成；B09 自动化评价及证据备份完成，人工 G3 质量验收待完成（`B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`）；EXP002/003 未单独放行；正式 SFT 未授权。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
-> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式训练 RUNNING（最后已提供的状态为 Step 10/10705）；EXP002/003 尚未单独验收放行。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
+> 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 B08 正式训练、产物收集及最终模型独立备份完成；B09 自动化评价及证据备份完成，人工 G3 质量验收待完成（`B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`）；EXP002/003 未单独放行；正式 SFT 未授权。
+> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — EXP001 正式预训练与 B09 自动化评价完成（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
 
 ## 1. 目的与因果关系
 ```mermaid
@@ -639,7 +639,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 当前正式数据已在目标服务器并通过验证，无须重新下载或编码。GPU-only 技术验收不是备份验收；旧脚本和旧发布 ZIP 保留为历史，不再用作正式运行入口。
 
-## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（历史快照）
 
 证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
 
@@ -662,7 +662,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 首次 `status`：`preparation.json: PREPARED_NOT_AUTHORIZED`（历史准备状态）；备份 `ARCHIVE_READBACK_PASS`；授权 `AUTHORIZED_BY_OPERATOR`；训练 `RUNNING`；worker 存活；Step 10/10705 (0.09%)，loss 8.918522834777832，tokens/s 148564.03690032466，已处理 655,360 tokens；`Latest checkpoint: (0, None)`（尚未达到 1000 步）。尚无正式 Validation 结果、最终 checkpoint、长程稳定性或模型质量结论。
 - 配置保持 104,030,976 参数，16层/768 hidden/8 Q/2 KV/FFN2048/SwiGLU/vocab6400；BF16 AMP + Native DDP + deterministic + compile，双 RTX4090，micro16×accum4×DP2 = global128，context512，seed42，Muon+AdamW，LR 3e-4，warmup535；10705 steps、701562880 tokens。初期窗口吞吐不是完整训练平均值。按已验收稳态 Pilot 144964.54 tokens/s 估算净训练 1.3443h、5.38元（4元/h），不含评估、保存、编译等；正式成本待实际 wall time 与账单。
 
-### 当前验收清单（以最后提供的终端状态为准）
+### 当时验收清单（历史快照；不作为当前待办）
 
 - [x] 三组冻结 Tokenizer / Dataset / 语料准备及 333 项独立归档备份、SHA256 全量回验。
 - [x] EXP001 B06.14 原容差 strict_repeat / strict_resume GPU 技术验收（短程）。
@@ -676,6 +676,22 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 合并入库记录：Commit `1991959`（`1991959fce938cc37d3d780e36efda8427068ed6`）；打包 `LLM_From_Scratch_to_Chat_20261127_193546.zip`（SHA256 `65d77bc5f53671d9e8b630291f69d7c62107c844710ba9bf1b4864109a928679`）。笔记已入库，不等于 B08 训练完成。
 
-合并入库记录：Commit `3d6afb8`（`3d6afb8f10bdda64cce628a8c865912dd335b5b5`）；打包 `LLM_From_Scratch_to_Chat_20261127_201721.zip`（SHA256 `5b99b5678668683ed893c7fe0c4a9dd0ef2c902de8c53fd1d6be79f22e567de3`）。Phase B 端到端学习笔记已入库，不等于 B08 训练完成。
+## 2026-11-27 — EXP001 正式预训练与 B09 自动化评价完成（最新状态）
 
-合并入库记录：Commit `a080339`（`a080339750f0179ed8ad7894ad3c040a0b0743f0`）；打包 `LLM_From_Scratch_to_Chat_20261127_215433.zip`（SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。D++ Phase C/D 候选已入库，不等于正式 SFT 授权。
+证据：`Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar`（2,703,360 bytes，SHA256 `2a56222371e8d3cc1418e179b719b1329ed633752073ffa172ada577026438b7`，归档内部21个清单文件逐项哈希通过）；云端终端提供 B08 status/collect 与 B09 远端读回 PASS。已核验本地归档，不代表重新连接服务器或独立恢复远程文件。
+
+三组冻结数据备份及 EXP001 GPU 技术验收结论保持不变。正式运行已完成，已实际通过最终模型与评价归档独立回验。B07 数据、参考报告、历史 GPU-only `formal_training_authorized=false` 不改写。EXP002/003仍须各自验收和人工授权。
+
+- `B08_EXP001.py status`: COMPLETED，worker 退出，final step 10705；`collect`: `B08_TRAINING_ARTIFACTS_COLLECTED_B09_PENDING`，2026-11-27 13:07:25 UTC。
+- 最终权重路径：`/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_B0614_formal_001/checkpoints/checkpoint_step_10705.pt`；SHA256 `94f40fe0039aedf7fb99bd8f7c9ef1de4b30a583ca9103bb30eef5c33f3047a4`；约813 MiB。保留9000/10000/10705三份。
+- 独立模型归档 `EXP001_B0614_final_backup.tar`，853,012,480 bytes，SHA256 `a54440810f4bca38dbb3b3fa756db895a06843803cd40e46f54f125e5c76c18a`；含 checkpoint + 14份实验文件，15/15校验 PASS；2026-11-27 13:27:42 UTC 归档及校验文件远程读回 PASS。
+- 远程路径：`/QuarkBackup/LLM_From_Scratch_to_Chat/EXP001_B0614_final_backup`。B09 证据归档远程路径 `/QuarkBackup/LLM_From_Scratch_to_Chat/EXP001_B09_evidence`，终端报告 13:53:14 UTC 两文件 READBACK_PASS。V2/V3 复用原模型备份凭证，未再次远程读回模型归档。
+- 备份级读回与真实整套异机恢复演练不同；未完成灾难恢复耗时测试。原57.89 GiB冻结数据归档不含新训练权重；本次权重归档独立补齐。
+
+- [x] EXP001 完整预算、最终验证、checkpoint、collect。
+- [x] 最终权重归档与 B09 证据独立远端读回（用户终端证据），本地 B09 归档校验。
+- [x] Native Validation 复算、随机初始化对照与 KV Cache greedy smoke；同文本 BPB、12题诊断与160条续写已完成。
+- [ ] B01 G3：160条匿名记录人工评分、分语言/解码模式汇总；未核实训练前冻结的数值阈值，不回填或事后宣称严格过门槛。
+- [ ] 操作者确认 Base Model 质量、SFT 候选及准入；C00 D+ 待冻结，C01–C08 待实现和验收，C09 未授权。
+- [ ] EXP002、EXP003 分别完成独立 GPU 验收、配置冻结、授权、B08/B09；Phase B 全部完成尚不能宣称。
+- [ ] 补充实际平台账单、参考训练暴露等未取得证据；若需灾难恢复，单独演练并记录。

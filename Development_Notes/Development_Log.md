@@ -1,12 +1,18 @@
 # Development Log — 项目开发过程记录
 
+> **当前执行方案（2026-11-27）：** C01–C07 短程技术验收通过，用户已更新本地笔记；C08 改为单组 EXP001-SFT 精简路线（正式数据准备 → 配置生成/人工确认 → 正式训练首20步检查后继续）。准备工具已交付但未在云端实测；正式数据、实际预算、B09 人工审核及 C08 授权仍待完成。无独立性能 Pilot、无额外对照实验，不修改核心算法或冻结 B0614。
+
+> **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 已完成，B09 自动评估与最终权重独立备份回验有归档；B09 人工质量门槛尚未通过。Phase C D++ 已完成 macOS/Linux CPU 及真实 EXP001 双 GPU 短程技术验收，状态 `C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING`。建议阶段性冻结核心实现，C08 正式 SFT 未授权；EXP002/003 不继承本次验收。以下旧状态、待办和提交记录保留为历史快照。详见最新验收记录与 Phase C 一键验收笔记。
+
+> **下列旧状态说明为历史记录，不是当前执行门槛。**
+
 > **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
 
 > **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
 > 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
+> 历史记录保留为当时快照；最新状态以文首及文末 C01–C07 技术验收记录为准，旧待办和硬件计划不再是当前执行要求。
 > 历史开发记录按当时状态保留；最新结论见本文件末尾。本文核对用户实测日志及源码，不代表本次独立重跑测试。
 
 ## 1. 记录规则
@@ -601,7 +607,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 后续：独立备份 → 候选与证据核对、人工冻结及授权 → B08 → B09 → EXP002 → EXP003。最新状态不是正式授权。此次仅更新笔记，不修改训练源码、冻结数据或发布档案。
 
-## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（历史状态）
 
 证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
 
@@ -659,3 +665,105 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - Commit ID：`a080339750f0179ed8ad7894ad3c040a0b0743f0`（短哈希 `a080339`）。
 - 本轮落地打包：`LLM_From_Scratch_to_Chat_20261127_215433.zip`（11,696,787 bytes，424 条目，CRC PASS；SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。
 - 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧 D++ 候选落地快照，不等于正式 SFT 授权或训练已开始。
+
+## 2026-11-27 — C01–C07 完整技术验收（当前）
+
+### B08/B09 前置状态（221030 内的归档）
+
+- `Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar` 内含 B09_report.md、native_validation.json、final_checkpoint_backup_receipt.json。记录 EXP001 10705 steps、701562880 tokens、最终 Val Loss 2.3211049747467043 / PPL 10.186924383593347；native validation replay 2.321105341911316 / 10.186928123872168；最终权重备份凭证 `EXP001_FINAL_BACKUP_READBACK_PASS`，本次没有访问远端重新回验。
+- B09 状态 `B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`；blind_review.csv 仍需人工评审，不能把自动诊断或合成 SFT pilot 当作质量门槛。不同 tokenizer 的 PPL 不直接比较。正式 SFT 仍未授权。
+### 实测验收记录（2026-11-27）
+
+| 项目 | MacBook local | Linux local | Linux full |
+|---|---|---|---|
+| Python | 3.12.13 | 3.12.13 | 3.12.13 |
+| SFT 专项 | 11 passed / 5.22s | 11 passed / 11.10s | 11 passed / 11.06s |
+| 全量 CPU 回归 | 288 passed, 2 skipped / 49.44s | 288 passed, 2 skipped | 288 passed, 2 skipped, 2 warnings / 94.85s |
+| Tiny 120 steps | 5.572168 → 0.002326 | 5.572169 → 0.002326 | 5.572169 → 0.002326 |
+| 状态 | LOCAL_PASS_C06_C07_PENDING | LOCAL_PASS_C06_C07_PENDING | C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING |
+
+11 项专项包括真实 tiktoken、模板/Mask、全局梯度、CPU Gloo 与 resume、Chat/Streaming；全量 290 项中的 2 skip 为 CPU 回归主动屏蔽 CUDA 后的 Phase B CUDA 测试，不能记为通过，也不表示 CUDA 故障。专项 11 项已经包含在全量测试中，不叠加计数。
+
+Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_chat`，项目 `/root/LLM_From_Scratch_to_Chat`，Python 3.12.13、PyTorch 2.15.0+cu132、Driver 580.119.02、双 RTX4090（每卡可见 49140 MiB），CUDA=True、GPU count=2、BF16=True。启动前数据盘剩余 72G。第一次 local 的 `uv pip check` 误查 `/opt/conda`；用户补跑显式 `--python` 检查 62 包 PASS，full 激活项目环境后同样正确检查 62 包 PASS；lock 64 packages，sync 62 packages checked。无需按 Pretraining/SFT 分建虚拟环境。
+
+### 真实 EXP001 Pilot 及可复现性
+
+- Base step 10705，SHA256 `94f40fe0039aedf7fb99bd8f7c9ef1de4b30a583ca9103bb30eef5c33f3047a4`，用户终端 `sha256sum -c` 返回 OK；真实资产检查与结束回验通过。Tokenizer SHA256 `f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3`；SFT pilot dataset SHA256 `0a1f0e47aecb163b202a0811ca46b97fd49a385237cd91f33cea088b392d2895`。
+- Pilot 使用合成对话；单卡 FP32 两步，双卡 BF16 Native DDP 三组四步（连续、重复、暂停2+恢复2）。按交付脚本生成配置：deterministic=True、FP32 梯度通信、AdamW、seed42、LR 1e-4、warmup0、eval/checkpoint interval=2；此前建议命令显式 compile、microbatch1、accumulation2、DP2/global batch4。实际 full 命令在粘贴中省略了中间参数，compile/批量等最终取值须由 `report.json` 与 `pilot.yaml` 核对，不把建议配置冒充实测配置。Triton 编译相关 warning 已出现。
+
+| 指标 | 单卡 FP32 | 双卡 BF16（A/B/C 同日志值） |
+|---|---:|---:|
+| Step 1 train loss | 10.4822 | 8.7230 |
+| Step 2 train loss | 5.5033 | 3.4968 |
+| Step 3 train loss | — | 1.9477 |
+| Step 4 train loss | — | 0.5792 |
+| Step 2 val loss | 4.674016805795523 | 6.129206859148466 |
+| Step 2 val PPL | 107.1271884658645 | 459.07190756333574 |
+| Step 4 val loss | — | 3.605299867116488 |
+| Step 4 val PPL | — | 36.79271512859712 |
+
+双卡每步日志监督 token=15。A vs B 与 A vs C 均 `CHECKPOINT_AND_METRICS_PASS`，浮点 rtol=1e-4、atol=1e-5；交付比较器对 model/optimizers、关键训练及验证 CSV 指标比较，对任务身份、RNG、拓扑、数据身份及配置（排除输出目录）零容差比较。只证明本次配置和短程容差一致性，非 bitwise 或跨硬件保证。
+
+独立 FP32 Assistant 评估：step4 loss=3.604724177947411，PPL=36.771540056711245；pilot checkpoint SHA256 `b908d0a0b069115125ea7e3907c55b9fc7a29102f68077f878d8b532a3cecc49`，模板 `messages_v1_system_into_user_assistant_end`。固定 prompts 生成 2 条，真实权重 streaming/接口与原始资产回验返回 `REAL_EVAL_AND_CHAT_INTERFACE_PASS (quality requires human review)`。不宣称生成内容正确、真实多轮质量合格或正式 SFT 已完成。
+
+### Warning 与复验策略
+
+- CPU DataLoader 的 fork 多线程警告：本次正常结束，记录，不为消除 warning 重构。
+- DDP `broadcast_buffers` 弃用：保留当前已验收语义；将来迁移需核对初始化同步差异并回归。
+- Triton 3.9 `TRITON_DEFAULT_FP_FUSION` 未设置时默认 ENABLED；建议正式配置明确记录或设置为 1 后复验，不能把尚未设置的变量写成实测值。
+- 不重复已通过的同版本 CPU/GPU 技术验收；源码、依赖、硬件拓扑、正式性能配置有实质变化时按影响范围复验。
+### 证据与归档边界
+
+- 维护源码基准：`LLM_From_Scratch_to_Chat_20261127_221030.zip`，SHA256 `99ecf008c3416c69853de067b4ff0fe51888a2bfec9bf3006687e4adeb3f3a9a`；随后合并 `C01_C07_workflow_221030_patch.zip`，用户已执行模块入口。尚无包含后续笔记与脚本的完整新快照或新 Git commit，不编造发布身份。
+- MacBook：`Verification_Evidence/C_PreC08/20261127T141818_827379Z/report.json`。
+- Linux local：`/root/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T142458_787278Z/report.json`。
+- Linux full：`/root/rivermind-data/sft_verification/C_PreC08/20261127T143411_077434Z/report.json`，同目录保存阶段日志、JUnit XML、tiny、real/assets、pilot.yaml、训练 CSV、checkpoint、assistant_eval.json 和 chat_generation.json 等。验收脚本最终状态已从用户终端日志确认；原始报告、配置、Checkpoint、生成内容尚未独立取得并复核，证据包下载和独立归档未确认。
+- 本次文档更新不执行新训练、不修改冻结 B0614 发布、模型资产、历史验收报告或任何 Python/YAML；仅基于已上传的 221030 归档、工作流补丁源码与用户终端日志整理。
+### 当前 C08 Go / No-Go 清单
+
+- [x] D++ 合并、锁定环境、真实 tokenizer、CPU 专项/回归与 Tiny Overfit（macOS/Linux）。
+- [x] EXP001 parent 身份校验、单 GPU FP32、双 GPU BF16 短程 DDP、Repeat/Resume 比较、Assistant 评估、Chat/Streaming 接口（终端日志 PASS）。
+- [ ] 归档本次原始报告/配置/日志/生成结果及必要 checkpoint，记录 SHA256，复核实际配置、源码身份及比较证据；完成维护侧阶段性源码冻结及 Git 记录。
+- [ ] 完成 B09 盲评和人工 Base 质量确认（既有 B08 最终备份凭证已记录，不误列为完全缺失）。
+- [ ] 正式 SFT 语料选型、固定来源/revision、许可证、语言与任务分布、训练/验证划分与污染审计、实际 Token/Mask/Padding 统计；评估大语料 RAM 与长样本过滤。
+- [ ] 使用正式数据/目标配置作规模 Pilot，确认显存、吞吐、长程稳定性与预算；确认 LR、batch、steps/epochs、评估与 checkpoint 策略，冻结数据/配置/运行身份。若变更精度、compile、通信或拓扑，重新验收相关数值正确性与恢复。
+- [ ] 审查生成质量、明确训练目标、人工签署 C08 授权；正式 SFT 尚未启动，`formal_training_authorized=false`（脚本设计）。
+- [ ] C08 完整正式训练与产物独立备份，C09 正式模型评估（后续建议编号）；Phase D 正式 Chat 验收、Phase E 综合评价、Phase F 部署按路线推进。
+
+**决策：技术验收 PASS；进入语料设计/准备 GO；启动正式 C08 NO-GO。** EXP002/003 独立验收，不继承 EXP001 训练许可。本次短程合成数据指标不作为正式训练质量或吞吐结论。
+
+## 2026-11-27 — C08 精简正式训练准备（当前执行方案）
+
+用户明确要求尽快进入单组正式 SFT，不再展开多个独立实验或重复已完成的技术验收。以 [C08 正式训练实施说明](Phase_C_SFT/C08_formal_sft_training.md) 为当前执行依据，原规模 Pilot 计划仅作为历史记录。采用固定 revision 的 MiniMind2 `sft_mini_512.jsonl`；保留 D++ 与真实 EXP001 Base/Tokenizer，默认 BF16+DDP+compile+deterministic、AdamW、LR 5e-5、global batch 64、约 1 遍数据。实际 max_steps 由有效训练样本计算。正式训练首 20 步即计入同一任务，正常则严格续训，无独立 Performance Pilot。
+
+- [x] 用户报告已合并 C01–C07 GPU PASS 更新笔记；既往技术验收保持有效。
+- [x] 新增正式数据准备/配置生成/前置检查 workflow、策略模板、专项测试；方案 C 已合并同步。
+- [x] 云端 `prepare` 与操作者 `check --reviewed` → `C08_READY_FOR_FIRST20`。
+- [x] 正式首 20 步完成；**决策：不重做数据，从 step 20 续训**。
+- [ ] 续训至 18262；异常时针对性修复，不跨配置恢复。
+- [ ] 最终 SFT checkpoint 独立备份及 C09；Phase D/E/F 后续执行。
+
+后续进展见文末「MacBook/云端：C08 正式准备、首 20 步与方案 C 落地决策」。
+
+
+## 2026-11-27 — C08 数据准备方案 C
+
+用户选择 tiktoken 多线程批量编码 + 单次写入。保留全局顺序去重与划分、原数据格式和训练配置；新增线程/批大小参数。CPU Phase C 17 passed / 3 skipped（缺 tiktoken）；小语料旧新版 14 个非报告文件逐字节相同，原审计字段相同。正式数据吞吐与真实词表批量验证待用户环境执行；不重复 GPU Pilot。详见 `Phase_C_SFT/C08_formal_sft_training.md`。
+
+## 2026-11-27 — MacBook/云端：C08 正式准备、首 20 步与方案 C 落地决策（最新）
+
+维护侧已合并并同步：`C08_Formal_SFT_Preparation_20261127.zip`、`C08_SinglePass_Parallel_Encoding_patch.zip`（SHA256 `28302a74492d14fca842439ffec980a593b83ff2ec624429b1569d98ddbc7ba2`）。本地 `test_phasec02_formal_sft` 在方案 C 后 **9 passed**；代码已 rsync 至 `/root/LLM_From_Scratch_to_Chat`（未用 `--delete`，保留云端证据与训练产物）。
+
+### 云端实测（EXP001-SFT formal_001）
+
+- Raw：`/root/rivermind-data/sft_raw/manual/sft_mini_512.jsonl`，SHA256 `475039fa9b80ad365bc23d837b1a7695c7c680d950713a91359621fbb7607852`（HF 直连失败，经 hf-mirror/`--raw-file`）。
+- `prepare` 完成：数据 `/root/rivermind-data/sft_datasets/exp001_minimind2_mini512_v001`；run `/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_SFT_formal_001`；状态 `C08_DATA_AND_CONFIG_READY_REVIEW_PENDING`；train 1,168,743 / val 5,668；`max_steps=18262`。
+- 操作者确认后 `check --reviewed` → `C08_READY_FOR_FIRST20`，`formal_training_authorized=true`。
+- 正式首 20 步已跑完并停止：Loss 2.800 → 2.537；稳态约 0.28 s/step；`checkpoint_step_20.pt` 已落盘；进程空闲。全量续训尚未启动（剩余约 1.5–2 小时量级）。
+
+### 方案 C 与当前 run 的关系（决策）
+
+- **不重做** formal_001 数据；不另开目录覆盖已发布 Dataset。
+- 理由：方案 C 改的是准备侧编码吞吐，小语料旧/新逐字节一致，`TEMPLATE_VERSION` 与训练器（post05/post06）未改；重做只会打断已启动的正式 run，收益有限。
+- **后续步骤/以后实验**：新语料或 EXP002/003 的准备走方案 C（更快）；Chat/评估仍用同一模板拼装。若需“新流程重出数据身份”作归档，另开目录（如 formal_002）旁路验证，不覆盖本 run。
+- 当前应从 `checkpoint_step_20.pt` 严格 resume 至 18262；不要因源码补丁重跑 prepare/check 去改正在使用的 YAML/数据路径。

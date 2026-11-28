@@ -1,0 +1,15 @@
+SFT Step 1/120 | Loss 5.5722 | Supervised tokens 4 | LR 5.00e-03
+SFT Step 10/120 | Loss 3.0369 | Supervised tokens 4 | LR 4.96e-03
+SFT Step 20/120 | Loss 1.1051 | Supervised tokens 4 | LR 4.85e-03
+SFT Step 30/120 | Loss 0.3682 | Supervised tokens 4 | LR 4.65e-03
+SFT Step 40/120 | Loss 0.0977 | Supervised tokens 4 | LR 4.39e-03
+SFT Step 50/120 | Loss 0.0291 | Supervised tokens 4 | LR 4.09e-03
+SFT Step 60/120 | Loss 0.0128 | Supervised tokens 4 | LR 3.77e-03
+SFT Step 70/120 | Loss 0.0076 | Supervised tokens 4 | LR 3.44e-03
+SFT Step 80/120 | Loss 0.0055 | Supervised tokens 4 | LR 3.13e-03
+SFT Step 90/120 | Loss 0.0043 | Supervised tokens 4 | LR 2.87e-03
+SFT Step 100/120 | Loss 0.0035 | Supervised tokens 4 | LR 2.67e-03
+SFT Step 110/120 | Loss 0.0029 | Supervised tokens 4 | LR 2.54e-03
+SFT Step 120/120 | Loss 0.0024 | Supervised tokens 4 | LR 2.50e-03
+SFT validation step 120: {'val_loss': 0.008217684924602509, 'perplexity': 1.0082515427782068}
+TINY_OVERFIT_PASS: 5.572168 -> 0.002326

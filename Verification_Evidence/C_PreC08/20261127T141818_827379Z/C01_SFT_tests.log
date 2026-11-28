@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 11 items
+
+Test/test_phase_C/test_phasec01_sft.py::test_template_alignment_and_injection PASSED [  9%]
+Test/test_phase_C/test_phasec01_sft.py::test_dataset_manifest_mask_and_padding PASSED [ 18%]
+Test/test_phase_C/test_phasec01_sft.py::test_overlap_rejected PASSED     [ 27%]
+Test/test_phase_C/test_phasec01_sft.py::test_global_gradient_single PASSED [ 36%]
+Test/test_phase_C/test_phasec01_sft.py::test_global_gradient_two_rank PASSED [ 45%]
+Test/test_phase_C/test_phasec01_sft.py::test_zero_global_tokens PASSED   [ 54%]
+Test/test_phase_C/test_phasec01_sft.py::test_weight_inheritance_and_resume PASSED [ 63%]
+Test/test_phase_C/test_phasec01_sft.py::test_chat_generation_and_stream PASSED [ 72%]
+Test/test_phase_C/test_phasec01_sft.py::test_real_tokenizer_if_available PASSED [ 81%]
+Test/test_phase_C/test_phasec01_sft.py::test_ddp_resume PASSED           [ 90%]
+Test/test_phase_C/test_phasec01_sft.py::test_real_tokenizer_end_to_end PASSED [100%]
+
+- generated xml file: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/C01_SFT_tests.xml -
+============================== 11 passed in 5.22s ==============================

@@ -4,12 +4,10 @@ from .post01_conversation import normalize_messages
 TEMPLATE_VERSION = "messages_v1_system_into_user_assistant_end"
 
 
-def render_conversation(tokenizer, messages, *, for_generation=False):
-    messages = normalize_messages(messages, for_generation=for_generation)
+def _assemble(tokenizer, messages, bodies, *, for_generation=False):
     ids, mask = [tokenizer.encode_special("<|bos|>")], [0]
-    for message in messages:
+    for message, body in zip(messages, bodies, strict=True):
         role = message["role"]
-        body = tokenizer.encode_ordinary(message["content"])
         segment = [tokenizer.encode_special(f"<|{role}_start|>"), *body,
                    tokenizer.encode_special(f"<|{role}_end|>")]
         ids.extend(segment)
@@ -18,3 +16,23 @@ def render_conversation(tokenizer, messages, *, for_generation=False):
         ids.append(tokenizer.encode_special("<|assistant_start|>"))
         mask.append(0)
     return ids, mask
+
+
+def render_conversation(tokenizer, messages, *, for_generation=False):
+    messages = normalize_messages(messages, for_generation=for_generation)
+    bodies = (tokenizer.encode_ordinary(m["content"]) for m in messages)
+    return _assemble(tokenizer, messages, bodies, for_generation=for_generation)
+
+
+def render_normalized_batch(tokenizer, conversations, *, num_threads=8):
+    """批量编码已通过 normalize_messages 的训练对话，保留原顺序及消息边界。"""
+    if not conversations:
+        return []
+    texts = [m["content"] for messages in conversations for m in messages]
+    bodies = iter(tokenizer.encode_batch(texts, num_threads=num_threads, allow_special=False))
+    results = []
+    for messages in conversations:
+        results.append(_assemble(tokenizer, messages, [next(bodies) for _ in messages]))
+    if next(bodies, None) is not None:
+        raise ValueError("Unexpected extra encoded messages")
+    return results

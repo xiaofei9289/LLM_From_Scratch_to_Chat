@@ -1,8 +1,8 @@
 # Phase B — Base Model Scaling 学习与实施笔记
 
-**整理日期：2026-11-27 | 当前里程碑：EXP001 正式预训练已启动**
+**整理日期：2026-11-27 | 当前里程碑：EXP001 B08 完成，B09 自动化完成/G3待审**
 
-本文将项目 B00–B08 的设计、实现、实测和前因后果串联为一份复习笔记，B09 仅记录待执行方案。依据原项目 `LLM_From_Scratch_to_Chat_20261127_130423.zip` 中 Phase B 笔记、三组 YAML，以及已应用于 MacBook 的 `B08_EXP001_Training_Start_Notes_Update.zip` 七份更新笔记和用户终端日志整理。后者的最新状态优先于旧文件中的候选方案、四卡计划及 No-Go 快照。本文不替换原逐阶段开发笔记，不修改源码。没有连接云端重新执行验收；最新可见正式训练状态仅 Step 10/10705。
+本文将项目 B00–B09 的设计、实现、实测和前因后果串联为一份复习笔记。原整理依据如下（历史），本轮另加入201721基准与实际 B09 证据。依据原项目 `LLM_From_Scratch_to_Chat_20261127_130423.zip` 中 Phase B 笔记、三组 YAML，以及已应用于 MacBook 的 `B08_EXP001_Training_Start_Notes_Update.zip` 七份更新笔记和用户终端日志整理。后者的最新状态优先于旧文件中的候选方案、四卡计划及 No-Go 快照。本文不替换原逐阶段开发笔记，不修改源码。没有连接云端重新执行验收；原整理时最新可见正式训练状态仅 Step 10/10705；当前以文末实际结果为准。
 
 ## 0. Phase B 究竟解决什么问题？
 
@@ -298,7 +298,7 @@ EXP001 B06.14 技术验收：Benchmark 136716.63 tokens/s，479.356 ms/step；�
 
 归档回验凭证已由操作者明确接受；不是 Workflow11 原生逐文件 unpacked 迁移凭证。尚未实测完整灾难恢复耗时。此备份仅覆盖冻结数据，不包含未来正式模型权重。
 
-## 9. B08 — Formal Pretraining：当前正在执行
+## 9. B08 — Formal Pretraining（设计及启动历史）
 
 ### 9.1 EXP001 最终冻结配置
 
@@ -366,7 +366,7 @@ cd /root/rivermind-data
 
 预期 `B08_TRAINING_ARTIFACTS_COLLECTED_B09_PENDING`；结果 `b08_exp001/results/B08_result.json`。工具收集轻量证据并对最终 checkpoint 原地计算哈希，不自动完成模型独立备份。必须另外持久化最终 checkpoint、tokenizer、resolved config、manifest、训练 CSV、日志、授权及备份证据。不要在产物另行安全保存之前释放云实例。
 
-## 10. B09 — Evaluation & Benchmark（待执行，非已完成笔记）
+## 10. B09 — Evaluation & Benchmark（原计划；实测见文末）
 
 先确认 B08 训练完整结束，再使用同一 tokenizer 加载最终 Base Model checkpoint，执行独立质量评估。
 
@@ -377,7 +377,7 @@ cd /root/rivermind-data
 5. 系统效率：实际 tokens、tokens/s、显存、运行时间、费用、硬件/精度/训练配方一起报告。不同硬件、语料和架构的差距不做单因素因果结论。
 6. 实验总结：保留证据与失败案例，用户确认 EXP001 后，独立执行 EXP002，随后 EXP003。三组全部完成后，基于综合质量、效率、资源和目标决定后续 SFT 基础模型。
 
-## 11. 当前项目状态与下一步
+## 11. 启动时项目状态与下一步（历史快照）
 
 | 环节 | EXP001 | EXP002 | EXP003 |
 |---|---|---|---|
@@ -425,3 +425,47 @@ cd /root/rivermind-data
 | 全局状态 | `Development_Notes/Development_Log.md`、`Project_Roadmap.md`、`Pending_Verification.md` |
 
 **Phase B 的主线：** 设定可评价目标 → 确定模型与训练预算 → 固定数据及 tokenizer → 完善多卡与训练工程 → 真实验收、备份和授权 → 正式训练 → 证据化评价 → 下一组实验。到目前为止，基础设施和三组原材料准备完毕，第一组正式实验已启动；最终模型质量和 Phase B 完成结论仍待实际实验支持。
+
+## 2026-11-27 — EXP001 正式预训练与 B09 自动化评价完成（最新状态）
+
+证据：`Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar`（2,703,360 bytes，SHA256 `2a56222371e8d3cc1418e179b719b1329ed633752073ffa172ada577026438b7`，归档内部21个清单文件逐项哈希通过）；云端终端提供 B08 status/collect 与 B09 远端读回 PASS。已核验本地归档，不代表重新连接服务器或独立恢复远程文件。
+
+| 指标 | 实测值 |
+|---|---:|
+| 参数数 | 104,030,976 |
+| 正式步数 / Token | 10,705 / 701,562,880 |
+| 最终 Train Loss / Grad Norm | 2.236272812 / 0.876834154 |
+| 最终 Val Loss / PPL | 2.321104975 / 10.186924384 |
+| 复算 Val Loss / PPL | 2.321105342 / 10.186928124 |
+| 日志窗口聚合吞吐 | 151481.35 tokens/s |
+| session_train_s / session_wall_s | 4631.334 / 4683.708 s |
+| 峰值 allocated / reserved（allocator） | 6.195 / 6.582 GiB |
+
+训练时间约77.19分钟，session wall 约78.06分钟；按用户报告4元/h估算 session wall 费用约5.20元，不是实际云账单，不包含备份、环境准备、B09 等租用时间。22次固定验证子集 Loss 连续下降；1072条 train 事件，末步为最佳已记录 Val。不能由此推定无过拟合或完整语料评估均通过。
+
+### B09 的预测能力与跨词表比较
+
+| 指标 | MyModel | MiniMind2 Base |
+|---|---:|---:|
+| 参数数 | 104,030,976 | 104,030,976 |
+| Delimiter-free Common-text BPB | 0.823391593 | 0.836429926 |
+| Bytes/token | 4.618274893 | 3.630435336 |
+| 本地12题诊断 | 4/12 (33.33%) | 1/12 (8.33%) |
+
+共同文本上 MyModel BPB 低约1.56%，bytes/token 高约27.21%。仅限本次转换后共同子集；参考模型训练暴露量、历史词表关联和污染状况未知，不能宣称严格同预算复现或整体能力领先。12题为训练后自拟诊断，不是标准 Benchmark，也不以此作 SFT 门槛。
+
+Native validation 用50×16个样本、BF16 autocast；随机初始化对照 Loss 8.911587，PPL 7417.426537；KV Cache greedy smoke PASS。BPB 按共同 UTF-8 字节加权，不能平均不同文档的 BPB。原文3523篇全部含 `<|im_end|>`，V3 先审计后修订协议，转换后3480篇、3,854,052 bytes，排除43篇超长文档。详见新增 B09 笔记。
+
+- `B08_EXP001.py status`: COMPLETED，worker 退出，final step 10705；`collect`: `B08_TRAINING_ARTIFACTS_COLLECTED_B09_PENDING`，2026-11-27 13:07:25 UTC。
+- 最终权重路径：`/root/rivermind-data/experiments/exp001_minimind_104m/EXP001_B0614_formal_001/checkpoints/checkpoint_step_10705.pt`；SHA256 `94f40fe0039aedf7fb99bd8f7c9ef1de4b30a583ca9103bb30eef5c33f3047a4`；约813 MiB。保留9000/10000/10705三份。
+- 独立模型归档 `EXP001_B0614_final_backup.tar`，853,012,480 bytes，SHA256 `a54440810f4bca38dbb3b3fa756db895a06843803cd40e46f54f125e5c76c18a`；含 checkpoint + 14份实验文件，15/15校验 PASS；2026-11-27 13:27:42 UTC 归档及校验文件远程读回 PASS。
+- 远程路径：`/QuarkBackup/LLM_From_Scratch_to_Chat/EXP001_B0614_final_backup`。B09 证据归档远程路径 `/QuarkBackup/LLM_From_Scratch_to_Chat/EXP001_B09_evidence`，终端报告 13:53:14 UTC 两文件 READBACK_PASS。V2/V3 复用原模型备份凭证，未再次远程读回模型归档。
+- 备份级读回与真实整套异机恢复演练不同；未完成灾难恢复耗时测试。原57.89 GiB冻结数据归档不含新训练权重；本次权重归档独立补齐。
+
+- [x] EXP001 完整预算、最终验证、checkpoint、collect。
+- [x] 最终权重归档与 B09 证据独立远端读回（用户终端证据），本地 B09 归档校验。
+- [x] Native Validation 复算、随机初始化对照与 KV Cache greedy smoke；同文本 BPB、12题诊断与160条续写已完成。
+- [ ] B01 G3：160条匿名记录人工评分、分语言/解码模式汇总；未核实训练前冻结的数值阈值，不回填或事后宣称严格过门槛。
+- [ ] 操作者确认 Base Model 质量、SFT 候选及准入；C00 D+ 待冻结，C01–C08 待实现和验收，C09 未授权。
+- [ ] EXP002、EXP003 分别完成独立 GPU 验收、配置冻结、授权、B08/B09；Phase B 全部完成尚不能宣称。
+- [ ] 补充实际平台账单、参考训练暴露等未取得证据；若需灾难恢复，单独演练并记录。

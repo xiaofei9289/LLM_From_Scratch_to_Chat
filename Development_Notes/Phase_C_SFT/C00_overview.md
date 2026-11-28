@@ -1,6 +1,8 @@
 # C00 — SFT 总体架构（D++ 独立任务流水线 + 公共基础设施）
 
-**基准：** `LLM_From_Scratch_to_Chat_20261127_201721(1).zip`；用户已报告 EXP001 B08 预训练完成。正式训练产物收集、最终权重备份、B09 Base Model 质量评估与人工放行仍待证据。此补丁仅为维护分支上的 Phase C/D 最小可运行候选，不改动云端冻结 B0614 release，不宣布正式 SFT 已授权或完成。
+> **当前执行方案（2026-11-27）：** C01–C07 短程技术验收通过，用户已更新本地笔记；C08 改为单组 EXP001-SFT 精简路线（正式数据准备 → 配置生成/人工确认 → 正式训练首20步检查后继续）。准备工具已交付但未在云端实测；正式数据、实际预算、B09 人工审核及 C08 授权仍待完成。无独立性能 Pilot、无额外对照实验，不修改核心算法或冻结 B0614。
+
+**当前基准与状态：** `LLM_From_Scratch_to_Chat_20261127_221030.zip` + 一键验收适配包；EXP001 B08 完成，B09 自动评估与最终备份回验已有归档。C01–C07 技术验收通过，D++ 核心建议阶段性冻结；B09 人工质量审核与 C08 授权仍待完成。历史 B0614 release 保持不变。
 
 ## 1. 目标与分工
 
@@ -36,7 +38,7 @@ flowchart TD
 | Checkpoint | 原系统扩展 | 现有 `pipeline05_checkpoint.py` 为公共工具，兼容原路径；新 task_identity 与只继承模型权重的接口；不重新写保存序列化 |
 | Chat Generation | 调用底层生成接口 | Step07 独立 ChatEngine/CLI/固定 prompts 评估；复用 Step05 单一自回归生成循环；训练/推理共享模板 |
 
-**不需要新的 BaseTrainer/AbstractTrainer。** 公共工具物理位置暂不迁移；仅 4 个已存在 Python 公共文件增加向后兼容接口（loss、optimizer、checkpoint、inference loader）。既有 scheduler、evaluator、data loader、monitor、DDP runtime 均复用。Step06 的核心及数值评估不依赖 Step07；Step07 单向依赖 Step06 对话协议。Phase C 代码候选可独立开发验证，正式训练须等 B09 通过并确认 SFT 数据和预算。
+**不需要新的 BaseTrainer/AbstractTrainer。** 公共工具物理位置暂不迁移；仅 4 个已存在 Python 公共文件增加向后兼容接口（loss、optimizer、checkpoint、inference loader）。既有 scheduler、evaluator、data loader、monitor、DDP runtime 均复用。Step06 的核心及数值评估不依赖 Step07；Step07 单向依赖 Step06 对话协议。Phase C 核心代码已通过本次 CPU 与真实 GPU 短程验收；正式训练须等 B09 人工审核通过并确认 SFT 数据和预算。
 
 ## 3. 文件职责
 
@@ -55,6 +57,24 @@ flowchart TD
 
 ## 4. 初期范围与延期
 
-只支持全参数 SFT、文本 messages、固定长度右 padding、无 packing、Native DDP/FP32 或 BF16 AMP。FP32 主权重及梯度通信，单节点共享文件系统；不使用 GradScaler。可选 compile/native GQA 等由已有 TrainingConfig 控制，但尚无 Phase C CUDA 证据，pilot 默认关闭。SFT 不预先引入 DPO/GRPO、LoRA、工具调用、API/Web、自动历史截断、复杂 packing。禁止将 pilot 配置称为正式训练配置。
+只支持全参数 SFT、文本 messages、固定长度右 padding、无 packing、Native DDP/FP32 或 BF16 AMP。FP32 主权重及梯度通信，单节点共享文件系统；不使用 GradScaler。可选 compile/native GQA 等由已有 TrainingConfig 控制，目标 GPU 短程验收已通过；具体 compile 等开关以实际 pilot.yaml 为准，正式性能配置仍待确认。SFT 不预先引入 DPO/GRPO、LoRA、工具调用、API/Web、自动历史截断、复杂 packing。禁止将 pilot 配置称为正式训练配置。
 
 详见 [C01–C07 实现笔记](C01_C07_sft_implementation.md) 与 [D00](../Phase_D_Chat_Pipeline/D00_chat_engine.md)。
+
+## 5. 当前验收结论与后续工作
+
+### 当前 C08 Go / No-Go 清单
+
+- [x] D++ 合并、锁定环境、真实 tokenizer、CPU 专项/回归与 Tiny Overfit（macOS/Linux）。
+- [x] EXP001 parent 身份校验、单 GPU FP32、双 GPU BF16 短程 DDP、Repeat/Resume 比较、Assistant 评估、Chat/Streaming 接口（终端日志 PASS）。
+- [ ] 归档本次原始报告/配置/日志/生成结果及必要 checkpoint，记录 SHA256，复核实际配置、源码身份及比较证据；完成维护侧阶段性源码冻结及 Git 记录。
+- [ ] 完成 B09 盲评和人工 Base 质量确认（既有 B08 最终备份凭证已记录，不误列为完全缺失）。
+- [ ] 正式 SFT 语料选型、固定来源/revision、许可证、语言与任务分布、训练/验证划分与污染审计、实际 Token/Mask/Padding 统计；评估大语料 RAM 与长样本过滤。
+- [ ] 正式数据准备后自动生成配置及实际预算；取消独立 Performance Pilot，首20步作为同一正式任务运行检查后恢复。若变更关键精度、compile、通信或拓扑，针对变更验收。
+- [ ] 审查生成质量、明确训练目标、人工签署 C08 授权；正式 SFT 尚未启动，`formal_training_authorized=false`（脚本设计）。
+- [ ] C08 完整正式训练与产物独立备份，C09 正式模型评估（后续建议编号）；Phase D 正式 Chat 验收、Phase E 综合评价、Phase F 部署按路线推进。
+
+**决策：技术验收 PASS；进入语料设计/准备 GO；启动正式 C08 NO-GO。** EXP002/003 独立验收，不继承 EXP001 训练许可。本次短程合成数据指标不作为正式训练质量或吞吐结论。
+详细实测和命令见 [C01–C07 一键验收](C01_C07_pre_c08_verification.md)。
+
+当前精简执行方案及全部命令：[C08 正式训练准备](C08_formal_sft_training.md)。不重复已通过的 C01–C07 验收；正式训练尚未开始。

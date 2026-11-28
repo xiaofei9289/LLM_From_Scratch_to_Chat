@@ -1,5 +1,9 @@
 # Phase B — Base Model Scaling：实验总体设计
 
+> **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 已完成，B09 自动评估与最终权重独立备份回验有归档；B09 人工质量门槛尚未通过。Phase C D++ 已完成 macOS/Linux CPU 及真实 EXP001 双 GPU 短程技术验收，状态 `C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING`。建议阶段性冻结核心实现，C08 正式 SFT 未授权；EXP002/003 不继承本次验收。以下旧状态、待办和提交记录保留为历史快照。详见最新验收记录与 Phase C 一键验收笔记。
+
+> **下列旧状态说明为历史记录，不是当前执行门槛。**
+
 > **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
 
 > **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
@@ -328,7 +332,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
 - `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
 
-## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（历史状态）
 
 证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
 
@@ -357,3 +361,11 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 ## 2026-11-27 — 用户报告 EXP001 预训练完成（最新补充）
 
 B08 训练已完成（用户报告），此前 RUNNING Step10 记录为历史日志；最终 step/metrics/权重、产物收集与独立备份尚待证据，B09 评估与人工确认尚未完成。Phase C/D D++ 仅为代码开发候选，不变更 B06.14 云端冻结 release，也不意味着 EXP002/003 自动授权。
+
+## 2026-11-27 — EXP001 最终产物与下游 SFT 技术验收（当前）
+
+### B08/B09 前置状态（221030 内的归档）
+
+- `Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar` 内含 B09_report.md、native_validation.json、final_checkpoint_backup_receipt.json。记录 EXP001 10705 steps、701562880 tokens、最终 Val Loss 2.3211049747467043 / PPL 10.186924383593347；native validation replay 2.321105341911316 / 10.186928123872168；最终权重备份凭证 `EXP001_FINAL_BACKUP_READBACK_PASS`，本次没有访问远端重新回验。
+- B09 状态 `B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`；blind_review.csv 仍需人工评审，不能把自动诊断或合成 SFT pilot 当作质量门槛。不同 tokenizer 的 PPL 不直接比较。正式 SFT 仍未授权。
+云端 SFT pilot 已使用同一最终 Checkpoint 并校验 SHA256，单卡/双卡技术验收通过；不修改 B08 冻结产物与配置。B09 人工质量审核、C08 正式语料/配置及授权尚待完成；EXP002/003 仍按独立验收推进。详见 [Phase C 验收](../Phase_C_SFT/C01_C07_pre_c08_verification.md)。

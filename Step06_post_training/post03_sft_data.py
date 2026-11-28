@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import tempfile
+from contextlib import contextmanager, ExitStack
 from pathlib import Path
 
 import numpy as np
@@ -16,67 +17,103 @@ def sha256_file(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def prepare_sft_data(train_path, val_path, output_dir, tokenizer, context_length):
+class SFTSplitWriter:
+    """写入已经编码的完整对话，同时保存对齐的 Mask 与统计。"""
+    def __init__(self, writer, mask_file, context_length):
+        self.writer, self.mask_file, self.context_length = writer, mask_file, context_length
+        self.stats = {"retained": 0, "too_long": 0, "duplicates": 0,
+                      "supervised_tokens": 0, "tokens": 0}
+
+    def append(self, ids, mask):
+        if not 2 <= len(ids) <= self.context_length + 1 or len(ids) != len(mask):
+            raise ValueError("Invalid encoded conversation length/mask")
+        if mask[0] != 0 or not any(mask[1:]) or any(m not in (0, 1) for m in mask):
+            raise ValueError("Invalid supervision mask")
+        self.writer.append_document(ids)
+        np.asarray(mask, dtype=np.uint8).tofile(self.mask_file)
+        self.stats["retained"] += 1
+        self.stats["tokens"] += len(ids)
+        self.stats["supervised_tokens"] += sum(mask[1:])
+
+
+@contextmanager
+def open_sft_writers(root, tokenizer, context_length):
+    """仅用于尚未发布的 staging 目录；调用方负责顺序、去重与划分。"""
     if not tokenizer.fingerprint or type(context_length) is not int or context_length < 1:
         raise ValueError("Require saved Tokenizer identity and positive context_length")
+    root = Path(root)
+    root.mkdir()
+    dtype = "uint16" if max(tokenizer.vocab) <= 65535 else "uint32"
+    with ExitStack() as stack:
+        writers = {}
+        for split in ("train", "val"):
+            writer = stack.enter_context(TokenBinWriter(root / split, dtype=dtype,
+                                         tokenizer_sha256=tokenizer.fingerprint))
+            mask_file = stack.enter_context((root / f"{split}.mask.bin").open("wb"))
+            writers[split] = SFTSplitWriter(writer, mask_file, context_length)
+        yield writers
+
+
+def finalize_sft_data(root, tokenizer, context_length, writers, source_hashes):
+    """所有文件关闭后发布 manifest；格式及字段顺序与原 sft_v1 相同。"""
+    root = Path(root)
+    manifest = {"format": "sft_v1", "template_version": TEMPLATE_VERSION,
+                "tokenizer_sha256": tokenizer.fingerprint, "context_length": context_length,
+                "files": {}, "splits": {}}
+    for split in ("train", "val"):
+        stats = dict(writers[split].stats)
+        if not stats["retained"]:
+            raise ValueError(f"No retained conversations in {split}")
+        stats["source_sha256"] = source_hashes[split]
+        slots = stats["retained"] * context_length
+        stats["padding_ratio"] = 1 - (stats["tokens"] - stats["retained"]) / slots
+        stats["supervised_ratio"] = stats["supervised_tokens"] / slots
+        manifest["splits"][split] = stats
+    for path in sorted(root.iterdir()):
+        manifest["files"][path.name] = sha256_file(path)
+    (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (root / "_SUCCESS").write_text("SFT_DATA_READY\n", encoding="utf-8")
+    return manifest
+
+
+def prepare_sft_data(train_path, val_path, output_dir, tokenizer, context_length):
+    """原独立 train/val JSONL 接口保留；和正式 workflow 共用写入及发布逻辑。"""
     output = Path(output_dir).resolve()
     if output.exists():
         raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    dtype = "uint16" if max(tokenizer.vocab) <= 65535 else "uint32"
-    manifest = {"format": "sft_v1", "template_version": TEMPLATE_VERSION,
-                "tokenizer_sha256": tokenizer.fingerprint, "context_length": context_length,
-                "files": {}, "splits": {}}
-    train_hashes = set()
+    train_hashes, source_hashes = set(), {}
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".sft-") as staging:
         root = Path(staging) / "dataset"
-        root.mkdir()
-        for split, source in (("train", train_path), ("val", val_path)):
-            stats = {"retained": 0, "too_long": 0, "duplicates": 0,
-                     "supervised_tokens": 0, "tokens": 0}
-            source_hash = hashlib.sha256()
-            seen = set()
-            with (TokenBinWriter(root / split, dtype=dtype, tokenizer_sha256=tokenizer.fingerprint) as writer,
-                  (root / f"{split}.mask.bin").open("wb") as mask_file,
-                  open(source, "rb") as raw):
-                for line_no, line in enumerate(raw, 1):
-                    source_hash.update(line)
-                    if not line.strip():
-                        continue
-                    try:
-                        ids, mask = render_conversation(tokenizer, json.loads(line)["messages"])
-                    except (KeyError, TypeError, ValueError) as exc:
-                        raise ValueError(f"{split} line {line_no}: {exc}") from exc
-                    if len(ids) > context_length + 1:
-                        stats["too_long"] += 1
-                        continue
-                    # 对编码后的完整对话去重，禁止 train/val 精确交叉。
-                    identity = hashlib.sha256(np.asarray(ids, dtype="<u4").tobytes()).digest()
-                    if split == "val" and identity in train_hashes:
-                        raise ValueError(f"train/val overlap at validation line {line_no}")
-                    if identity in seen:
-                        stats["duplicates"] += 1
-                        continue
-                    seen.add(identity)
-                    writer.append_document(ids)
-                    np.asarray(mask, dtype=np.uint8).tofile(mask_file)
-                    stats["retained"] += 1
-                    stats["tokens"] += len(ids)
-                    stats["supervised_tokens"] += sum(mask[1:])
-            if not stats["retained"]:
-                raise ValueError(f"No retained conversations in {split}")
-            if split == "train":
-                train_hashes = seen
-            stats["source_sha256"] = source_hash.hexdigest()
-            # 训练有效位置为 len(ids)-1；区分 padding 与非监督角色位置。
-            slots = stats["retained"] * context_length
-            stats["padding_ratio"] = 1 - (stats["tokens"] - stats["retained"]) / slots
-            stats["supervised_ratio"] = stats["supervised_tokens"] / slots
-            manifest["splits"][split] = stats
-        for path in sorted(root.iterdir()):
-            manifest["files"][path.name] = sha256_file(path)
-        (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        (root / "_SUCCESS").write_text("SFT_DATA_READY\n", encoding="utf-8")
+        with open_sft_writers(root, tokenizer, context_length) as writers:
+            for split, source in (("train", train_path), ("val", val_path)):
+                writer = writers[split]
+                source_hash = hashlib.sha256()
+                seen = set()
+                with open(source, "rb") as raw:
+                    for line_no, line in enumerate(raw, 1):
+                        source_hash.update(line)
+                        if not line.strip():
+                            continue
+                        try:
+                            ids, mask = render_conversation(tokenizer, json.loads(line)["messages"])
+                        except (KeyError, TypeError, ValueError) as exc:
+                            raise ValueError(f"{split} line {line_no}: {exc}") from exc
+                        if len(ids) > context_length + 1:
+                            writer.stats["too_long"] += 1
+                            continue
+                        identity = hashlib.sha256(np.asarray(ids, dtype="<u4").tobytes()).digest()
+                        if split == "val" and identity in train_hashes:
+                            raise ValueError(f"train/val overlap at validation line {line_no}")
+                        if identity in seen:
+                            writer.stats["duplicates"] += 1
+                            continue
+                        seen.add(identity)
+                        writer.append(ids, mask)
+                if split == "train":
+                    train_hashes = seen
+                source_hashes[split] = source_hash.hexdigest()
+        manifest = finalize_sft_data(root, tokenizer, context_length, writers, source_hashes)
         if output.exists():
             raise FileExistsError(output)
         root.rename(output)

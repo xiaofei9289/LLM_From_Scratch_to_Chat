@@ -1,0 +1,133 @@
+{
+  "mode": "local",
+  "synthetic_pilot": false,
+  "status": "LOCAL_PASS_C06_C07_PENDING",
+  "started_utc": "2026-11-27T14:18:18.827948+00:00",
+  "inputs": [],
+  "stages": [
+    {
+      "name": "C01_lock",
+      "environment_overrides": {},
+      "command": [
+        "uv",
+        "lock",
+        "--check"
+      ],
+      "status": "PASS",
+      "log": "C01_lock.log",
+      "returncode": 0,
+      "seconds": 0.1
+    },
+    {
+      "name": "C01_sync",
+      "environment_overrides": {},
+      "command": [
+        "uv",
+        "sync",
+        "--locked",
+        "--inexact",
+        "--extra",
+        "hf",
+        "--group",
+        "dev"
+      ],
+      "status": "PASS",
+      "log": "C01_sync.log",
+      "returncode": 0,
+      "seconds": 0.05
+    },
+    {
+      "name": "C01_dependencies",
+      "environment_overrides": {},
+      "command": [
+        "uv",
+        "pip",
+        "check"
+      ],
+      "status": "PASS",
+      "log": "C01_dependencies.log",
+      "returncode": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "C01_SFT_tests",
+      "environment_overrides": {
+        "CUDA_VISIBLE_DEVICES": ""
+      },
+      "command": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "pytest",
+        "Test/test_phase_C",
+        "-v",
+        "--junitxml=/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/C01_SFT_tests.xml"
+      ],
+      "status": "PASS",
+      "log": "C01_SFT_tests.log",
+      "returncode": 0,
+      "seconds": 5.78
+    },
+    {
+      "name": "C01_full_regression",
+      "environment_overrides": {
+        "CUDA_VISIBLE_DEVICES": ""
+      },
+      "command": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "pytest",
+        "Test",
+        "-v",
+        "--junitxml=/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/C01_full_regression.xml"
+      ],
+      "status": "PASS",
+      "log": "C01_full_regression.log",
+      "returncode": 0,
+      "seconds": 50.0
+    },
+    {
+      "name": "C02_C05_tiny_end_to_end",
+      "environment_overrides": {
+        "CUDA_VISIBLE_DEVICES": ""
+      },
+      "command": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "Workflows.Phase_C_SFT.workflow01_verify_before_c08",
+        "--_worker",
+        "tiny",
+        "/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T141818_827379Z/tiny"
+      ],
+      "status": "PASS",
+      "log": "C02_C05_tiny_end_to_end.log",
+      "returncode": 0,
+      "seconds": 1.4
+    }
+  ],
+  "formal_training_authorized": false,
+  "script_sha256": "a4c25517cca7e0d5d9d5dffa325e59d74afba20c433ce6f2a4f42ca274b5c82a",
+  "requested_config": {
+    "gpus": 2,
+    "precision": "bf16",
+    "compile_model": false,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 2
+  },
+  "manual_gates": [
+    "B08 final artifact acceptance and independent backup",
+    "B09 Base quality approval",
+    "formal SFT corpus provenance/license/quality and splits audit",
+    "review pilot generation and GPU memory/throughput; formal target configuration and budget freeze",
+    "operator authorization for C08"
+  ],
+  "finished_utc": "2026-11-27T14:19:16.179582+00:00"
+}

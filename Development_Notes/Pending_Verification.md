@@ -1,12 +1,18 @@
 # Pending Verification — 本地与云端验收清单
 
+> **当前执行方案（2026-11-27，最新）：** EXP001-SFT `formal_001` 已完成 prepare/`check --reviewed`/首 20 步；方案 C 已合并同步，**不重做当前数据**，从 step 20 续训至 18262。以后新数据准备用方案 C。无独立 Performance Pilot；不修改冻结 B0614。
+
+> **当前状态（2026-11-27，以最新证据为准）：** EXP001 B08 已完成，B09 自动评估与最终权重独立备份回验有归档；B09 人工质量门槛尚未通过。Phase C D++ 已完成 macOS/Linux CPU 及真实 EXP001 双 GPU 短程技术验收，状态 `C01_C07_PILOT_TECHNICAL_PASS_C08_REVIEW_PENDING`。建议阶段性冻结核心实现，C08 正式 SFT 未授权；EXP002/003 不继承本次验收。以下旧状态、待办和提交记录保留为历史快照。详见最新验收记录与 Phase C 一键验收笔记。
+
+> **下列旧状态说明为历史记录，不是当前执行门槛。**
+
 > **2026-11-27 最新补充（D++ 候选交付）：** 用户报告 EXP001 正式预训练已完成；此前 RUNNING/Step10 是历史最后日志。B08 最终产物、备份、B09 质量评估和人工确认仍待证据。Phase C/D 最小代码候选已交付，非正式 SFT 授权；EXP002/003 仍需独立验收。
 
 > **当前状态（2026-11-27）：** EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。 历史段落及旧待办仅为当时快照，以本文件末尾最新记录为准。
 
 > 历史 B07-A.3 冻结基准：`LLM_From_Scratch_to_Chat_20261126_230626.zip`。B07-A.3 落地 Commit `64da3e9` 仍有效；B07-B All-in-One 落地提交 Commit ID `51400d2`（`51400d2a4e8305647fb3e68ba28d171a4f95093b`）；附带打包 `LLM_From_Scratch_to_Chat_20261127_000358.zip`（含合并后笔记与证据目录；SHA256 `ab697059c6e39759d0ce94fc4729b7d55f18deccf447ca233abf773ef7553ddf`）。（历史记录）
 > 当前正式运行发布基准：`LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；EXP001 独立归档备份 ARCHIVE_READBACK_PASS，人工授权 AUTHORIZED_BY_OPERATOR，正式预训练已完成（用户报告；原 Step 10/10705 为历史最后日志，最终证据待确认）；EXP002/003 尚未单独验收放行。
-> 历史记录保留为当时快照；最新状态以文末“2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）”为准，旧待办和硬件计划不再是当前执行要求。
+> 历史记录保留为当时快照；最新状态以文首及文末 C01–C07 技术验收记录为准，旧待办和硬件计划不再是当前执行要求。
 
 ## 1. 验收原则
 
@@ -514,7 +520,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 
 不要求 Windows 验收，不重复普通模式性能搜索或已经通过的同版本 GPU 技术验收。若配置/源码/环境/硬件拓扑发生影响训练的变化，按影响范围重新验证。GPU-only 状态不可解释为正式放行；不手工篡改原始验收报告。
 
-## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（最新状态）
+## 2026-11-27 — 独立备份通过与 EXP001 正式训练启动（历史状态）
 
 证据边界：本节依据用户在本次对话提供的云端终端日志、此前验收笔记及 B08/OpenList 工具源码整理；未连接云服务器独立重跑。最后可见的训练状态为 Step 10，不代表此后实际进度。保留历史 GPU-only 报告及其 `formal_training_authorized=false`，不改写为正式许可。此次仅更新 MacBook 维护侧文档，不修改冻结源码、配置、数据或旧证据。
 
@@ -553,3 +559,62 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 不得以本次 CPU 局部回归替代 CUDA 正式验收。建议先运行 `Test/test_phase_C` 再执行原全量测试，真实词表测试不可继续 skip；随后真实小规模 pilot、双卡梯度与断点续训验收，最后才冻结 SFT 正式配置。
 
 合并入库记录：Commit `a080339`（`a080339750f0179ed8ad7894ad3c040a0b0743f0`）；打包 `LLM_From_Scratch_to_Chat_20261127_215433.zip`（SHA256 `e72c6825ba4d31bc53dfcf2386c3edd434aa1f659fa29d17ee2b76e7e09de0f6`）。MacBook 已合并并本地验证（Phase C 11 passed；全量 288 passed、2 skipped）。不等于正式 SFT 授权。
+
+## 2026-11-27 — C01–C07 完整技术验收（当前）
+
+### B08/B09 前置状态（221030 内的归档）
+
+- `Verification_Evidence/B09_EXP001_Final_Evaluation/run_20261127T134303279236Z.tar` 内含 B09_report.md、native_validation.json、final_checkpoint_backup_receipt.json。记录 EXP001 10705 steps、701562880 tokens、最终 Val Loss 2.3211049747467043 / PPL 10.186924383593347；native validation replay 2.321105341911316 / 10.186928123872168；最终权重备份凭证 `EXP001_FINAL_BACKUP_READBACK_PASS`，本次没有访问远端重新回验。
+- B09 状态 `B09_AUTOMATED_COMPLETE_HUMAN_GATE_PENDING`；blind_review.csv 仍需人工评审，不能把自动诊断或合成 SFT pilot 当作质量门槛。不同 tokenizer 的 PPL 不直接比较。正式 SFT 仍未授权。
+### 已通过项
+
+MacBook 与 Linux 专项 11/11、全量 CPU 回归 288 passed / 2 skipped，Tiny Overfit PASS；真实 EXP001 Base SHA256 OK，单 GPU FP32、双卡 BF16 DDP、A/B 重复与 A/C 续训、独立评估及 Chat/Streaming 接口均通过。详见 [验收笔记](Phase_C_SFT/C01_C07_pre_c08_verification.md)。全量中两个 CUDA 专项 skip 仍不是 passed；GPU Pilot 证明当前训练路径可运行，不等于单独补验所有 CUDA 专项。
+
+### 当前 C08 Go / No-Go 清单
+
+- [x] D++ 合并、锁定环境、真实 tokenizer、CPU 专项/回归与 Tiny Overfit（macOS/Linux）。
+- [x] EXP001 parent 身份校验、单 GPU FP32、双 GPU BF16 短程 DDP、Repeat/Resume 比较、Assistant 评估、Chat/Streaming 接口（终端日志 PASS）。
+- [ ] 归档本次原始报告/配置/日志/生成结果及必要 checkpoint，记录 SHA256，复核实际配置、源码身份及比较证据；完成维护侧阶段性源码冻结及 Git 记录。
+- [ ] 完成 B09 盲评和人工 Base 质量确认（既有 B08 最终备份凭证已记录，不误列为完全缺失）。
+- [ ] 正式 SFT 语料选型、固定来源/revision、许可证、语言与任务分布、训练/验证划分与污染审计、实际 Token/Mask/Padding 统计；评估大语料 RAM 与长样本过滤。
+- [ ] 使用正式数据/目标配置作规模 Pilot，确认显存、吞吐、长程稳定性与预算；确认 LR、batch、steps/epochs、评估与 checkpoint 策略，冻结数据/配置/运行身份。若变更精度、compile、通信或拓扑，重新验收相关数值正确性与恢复。
+- [ ] 审查生成质量、明确训练目标、人工签署 C08 授权；正式 SFT 尚未启动，`formal_training_authorized=false`（脚本设计）。
+- [ ] C08 完整正式训练与产物独立备份，C09 正式模型评估（后续建议编号）；Phase D 正式 Chat 验收、Phase E 综合评价、Phase F 部署按路线推进。
+
+**决策：技术验收 PASS；进入语料设计/准备 GO；启动正式 C08 NO-GO。** EXP002/003 独立验收，不继承 EXP001 训练许可。本次短程合成数据指标不作为正式训练质量或吞吐结论。
+### 证据与归档边界
+
+- 维护源码基准：`LLM_From_Scratch_to_Chat_20261127_221030.zip`，SHA256 `99ecf008c3416c69853de067b4ff0fe51888a2bfec9bf3006687e4adeb3f3a9a`；随后合并 `C01_C07_workflow_221030_patch.zip`，用户已执行模块入口。尚无包含后续笔记与脚本的完整新快照或新 Git commit，不编造发布身份。
+- MacBook：`Verification_Evidence/C_PreC08/20261127T141818_827379Z/report.json`。
+- Linux local：`/root/LLM_From_Scratch_to_Chat/Verification_Evidence/C_PreC08/20261127T142458_787278Z/report.json`。
+- Linux full：`/root/rivermind-data/sft_verification/C_PreC08/20261127T143411_077434Z/report.json`，同目录保存阶段日志、JUnit XML、tiny、real/assets、pilot.yaml、训练 CSV、checkpoint、assistant_eval.json 和 chat_generation.json 等。验收脚本最终状态已从用户终端日志确认；原始报告、配置、Checkpoint、生成内容尚未独立取得并复核，证据包下载和独立归档未确认。
+- 本次文档更新不执行新训练、不修改冻结 B0614 发布、模型资产、历史验收报告或任何 Python/YAML；仅基于已上传的 221030 归档、工作流补丁源码与用户终端日志整理。
+
+## 2026-11-27 — C08 精简正式训练准备（当前执行方案）
+
+用户明确要求尽快进入单组正式 SFT，不再展开多个独立实验或重复已完成的技术验收。以 [C08 正式训练实施说明](Phase_C_SFT/C08_formal_sft_training.md) 为当前执行依据，原规模 Pilot 计划仅作为历史记录。采用固定 revision 的 MiniMind2 `sft_mini_512.jsonl`；保留 D++ 与真实 EXP001 Base/Tokenizer，默认 BF16+DDP+compile+deterministic、AdamW、LR 5e-5、global batch 64、约 1 遍数据。实际 max_steps 由有效训练样本计算。正式训练首 20 步即计入同一任务，正常则严格续训，无独立 Performance Pilot。
+
+- [x] 用户报告已合并 C01–C07 GPU PASS 更新笔记；既往技术验收保持有效。
+- [x] 新增正式数据准备/配置生成/前置检查 workflow、策略模板、专项测试；方案 C 已合并同步。
+- [x] 云端 `prepare` 与操作者 `check --reviewed` → `C08_READY_FOR_FIRST20`。
+- [x] 正式首 20 步完成；**决策：不重做数据，从 step 20 续训**。
+- [ ] 续训至 18262；异常时针对性修复，不跨配置恢复。
+- [ ] 最终 SFT checkpoint 独立备份及 C09；Phase D/E/F 后续执行。
+
+详见文末「C08 云端落地与方案 C 决策」；EXP002/003 不自动继承授权。
+
+
+## C08 方案 C — 当前新增验收
+
+- [x] 交付侧测试替身单次编码、旧新 Dataset 字节一致、失败不发布；Phase C 17 passed / 3 skipped。
+- [x] MacBook 合并方案 C 补丁并同步云端；本地 `test_phasec02_formal_sft` 9 passed（锁定环境）。
+- [x] 云端正式 `prepare` + `check --reviewed`（操作者确认）；`C08_READY_FOR_FIRST20`。
+- [x] 正式首 20 步运行确认，`checkpoint_step_20.pt` 已保存。
+- [ ] 从 step 20 严格续训至 `max_steps=18262`；完成后独立备份并进入 C09。
+- [ ] （可选旁路）另开目录用方案 C 重出准备证据/吞吐记录；**不覆盖** formal_001 已用 Dataset。C01–C07 历史 GPU 技术验收不需整套重跑。
+
+## 2026-11-27 — C08 云端落地与方案 C 决策（最新）
+
+- 正式数据与授权已完成；首 20 步 PASS 后空闲。
+- **决策：不重做当前数据；续训 formal_001。** 方案 C 供以后新数据准备使用，对当前续训无破坏性影响。
+- EXP002/003 仍独立验收，不自动继承本次授权。

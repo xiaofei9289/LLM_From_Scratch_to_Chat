@@ -1,0 +1,10 @@
+[
+  {
+    "test": "Test.test_phase_B.test_phaseb04_mixed_precision.test_cuda_flash_gqa_fused_adamw",
+    "reason": "CUDA required /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Test/test_phase_B/test_phaseb04_mixed_precision.py:138: CUDA required"
+  },
+  {
+    "test": "Test.test_phase_B.test_phaseb04_mixed_precision.test_cuda_compile_preserves_parameter_identity",
+    "reason": "CUDA required /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Test/test_phase_B/test_phaseb04_mixed_precision.py:147: CUDA required"
+  }
+]
