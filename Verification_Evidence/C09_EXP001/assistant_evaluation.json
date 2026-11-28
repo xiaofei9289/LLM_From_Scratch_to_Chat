@@ -1,0 +1,10 @@
+{
+  "checkpoint_step": 18262,
+  "checkpoint_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+  "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3",
+  "evaluation_dataset_sha256": "8fb702fe38d21ed3acadaffd1dfeacb1be8b8f6008587f8799c8cb9537373594",
+  "template_version": "messages_v1_system_into_user_assistant_end",
+  "precision": "fp32",
+  "assistant_loss": 1.9959423281987552,
+  "assistant_ppl": 7.359134481466114
+}

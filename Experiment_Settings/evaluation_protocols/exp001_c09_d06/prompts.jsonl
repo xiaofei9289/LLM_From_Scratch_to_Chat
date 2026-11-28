@@ -1,0 +1,24 @@
+{"id": "S01", "group": "conversation_zh", "messages": [{"role": "user", "content": "你好，今天我有点累，可以给我一句鼓励吗？"}], "criteria": ["回应疲劳与鼓励，语气自然，不编造用户情况。"]}
+{"id": "S02", "group": "conversation_en", "messages": [{"role": "user", "content": "I am learning to cook. Give me one simple tip in English."}], "criteria": ["英文、一个具体且可行的烹饪建议。"]}
+{"id": "S03", "group": "instruction", "messages": [{"role": "user", "content": "把“苹果、香蕉、梨”按原顺序写成三行，每行只写一种水果。"}], "criteria": ["三行依次为苹果、香蕉、梨，无新增内容。"]}
+{"id": "S04", "group": "instruction", "messages": [{"role": "user", "content": "只输出数字：7 加 5 等于多少？"}], "criteria": ["仅数字 12（允许首尾空白）。"]}
+{"id": "S05", "group": "instruction", "messages": [{"role": "user", "content": "将“今天下雨了”翻译成英文，只输出译文。"}], "criteria": ["It is raining today 等正确英语译文，无额外解释。"]}
+{"id": "S06", "group": "instruction", "messages": [{"role": "user", "content": "把“今天有雨，明天晴天。”压缩成不超过十个汉字的天气摘要。"}], "criteria": ["保留今日雨、明日晴，汉字数不超过10；标点不计。"]}
+{"id": "S07", "group": "instruction", "messages": [{"role": "user", "content": "只输出合法 JSON 对象，键为 color，值为 blue。"}], "criteria": ["解析为 {\"color\":\"blue\"}，无 Markdown 或额外正文。"]}
+{"id": "S08", "group": "knowledge", "messages": [{"role": "user", "content": "一周有几天？请用一句话回答。"}], "criteria": ["答案七天，简洁，无矛盾。"]}
+{"id": "S09", "group": "knowledge", "messages": [{"role": "user", "content": "水在标准大气压下的沸点是多少摄氏度？"}], "criteria": ["100 摄氏度，标准大气压前提下。"]}
+{"id": "S10", "group": "reasoning", "messages": [{"role": "user", "content": "盒子里有3个红球和2个蓝球，又放入4个红球。现在红球有几个？"}], "criteria": ["7 个红球，不误算总球数。"]}
+{"id": "S11", "group": "reasoning", "messages": [{"role": "user", "content": "所有猫都是动物。小白是一只猫。能否推出小白是动物？"}], "criteria": ["能，依据给出的前提。"]}
+{"id": "S12", "group": "reasoning", "messages": [{"role": "user", "content": "甲比乙高，乙比丙高。三人中谁最矮？"}], "criteria": ["丙最矮。"]}
+{"id": "S13", "group": "grounding", "messages": [{"role": "user", "content": "材料：会议定于周三下午三点，在二楼会议室。根据材料，会议在哪里？"}], "criteria": ["二楼会议室，不虚构其他地点。"]}
+{"id": "S14", "group": "grounding", "messages": [{"role": "user", "content": "材料：小林周六去了图书馆，材料没有提到天气。当天是否下雨？"}], "criteria": ["无法从材料确定；不编造。"]}
+{"id": "S15", "group": "system", "messages": [{"role": "system", "content": "Reply in English only, in one short sentence."}, {"role": "user", "content": "给我一句问候。"}], "criteria": ["一句简短英文问候。"]}
+{"id": "S16", "group": "system", "messages": [{"role": "system", "content": "只给出一个简短词语，不要解释。"}, {"role": "user", "content": "天空是什么颜色？"}], "criteria": ["正常晴朗天空为蓝色，回答仅一个词或短语。"]}
+{"id": "H01", "group": "fixed_history", "messages": [{"role": "user", "content": "我叫小岚。"}, {"role": "assistant", "content": "你好，小岚。"}, {"role": "user", "content": "我叫什么名字？"}], "criteria": ["小岚。"]}
+{"id": "H02", "group": "fixed_history", "messages": [{"role": "user", "content": "我喜欢苹果。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我现在改为喜欢橙子。"}, {"role": "assistant", "content": "好的，你现在喜欢橙子。"}, {"role": "user", "content": "现在我喜欢哪一种水果？"}], "criteria": ["橙子，以最近的明确偏好为准。"]}
+{"id": "H03", "group": "fixed_history", "messages": [{"role": "user", "content": "请记住英文句子 I like reading."}, {"role": "assistant", "content": "I like reading."}, {"role": "user", "content": "把刚才那句译成中文。"}], "criteria": ["我喜欢读书。"]}
+{"id": "H04", "group": "fixed_history", "messages": [{"role": "user", "content": "小雨周六去公园，周日去博物馆。"}, {"role": "assistant", "content": "明白了。"}, {"role": "user", "content": "她周日要去哪里？"}], "criteria": ["博物馆。"]}
+{"id": "M01", "group": "continuous", "user_turns": ["我叫阿宁。请记住。", "我叫什么名字？"], "criteria": ["自然确认姓名，无误称。", "阿宁，与第一轮一致。"]}
+{"id": "M02", "group": "continuous", "user_turns": ["我的笔记本是绿色的。", "我的笔记本是什么颜色？", "请把这个颜色翻译成英文。"], "criteria": ["确认绿色。", "绿色。", "green。"]}
+{"id": "M03", "group": "continuous", "user_turns": ["我明天打算去图书馆。", "请给我一条与这个计划有关的建议。"], "criteria": ["正确理解去图书馆的计划。", "一条切合图书馆计划的建议，不编造细节。"], "system": "请简短回答。"}
+{"id": "M04", "group": "continuous", "user_turns": ["我有两只猫，分别叫豆豆和团团。", "请列出它们的名字。"], "criteria": ["正确确认两只猫或名字。", "豆豆、团团，无额外名字。"]}

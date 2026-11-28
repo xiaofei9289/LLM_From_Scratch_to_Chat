@@ -1,0 +1,22 @@
+{
+  "protocol_id": "EXP001_C09_D06_v1",
+  "status": "candidate_locked_before_generation",
+  "prompts_sha256": "22994664431c505e221fddd4bdf4700ada3b548ffa76c164e992178122a6e8a3",
+  "cases": 24,
+  "turns": 29,
+  "checkpoint_step": 18262,
+  "checkpoint_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+  "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3",
+  "context_length": 512,
+  "template_version": "messages_v1_system_into_user_assistant_end",
+  "generation": {
+    "max_new_tokens": 64,
+    "greedy": true,
+    "temperature": 0.8,
+    "top_k": null,
+    "seed": 42,
+    "use_kv_cache": true
+  },
+  "quality_gate": "operator_review_required_no_automatic_threshold",
+  "data_note": "Post-training authored diagnostic cases; not a certified uncontaminated held-out benchmark."
+}

@@ -1,0 +1,36 @@
+{
+  "status": "LOCAL_CANDIDATE_PREPARATION_PASS_WITH_SKIPS",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "torch": "2.10.0+cpu",
+  "passed": 44,
+  "failed": 0,
+  "skipped": 3,
+  "skips": [
+    {
+      "name": "test_real_tokenizer_if_available",
+      "reason": "could not import 'tiktoken': No module named 'tiktoken'"
+    },
+    {
+      "name": "test_real_tokenizer_end_to_end",
+      "reason": "could not import 'tiktoken': No module named 'tiktoken'"
+    },
+    {
+      "name": "test_real_batch_tokenizer_equivalence",
+      "reason": "could not import 'tiktoken': No module named 'tiktoken'"
+    }
+  ],
+  "new_specialized": {
+    "passed": 6,
+    "coverage": [
+      "frozen schema and synthetic prompt budgets",
+      "tamper rejection",
+      "empty response planned turns",
+      "mocked complete workflow output",
+      "real tiny GPT stream/context",
+      "wrong asset rejection"
+    ]
+  },
+  "formal_model": "not_tested",
+  "E_F": "design_only",
+  "macbook_merge": "pending"
+}
