@@ -1,6 +1,6 @@
 # Development Log — 项目开发过程记录
 
-> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，合并入库 Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；对应打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
 
 > **历史版本记录（保留原文；不得作为当前待办）：**
 
@@ -802,4 +802,6 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 
 **当前唯一工作主线（EXP001）：** 完成夸克增量备份与训练源码身份核对 → 持久化冻结源码版本（不要求永久第二套工作目录）→ 原目录同步最新维护源码 → C09.02 全量定量评估与 D06 正式模型接口验收 → C09.03/D06 共用生成样例及人工审核 → Phase E 综合评估 → Phase F 部署。EXP002/003 仍需独立目标 GPU 验收、冻结、授权与训练。
 
-详细资产、云端路径、证据和实际命令见 [C08](Phase_C_SFT/C08_formal_sft_training.md)、[C09](Phase_C_SFT/C09_sft_evaluation.md)、[D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。本次仅更新 Markdown；不修改历史验收 JSON、Python、YAML、依赖、模型或数据，不声称完成新的测试、Git 提交或异地备份。
+详细资产、云端路径、证据和实际命令见 [C08](Phase_C_SFT/C08_formal_sft_training.md)、[C09](Phase_C_SFT/C09_sft_evaluation.md)、[D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。笔记更新包已合并入库（见文末 Commit `14ac456`）；不修改历史验收 JSON、YAML、依赖、模型或正式数据；不等于夸克增量备份 PASS 或 C09/D06 质量验收。
+
+合并入库记录：Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`（SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`）。笔记、Phase D C-Lite 与 C08 完成状态已入库；不含 1.2G SFT 最终备份 tar；不等于夸克增量备份 PASS、C09.02/D06 质量验收通过。
