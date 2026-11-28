@@ -1,5 +1,21 @@
 # Phase E — D-Lite-V Verifiable Evaluation
 
+## 当前权威状态（2026-11-28 · EXP001 v3 技术验收完成）
+
+> 本节优先于下方全部历史状态、旧待办及候选验收门槛；历史内容原样保留。技术验收已完成，归档结项尚待独立备份及冻结核对。不得将本次 PASS 理解为模型质量达标、生产就绪或其他实验的训练授权。
+
+- 正式验收源码：`0e099e4e1d26c76e081a9756b09f773dc997fbb9`，源码发布 ZIP SHA256 `ed7a6ebadf8e12d48164b0f186070569c7394f1ba083cbe08bce36a444c3528b`。后续纯文档提交不替代此正式运行身份。
+- 原始验收包：`EXP001_Final_Acceptance_v3_20261128T091956_145633Z.tar.gz`，SHA256 `f32fdd42078a9bf8549fa76dd84e6230cbc3c63167bbab85dacd8186d6fbae28`；MacBook 下载校验 PASS，内部75/75文件校验、29/29阶段 PASS、12/12条件完整。完成时间 2026-11-28 09:48:09 UTC（UTC+8 17:48:09）。
+- `EXP001_E_F_TECHNICAL_COMPLETE`；Phase E `E_AUTOMATED_EVALUATION_COMPLETE`；Phase F `F_GPU_SMOKE_AND_HTTP_MEASURED_ALL_REQUESTS_SUCCESS`。未重新训练，临时服务已停止。
+- C08 历史训练源码身份 `UNRECOVERED`，仅 EXP001 已记录有限评估例外，不修改历史身份，不继承到 EXP002/003。E07 需要另一组正式实验；真实模型浏览器 DOM、生产长稳及 GPU kernel 同时性未验收。
+
+E00/E01–E06 全部完成：196题四模型 standard；native own/ref 与共同70条 plain；四模型48组 engine 条件。公共长文本9次重复；实际 own/ref 387/154 tokens，容量预检通过。Raw micro accuracy own base/sft 41/44、reference base/sft 43/42（分母196）。严格 native 1/100、2/100。详见 [最终报告](../EXP001_Final_Report.md)。E07 尚未执行。
+
+---
+
+## 历史记录（以下保留原文，不作为当前执行清单）
+
+
 > **最新通用化候选（130013）**：D-Lite-V Universal，全自动评分；100/120题库及规则不变，共享协议+三个独立 profile/registry，C09/D06 可用 `--registry`，Phase E 新增 E07 跨实验报告；Serving 支持 registry 和动态模型发现。此次177项回归160通过/17依赖跳过，JS/真实HTTP FakeWorker PASS，新版浏览器因容器访问策略待Mac复验，真实参考权重/GPU未验。下方通用化前的实现与数值仅作历史，详见 [最新通用化契约](../Phase_E_Model_Evaluation/E07_multi_experiment_generalization.md) 与 [待验收清单](../Pending_Verification.md)。
 
 > 2026-11-28 用户确认 D-Lite-V，全面取消人工评分和 LLM-as-a-Judge。本轮为 E01–E06 实施候选，非真实外部数据/正式模型/GPU 实测通过。D-Lite-V 为项目内部命名。
