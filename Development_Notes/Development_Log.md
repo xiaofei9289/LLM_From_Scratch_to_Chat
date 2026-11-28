@@ -767,3 +767,9 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 - 理由：方案 C 改的是准备侧编码吞吐，小语料旧/新逐字节一致，`TEMPLATE_VERSION` 与训练器（post05/post06）未改；重做只会打断已启动的正式 run，收益有限。
 - **后续步骤/以后实验**：新语料或 EXP002/003 的准备走方案 C（更快）；Chat/评估仍用同一模板拼装。若需“新流程重出数据身份”作归档，另开目录（如 formal_002）旁路验证，不覆盖本 run。
 - 当前应从 `checkpoint_step_20.pt` 严格 resume 至 18262；不要因源码补丁重跑 prepare/check 去改正在使用的 YAML/数据路径。
+
+### Git / 打包记录
+
+- Commit ID：`12eda4a51b8c2f499ee5dbdb3d3ff1a67fc164ec`（短哈希 `12eda4a`）。
+- 本轮落地打包：`LLM_From_Scratch_to_Chat_20261128_101351.zip`（12,839,295 bytes，475 条目，CRC PASS；SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。
+- 正式运行发布基准仍为 `LLM_From_Scratch_to_Chat_EXP001_B0614_20261127T051504Z_78273.zip`；本 ZIP 为 MacBook 维护侧 B09/C08 落地快照，不等于 C08 全量续训已完成。

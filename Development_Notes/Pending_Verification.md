@@ -618,3 +618,5 @@ MacBook 与 Linux 专项 11/11、全量 CPU 回归 288 passed / 2 skipped，Tiny
 - 正式数据与授权已完成；首 20 步 PASS 后空闲。
 - **决策：不重做当前数据；续训 formal_001。** 方案 C 供以后新数据准备使用，对当前续训无破坏性影响。
 - EXP002/003 仍独立验收，不自动继承本次授权。
+
+合并入库记录：Commit `12eda4a`（`12eda4a51b8c2f499ee5dbdb3d3ff1a67fc164ec`）；打包 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。B09/C08 笔记与证据已入库，不等于 C08 全量续训完成。

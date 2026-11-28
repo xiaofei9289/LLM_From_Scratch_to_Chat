@@ -934,3 +934,5 @@ C00–C07 核心实现与短程技术验收完成；统一项目环境、独立�
 - [ ] 最终 SFT checkpoint 独立备份及 C09 正式质量评估；Phase D/E/F 后续执行。
 
 EXP002/003 不自动继承授权。详见 [C08](Phase_C_SFT/C08_formal_sft_training.md) 与 Development_Log 最新条目。
+
+合并入库记录：Commit `12eda4a`（`12eda4a51b8c2f499ee5dbdb3d3ff1a67fc164ec`）；打包 `LLM_From_Scratch_to_Chat_20261128_101351.zip`（12,839,295 bytes，475 条目，CRC PASS；SHA256 `1199d6b2730447f6466fd083ecc1fe357b0d3de0ea036267a0c3d6cb68d2a12b`）。B09/C08 落地快照已入库，不等于 C08 全量续训完成。
