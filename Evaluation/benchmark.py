@@ -43,18 +43,30 @@ def summarize(trials):
     return result
 
 
-def run(adapter,warmup=5,repeat=20,lengths=TOKEN_LENGTHS,budgets=OUTPUT_LENGTHS,texts=TEXTS):
-    if type(warmup) is not int or type(repeat) is not int or warmup<0 or repeat<1: raise ValueError('Invalid repeat count')
+def prepare_cases(adapter,lengths=TOKEN_LENGTHS,budgets=OUTPUT_LENGTHS,texts=TEXTS):
+    """Encode and validate every case before any timed GPU work; never truncate."""
+    budgets=tuple(budgets)
+    if not budgets or any(type(b) is not int or b<1 for b in budgets): raise ValueError('Invalid output budget')
     prompts=[];seed=adapter.encode('The quick brown fox jumps over the lazy dog. ')
     if not seed: raise ValueError('Empty synthetic token seed')
     for n in lengths:
-        if n<2: raise ValueError('Invalid prompt length')
+        if type(n) is not int or n<2: raise ValueError('Invalid prompt length')
         prompts.append(('token_length',str(n),[adapter.bos]+(seed*math.ceil((n-1)/len(seed)))[:n-1]))
     for name,text in texts.items(): prompts.append(('common_text',name,[adapter.bos,*adapter.encode(text)]))
+    cases=[(kind,label,ids,budget) for kind,label,ids in prompts for budget in budgets]
+    if not cases: raise ValueError('Empty benchmark cases')
+    for kind,label,ids,budget in cases:
+        if len(ids)+budget>adapter.context:
+            raise ValueError(f'Benchmark context overflow: {kind}/{label}, prompt={len(ids)}, output={budget}, context={adapter.context}')
+    return cases
+
+
+def run(adapter,warmup=5,repeat=20,lengths=TOKEN_LENGTHS,budgets=OUTPUT_LENGTHS,texts=TEXTS):
+    if type(warmup) is not int or type(repeat) is not int or warmup<0 or repeat<1: raise ValueError('Invalid repeat count')
+    cases=prepare_cases(adapter,lengths,budgets,texts)
     rows=[]
-    for kind,label,ids in prompts:
-        for budget in budgets:
-            for _ in range(warmup): trial(adapter,ids,budget)
-            measured=[trial(adapter,ids,budget) for _ in range(repeat)]
-            rows.append({'kind':kind,'label':label,'prompt_tokens':len(ids),'output_budget':budget,'trials':measured,'statistics':summarize(measured)})
+    for kind,label,ids,budget in cases:
+        for _ in range(warmup): trial(adapter,ids,budget)
+        measured=[trial(adapter,ids,budget) for _ in range(repeat)]
+        rows.append({'kind':kind,'label':label,'prompt_tokens':len(ids),'output_budget':budget,'trials':measured,'statistics':summarize(measured)})
     return rows

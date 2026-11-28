@@ -11,9 +11,10 @@
   "texts": {
     "short": "The sun rises in the east. 太阳从东方升起。",
     "medium": "Water is essential for life. 水对生命很重要。 Water is essential for life. 水对生命很重要。 Water is essential for life. 水对生命很重要。 Water is essential for life. 水对生命很重要。",
-    "long": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog."
+    "long": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog."
   },
   "warmup": 5,
   "repeat": 20,
-  "precision": "fp32_tf32_off"
+  "precision": "fp32_tf32_off",
+  "benchmark_policy_version": 2
 }

@@ -106,3 +106,21 @@ def test_report_partial_never_fake_complete(tmp_path):
     assert report['status']=='E_PARTIAL_EVIDENCE' and len(report['missing'])==12 and report['no_human_or_llm_judge']
     assert (tmp_path/'report/report.md').exists()
     with pytest.raises(FileExistsError):aggregate(p,r,[],tmp_path/'report')
+
+
+def test_benchmark_preflight_rejects_late_overflow_before_any_trial(monkeypatch):
+    import Evaluation.benchmark as benchmark
+    adapter=SimpleNamespace(bos=0,context=16,encode=lambda text:list(text.encode()))
+    calls=[]
+    monkeypatch.setattr(benchmark,'trial',lambda *a: calls.append(a))
+    with pytest.raises(ValueError,match=r'common_text/long, prompt=15, output=2, context=16'):
+        benchmark.run(adapter,warmup=1,repeat=1,lengths=(4,),budgets=(1,2),texts={'short':'a','long':'x'*14})
+    assert calls==[]
+
+
+def test_benchmark_capacity_exact_boundary_and_shared_policy():
+    from Evaluation.benchmark import prepare_cases,TEXTS
+    adapter=SimpleNamespace(bos=0,context=16,encode=lambda text:list(text.encode()))
+    cases=prepare_cases(adapter,lengths=(12,),budgets=(4,),texts={'edge':'x'*11})
+    assert len(cases)==2 and all(len(ids)+b==16 for _,_,ids,b in cases)
+    assert TEXTS['long'].count('The quick brown fox jumps over the lazy dog.')==9
