@@ -1,6 +1,7 @@
 """Explicit, per-experiment local assets. Pending candidates cannot be loaded."""
 from pathlib import Path
 from .protocol import sha,read,CONTEXT
+from .chat_template import read_native_template
 from .experiments import IDS,profile,profile_sha,sha_value,revision,positive
 
 
@@ -94,7 +95,7 @@ def verify_entry(registry,model_id):
             if stage=='sft':
                 if Path(r['weights']['path']).name!='full_sft_768.pth':raise ValueError('Reference Chat weights must be full_sft_768.pth')
                 asset(r['template']['path'],r['template']['sha256'])
-                if not isinstance(read(r['template']['path']).get('chat_template'),str) or not read(r['template']['path'])['chat_template'].strip():raise ValueError('Reference Chat template missing')
+                read_native_template(r['template']['path'])
         else:
             from .adapters.nanochat import validate_entry
             validate_entry(r,p)

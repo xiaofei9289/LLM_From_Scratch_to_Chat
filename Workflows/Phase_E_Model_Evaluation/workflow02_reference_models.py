@@ -21,6 +21,12 @@ if __name__=='__main__':
         for mid,r in registry['models'].items():
             if r.get('status')=='unavailable':continue
             adapter=load_adapter(registry,mid,device);score=adapter.loglikelihood('Question: 1+1? Answer:',' 2');smoke[mid]={'finite_score':score[0],'greedy':score[1]}
+            if mid=='reference_chat' and eid=='exp001':
+                messages=[{'role':'system','content':'You are a helpful assistant.'},{'role':'user','content':'中国的首都是哪里？'}]
+                turn=adapter.chat_turn(messages,4);meta=turn['metadata']
+                if not isinstance(turn['response'],str) or not 0<meta['prompt_tokens']<=adapter.context-4 or not 1<=meta['completion_tokens']<=4 or meta['finish_reason'] not in ('stop','length'):
+                    raise ValueError('Reference native chat smoke failed')
+                smoke[mid]['native_chat_smoke']={'passed':True,'prompt_tokens':meta['prompt_tokens'],'completion_tokens':meta['completion_tokens'],'finish_reason':meta['finish_reason']}
             del adapter;gc.collect()
             if torch.cuda.is_available():torch.cuda.empty_cache()
         registry['loading_smoke']=smoke

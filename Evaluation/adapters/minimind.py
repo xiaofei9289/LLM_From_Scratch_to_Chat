@@ -2,6 +2,7 @@
 import torch
 from .base import ModelAdapter
 from ..protocol import read
+from ..chat_template import read_native_template
 from dataclasses import asdict
 
 
@@ -22,7 +23,7 @@ class MiniMindAdapter(ModelAdapter):
         if self.backend.get_vocab_size()!=6400 or not {self.bos,self.eos}<=self.special: raise ValueError('Reference tokenizer identity differs')
         self.chat_engine=None
         if entry['stage']=='sft':
-            template=read(entry['template']['path'])['chat_template']
+            template=read_native_template(entry['template']['path'])
             self.tokenizer=PreTrainedTokenizerFast(tokenizer_file=entry['tokenizer']['path'],bos_token=self.backend.id_to_token(self.bos),eos_token=self.backend.id_to_token(self.eos),pad_token=self.backend.id_to_token(0),chat_template=template)
             self.chat_engine=self
     def encode(self,text):

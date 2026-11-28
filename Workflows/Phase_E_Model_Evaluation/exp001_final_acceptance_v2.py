@@ -31,6 +31,11 @@ RELEASE = ZIP = COMMIT = RELEASE_SHA = None
 LEGACY_COMMIT = 'aa5c2c669255db7371e2aaaeef21831be4ddcc2d'
 IDENTITY_SHA = '9f3cbd03e0ff1e2952a3e55a8fafea276900f4e13fff8c2d00c95ed0f5392a6a'
 IDENTITY = BASE/'EXP001_Reference_Official_Identity.json'
+# Supplemental official API identity; keep original identity extract unchanged.
+TEMPLATE_REVISION = 'd18103e50a735dfb8ab801183be734bc635dfc22'
+TEMPLATE_REPO = 'jingyaogong/MiniMind2'
+TEMPLATE_ITEM = {'filename':'chat_template.jinja','size':3342,'git_blob_id':'9221c1f375ed33d5f52d12d8d7bd774247ab44be'}
+TEMPLATE_SOURCE = 'https://huggingface.co/api/models/jingyaogong/MiniMind2/revision/'+TEMPLATE_REVISION+'?blobs=True'
 STAGING = BASE/'exp001_reference_staging'
 RUNS = BASE/'experiments/exp001_minimind_104m'
 BASECKPT = RUNS/'EXP001_B0614_formal_001/checkpoints/checkpoint_step_10705.pt'
@@ -116,15 +121,18 @@ def fetch_reference(out):
     weight=local(w['repository'],w['revision'],w,True)
     require({i['filename'] for i in t['files']}=={'tokenizer.json','tokenizer_config.json'} and len(t['files'])==2,'Tokenizer file list mismatch')
     files={i['filename']:local(t['repository'],t['revision'],i) for i in t['files']}
-    tok=files['tokenizer.json'];template=files['tokenizer_config.json']
+    tok=files['tokenizer.json'];config=files['tokenizer_config.json']
+    require((t['repository'],t['revision'])==(TEMPLATE_REPO,TEMPLATE_REVISION),'Official template repository/revision mismatch')
+    template=local(t['repository'],t['revision'],TEMPLATE_ITEM)
     check(tok['path'],ref['tokenizer_sha256']);check(ref['tokenizer_path'],tok['sha256'])
-    cfg=load(template['path']);require(isinstance(cfg.get('chat_template'),str) and cfg['chat_template'].strip(),'Missing native chat template')
-    write(out,{'status':'PINNED_OFFICIAL_METADATA_VERIFIED_LOADING_PENDING','identity_extract_sha256':IDENTITY_SHA,'identity_extract':identity,'weight':weight,'tokenizer':tok,'template':template,'note':'Reviewed official API field extract, not a signed attestation. Local mirror assets rechecked; no network used.'})
+    from Evaluation.chat_template import read_native_template
+    read_native_template(template['path'])
+    write(out,{'status':'PINNED_OFFICIAL_METADATA_VERIFIED_LOADING_PENDING','identity_extract_sha256':IDENTITY_SHA,'identity_extract':identity,'weight':weight,'tokenizer':tok,'tokenizer_config':config,'template':template,'supplemental_official_template_identity':{**TEMPLATE_ITEM,'repository':TEMPLATE_REPO,'revision':TEMPLATE_REVISION,'source_url':TEMPLATE_SOURCE},'note':'Reviewed official API field extract, not a signed attestation. Local mirror assets rechecked; no network used.'})
 
 
 def verify_resume(directory):
     """Check complete prior archive and live file manifest. Never repair old artifacts."""
-    directory=directory.resolve(); require(directory.parent==VER.resolve() and directory.name.startswith('EXP001_Final_Acceptance_v2_'),'Resume only from a v2 evidence directory')
+    directory=directory.resolve(); require(directory.parent==VER.resolve() and directory.name.startswith('EXP001_Final_Acceptance_v3_'),'Resume only from a v3 evidence directory')
     archive=directory.with_suffix('.tar.gz'); verify_manifest(VER,directory.name+'.sha256')
     manifest=directory/'SHA256SUMS.txt'; paths={}
     for line in manifest.read_text().splitlines():
@@ -145,7 +153,7 @@ def verify_resume(directory):
 
 class Runner:
     def __init__(self,args):
-        self.args=args; self.out=VER/('EXP001_Final_Acceptance_v2_'+stamp()); self.out.mkdir(parents=True)
+        self.args=args; self.out=VER/('EXP001_Final_Acceptance_v3_'+stamp()); self.out.mkdir(parents=True)
         self.logs=self.out/'logs'; self.logs.mkdir()
         self.steps={}; self.failures=[]; self.e_status='NOT_RUN'; self.f_status='NOT_RUN'; self.missing=[]; self.server=None; self.reused={}; self.prior=None
         copy_checked(Path(__file__).resolve(),self.out/'orchestrator.py')
@@ -195,7 +203,7 @@ class Runner:
     def must(self,*a,**k): require(self.run(*a,**k),'Required stage failed: '+a[0])
     def preflight(self):
         require(ROOT.resolve()==RELEASE/'LLM_From_Scratch_to_Chat','Unexpected source target')
-        require(COMMIT!=LEGACY_COMMIT,'Maintenance v2 release must differ from historical commit')
+        require(COMMIT!=LEGACY_COMMIT,'Maintenance v3 release must differ from historical commit')
         require((RELEASE/'RELEASE_COMMIT.txt').read_text().strip()==COMMIT,'Release commit mismatch')
         check(ZIP,RELEASE_SHA)
         # Verify deployed bytes of every archived source member, not only the ZIP sidecar.
@@ -254,7 +262,7 @@ class Runner:
         if self.args.resume_from:
             d=self.args.resume_from.resolve(); summary=verify_resume(d)
             require(load(d/'runtime_identity.json')==fingerprint,'Resume runtime/release identity differs; rerun without --resume-from')
-            self.prior=(d,summary); self.log('Verified previous v2 archive for compatible condition reuse')
+            self.prior=(d,summary); self.log('Verified previous v3 archive for compatible condition reuse')
         self.log('PREFLIGHT_AND_LEGACY_SCOPE_RECORDED')
     def phase_e(self):
         self.e_status='E_STARTED_INCOMPLETE'
@@ -268,6 +276,7 @@ class Runner:
         self.must('E02_full',base_args+chat_args+['--output',R],gpu='0')
         registry=load(R); models=list(('own_base','reference_base','own_sft','reference_chat'))
         require(all(registry['models'][m].get('status')!='unavailable' for m in models) and set(registry['loading_smoke'])==set(models),'Full four-model loading required')
+        require(registry['loading_smoke']['reference_chat'].get('native_chat_smoke',{}).get('passed') is True,'Reference native chat smoke required')
         self.must('E00_capacity',[EVAL,'-m',E+'workflow00_benchmark_capacity','--registry',R,'--output',work/'capacity.json'],gpu='0')
         self.must('E01',[EVAL,'-m',E+'workflow01_freeze_protocol','--output',P],gpu='0')
         outputs=[]; compatible=False
@@ -280,7 +289,7 @@ class Runner:
                 prior_file=old/file.name; status=summary['stages'].get(name,{}).get('status')
                 if status=='PASS' and prior_file.is_file():
                     copy_checked(prior_file,file); self.reused[name]={'source':str(prior_file),'sha256':sha(file)}
-                    self.steps[name]={'status':'PASS','reused':True,'source':str(prior_file)}; outputs.append(file);self.log(name+': REUSED (exact v2 identities)');return
+                    self.steps[name]={'status':'PASS','reused':True,'source':str(prior_file)}; outputs.append(file);self.log(name+': REUSED (exact v3 identities)');return
             ok=self.run(name,cmd+['--output',file],gpu='0')
             if ok and file.is_file(): outputs.append(file)
             elif ok: self.failures.append(name+'_missing_output')
@@ -409,7 +418,7 @@ def main():
     p.add_argument('--authorize-e-f',action='store_true');p.add_argument('--idle-confirmed',action='store_true')
     p.add_argument('--release-dir',required=True,type=Path);p.add_argument('--release-zip',required=True,type=Path)
     p.add_argument('--release-commit',required=True);p.add_argument('--release-sha256',required=True)
-    p.add_argument('--resume-from',type=Path,help='Verified prior v2 evidence directory, same release/runtime only')
+    p.add_argument('--resume-from',type=Path,help='Verified prior v3 evidence directory, same release/runtime only')
     a=p.parse_args()
     if not (a.authorize_e_f and a.idle_confirmed):p.error('Explicit E/F authorization and exclusive GPU/backup idle confirmation required.')
     if not re.fullmatch('[0-9a-f]{40}',a.release_commit) or not re.fullmatch('[0-9a-f]{64}',a.release_sha256):p.error('Exact release commit and SHA256 required')
@@ -417,7 +426,7 @@ def main():
     ROOT=RELEASE/'LLM_From_Scratch_to_Chat'; PROFILE=ROOT/'Experiment_Settings/evaluation_protocols/exp001/evaluation.json'
     require(Path(__file__).resolve().is_relative_to(ROOT),'Launch orchestrator from the new deployed release')
     os.environ['PATH']=str(Path.home()/'.local/bin')+':'+os.environ.get('PATH','')
-    os.chdir(ROOT); runner=Runner(a); error=None
+    os.chdir(ROOT); sys.path.insert(0,str(ROOT)); runner=Runner(a); error=None
     runner.log('Evidence directory: '+str(runner.out))
     try:
         runner.preflight(); R=runner.phase_e(); runner.phase_f(R)
