@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EXP001 Chat</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body><main><header><h1>EXP001 Chat</h1><p>自研 104M 模型 · C-Lite+ · 仅供实验</p></header>
+<section class="settings"><label>API Key（仅当前页面）<input id="key" type="password" autocomplete="off"></label><label>System Prompt<input id="system" maxlength="2000"></label><label>Temperature<input id="temperature" type="number" min="0" max="2" step="0.1" value="0.8"></label><label>Top-K（可选）<input id="topk" type="number" min="1" max="6400"></label><label>Max tokens<input id="tokens" type="number" min="1" max="128" value="64"></label><button id="reset" type="button">新建对话</button></section>
+<section id="history" aria-live="polite"></section><p id="status" role="status">Ready</p>
+<form id="form"><textarea id="prompt" rows="3" required placeholder="输入消息"></textarea><div class="buttons"><button id="send" type="submit">发送</button><button id="stop" type="button" disabled>停止生成</button></div></form></main></body></html>

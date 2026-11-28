@@ -1,6 +1,14 @@
 # Development Log — 项目开发过程记录
 
-> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，合并入库 Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；对应打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+> **2026-11-28 — C-Lite+ 实现候选已交付：** F01–F04 部署代码、兼容生成接口、单/多设备 WorkerPool、JSON/SSE API、静态 Web UI、独立依赖版本清单、3个 Workflow 已实现。交付侧 F 专项25/25；联合 CPU 124 passed / 15 skipped（均缺 tiktoken），实际 HTTP FakeWorker smoke/benchmark 功能通过，浏览器受容器策略阻止、真实 GPU/正式权重/质量/性能尚待验收。`F_CPU_CANDIDATE_SKIPS_PENDING`。Step05/07 两文件扩展，Step00–04/06、正式配置、协议和原训练 lock 不变。夸克最终回验与历史训练源码身份确认前不覆盖云端训练目录。详见 [F01–F04 实际实现记录](Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
+
+
+> **历史设计决策（2026-11-28，以下为设计交付时状态）：** 用户已确认合并 `EXP001_C09_D06_Phase_E_F_All_In_One_111133.zip`，并选定 **C-Lite+ Serving**（单 ASGI 进程、每设备一个完整模型副本、可配置单/多 GPU WorkerPool、有界 FIFO、OpenAI 风格 API）。Phase D C-Lite 不改名；F00 设计已定，F01–F04 尚未实施/验收。C09/D06 及 E01–E06 当前验收口径不变；未获得新的实际测试或夸克最终回验证据。见 [F00](Phase_F_Deployment/F00_overview.md) 与 [F01–F04 实施契约](Phase_F_Deployment/F01_F04_implementation_contract.md)。
+
+> **2026-11-28 联合准备更新：** 已交付 C09/D06 固定24案例（29计划回答轮次）与一次性 `workflow02_c09_d06_joint`、Phase E/F 设计。CPU 新专项6/6，合并 Phase C+D 44 passed / 3 skipped（交付环境无 tiktoken；MacBook 预期47/47，尚未实际运行）。本地准备不等于正式模型验收；夸克增量备份、历史源码身份、C09.02、D06/C09人工审核继续待实测。正式入口及评分见 [D06/C09 联合验收](Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md)。
+
+
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
 
 > **历史版本记录（保留原文；不得作为当前待办）：**
 
@@ -802,6 +810,24 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 
 **当前唯一工作主线（EXP001）：** 完成夸克增量备份与训练源码身份核对 → 持久化冻结源码版本（不要求永久第二套工作目录）→ 原目录同步最新维护源码 → C09.02 全量定量评估与 D06 正式模型接口验收 → C09.03/D06 共用生成样例及人工审核 → Phase E 综合评估 → Phase F 部署。EXP002/003 仍需独立目标 GPU 验收、冻结、授权与训练。
 
-详细资产、云端路径、证据和实际命令见 [C08](Phase_C_SFT/C08_formal_sft_training.md)、[C09](Phase_C_SFT/C09_sft_evaluation.md)、[D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。笔记更新包已合并入库（见文末 Commit `14ac456`）；不修改历史验收 JSON、YAML、依赖、模型或正式数据；不等于夸克增量备份 PASS 或 C09/D06 质量验收。
+详细资产、云端路径、证据和实际命令见 [C08](Phase_C_SFT/C08_formal_sft_training.md)、[C09](Phase_C_SFT/C09_sft_evaluation.md)、[D01–D06](Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md)。本次仅更新 Markdown；不修改历史验收 JSON、Python、YAML、依赖、模型或数据，不声称完成新的测试、Git 提交或异地备份。
 
-合并入库记录：Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`（SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`）。笔记、Phase D C-Lite 与 C08 完成状态已入库；不含 1.2G SFT 最终备份 tar；不等于夸克增量备份 PASS、C09.02/D06 质量验收通过。
+
+## 2026-11-28 — C09/D06 联合准备及 E/F 设计交付
+
+基于111133与前一次笔记更新，新增固定协议、联合验收Workflow、6个专项测试、联合操作/评分笔记及 E00/F00 设计。交付环境实测44 passed / 3 skipped，专项6/6；正式模型未加载。核心Step00–07、训练配置及依赖锁不改。E/F不新增尚未实现的代码空壳；下一步待外部备份通过后同步实际最新维护树并执行正式验收。
+
+
+## 2026-11-28 — Phase F 采用 C-Lite+
+
+- 用户确认已合并 All-in-One 联合准备包；正式选择 C-Lite+，替代此前 F00 C-Lite Serving。Phase D 的 C-Lite Chat Pipeline 保持不变。
+- 参考历史 Nanochat WorkerPool、MiniMind2 OpenAI-style API、CS336 推理职责分离；单 ASGI 进程、每卡模型副本、N=1/2 共用调度、有界 FIFO、独立请求 RNG/KV Cache；不引入分布式推理通信和动态 batching。
+- F00 替换；新增 F01–F04 实施契约，明确生成元数据、取消、回压、故障及验收；E00 补充引擎级和服务级性能边界；同步本路线图、日志与清单。
+- 本次只更新 Markdown；未创建未实现的 Python 空壳、未安装 Serving 依赖、未修改训练或 Chat 源码、未执行新的 CPU/GPU/HTTP 测试。未获得新的正式评估/备份证据或 Git commit；不声称已部署。
+
+## 2026-11-28 — C-Lite+ 部署代码候选
+
+- 增加 Step05 可选采样观察/取消，Step07 PreparedChat/GenerationMetadata；旧返回接口保留。
+- 新增 Serving 模块、静态网页、Phase F tests/workflows。独立 Serving pins，不改历史训练 lock。
+- 实测25/25新增专项、联合124 pass/15 skip，FakeWorker 真 HTTP socket 断连与 benchmark 通过；浏览器受环境限制。证据目录 `Verification_Evidence/Phase_F_C_Lite_Plus_CPU`。
+- 未取得正式模型/双 GPU/浏览器/性能放行；不更新历史训练源码摘要或旧计划，不推定夸克最终备份已通过。

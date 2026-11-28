@@ -1,13 +1,22 @@
 """统一流式自回归生成：支持 Static KV Cache 和 UTF-8 增量解码。"""
 
 import codecs
-from collections.abc import Iterator
+from collections.abc import Iterator, Callable
 from contextlib import closing
 
 import torch
 
 from .inference02_sampling import sample_next_tokens
 from Step03_model.model01_components.component06_kv_cache import KVCache
+
+
+class GenerationCancelled(RuntimeError):
+    """Cooperative request cancellation; not a normal completion."""
+
+
+def check_cancel(cancel_check):
+    if cancel_check is not None and cancel_check():
+        raise GenerationCancelled("Generation cancelled")
 
 
 def _forward_batch_last_logits(
@@ -58,8 +67,11 @@ def stream_batch_token_ids(
     eos_token_id: int | None = None,
     seed: int | None = None,
     use_kv_cache: bool = True,
+    *, cancel_check: Callable[[], bool] | None = None,
+    on_sample: Callable[[int, int], None] | None = None,
 ) -> Iterator[list[int | None]]:
     """同一 Prompt 的多样本流式生成；每轮输出一列 Token，None 表示该行已结束。"""
+    check_cancel(cancel_check)
     if not token_ids:
         raise ValueError("Input must contain at least one token (e.g. BOS).")
     if num_samples < 1:
@@ -90,11 +102,13 @@ def stream_batch_token_ids(
         kv_cache = [KVCache(context_length) for _ in range(model.config.n_layers)]
 
     # 1. Single Prefill：只计算一次共同的 Prompt。
+    check_cancel(cancel_check)
     logits = prefill(model, token_ids[-context_length:], kv_cache)
     logits = logits.unsqueeze(0).expand(num_samples, -1)
 
     # 2. 唯一的 Generation Loop：单样本也是 B=1 的 Batch。
     for step in range(max_new_tokens):
+        check_cancel(cancel_check)
         active = [i for i in range(num_samples) if not finished[i]]
         # 只采样尚未结束的行，不为已结束的样本消耗随机数。
         active_logits = logits if len(active) == num_samples else logits[active]
@@ -104,7 +118,10 @@ def stream_batch_token_ids(
         )
 
         column = [None] * num_samples
+        check_cancel(cancel_check)
         for i, token in zip(active, sampled):
+            if on_sample is not None:
+                on_sample(i, token)
             if token == eos_token_id:
                 finished[i] = True
             else:
@@ -119,6 +136,7 @@ def stream_batch_token_ids(
             row.append(token)
         yield column
 
+        check_cancel(cancel_check)
         if step + 1 == max_new_tokens:
             break
 
@@ -147,6 +165,8 @@ def stream_token_ids(
     eos_token_id: int | None = None,
     seed: int | None = None,
     use_kv_cache: bool = True,
+    *, cancel_check: Callable[[], bool] | None = None,
+    on_sample: Callable[[int, int], None] | None = None,
 ) -> Iterator[int]:
     """保留单样本 Streaming 接口，复用 B=1 的底层生成循环。"""
     with closing(stream_batch_token_ids(
@@ -154,6 +174,7 @@ def stream_token_ids(
         greedy=greedy, temperature=temperature, top_k=top_k,
         forbidden_token_ids=forbidden_token_ids, eos_token_id=eos_token_id,
         seed=seed, use_kv_cache=use_kv_cache,
+        cancel_check=cancel_check, on_sample=on_sample,
     )) as columns:
         for column in columns:
             yield column[0]

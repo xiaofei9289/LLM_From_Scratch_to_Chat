@@ -1,0 +1,94 @@
+# Phase E — Comprehensive Model Evaluation（评估体系设计）
+
+> **2026-11-28 实施候选更新：** F04 HTTP benchmark 入口已实现，仍需实际部署与测量，E05 单设备引擎对照协议不变。 [实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
+
+
+> 2026-11-28，基于 111133 + Notes Update。设计交付，不是 E 阶段实测。先完成 C09/D06 联合验收；不新增训练实验。目标 EXP001 104.03M，后续 EXP002/003 可复用协议框架但必须独立冻结、验收。
+
+## 1. 目的和边界
+
+Phase B 已验证语言建模，Phase C 已训练指令模型，Phase D 提供对话接口。Phase E 要回答：相对于参考系统，Base/Chat 有何能力和限制？SFT 前后能力有何变化？系统在固定环境中的推理效率如何？不以单次 Loss 或几条生成结果替代综合结论。
+
+保留现有核心 Step00–07。E 只编排评估，优先放在 `Workflows/Phase_E_Model_Evaluation/`，不预设 Step08；不修改训练模型、Tokenizer 或正式数据，不安装评估依赖到冻结训练环境。E01–E06 为建议实施顺序，而非已完成的代码模块。
+
+```mermaid
+flowchart TD
+ A[锁定 checkpoint/tokenizer/参考模型与评估协议 E01/E02] --> B[Base 文本能力 E03]
+ A --> C[Chat 指令与对话 E04]
+ A --> D[统一推理性能 E05]
+ B --> E[综合证据和误差分析 E06]
+ C --> E
+ D --> E
+ E --> F[决定是否进入部署]
+```
+
+## 2. 三组比较，不增加训练 run
+
+| 比较 | 对象 | 主任务 | 解释边界 |
+|---|---|---|---|
+| Base 系统级 | 自研 step10705 vs MiniMind2 Base 104M | 同文本 BPB、续写、标准 MCQ | tokenizer、训练暴露、数据/计算预算不完全相同 |
+| SFT 前后 | 自研 step10705 vs step18262 | 同一闭集选择题、共同文本 BPB（可选保留能力诊断）、受控指令任务 | 同架构同词表，SFT 引入额外数据和训练；不能分离各个 SFT 超参作用 |
+| Chat 系统级 | 自研 step18262 vs MiniMind2 对应 104M Chat | 相同语义 Messages、指令、固定/连续多轮 | 各用训练匹配模板；模板、数据、tokenizer 与采样共同作用 |
+
+Base 不应被强行当作已经训练好的 Chat Model。SFT 前后指令对比使用预先固定的普通文本指令/答案前缀，以 Base 的续写接口执行；Chat 版另跑其原生模板，两个条件分别报告，不混成严格同 prompt 因果结论。参考 Chat 的具体文件、revision、配置、许可证与 SHA 尚未确认，不自动选当前最新版；E02 先锁定与既有 Base 同家族的 768/104M 非 MoE 参考 Chat，无法确认则标为 unavailable，禁止猜测配对。
+
+## 3. E01–E06 任务及交付
+
+| 阶段 | 输入 → 产出 | 实施方式 / 完成条件 |
+|---|---|---|
+| E01 Protocol | B09/C09证据 + 新评估目标 → `evaluation_protocol.json`、任务表、排除规则 | 在看新结果前锁定版本、split、题数、评分、采样和预算；不可混用事后挑选样本 |
+| E02 References | 官方参考权重与配置 → `model_registry.json`、加载 smoke | 复用 B09 参考加载；优先 Transformers 原生接口；记录 revision/hash、严格加载、roundtrip、设备、精度；不执行不可信远程代码 |
+| E03 Base Evaluation | 两个 Base + 共同文本/闭集任务 → BPB 与 MCQ 明细 | 直接引用 B09 v2 可比实测，除非资产/协议改变，不重跑；标准任务另行执行 |
+| E04 SFT Evaluation | C09/D06 同一生成结果 + 参考 Chat + 可比任务 → 指令/多轮评价 | 自研生成结果复用，参考 Chat 用相同语义和固定预算；盲评时隐藏身份，保留匿名映射 |
+| E05 Inference Benchmark | 固定设备/软件/输入 → 延迟、吞吐、显存明细 | 自研 Step05/07、参考原生 generate；独立单卡，避开备份/训练；预热、同步、重复测量 |
+| E06 Report | 各阶段证据 → Markdown 报告 + JSON/CSV + hashes | 分项统计、失败示例、局限、操作者决定；不设一个混合总分 |
+
+## 4. 最小评估矩阵
+
+| 任务 | 建议数据 / 数量 | 指标 | 复用或新增 |
+|---|---|---|---|
+| Common-text LM | B09 已锁定 delimiter-free 3480共同文档 | corpus BPB、bytes/token | 复用已有 Base 对照；可另测 SFT 在相同文本上的保留能力，不替换原报告 |
+| Native LM / Assistant LM | 各自现有验证集 | NLL/PPL | B09/C09 复用，非跨任务比较 |
+| Standard MCQ | 中文 C-Eval（选定科目）+ 英文 ARC-Easy（test）候选；先各固定 100 道或不足则全量 | accuracy、有效题数、排除数 | E01 确认具体公开版本和可用 split 后冻结；先小规模，不宣称全量 leaderboard |
+| Instruction | C09 单轮 16 题（含 system、grounding） | 0/1/2 task、language、stability；格式 exact/JSON 规则作为辅助 | 复用自研输出，参考模型生成一次；内部诊断集不是标准测试集 |
+| Dialogue | C09 固定历史 4 + 连续4，共13计划回答轮次 | 一致性、上下文依赖、完成率、空答率 | 共用 C09；固定与连续分别统计；后者历史不同是系统行为的一部分 |
+| Inference | 固定长度共同文本；batch1，输入长度档 32/128/256（实际 tokens 另记），生成预算32/64 | TTFT、decode tokens/s、end-to-end latency、峰值显存 | 新增 E05 专用性能测试；禁止和备份并行跑正式性能数字 |
+
+C-Eval/ARC-Easy 仅是建议候选，尚未下载、核验版本或正式冻结。若 lm-eval-harness 不适配自研模型，先用明确固定的少量闭集任务作为诊断，并记录偏差；不宣称运行了标准协议。可使用独立环境中固定版本的 lm-evaluation-harness 和 datasets，实现最薄的自研 adapter（tokenization、loglikelihood、generate_until；按实际版本接口）；不重复实现 benchmark 题库、任务管理或统计框架。参考库接口需在 E02 根据所选版本验证，当前未锁依赖。
+
+## 5. 关键比较规则
+
+- BPB = total NLL / (ln(2) × total UTF-8 bytes)。两模型同样的可评分文本、同样的边界策略、各自 tokenizer，按总字节加权；保留 roundtrip 和超长排除交集。不同词表 token PPL 不直接比；Assistant PPL 与普通文本 PPL 也不直接比。
+- B09 已有记录：3480篇，3,854,052字节，MyModel 0.823391593 vs MiniMind2 Base 0.836429926 BPB；限定历史协议与共同子集。12题诊断 4/12 vs 1/12 不作标准 Benchmark 结果；160条 Base 续写评分历史表仍未填，不虚构 G3 PASS。
+- MCQ 使用同一选项顺序、zero-shot 固定模板、明确答案候选 continuation 的 scoring 规则。若标准 harness 任务既定 scoring 不同，按其原生规则执行并记录；不可擅改标准任务后仍报标准成绩。所有模型共同可评分题集合，对错误/溢出另报；禁止只排除某模型答错项。使用相同总 token/context 约束或报告差异。
+- Chat 使用各模型原生模板，语义 prompt 相同，统一 greedy（C09 64 tokens）；不同 tokenizer 的64 token 并不等于相同字数。若需要采样诊断，另设统一 seed/temperature/top-k 子协议，不能与 greedy 混合评分。保留 stop、truncation、Unicode、空答、拒答；当前 ChatEngine 不暴露精确 finish_reason，不根据文本长度伪造 EOS。
+- 生成评分前固定 rubric，0/1/2 逐维独立；参考输出与自研输出先匿名，尽量同一评分者/随机顺序。记录不可盲评的部分。未完成轮次按未完成报告，不能从分母偷偷删除。
+- E05：同 GPU/功耗配置、软件、precision、cache policy、batch/并发。相同文本比较用户延迟，另做相同 token 长度控制计算量；实际输入与输出 token 数必须记录。5次预热、每档20次重复为建议默认。CUDA 同步，TTFT 从请求开始到首个可见文本块；纯 prefill 与 first token 可另测但不混名。Decode tokens/s 只统计首 token 后的真实 token 数及时间，输出不足2 token 则 NA；不能拿字符数冒充 token。报告中位数及 P95、allocator peak allocated/reserved（不等于 nvidia-smi 全进程占用）、端到端完成率。当前相同 prompt 多样本不是独立请求动态 batching。
+
+## 6. 拟定目录（后续实现，不创建空壳）
+
+```text
+Workflows/Phase_E_Model_Evaluation/
+  workflow01_freeze_protocol.py
+  workflow02_reference_models.py
+  workflow03_evaluate_base.py
+  workflow04_evaluate_chat.py
+  workflow05_benchmark_inference.py
+  workflow06_report.py
+Experiment_Settings/evaluation_protocols/exp001_phase_e/  # E01 冻结后创建
+Test/test_phase_E/                                      # 随实现增加
+Verification_Evidence/Phase_E_Model_Evaluation/<run_id>/
+  protocol.json, model_registry.json, environment.json
+  task_results.jsonl, scores.csv, latency.csv, report.md, SHA256SUMS
+```
+
+复用 `Step04_training_pipeline.pipeline06_evaluator`、`Step06_post_training.post07_sft_evaluate`、`Step07_chat.chat03_evaluate.evaluate_case`、`Step05_inference_pipeline.inference03_generator`。不把参考模型 adapter 放进核心 GPT。先完成 E01/E02；有具体参考身份再实现评估入口和冻结任务清单。
+
+## 7. 验收门槛与失败反馈
+
+技术门槛：身份正确、评估任务/评分协议有效、结果可解析、没有静默丢题、重复可追溯。质量：报告逐维能力与样本规模；不预设胜过参考模型。操作员在查看完整报告后明确“可进入本地实验部署 / 需修复 / 仅演示”，记录原因。事实/推理差不等于系统 bug；模板错误先检查 D、监督 mask/数据问题检查 C、语言基础能力检查 B、推理差异检查 Step05。任何后续修正新建评估版本，不覆盖已冻结结果。EXP002/003 不继承该放行。
+
+
+## 8. 与 C-Lite+ Serving 的评估边界（2026-11-28 决策）
+
+Phase F 采用 [C-Lite+](../Phase_F_Deployment/F00_overview.md)：可配置 N=1/2 GPU worker，每卡独立完整模型。**E05 保留原单卡直接引擎基准，不改变已计划的公平模型对照，不重复 B09/C09。** E05 测模型/引擎在固定单设备上的 TTFT、真实 decode token throughput、峰值显存等；F04 另测 HTTP 服务队列等待、并发、单卡/双卡模型副本吞吐、完成率和错误率，不能将双卡 aggregate throughput 与单卡 E05 混作架构效率提升。F04 性能阈值依据 E05 与实际服务负载预先冻结；不预设线性加速。Phase F 实施如扩展生成元数据，保持评估语义与 C09/D06 原协议兼容；新候选需回归，不把旧证据自动当作新版通过。

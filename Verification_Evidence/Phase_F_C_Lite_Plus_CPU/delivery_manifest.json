@@ -1,0 +1,228 @@
+{
+  "base_archives": [
+    {
+      "name": "LLM_From_Scratch_to_Chat_20261128_111133.zip",
+      "sha256": "83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14"
+    },
+    {
+      "name": "EXP001_C09_D06_Phase_E_F_All_In_One_111133.zip",
+      "sha256": "d0e21f6c762c9efdd5aba87f927b2ee35ad3270ba7682e278b2c426144960c1c"
+    },
+    {
+      "name": "Phase_F_C_Lite_Plus_Design_Update_111133.zip",
+      "sha256": "a85f6ce2ebc1432adce6bdc4aece64822b4b905ca9410283467ac279de5f7ae9"
+    }
+  ],
+  "baseline_file_count": 398,
+  "unchanged_baseline_file_count": 387,
+  "replaced_files": [
+    "Development_Notes/Development_Log.md",
+    "Development_Notes/Pending_Verification.md",
+    "Development_Notes/Phase_A_Base_Pipeline/Step05_inference_pipeline.md",
+    "Development_Notes/Phase_D_Chat_Pipeline/D00_chat_engine.md",
+    "Development_Notes/Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md",
+    "Development_Notes/Phase_E_Model_Evaluation/E00_overview.md",
+    "Development_Notes/Phase_F_Deployment/F00_overview.md",
+    "Development_Notes/Phase_F_Deployment/F01_F04_implementation_contract.md",
+    "Development_Notes/Project_Roadmap.md",
+    "Step05_inference_pipeline/inference03_generator.py",
+    "Step07_chat/chat01_engine.py"
+  ],
+  "added_files": [
+    "Development_Notes/Phase_F_Deployment/F01_F04_implementation_and_verification.md",
+    "Serving/README.md",
+    "Serving/__init__.py",
+    "Serving/api.py",
+    "Serving/config.py",
+    "Serving/requirements.txt",
+    "Serving/schemas.py",
+    "Serving/service.py",
+    "Serving/static/app.js",
+    "Serving/static/index.html",
+    "Serving/static/style.css",
+    "Serving/worker.py",
+    "Serving/worker_pool.py",
+    "Test/test_phase_F/__init__.py",
+    "Test/test_phase_F/browser_smoke.py",
+    "Test/test_phase_F/test_phasef01_generation_metadata.py",
+    "Test/test_phase_F/test_phasef02_worker_pool.py",
+    "Test/test_phase_F/test_phasef03_api.py",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/browser_attempt.log",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/http_wire_smoke.log",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/js_check.log",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/phase_f_pytest.log",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/pytest.log",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/pytest.xml",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/report.json",
+    "Workflows/Phase_F_Deployment/__init__.py",
+    "Workflows/Phase_F_Deployment/workflow01_verify_serving.py",
+    "Workflows/Phase_F_Deployment/workflow02_launch_server.py",
+    "Workflows/Phase_F_Deployment/workflow03_benchmark_serving.py",
+    "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/delivery_manifest.json"
+  ],
+  "files": [
+    {
+      "path": "Development_Notes/Development_Log.md",
+      "sha256": "d8468acc65d4f8993fd1d2b13eeaa24eca9a6a8df902f319ac752e9d07c7cec3"
+    },
+    {
+      "path": "Development_Notes/Pending_Verification.md",
+      "sha256": "859b97c6d2cc6c41aebac63e4799e0f2920e6b7944e4a14d4547511f18d783b1"
+    },
+    {
+      "path": "Development_Notes/Phase_A_Base_Pipeline/Step05_inference_pipeline.md",
+      "sha256": "5573f615d27d868ee7c10152839c6e3d9ccafed8c7eeeaf1f5710cab1c8d98b9"
+    },
+    {
+      "path": "Development_Notes/Phase_D_Chat_Pipeline/D00_chat_engine.md",
+      "sha256": "55ecae2af68f874910bf0c3a8b0d2051487fbc8ab9dd45740bd8715ee3953b29"
+    },
+    {
+      "path": "Development_Notes/Phase_D_Chat_Pipeline/D01_D06_chat_implementation.md",
+      "sha256": "57a025a315d75fa758b60f7a800f3d9fdbed8c3269cb4c5c7217652c1fe69077"
+    },
+    {
+      "path": "Development_Notes/Phase_E_Model_Evaluation/E00_overview.md",
+      "sha256": "88b0b35ca5d6762cef3b300314c200946c6d4d9b2d00565bcfc96f4dfc668a1c"
+    },
+    {
+      "path": "Development_Notes/Phase_F_Deployment/F00_overview.md",
+      "sha256": "157d9703cfdb2d2416bae0e4359973baa558027a6aacef0b022cb7ac5b6f0861"
+    },
+    {
+      "path": "Development_Notes/Phase_F_Deployment/F01_F04_implementation_and_verification.md",
+      "sha256": "99e60f4df2291fb7f68fb028307aaee231d875d17c4cc11ea9e07e648fe7aaf8"
+    },
+    {
+      "path": "Development_Notes/Phase_F_Deployment/F01_F04_implementation_contract.md",
+      "sha256": "2dbf6ddef5f2ca7be8db158357130165bde29fc0b2fc8580c8408307ed541290"
+    },
+    {
+      "path": "Development_Notes/Project_Roadmap.md",
+      "sha256": "45bb076787abff4441a89196135fefd0bee888ebcd6f7fc2d84f19ba5b5bd11c"
+    },
+    {
+      "path": "Serving/README.md",
+      "sha256": "51a96c141e74abcb5cd0d4aa33398d005005acd042e0625531f836d95a45a9af"
+    },
+    {
+      "path": "Serving/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Serving/api.py",
+      "sha256": "4cdd32f9471c4ed5e0b3a5f2d411c0407618911c4ae3c83c9b90c4d4e416b272"
+    },
+    {
+      "path": "Serving/config.py",
+      "sha256": "79ab46d551164aa46dfb7e6cc7b7308ee887c0e579b681c10b10409dbee43e2c"
+    },
+    {
+      "path": "Serving/requirements.txt",
+      "sha256": "d315f91ba3024aeb5d19fae758779659f266379cb2c07cb0817c064a8efc03b7"
+    },
+    {
+      "path": "Serving/schemas.py",
+      "sha256": "a43d82b979e16c7d1a06d70ecfd62e52b34aa18ddcd607316065073619b554c5"
+    },
+    {
+      "path": "Serving/service.py",
+      "sha256": "dbe219663c022d5baa11f26c10142090d9b242e85b6030a6b08e31980a48f7fa"
+    },
+    {
+      "path": "Serving/static/app.js",
+      "sha256": "983e1b30318731b0b928e3c3a4ceeca5ee8bd026c1e775246a3c9371d7f941c7"
+    },
+    {
+      "path": "Serving/static/index.html",
+      "sha256": "fe3be03697f025fd3ff86a53abc0a01c55fc8315d3b2edf4a2b5234c1a712037"
+    },
+    {
+      "path": "Serving/static/style.css",
+      "sha256": "03e4d42d6f4d29fb6fda85adcbd31b720ca056dd818aa0ab3f11047a8acb1387"
+    },
+    {
+      "path": "Serving/worker.py",
+      "sha256": "ecb316772652009569480c579dc5ffcb3d93dfc66a9cafd9a5793ea2ece8e8db"
+    },
+    {
+      "path": "Serving/worker_pool.py",
+      "sha256": "a7c941b7704b2687f779cf7d284313eadf915436866a48a19d1713e111c9db0f"
+    },
+    {
+      "path": "Step05_inference_pipeline/inference03_generator.py",
+      "sha256": "4ec2ee9749ac96c82ca52d0f78445a3a5aafccd16ee1e5400a0841cbf8b9142d"
+    },
+    {
+      "path": "Step07_chat/chat01_engine.py",
+      "sha256": "781f6cfd873e6b2628c1f73a227c2f598b65763a3d77bff8302a45bf79ba5c14"
+    },
+    {
+      "path": "Test/test_phase_F/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Test/test_phase_F/browser_smoke.py",
+      "sha256": "b17c4dbcf58ab24a3cf661f74ab549f2d6a6fcdf80724fcec756cd77b6e04841"
+    },
+    {
+      "path": "Test/test_phase_F/test_phasef01_generation_metadata.py",
+      "sha256": "adf5c89ca26de24145059b01078d78dd9eae1fb038f489b3c008ea8ce9a05a4f"
+    },
+    {
+      "path": "Test/test_phase_F/test_phasef02_worker_pool.py",
+      "sha256": "16ff6abe1a370c1b11c6e628988805e6a5463987499b868b111a7118db695ac8"
+    },
+    {
+      "path": "Test/test_phase_F/test_phasef03_api.py",
+      "sha256": "84ebcd3181fca417a6459d0583badf9f7676d8d5335334accbd093fe6162bf92"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/browser_attempt.log",
+      "sha256": "f9702ca12f57ce0e02769cc074e2b96be4baa37793c2db8d882d14d1c5e49313"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/http_wire_smoke.log",
+      "sha256": "c2b65a71e2f20c200c4e28d41da128d5d30d76a7cb3f22c0e60e9a620e7f694e"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/js_check.log",
+      "sha256": "9ca4dba0b33a46e295765b7d513e97ee25df64bfde6dacf7c3c2eefc24b8f5a6"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/phase_f_pytest.log",
+      "sha256": "06ff91dceb6d1f487bed208c6de025da6113ef6c8165dd74acd11a4a19d7a861"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/pytest.log",
+      "sha256": "c317d50dab330959e73780209672a2247f7d44bcd81ea5d97592c6d46c3be4b5"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/pytest.xml",
+      "sha256": "217969c9cfa5839cbefc2b5e6e02fd319f33d191fc7513d7b0f8a23a032ed375"
+    },
+    {
+      "path": "Verification_Evidence/Phase_F_C_Lite_Plus_CPU/report.json",
+      "sha256": "faf39178f175364200a725809fae847b8f51241bbe010af1fa25ef535631f3a2"
+    },
+    {
+      "path": "Workflows/Phase_F_Deployment/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Workflows/Phase_F_Deployment/workflow01_verify_serving.py",
+      "sha256": "f7d81d3d4f6689a711c6fa87b2cf13638be9baa468c9017f453b7efb73480269"
+    },
+    {
+      "path": "Workflows/Phase_F_Deployment/workflow02_launch_server.py",
+      "sha256": "42323cfdabe1e914817b335f6d5bf95f8aaa7bf20caf021604fd79284aaa51cd"
+    },
+    {
+      "path": "Workflows/Phase_F_Deployment/workflow03_benchmark_serving.py",
+      "sha256": "5ad5f980341920660a5bfd468d471d640be7e88cecf14340e0e3109c7713869e"
+    }
+  ],
+  "status": "F_CPU_CANDIDATE_SKIPS_PENDING",
+  "formal_deployment_authorized": false,
+  "note": "Manifest excludes self from per-file hashes. No training assets, formal evaluation protocol, original lock or frozen training source overwritten. Real browser and CUDA not verified."
+}

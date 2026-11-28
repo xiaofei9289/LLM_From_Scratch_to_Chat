@@ -1,0 +1,4 @@
+Benchmark saved: /tmp/tmprdfgbdep/bench.json
+HTTP_WIRE_DISCONNECT_AND_WORKER_RELEASE_PASS (fake workers)
+HTTP_WIRE_JSON_AND_STATIC_PASS (fake workers)
+HTTP_BENCHMARK_FUNCTIONAL_PASS (fake workers, 3 concurrency levels, 12 measured requests)

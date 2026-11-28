@@ -1,6 +1,14 @@
 # Pending Verification — 本地与云端验收清单
 
-> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，合并入库 Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；对应打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
+> **2026-11-28 — C-Lite+ 实现候选已交付：** F01–F04 部署代码、兼容生成接口、单/多设备 WorkerPool、JSON/SSE API、静态 Web UI、独立依赖版本清单、3个 Workflow 已实现。交付侧 F 专项25/25；联合 CPU 124 passed / 15 skipped（均缺 tiktoken），实际 HTTP FakeWorker smoke/benchmark 功能通过，浏览器受容器策略阻止、真实 GPU/正式权重/质量/性能尚待验收。`F_CPU_CANDIDATE_SKIPS_PENDING`。Step05/07 两文件扩展，Step00–04/06、正式配置、协议和原训练 lock 不变。夸克最终回验与历史训练源码身份确认前不覆盖云端训练目录。详见 [F01–F04 实际实现记录](Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
+
+
+> **历史设计决策（2026-11-28，以下为设计交付时状态）：** 用户已确认合并 `EXP001_C09_D06_Phase_E_F_All_In_One_111133.zip`，并选定 **C-Lite+ Serving**（单 ASGI 进程、每设备一个完整模型副本、可配置单/多 GPU WorkerPool、有界 FIFO、OpenAI 风格 API）。Phase D C-Lite 不改名；F00 设计已定，F01–F04 尚未实施/验收。C09/D06 及 E01–E06 当前验收口径不变；未获得新的实际测试或夸克最终回验证据。见 [F00](Phase_F_Deployment/F00_overview.md) 与 [F01–F04 实施契约](Phase_F_Deployment/F01_F04_implementation_contract.md)。
+
+> **2026-11-28 联合准备更新：** 已交付 C09/D06 固定24案例（29计划回答轮次）与一次性 `workflow02_c09_d06_joint`、Phase E/F 设计。CPU 新专项6/6，合并 Phase C+D 44 passed / 3 skipped（交付环境无 tiktoken；MacBook 预期47/47，尚未实际运行）。本地准备不等于正式模型验收；夸克增量备份、历史源码身份、C09.02、D06/C09人工审核继续待实测。正式入口及评分见 [D06/C09 联合验收](Phase_D_Chat_Pipeline/D06_C09_joint_acceptance.md)。
+
+
+> **最新状态（2026-11-28，基于 `LLM_From_Scratch_to_Chat_20261128_111133.zip` 及最新云端终端报告）：** EXP001 Base 10705/10705、SFT `formal_001` 18262/18262 均已完成训练；SFT 最终权重云端本地归档及复制校验通过，夸克增量备份正在执行（旧333项冻结数据、63个分卷及 Base 归档已复用历史回读证据，新增资产尚未确认 PASS）。MacBook D01–D05 已通过 Phase C+D 41/41，Tiny Model 接口 smoke 通过；C09 全量 Assistant 评估、D06 正式模型集成及联合人工质量审核待执行。当前维护快照 SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`，记录 Git HEAD `fafe6a7`、工作树14条未提交状态，非干净 Git 发布。历史 B0614 训练版本、formal_001 数据/配置/权重不变。先完成外部备份与源码身份核对，再归档历史训练版本并在原工作目录继续开发；不永久维护两套目录，不重跑旧 run 的 prepare/check 或训练。EXP002/003 不自动继承授权。以下旧记录为历史快照，以本段及最新追加记录为准。
 
 > **历史版本记录（保留原文；不得作为当前待办）：**
 
@@ -657,4 +665,35 @@ MacBook 与 Linux 专项 11/11、全量 CPU 回归 288 passed / 2 skipped，Tiny
 
 **当前决策：** C08 训练已结束；C09/D06 未通过，当前先完成异地备份。历史授权不要求重跑，不允许用新 Step07 的源码指纹冒充旧 plan。证据及命令详见 [C09](Phase_C_SFT/C09_sft_evaluation.md)。
 
-合并入库记录：Commit `14ac456`（`14ac4568e96a7cd2f68ad0fa6f0598fd4b874010`）；打包 `LLM_From_Scratch_to_Chat_20261128_111133.zip`（SHA256 `83c11490a3a4f1c00de480ebadda539442c6d55a1f43167401da15e83c2d9c14`）。笔记、Phase D C-Lite 与 C08 完成状态已入库；不含 1.2G SFT 最终备份 tar；不等于夸克增量备份 PASS、C09.02/D06 质量验收通过。
+
+## 最新本地准备与云端待验收
+
+- [x] C09/D06 24案例协议、联合入口和本地候选专项6/6。
+- [ ] MacBook 合并后47项回归（预期，不是实测）。
+- [ ] 夸克增量回验、C08真实训练源码身份、冻结归档。
+- [ ] C09.02 全量 FP32 Assistant 定量结果（可在冻结云端目录使用 /tmp 并行执行）。
+- [ ] 同步最新云端源码并运行 workflow02 一次，保存全部生成与技术报告。
+- [ ] C09/D06 逐轮人工评分与放行。
+- [x] E00、F00 设计交付；E01–E06 / F01–F04 实施及验收仍待执行。
+
+
+## Phase F — C-Lite+ 最新验收清单
+
+- [x] F00 选定 C-Lite+；架构、模块、协议、安全边界与实施契约设计已交付。
+- [ ] F01：独立环境及依赖锁、真实 token/finish 元数据与取消扩展、旧接口回归。
+- [ ] F01：CPU N=1/2 模拟队列与取消/超时/异常/关闭、Tiny GPT；等待容量与 lease 释放验证。
+- [ ] F01：真实单卡正式模型加载/预热/生成、再双卡副本独立及并发验证；不等同于已证明加速。
+- [ ] F02：OpenAI 风格子集的 JSON/SSE/认证/错误/断连/慢客户端与 readiness 验收。
+- [ ] F03：同源 Web UI 单/多轮、UTF-8、Reset/Stop、错误回滚和 HTML 注入防护。
+- [ ] F04：C09/D06 与 E06 质量结论、单/双卡私有部署、并发与性能、重启及完整证据；E05 与 F04 指标分开，性能测试不与备份/训练并行。
+
+详细 ID 与证据见 [F01–F04 实施契约](Phase_F_Deployment/F01_F04_implementation_contract.md)。以上为新设计待办，不将历史测试或候选方案视作新功能通过。
+
+## 2026-11-28 C-Lite+ 实施候选最新待办（替代上方 F 设计期清单）
+
+- [x] F01–F04 代码候选、接口与独立依赖版本清单交付；25/25 新增 CPU 测试。
+- [x] 联合 CPU 实测124通过、15跳过；HTTP socket FakeWorker 断连、benchmark 功能验证、JS 语法。
+- [ ] MacBook 独立 Serving 环境安装及实际 `uv pip check`、139项完整 CPU 回归；检查 tiktoken skip 消除。
+- [ ] 浏览器实际 UI 交互（交付容器 Chromium 被管理员策略阻止）。
+- [ ] 夸克最终回验、历史训练源码身份/归档、最新维护源码同步；C09/D06 与 E06 放行。
+- [ ] 正式 GPU 单/双 Worker smoke、实际 HTTP 并发/取消/重启、长期资源稳定、F04 性能及私有服务验收。

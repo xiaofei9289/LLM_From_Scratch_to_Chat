@@ -1,5 +1,8 @@
 # Step05 — Inference Pipeline
 
+> **2026-11-28 实施候选更新：** 底层 stream_batch_token_ids 与 stream_token_ids 新增可选 cancel_check/on_sample；默认采样、KV Cache、生成循环不变。 [实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
+
+
 > 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
 
 > 验收日期：2026-11-25。核心源码基线：`LLM_From_Scratch_to_Chat_20261125_142809.zip`；上游 Step04 包含 CUDA RNG 初始化顺序修复。依据：用户 Windows 环境实际运行日志、37 项自动化测试、5 个专项 Workflow 及 Step04 已验收产物。Git Commit ID：`4491404`。以下实现顺序按模块依赖整理，不代表真实 Git 提交顺序。生成质量部分依据终端日志，尚未独立读取本次生成的四个报告文件。

@@ -1,0 +1,20 @@
+{
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "tiktoken": null,
+    "fastapi": "0.128.2",
+    "uvicorn": "0.48.0",
+    "pydantic": "2.13.5",
+    "httpx": "0.28.1",
+    "pytest": "9.0.2"
+  },
+  "pytest": {
+    "tests": 139,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 15
+  },
+  "pytest_exit": 0,
+  "status": "F_CPU_CANDIDATE_SKIPS_PENDING",
+  "formal_smoke": null
+}
