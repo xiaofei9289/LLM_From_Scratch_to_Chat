@@ -22,3 +22,6 @@ wheels/
 
 # Workflow11 冻结迁移清单（必须随源码发布）
 !Verification_Evidence/B07_A3_Final_Acceptance/B07_A3_final_evidence_20261126T145820Z.zip
+
+# Retain verified formal_v002 tokenizer and preparation reports.
+!/Verification_Evidence/B07_A3_formal_v002_20261126/from_cloud/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/tokenizers_and_reports.zip
