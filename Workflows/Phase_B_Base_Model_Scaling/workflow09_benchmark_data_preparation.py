@@ -51,7 +51,7 @@ def run_worker(args):
         dataset = Path(temp)/'dataset'
         start = time.perf_counter()
         timings = prepare_dataset(DataConfig(context_length=model.context_length, output_dir=dataset,
-                         tokenizer_path=args.tokenizer, num_workers=workers, num_threads=threads), sources=sources)
+                         tokenizer_path=args.tokenizer, encoding_workers=workers, encoding_threads=threads), sources=sources)
         dataset_seconds = time.perf_counter()-start
         train = IndexedTokenCorpus(dataset/'train')
         val = IndexedTokenCorpus(dataset/'val')

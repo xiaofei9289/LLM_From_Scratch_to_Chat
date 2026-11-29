@@ -38,7 +38,7 @@ flowchart TD
 ### 2.1 编码和数据存储
 
 1. 从 Corpus 获取 `(split, text)`，复用确定性的划分规则。
-2. 逐批编码文档，保留 split 标签；为每篇文档添加 BOS，实际数据准备流程不额外追加 EOS（编码工具本身支持可选 EOS）。
+2. 逐批编码文档，保留 split 标签；为每篇文档添加 BOS，不追加 EOS。编码接口只保留当前数据准备实际使用的 BOS 语义。
 3. 将 Token IDs 按 Train/Val 分别写入磁盘，并记录每篇文档的起止边界。
 4. 词表大小不超过 65,536 时使用 uint16，否则使用 uint32；写入时拒绝负数、超范围 ID 和非整数 ID 等已测试的非法值。
 5. Metadata 记录 Token 数、文档数、存储类型和本次编码使用的 Tokenizer SHA-256。
@@ -68,11 +68,11 @@ flowchart TD
 
 ### 2.3 DataLoader 与采样
 
-- `build_dataloader`：有限遍历，适合 Validation；可控制 `drop_last`，代码包含 DistributedSampler 接口，但本阶段未验收分布式行为。
+- `build_dataloader`：有限遍历，适合 Validation；调用 PyTorch DataLoader，可控制 `drop_last` 和 Worker 数量，不重复实现 DistributedSampler。
 - `InfiniteCyclicBatchSampler`：训练时按固定 Dataset 顺序无限循环，始终返回完整 Batch，跨越尾部时回到开头。例如 3 个 Sample、B=2，连续 Batch 为 `[0,1]`、`[2,0]`、`[1,2]`。
-- `start_position` 可用于恢复采样起点；训练 DataLoader 使用独立 `torch.Generator`，避免建立迭代器改变全局 Torch RNG。
-- Windows spawn Worker 通过路径和配置重新打开 Memmap，而不是序列化全部语料内容；已验证 0 与 2 Worker 的输出一致。
-- 本阶段只验证采样位置与随机状态隔离，严格断点续训还需 Step04 对模型、优化器、训练状态进行端到端验证。
+- `start_position` 可用于恢复采样起点；有限和循环 DataLoader 都使用独立 `torch.Generator`，避免建立迭代器改变全局 Torch RNG。
+- spawn Worker 通过路径和配置重新打开 Memmap，而不是序列化全部语料内容；已验证 0 与 2 Worker 的输出一致。
+- 本阶段验证采样位置与随机状态隔离，严格断点续训还需 Step04 对模型、优化器、训练状态进行端到端验证。
 
 ### 2.4 Dataset 版本与身份
 
@@ -100,13 +100,14 @@ Tokenizer SHA-256 用于将训练数据与实际编码规则关联。变更 Toke
 | 模块 | 职责与关键接口 |
 | --- | --- |
 | [data00_config.py](../../Step02_data/data00_config.py) | `DataConfig`，定义数据准备配置。 |
-| [data01_preparation.py](../../Step02_data/data01_preparation.py) | `encode_document`、`encode_documents`、`encode_split_documents`，批量编码并保留文档与划分标签。 |
+| [data01_preparation.py](../../Step02_data/data01_preparation.py) | `encode_documents`、`encode_split_documents`，批量编码并保留文档与划分标签。 |
 | [data02_binary_writer.py](../../Step02_data/data02_binary_writer.py) | `TokenBinWriter`，写 Token Bin、Offsets、Metadata。 |
 | [data03_indexed_corpus.py](../../Step02_data/data03_indexed_corpus.py) | `IndexedTokenCorpus`，读取文档及其切片。 |
-| [data04_index_builder.py](../../Step02_data/data04_index_builder.py) | `build_document_index`、`build_sample_index`、`build_shuffle_index`、`build_and_save_indices`。 |
+| [data04_index_builder.py](../../Step02_data/data04_index_builder.py) | `build_document_index`、`build_sample_index`、`build_shuffle_index`、`build_and_save_indices`；每次构建一轮固定文档索引。 |
 | [data05_get_dataset.py](../../Step02_data/data05_get_dataset.py) | `GPTDataset`，根据索引构建 X/Y。 |
 | [data06_data_loader.py](../../Step02_data/data06_data_loader.py) | `build_dataloader`、`InfiniteCyclicBatchSampler`、`build_cyclic_dataloader`。 |
-| [data07_prepare_dataset.py](../../Step02_data/data07_prepare_dataset.py) | `prepare_dataset`，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
+| [data07_prepare_dataset.py](../../Step02_data/data07_prepare_dataset.py) | `prepare_dataset`，提前检查配置，组织 Corpus、Tokenizer、存储与索引构建，发布数据版本。 |
+| [data08_parallel_encoding.py](../../Step02_data/data08_parallel_encoding.py) | 按文件并行编码、分片缓存校验及有序合并；复用 Step00 的并行与缓存工具。 |
 
 ### 4.1 最小使用示例
 
@@ -288,3 +289,39 @@ outputs/verification/
 Step02 在当前阶段验收范围内完成。归档 Commit：`14ad741`。保留已验收核心实现、测试文件与 v002 数据产物。尚未验证大规模数据吞吐、峰值内存占用、分布式采样、多 GPU 行为、严格断点续训及训练 Loss；这些不阻止进入 Step03，按对应后续阶段验证。
 
 下一阶段：Step03 — GPT Model Architecture。先扩展 Readiness Check 支持 `--step 3`（本次通过日志仅证明支持 0/1/2），然后使用人工 Token IDs 验证模型组件与 Forward，再结合本阶段真实 Batch 进行集成验证，不在 Step03 验收中执行正式训练。
+
+
+## 7. 2026-11-29 — Stage02 Minimal Refactor Candidate
+
+本节记录基于 `LLM_From_Scratch_to_Chat_20261129_145306.zip` 的 Stage02 重构候选；补丁已在交付容器完成可运行测试，但仍须在用户 MacBook 应用并按本节验收后，才能记录为正式冻结。历史 2026-11-25 验收记录保持不变。
+
+### 7.1 设计决策
+
+- `DataConfig.num_workers` / `num_threads` 改名为 `encoding_workers` / `encoding_threads`，明确它们控制编码而不是 PyTorch DataLoader。
+- 删除仅被测试引用、没有生产调用者的 `encode_document()`；编码接口不再暴露当前训练数据流程未使用的 EOS 参数。实际数据仍逐文档添加 BOS。
+- 删除 Document Index 的 `num_epochs` 参数。生产数据准备固定构建一轮文档索引；训练多轮由 `InfiniteCyclicBatchSampler` 消费固定 Dataset 完成。
+- `IndexedTokenCorpus` 在打开 Memmap 前检查 Token / Offsets 文件字节数，并验证 Offsets 从 0 开始、以 `num_tokens` 结束且严格递增；空 Token 文件也必须存在且大小正确。
+- `build_dataloader()` 删除没有生产调用者的 `DistributedSampler` / rank / world_size 分支，继续调用 PyTorch DataLoader；有限与循环 DataLoader 均使用独立 `torch.Generator`。
+- `prepare_dataset()` 在解析来源、加载 Tokenizer 和创建输出目录前检查数值配置；请求并行编码但不满足显式 Train/Val 文件及无限额条件时直接报错，不静默回退串行。
+- 删除 `data07_prepare_dataset.py` 中未使用的默认常量和模块执行入口；Workflow 是操作入口。
+- 保留 TokenBinWriter、NumPy Memmap、Document / Sample / Shuffle Index、GPTDataset、Spawn Worker 路径重开、InfiniteCyclicBatchSampler 和并行分片缓存/有序合并。
+
+### 7.2 受影响调用者
+
+同步更新 `workflow05_prepare_experiment_data.py`、`workflow09_benchmark_data_preparation.py` 和 Stage02 对应测试中的 DataConfig 字段名。性能测试不再构造多轮 Document Index，改为覆盖一轮索引的确定性和 Shuffle 行为。
+
+### 7.3 容器侧候选验证
+
+环境：Python 3.13.5、NumPy 2.3.5、PyTorch 2.10.0+cpu、pytest 9.0.2；未安装项目锁定环境中的 `tiktoken` 与 `pyarrow`。
+
+- `compileall`：PASS。
+- Stage02 / DP sampler / 向量化 Index / 并行数据准备专项：43 passed、6 skipped。
+- 6 项跳过原因：3 项真实 Tokenizer 集成缺 `tiktoken`，2 项并行编码/失败路径缺 `tiktoken`，1 项真实 Parquet 集成缺 `pyarrow`。
+- 多进程 DataLoader 输出一致及有限 DataLoader RNG 隔离测试通过；出现 4 条 Python fork 多线程 DeprecationWarning，未将 Warning 视为失败。
+- Phase C 全量测试：17 passed、3 skipped。
+- 完整 Phase A/B/C 联合测试在收集阶段因缺少 `tiktoken` 出现 3 个导入错误；Phase B 全量测试在 120 秒限制内未完成。未将其标记为通过。
+- 未运行 MacOS Spawn 专项、真实 tiktoken/Parquet 编码、正式语料或 CUDA/DDP/NCCL 验收。
+
+### 7.4 状态
+
+`STAGE02_PATCH_CANDIDATE_READY_MACOS_ACCEPTANCE_PENDING`。本节记录补丁候选和容器测试，不代表已应用到 MacBook、已完成 Git Commit、已生成新的正式 Snapshot 或已完成全量验收。

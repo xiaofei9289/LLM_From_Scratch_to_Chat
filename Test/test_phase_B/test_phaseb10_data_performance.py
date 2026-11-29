@@ -38,9 +38,9 @@ def test_vectorized_index_and_samples(tmp_path, dtype, maximum):
             writer.append_document(doc)
     corpus = IndexedTokenCorpus(tmp_path/'train')
     for context in (1, 4, 17, 64):
-        for epochs, shuffle in ((1, False), (2, True)):
-            index_dir = tmp_path/f'idx_{context}_{epochs}'
-            build_and_save_indices(corpus, index_dir, context, num_epochs=epochs, shuffle=shuffle)
+        for shuffle in (False, True):
+            index_dir = tmp_path/f'idx_{context}_{shuffle}'
+            build_and_save_indices(corpus, index_dir, context, shuffle=shuffle)
             dataset = GPTDataset(corpus, index_dir, context)
             old = reference_index(corpus, dataset.document_idx, context)
             assert np.array_equal(dataset.sample_idx, old)

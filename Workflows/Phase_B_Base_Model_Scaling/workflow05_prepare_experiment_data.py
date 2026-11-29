@@ -134,7 +134,7 @@ def prepare_experiment_data(config_path, prepared_dir, *, existing_tokenizer=Non
         raise ValueError(f'Tokenizer produced {len(tokenizer.vocab)} tokens, expected {model.vocab_size}; increase corpus or change candidate config.')
     dataset = root/'dataset'
     prepare_dataset(DataConfig(context_length=model.context_length, output_dir=dataset,
-                               tokenizer_path=tokenizer_path, num_workers=encoding_workers, num_threads=encoding_threads,
+                               tokenizer_path=tokenizer_path, encoding_workers=encoding_workers, encoding_threads=encoding_threads,
                                shard_cache_dir=None if cache is None else cache/'encoding', **limits), sources=sources)
     if [file_identity(p) for p in paths] != before:
         raise ValueError('Source files changed during preparation; use a new preparation directory.')

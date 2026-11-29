@@ -1,39 +1,30 @@
+"""PyTorch DataLoader 工厂和项目专用的无限循环训练采样器。"""
+
 import torch
 from torch.utils.data import DataLoader, Sampler
-from torch.utils.data.distributed import DistributedSampler
 
 
 def build_dataloader(
     dataset,
     batch_size=8,
     num_workers=0,
-    rank=0,
-    world_size=1,
     drop_last=False,
     pin_memory=False,
     persistent_workers=False,
+    seed=42,
 ):
-    # 多 GPU 才需要 DistributedSampler
-    sampler = None
-
-    if world_size > 1:
-        sampler = DistributedSampler(
-            dataset,
-            num_replicas=world_size,
-            rank=rank,
-            shuffle=False,
-            drop_last=drop_last,
-        )
+    # 独立 Generator：创建迭代器时不改变模型使用的全局 Torch RNG。
+    generator = torch.Generator().manual_seed(seed)
 
     return DataLoader(
         dataset,
         batch_size=batch_size,
-        sampler=sampler,
         shuffle=False,
         num_workers=num_workers,
         pin_memory=pin_memory,
         persistent_workers=persistent_workers and num_workers > 0,
         drop_last=drop_last,
+        generator=generator,
     )
 
 
@@ -43,7 +34,6 @@ class InfiniteCyclicBatchSampler(Sampler):
     def __init__(self, num_samples: int, batch_size: int, rank: int = 0, world_size: int = 1):
         if num_samples <= 0 or batch_size <= 0:
             raise ValueError("Training samples and batch size must be positive.")
-
         if not 0 <= rank < world_size:
             raise ValueError("Invalid data-parallel rank or size.")
 
@@ -55,7 +45,6 @@ class InfiniteCyclicBatchSampler(Sampler):
 
     def __iter__(self):
         position = self.start_position
-
         while True:
             local_start = position + self.rank * self.batch_size
             yield [
@@ -69,9 +58,6 @@ def build_cyclic_dataloader(dataset, batch_size=8, num_workers=0, seed=42, rank=
                             pin_memory=False, persistent_workers=False):
     """按 DP Rank 分配全局样本序列；TP/PP 同组应使用相同 DP Rank。"""
     batch_sampler = InfiniteCyclicBatchSampler(len(dataset), batch_size, rank, world_size)
-
-    # DataLoader 创建迭代器时会生成 Worker Seed。
-    # 使用独立 Generator，避免恢复迭代器时改变模型的随机状态。
     generator = torch.Generator().manual_seed(seed)
 
     return DataLoader(

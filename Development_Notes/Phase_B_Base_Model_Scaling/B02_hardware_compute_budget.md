@@ -61,7 +61,7 @@ flowchart TD
 | `Step03_model/model01_components/component04_attention.py` | repeat_interleave 扩展 KV heads 后使用 SDPA | GQA 投影节省参数不等于训练 attention workspace 等比例下降 |
 | `Step04_training_pipeline/pipeline06_evaluator.py` | 已接受可选 amp_dtype，Trainer 按配置传入 | 训练内验证使用相同 AMP 策略 |
 | `Step04_training_pipeline/pipeline05_checkpoint.py` | 保存模型、优化器、配置、RNG，CPU 加载 | 需测量真实规模保存/恢复峰值和磁盘占用 |
-| `Step02_data/data06_data_loader.py` | Cyclic loader 已支持 DP Rank；通用 loader 有 DistributedSampler 入口 | B06.3 已接入 Native DDP 短测，GPU 验收待完成 |
+| `Step02_data/data06_data_loader.py` | 训练由 `InfiniteCyclicBatchSampler` 按 DP Rank 分配；有限 Validation loader 直接使用 PyTorch DataLoader，不重复实现 DistributedSampler | Native DDP 训练采样由 Cyclic Sampler 承担；本行不代表新增 GPU 验收 |
 
 ## 4. 显存预算
 

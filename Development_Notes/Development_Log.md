@@ -900,3 +900,14 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 - 同步更新 Phase A / Phase C 测试、C08 前置验证 Workflow 和 Step01 设计说明；增加 BPE Training State 与 `min_frequency` 专项测试。
 - 容器侧验证：Python compileall PASS；BPE 核心、架构依赖与朴素参考算法对照 **10 passed**。当前容器未安装 `tiktoken`，未执行真实 Encode/Decode、Save/Load 和完整 Phase A/B/C 回归；这些须在 MacBook 环境验收。
 - 本次只交付替换候选，不代表已应用到 MacBook、已 Git Commit 或已完成 GPU/正式语料验收。Stage00、历史 EXP001 Tokenizer、Checkpoint、Dataset 和冻结发布均不修改。
+
+
+## 2026-11-29 — Stage02 Data Pipeline Minimal Refactor Candidate
+
+- 输入基准：`LLM_From_Scratch_to_Chat_20261129_145306.zip`，SHA256 `e5a83c5bb9772656bdd760c584817e1f2986ce4f82a24c44fc9e907972bd1e39`，Git Commit `1f771253f00f77987126d3f905ffd25771b6f974`，Tree `6b408e5a63fbd245ed72b82b182dd278bc010dca`。
+- Stage02 采用 Minimal 重构：DataConfig 编码参数改名为 `encoding_workers` / `encoding_threads`；删除未被生产调用的单文档编码接口及 EOS 参数；Document Index 固定单轮；IndexedTokenCorpus 增加文件长度和 Offsets 完整性验证；有限 DataLoader 移除无调用者的 DistributedSampler 分支并隔离 RNG；prepare_dataset 提前验证配置、明确拒绝不满足条件的并行请求，移除无用常量和模块执行入口。
+- 保留 TokenBinWriter、Memmap、三种 Index、GPTDataset、Spawn Worker 路径重开、InfiniteCyclicBatchSampler、并行编码缓存及有序合并。
+- 同步修改 Workflow、测试和 Step02 设计文档；没有修改正式实验 YAML、正式 Dataset、Checkpoint、历史验收报告或备份。
+- 容器验证：compileall PASS；Stage02/DP/Index/并行数据准备专项 `43 passed, 6 skipped`。6 项跳过由容器缺少 `tiktoken`（5项）和 `pyarrow`（1项）导致；多进程测试出现 4 条 fork DeprecationWarning。Phase C 全量测试 `17 passed, 3 skipped`。
+- 完整 Phase A/B/C 联合测试在收集阶段因缺少 `tiktoken` 出现 3 个导入错误；Phase B 全量测试在 120 秒限制内未完成。未将二者标记为通过。未运行 macOS Spawn、真实 Tokenizer/Parquet、大规模正式语料、CUDA/DDP/NCCL。当前容器依赖版本与项目锁定版本不一致。
+- 状态：`STAGE02_PATCH_CANDIDATE_READY_MACOS_ACCEPTANCE_PENDING`。本次仅生成可校验补丁候选，未应用到用户 MacBook、未创建 Git Commit、未生成正式 Snapshot。

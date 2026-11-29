@@ -71,10 +71,10 @@ def parallel_encode_shards(sources, config, output_dir, dtype, fingerprint):
         # 同一份原始文件只调度一次；最终仍按原顺序合并，保留重复出现的文件。
         paths = list(dict.fromkeys([*sources.train_files, *sources.val_files]))
         tasks = [(p, sources.text_column, sources.txt_delimiter, root, dtype, fingerprint,
-                  config.encode_batch_size, config.num_threads, version, i) for i,p in enumerate(paths)]
+                  config.encode_batch_size, config.encoding_threads, version, i) for i,p in enumerate(paths)]
         started = time.perf_counter()
         results = {}
-        parts = ordered_map(encode_shard, tasks, config.num_workers,
+        parts = ordered_map(encode_shard, tasks, config.encoding_workers,
                             initializer=init_encoder, initargs=(config.tokenizer_path, fingerprint))
         for i, (path, part) in enumerate(zip(paths, parts, strict=True), 1):
             results[path] = part

@@ -1,0 +1,53 @@
+=== Step02 - Data Pipeline Functional Verification ===
+Source: {'repo_id': 'Salesforce/wikitext', 'revision': 'b08601e04326c79dfdd32d625aee71d232d685c3', 'files': {'wikitext-2-raw-v1/train-00000-of-00001.parquet': 'e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7'}}
+Seed: 42
+Configured val_ratio: 10.00%
+Train / validation document limits: 1000 / 100
+Context length: 128
+Batch size: 4
+Device: CPU
+Tokenizer: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step01/tokenizer.json
+Dataset output: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step02/v20261130
+Vocabulary size: 1024
+Tokenizer SHA-256: cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e
+[PASS] Step01 verified tokenizer identity
+Source file: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/datasets/verification/step00/downloads/train/huggingface/199060c6228da1fd709559d9db83f1357ce76367a1c7c71b52c86f0642885716/wikitext-2-raw-v1/train-00000-of-00001.parquet
+[PASS] Requested train and validation documents are available
+[PASS] No identical text shared across selected train and validation documents
+train: 1000 篇，183024 个 Token
+val: 100 篇，18809 个 Token
+数据准备完成：/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step02/v20261130
+[PASS] Dataset publication marker exists
+
+--- TRAIN ---
+Documents: 1000 | Tokens: 183,024 | Samples: 1,429
+Storage dtype: uint16 | Token file: 366,048 bytes
+[PASS] train: document and token counts; metadata identity
+[PASS] train: binary sizes, offsets and memmap storage
+[PASS] train: every stored document matches ordinary encoding + BOS
+[PASS] train: three indices and sample count
+[PASS] train: all X/Y samples match reference token stream
+Cross-document samples checked: 647
+
+--- VAL ---
+Documents: 100 | Tokens: 18,809 | Samples: 146
+Storage dtype: uint16 | Token file: 37,618 bytes
+[PASS] val: document and token counts; metadata identity
+[PASS] val: binary sizes, offsets and memmap storage
+[PASS] val: every stored document matches ordinary encoding + BOS
+[PASS] val: three indices and sample count
+[PASS] val: all X/Y samples match reference token stream
+Cross-document samples checked: 64
+
+--- DataLoader ---
+[PASS] Validation: single-process and two-worker batches agree
+[PASS] Training: cyclic batch wraps around dataset tail
+[PASS] Training: batch shape, dtype and next-token alignment
+Training batch: X=[4, 128], Y=[4, 128], dtype=torch.int64
+Example X[:16]: [443, 121, 337, 319, 97, 295, 361, 954, 290, 842, 266, 295, 582, 452, 115, 264]
+Example Y[:16]: [121, 337, 319, 97, 295, 361, 954, 290, 842, 266, 295, 582, 452, 115, 264, 557]
+[PASS] Step01 tokenizer file unchanged
+
+Checks: 18/18 passed
+Elapsed: 10.92s
+Functional Verification: PASSED

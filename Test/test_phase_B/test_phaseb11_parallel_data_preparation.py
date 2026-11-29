@@ -105,7 +105,7 @@ def test_real_tokenizer_encoding_and_resume(tmp_path, sources):
     config=DataConfig(context_length=2, output_dir=tmp_path/'serial',tokenizer_path=tok)
     prepare_dataset(config,sources=sources)
     cache=tmp_path/'encoded'
-    parallel=replace(config,output_dir=tmp_path/'parallel',num_workers=2,num_threads=2,shard_cache_dir=cache)
+    parallel=replace(config,output_dir=tmp_path/'parallel',encoding_workers=2,encoding_threads=2,shard_cache_dir=cache)
     prepare_dataset(parallel,sources=sources)
     def compare(other):
         left=Path(config.output_dir); right=Path(other.output_dir)
@@ -142,7 +142,7 @@ def test_real_parquet_audit_and_encoding(tmp_path):
     tok=tmp_path/'tok.json'; train_tokenizer(TokenizerConfig(vocab_size=280),['hello world duplicate 中文']*20,tok)
     cfg=DataConfig(context_length=2,output_dir=tmp_path/'serial',tokenizer_path=tok)
     prepare_dataset(cfg,sources=sources)
-    p=replace(cfg,output_dir=tmp_path/'parallel',num_workers=2)
+    p=replace(cfg,output_dir=tmp_path/'parallel',encoding_workers=2)
     prepare_dataset(p,sources=sources)
     assert dataset_fingerprint(cfg.output_dir,True)==dataset_fingerprint(p.output_dir,True)
 
@@ -179,6 +179,6 @@ def test_real_worker_failure_no_dataset_success(tmp_path, sources):
     train_tokenizer(TokenizerConfig(vocab_size=280),['hello world']*20,tok)
     bad=tmp_path/'bad.jsonl'; bad.write_text('bad json',encoding='utf-8')
     source=replace(sources,train_files=(sources.train_files[0],bad))
-    config=DataConfig(context_length=2,output_dir=tmp_path/'out',tokenizer_path=tok,num_workers=2,shard_cache_dir=tmp_path/'cache')
+    config=DataConfig(context_length=2,output_dir=tmp_path/'out',tokenizer_path=tok,encoding_workers=2,shard_cache_dir=tmp_path/'cache')
     with pytest.raises(ValueError): prepare_dataset(config,sources=source)
     assert not (Path(config.output_dir)/'_SUCCESS').exists()

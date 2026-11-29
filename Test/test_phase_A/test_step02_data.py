@@ -59,9 +59,6 @@ def test_three_indices(tmp_path):
         [0, 0], [1, 1], [2, 0], [2, 4],
     ]
     assert build_shuffle_index(3, shuffle=False).tolist() == [0, 1, 2]
-    shuffled_docs = build_document_index(3, num_epochs=2, seed=42)
-    assert sorted(shuffled_docs[:3]) == sorted(shuffled_docs[3:]) == [0, 1, 2]
-    assert np.array_equal(shuffled_docs, build_document_index(3, num_epochs=2, seed=42))
     shuffled_samples = build_shuffle_index(3, seed=42)
     assert sorted(shuffled_samples) == [0, 1, 2]
     assert np.array_equal(shuffled_samples, build_shuffle_index(3, seed=42))
@@ -122,9 +119,7 @@ def test_infinite_cyclic_batch_sampler(tmp_path):
 
 # 7. 数据准备：验证分批编码、空文档过滤、标签和文档边界。
 def test_document_encoding():
-    from Step02_data.data01_preparation import (
-        encode_document, encode_documents, encode_split_documents,
-    )
+    from Step02_data.data01_preparation import encode_documents, encode_split_documents
 
     class TinyTokenizer:
         # 用 UTF-8 bytes 作为可预测的 Token IDs，独立于真实 BPE。
@@ -135,11 +130,10 @@ def test_document_encoding():
             return [self.encode_ordinary(text) for text in texts]
 
     tokenizer = TinyTokenizer()
-    bos, eos = 256, 257
-    assert encode_document("ab", tokenizer, bos, eos) == [bos, 97, 98, eos]
-    assert list(encode_documents(["a", "", "b", "c"], tokenizer, bos, eos,
+    bos = 256
+    assert list(encode_documents(["a", "", "b", "c"], tokenizer, bos,
                                  batch_size=2)) == [
-        [bos, 97, eos], [bos, 98, eos], [bos, 99, eos],
+        [bos, 97], [bos, 98], [bos, 99],
     ]
     documents = [("train", "a"), ("val", "b"), ("train", ""), ("train", "c")]
     assert list(encode_split_documents(documents, tokenizer, bos,
@@ -202,9 +196,100 @@ def test_multiprocess_dataloader(tmp_path):
         assert torch.equal(y, expected_y)
 
 
+def test_indexed_corpus_rejects_invalid_offsets(tmp_path):
+    cases = (
+        ([1, 3, 8, 13], "起止位置"),
+        ([0, 3, 8, 12], "起止位置"),
+        ([0, 3, 3, 13], "严格递增"),
+    )
+    for i, (offsets, message) in enumerate(cases):
+        prefix = tmp_path / f"invalid_{i}"
+        with TokenBinWriter(prefix, dtype="uint16") as writer:
+            writer.append_document([0, 1, 2])
+            writer.append_document([3, 4, 5, 6, 7])
+            writer.append_document([8, 9, 10, 11, 12])
+        np.asarray(offsets, dtype="<u8").tofile(f"{prefix}.offsets.bin")
+        with pytest.raises(ValueError, match=message):
+            IndexedTokenCorpus(prefix)
+
+
+def test_indexed_corpus_checks_empty_token_file_size(tmp_path):
+    prefix = tmp_path / "empty"
+    with TokenBinWriter(prefix, dtype="uint16"):
+        pass
+    (tmp_path / "empty.bin").write_bytes(b"\x00\x00")
+    with pytest.raises(ValueError, match="Token 文件大小"):
+        IndexedTokenCorpus(prefix)
+
+
+@pytest.mark.parametrize("num_workers", [0, 2])
+def test_finite_dataloader_does_not_change_global_rng(tmp_path, num_workers):
+    dataset = make_dataset(tmp_path)
+    torch.manual_seed(1234)
+    before = torch.get_rng_state().clone()
+    batches = list(build_dataloader(dataset, batch_size=2, num_workers=num_workers))
+    assert batches
+    assert torch.equal(torch.get_rng_state(), before)
+
+
+def test_indexed_corpus_accepts_empty_files(tmp_path):
+    prefix = tmp_path / "empty"
+    with TokenBinWriter(prefix, dtype="uint16"):
+        pass
+    corpus = IndexedTokenCorpus(prefix)
+    assert len(corpus) == corpus.num_tokens == 0
+    assert corpus.offsets.tolist() == [0]
+    assert corpus.tokens.size == 0
+
+
+def test_indexed_corpus_checks_offsets_file_size(tmp_path):
+    prefix = tmp_path / "truncated_offsets"
+    with TokenBinWriter(prefix, dtype="uint16") as writer:
+        writer.append_document([1, 2, 3])
+    offsets_path = tmp_path / "truncated_offsets.offsets.bin"
+    offsets_path.write_bytes(offsets_path.read_bytes()[:-8])
+    with pytest.raises(ValueError, match="Offsets 文件大小"):
+        IndexedTokenCorpus(prefix)
+
+
+@pytest.mark.parametrize(("config_values", "message"), [
+    ({"context_length": 0}, "context_length"),
+    ({"train_limit": 0}, "train_limit"),
+    ({"val_limit": -1}, "val_limit"),
+    ({"encoding_workers": 0}, "Encoding"),
+    ({"encoding_threads": 0}, "Encoding"),
+    ({"encode_batch_size": 0}, "Encoding"),
+])
+def test_prepare_dataset_validates_config_before_creating_output(tmp_path, config_values, message):
+    from Step00_corpus.corpus00_config import ResolvedSources
+    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import prepare_dataset
+
+    sources = ResolvedSources((), (), "text", "<|endoftext|>", 0.1, 42)
+    output = tmp_path / "must_not_exist"
+    config = DataConfig(output_dir=output, **config_values)
+    with pytest.raises(ValueError, match=message):
+        prepare_dataset(config, sources=sources)
+    assert not output.exists()
+
+
+def test_parallel_encoding_requires_explicit_splits(tmp_path):
+    from Step00_corpus.corpus00_config import ResolvedSources
+    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import prepare_dataset
+
+    sources = ResolvedSources((tmp_path / "train.jsonl",), None, "text", "<|endoftext|>", 0.1, 42)
+    output = tmp_path / "must_not_exist"
+    config = DataConfig(output_dir=output, encoding_workers=2)
+    with pytest.raises(ValueError, match="explicit train/validation"):
+        prepare_dataset(config, sources=sources)
+    assert not output.exists()
+
+
 # 以下集成测试使用本地人工文本和真实 Tokenizer，不下载网络语料。
 @pytest.fixture
 def local_pipeline(tmp_path):
+    pytest.importorskip("tiktoken")
     from Step00_corpus.corpus00_config import SourceConfig
     from Step00_corpus.corpus01_sources import resolve_sources
     from Step01_tokenizer.tokenizer00_config import TokenizerConfig
