@@ -33,13 +33,13 @@ def run_worker(args):
     import hashlib
     settings = load_experiment(args.config)
     prep = settings['preparation']
-    source = SourceConfig(**{'use_manifest': False, **prep['source']})
+    source = SourceConfig(**prep['source'])
     sources = resolve_sources(source)
     if sources.val_files is None or prep.get('train_limit') is not None or prep.get('val_limit') is not None:
         raise ValueError('Benchmark requires explicit unlimited train/val sources')
     sources = replace(sources, train_files=sources.train_files[:args.max_train_shards])
     benchmark = tuple(p for item in prep.get('benchmark_sources', [])
-                      for p in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark'))
+                      for p in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark', download=source.download))
     paths = list(dict.fromkeys([*sources.train_files, *sources.val_files, *benchmark, Path(args.tokenizer)]))
     before = [file_identity(p) for p in paths]
     workers, threads = args.profiles[0]

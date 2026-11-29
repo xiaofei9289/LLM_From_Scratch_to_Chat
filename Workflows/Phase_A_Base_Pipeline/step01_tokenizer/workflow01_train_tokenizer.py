@@ -8,8 +8,8 @@ from Step01_tokenizer.tokenizer00_config import TokenizerConfig
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
 
 
-# 小规模试跑配置；使用已有下载清单，或在这里指定本地语料。
-SOURCE_CONFIG = SourceConfig()
+# 小规模试跑配置；显式指定本地语料。
+SOURCE_CONFIG = SourceConfig(train_source="datasets/raw")  # 显式本地语料目录
 TOKENIZER_CONFIG = TokenizerConfig(
     max_chars=300_000,
     doc_cap=2_000,

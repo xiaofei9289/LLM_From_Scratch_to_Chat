@@ -39,7 +39,6 @@ preparation:
   source:
     train_source: null # 填入真实 TXT/JSONL/Parquet 文件或目录
     val_source: null # 建议填独立验证文件；否则使用现有 hash split
-    use_manifest: false
     val_ratio: 0.1
   tokenizer:
     max_chars: 100000

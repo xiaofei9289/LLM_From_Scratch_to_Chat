@@ -1,5 +1,26 @@
 # Development Log — 项目开发过程记录
 
+## 2026-11-29 — Stage00 Minimal 极简重构候选（最新）
+
+- 用户明确：小白化、易理解、无冗余、不过度防御，成熟库优先，不保留无意义的历史接口。语料下载保留在 Stage00。
+- Sources 287 → 436 → 201 → 129 行。只支持本地语料及结构化 HF 输入，统一调用 snapshot_download；删除 HTTP 下载、自定义 HF URL 解析、单文件兼容接口，保留必要的镜像回退与身份验证。
+- 现行 Phase A/B/C 调用方和测试同步迁移；WikiText 复验固定到既有 B07 语料身份，正式 REMOTE 清单、模型参数及训练预算不变，历史数据、报告及冻结源码不修改。
+- 交付侧实测 76 passed / 4 skipped（缺 tiktoken）/ 1 deselected（缺 PyArrow），含模拟下载、语料选择、历史恢复和 SFT 回归。MacBook 完整回归、国内真实网络下载待验证，未正式发布。详见 [Stage00 Minimal](Phase_A_Base_Pipeline/Stage00_HF_Download_Policy.md)。
+
+## 2026-11-29 — Stage00 Slim 精简重构候选（历史交付，未确认安装）
+
+- 用户明确 Simplicity First：以实际实验需求为准，删除冗余实现，不保留无价值的历史接口。下载仍属于 Stage00。
+- 中间 HF Mirror 版（未提交）MacBook 操作者报告：49 passed / 306 passed, 2 CUDA skipped；原始整体回归日志保留在 `Verification_Evidence/Stage00_HF_Mirror_20261129/macbook_regression.log`，不作为 Slim 的新测试证据。
+- `corpus01_sources.py` 从 436 行降至 201 行（091953 原版 287 行）；删除自研 HTTP 重试/并行分片下载器、默认 Manifest 覆盖机制；HF 单/批量下载、四种模式、固定 Revision、正式大小/SHA256、完整批次核验与原子发布、Reader/Split/Audit 保留。
+- 当前四份预训练候选 YAML 仅删除 `use_manifest: false`；模型参数、训练预算和冻结原始语料清单未变。旧证据及历史源码不修改。现行调用方和测试已迁移，旧配置要在新副本中删除 `use_manifest` 后再用于新准备流程。
+- 交付侧专项：50 passed / 1 deselected（容器无 PyArrow）；MacBook Slim 回归、云端真实镜像及后续实验授权待验收。详见 [Stage00 下载策略与 Slim](Phase_A_Base_Pipeline/Stage00_HF_Download_Policy.md)。
+
+## 2026-11-29 — Stage00 下载策略维护候选
+
+- 基于091953 / `950bc0f`，语料下载继续属于 Stage00；正式 HF 下载采用官方库单文件/批量接口、官方源优先与镜像回退、四种模式、冻结文件身份校验及临时目录发布。旧 HTTP 兼容接口保留。
+- 交付侧离线专项：48 passed / 1 deselected（缺 PyArrow），真实镜像、MacBook 回归及正式 EXP002/003 准入仍待验证。EXP001 历史冻结记录不改。
+- 详见 [Stage00 下载策略](Phase_A_Base_Pipeline/Stage00_HF_Download_Policy.md)。下文保留历史状态，不作为本次更新的验收证据。
+
 ## 当前执行状态（2026-11-28，143923 + D-Lite-V Universal 已入库）
 
 - 输入基准 `LLM_From_Scratch_to_Chat_20261128_130013.zip`（SHA256 `c6022c2b5c78a189bd86e75e725dfbae829f98e37bd2e983ae3163c8361c8a0f`）。已直接应用 `D_Lite_V_Universal_All_In_One_130013.zip`（取代未应用的旧 D-Lite-V 补丁），并打包维护快照 `LLM_From_Scratch_to_Chat_20261128_143923.zip`（620 条目，13,078,515 bytes，CRC PASS；SHA256 `b92a76615659aed98cc83d8296b9aacaa7afc43ec1d9b57353a9fea00353786e`）。合并入库 Commit `6185b65`（`6185b650d1192079dc277d6a1e46e9273f5508de`）。Step00–07、训练配置、训练锁、历史原始验收证据不变。

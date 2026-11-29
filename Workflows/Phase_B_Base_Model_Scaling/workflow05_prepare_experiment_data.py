@@ -3,7 +3,6 @@ import argparse
 from contextlib import closing
 import hashlib
 import json
-import re
 import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,7 +11,7 @@ import yaml
 
 from Experiment_Settings.config_loader.config_loader import load_experiment, build_model_config
 from Step00_corpus.corpus00_config import SourceConfig
-from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents, get_source_files, parse_hf_source
+from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents, get_source_files
 from Step00_corpus.corpus02_reader import iter_documents
 
 
@@ -21,28 +20,6 @@ def file_identity(path):
     with path.open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     return {'path': str(path), 'bytes': path.stat().st_size, 'sha256': digest}
-
-
-def _source_items(value):
-    if value is None:
-        return []
-    return value if isinstance(value, list) else [value]
-
-
-def mutable_hf_urls(config):
-    """HTTP HF URL 与 hf:// 均需固定 commit；无效 hf:// 不允许正式训练。"""
-    values = _source_items(config.train_source) + _source_items(config.val_source)
-    mutable = []
-    for value in values:
-        url = str(value)
-        if url.startswith('hf://'):
-            try:
-                parse_hf_source(url)
-            except ValueError:
-                mutable.append(url)
-        elif 'huggingface.co/' in url and not re.search(r'/resolve/[0-9a-fA-F]{40}/', url):
-            mutable.append(url)
-    return mutable
 
 
 def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=(), workers=1, cache_dir=None):
@@ -94,9 +71,9 @@ def prepare_experiment_data(config_path, prepared_dir, *, existing_tokenizer=Non
     settings = load_experiment(config_path)
     model = build_model_config(settings)
     prep = settings.get('preparation', {})
-    source_values = {'use_manifest': False, **prep.get('source', {})}
-    if not source_values.get('train_source') or source_values['use_manifest']:
-        raise ValueError('Specify preparation.source.train_source explicitly and use_manifest=false.')
+    source_values = prep.get('source', {})
+    if not source_values.get('train_source'):
+        raise ValueError('Specify preparation.source.train_source explicitly.')
     source = SourceConfig(**source_values)
     tok = prep.get('tokenizer', {})
     if 'vocab_size' in tok:
@@ -115,7 +92,7 @@ def prepare_experiment_data(config_path, prepared_dir, *, existing_tokenizer=Non
     if not isinstance(benchmark_sources, list):
         raise ValueError('benchmark_sources must be a list.')
     benchmark_files = tuple(path for item in benchmark_sources
-                            for path in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark'))
+                            for path in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark', download=source.download))
     paths = list(dict.fromkeys([*sources.train_files, *(sources.val_files or ()), *benchmark_files]))
     before = [file_identity(p) for p in paths]
     audit = audit_corpus(sources, **limits, benchmark_files=benchmark_files, workers=audit_workers,
@@ -123,7 +100,7 @@ def prepare_experiment_data(config_path, prepared_dir, *, existing_tokenizer=Non
     provenance = dict(source_config=source_values, resolved_train_files=[str(p) for p in sources.train_files],
                       resolved_val_files=None if sources.val_files is None else [str(p) for p in sources.val_files],
                       resolved_benchmark_files=[str(p.resolve()) for p in benchmark_files],
-                      mutable_hf_urls=mutable_hf_urls(source) + mutable_hf_urls(SourceConfig(train_source=benchmark_sources)), files=before)
+                      mutable_hf_urls=[], files=before)
     provenance['parallel_preparation'] = dict(audit_workers=audit_workers, encoding_workers=encoding_workers,
                                               encoding_threads=encoding_threads, shard_cache_enabled=cache is not None,
                                               explicit_unlimited_splits=sources.val_files is not None and all(v is None for v in limits.values()))

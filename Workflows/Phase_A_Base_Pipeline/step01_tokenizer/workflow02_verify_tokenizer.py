@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
 from Step01_tokenizer.tokenizer00_config import TokenizerConfig
@@ -18,12 +19,8 @@ from Step01_tokenizer.tokenizer04_train_tokenizer import (
 
 # 与 Step00 功能验证使用相同的 URL、缓存目录及划分配置。
 SOURCE_CONFIG = SourceConfig(
-    train_source=(
-        "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
-        "wikitext-2-raw-v1/train-00000-of-00001.parquet"
-    ),
+    train_source=WIKITEXT_SOURCE,
     download_dir=Path("datasets/verification/step00/downloads"),
-    use_manifest=False,
     text_column="text",
     val_ratio=0.1,
     seed=42,

@@ -21,7 +21,7 @@ def test_prepare_dataset(tmp_path):
     train_file.write_text("<|endoftext|>".join(train_texts), encoding="utf-8")
     val_file.write_text(val_text, encoding="utf-8")
     sources = resolve_sources(SourceConfig(
-        train_source=train_file, val_source=val_file, use_manifest=False,
+        train_source=train_file, val_source=val_file,
     ))
     tokenizer_path = tmp_path / "custom" / "tokenizer.json"
     documents = (text for _, text in labeled_documents(val_limit=0, sources=sources))

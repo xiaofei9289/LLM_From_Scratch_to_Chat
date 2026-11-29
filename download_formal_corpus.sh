@@ -8,13 +8,12 @@ if [[ ! -f pyproject.toml || ! -d Step00_corpus ]]; then
   echo 'Run from the project root.' >&2; exit 1
 fi
 uv run --no-sync python -u - "${1:-first}" <<'PYTHON'
-import hashlib
 import json
 import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from Step00_corpus.corpus01_sources import download_hf_file
+from Step00_corpus.corpus01_sources import download_corpus
 
 # Frozen metadata copied from the successful B07-A.3.2 report.
 REMOTE = json.loads(r'''
@@ -30,6 +29,9 @@ root = Path(os.environ.get("LLM_CORPUS_ROOT", "/root/rivermind-data/llm_experime
 raw = root / "raw"
 reports = root / "reports"
 reports.mkdir(parents=True, exist_ok=True)
+target = reports / f"raw_corpus_{batch}_verified.json"
+if target.exists():
+    raise FileExistsError(f"Preserve existing manifest: {target}; choose a new preparation root")
 # The project downloader keeps files under storage_dir/huggingface/<repo-revision hash>.
 selected = [("minimind", x, "unsplit") for x in REMOTE["minimind"]["files"]]
 for entry in REMOTE["fineweb"]["files"]:
@@ -44,37 +46,27 @@ print(f"Root: {root}")
 print(f"Selected: {len(selected)} files | {expected:,} bytes | {expected/2**30:.3f} GiB")
 print("Existing files are verified before reuse; no automatic deletion.")
 records = []
-for i, (group, entry, role) in enumerate(selected, 1):
-    repo = REMOTE[group]["repo"]
-    revision = REMOTE[group]["revision"]
-    filename = entry["path"]
+for group in ("minimind", "fineweb"):
+    repo, revision = REMOTE[group]["repo"], REMOTE[group]["revision"]
+    entries = [(entry, role) for g, entry, role in selected if g == group]
     storage = raw / ("fineweb_edu" if group == "fineweb" else "minimind")
-    key = hashlib.sha256(f"{repo}@{revision}".encode()).hexdigest()
-    cached = storage / "huggingface" / key / filename
-    source = f"hf://datasets/{repo}@{revision}/{filename}"
-    try:
-        reused = cached.is_file()
-        path = cached if reused else download_hf_file(source, storage)
+    files = {entry["path"]: entry["remote_sha256"] for entry, _ in entries}
+    downloaded = download_corpus(repo, revision, files, storage)
+    for entry, role in entries:
+        name = entry["path"]
+        path, endpoint = downloaded[name]
         size = path.stat().st_size
         if size != entry["bytes"]:
-            raise ValueError(f"size mismatch: {size} != {entry['bytes']}")
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != entry["remote_sha256"]:
-            raise ValueError(f"SHA256 mismatch: {digest} != {entry['remote_sha256']}")
-        record = {"source": source, "path": str(path.resolve()), "bytes": size,
-                  "sha256": digest, "candidate_role": role}
-        records.append(record)
-        print(f"[PASS] {i}/{len(selected)} {filename} | {'reused' if reused else 'downloaded'} | {size:,} bytes | SHA256={digest}")
-    except Exception as exc:
-        print(f"[FAIL] {source}: {type(exc).__name__}: {exc}", file=sys.stderr)
-        print(f"Inspect {cached}; existing files are retained. No new acceptance manifest is written.", file=sys.stderr)
-        raise SystemExit(1)
+            raise ValueError(f"size mismatch: {path}")
+        records.append(dict(source=f"hf://datasets/{repo}@{revision}/{name}",
+                            path=str(path.resolve()), bytes=size, sha256=files[name],
+                            candidate_role=role, download_endpoint=endpoint))
+        print(f"[PASS] {len(records)}/{len(selected)} {name} | {endpoint}", flush=True)
 # Only publish the success manifest once all selected files are verified.
 manifest = {"batch": batch, "verified_at_utc": datetime.now(timezone.utc).isoformat(),
             "file_count": len(records), "total_bytes": expected, "files": records,
             "scope": "raw bytes only; content audit, data split, token counts and licensing not verified"}
-target = reports / f"raw_corpus_{batch}_verified.json"
+
 # A unique temp filename prevents a partially written manifest from appearing accepted.
 tmp = target.with_suffix(f".json.{os.getpid()}.tmp")
 tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

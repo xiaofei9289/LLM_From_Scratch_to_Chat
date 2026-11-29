@@ -18,7 +18,7 @@ from Step04_training_pipeline.pipeline10_monitor import TrainingMonitor
 from Test.test_phase_B.test_phaseb04_mixed_precision import make_trainer
 from Test.test_phase_B.test_phaseb08_experiment_runner import experiment
 from Workflows.Phase_B_Base_Model_Scaling.workflow05_prepare_experiment_data import (
-    audit_corpus, prepare_experiment_data, mutable_hf_urls,
+    audit_corpus, prepare_experiment_data,
 )
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources
@@ -97,12 +97,10 @@ def _raw_fixture(tmp_path):
 def test_corpus_audit_exact_overlap(tmp_path):
     train,val,bench=_raw_fixture(tmp_path)
     val.write_text(train.read_text(),encoding='utf-8')
-    source=SourceConfig(train_source=train,val_source=val,use_manifest=False)
+    source=SourceConfig(train_source=train,val_source=val)
     audit=audit_corpus(resolve_sources(source),benchmark_files=[bench])
     assert audit['train_val_overlap']==30 and audit['train_benchmark_overlap']==0
     assert audit['benchmark_checked']
-    assert mutable_hf_urls(SourceConfig(train_source='https://huggingface.co/datasets/a/b/resolve/main/train.parquet'))
-    assert not mutable_hf_urls(SourceConfig(train_source='https://huggingface.co/datasets/a/b/resolve/'+'a'*40+'/train.parquet'))
 
 
 def test_real_tokenizer_dataset_pilot(tmp_path):

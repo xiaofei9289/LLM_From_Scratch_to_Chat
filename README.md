@@ -196,7 +196,7 @@ uv run --with pytest python -m pytest Test/test_phase_A/test_step00_corpus.py Te
 
 ### 5.2 使用真实语料训练 Tokenizer
 
-准备 `datasets/raw/` 下的 TXT、JSONL 或 Parquet 文件，或者使用已有 `datasets/downloads/source_manifest.json`。若需指定其他来源，编辑两个 Workflow 中的 `SOURCE_CONFIG`（使用自定义来源时设 `use_manifest=False`），保持来源、划分比例和 seed 一致。
+准备 `datasets/raw/` 下的 TXT、JSONL 或 Parquet 文件。若需指定其他来源，编辑两个 Workflow 中的 `SOURCE_CONFIG`，显式指定 Train/Val 文件或目录，保持来源、划分比例和 seed 一致。Stage00 Minimal 只支持本地路径或结构化 HF 来源，不自动读取旧下载清单；正式语料仍使用固定身份清单，下载策略见 [Stage00 Minimal](Development_Notes/Phase_A_Base_Pipeline/Stage00_HF_Download_Policy.md)。
 
 ```bash
 uv run python -m Workflows.Phase_A_Base_Pipeline.step01_tokenizer.workflow01_train_tokenizer
@@ -653,7 +653,7 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow06_local
 
 ### B07 数据来源与 Dataset 向量化更新
 
-原 HTTP/本地路径保持不变；新增固定 commit 的 `hf://datasets/<组织>/<仓库>@<SHA>/<文件>` 路径，使用可选 `huggingface_hub`。索引构建使用 NumPy cumsum/searchsorted，样本读取使用 concatenate/from_numpy，旧索引及 X/Y 语义不变。安装方式、EXP001 示例及验收步骤见 [B07 手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。
+当前 Stage00 Minimal 使用本地路径或显式 `repo_id / revision / files`（文件名到 SHA256 的映射），统一使用 `huggingface_hub.snapshot_download()`，官方源网络失败后回退 HF-Mirror。旧 HTTP 和自定义 `hf://` 下载输入已移除。索引构建使用 NumPy cumsum/searchsorted，样本读取使用 concatenate/from_numpy，旧索引及 X/Y 语义不变。安装方式、EXP001 示例及验收步骤见 [B07 手册](Development_Notes/Phase_B_Base_Model_Scaling/B07_local_pilot_and_cloud_readiness.md)。
 
 ## 当前发布与同步规则
 

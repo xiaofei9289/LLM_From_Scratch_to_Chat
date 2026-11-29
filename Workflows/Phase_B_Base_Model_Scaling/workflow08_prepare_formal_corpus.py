@@ -14,7 +14,6 @@ from tempfile import mkdtemp
 
 import yaml
 from Step00_corpus.corpus02_reader import iter_documents
-from Step00_corpus.corpus01_sources import parse_hf_source
 from .workflow05_prepare_experiment_data import file_identity, prepare_experiment_data
 from Step00_corpus.corpus04_parallel_audit import ordered_map, cache_workspace, parallel_scan_shards, read_hashes
 
@@ -51,12 +50,13 @@ def verify_raw(root, batch):
     expected = {'pretrain_hq.jsonl', *EVAL.values(), *(f'shard_{i:05d}.parquet' for i in range(count))}
     paths = {}
     for r in records:
-        repo, rev, name = parse_hf_source(r['source'])
-        if (repo, rev) != REPOS['mini' if name == 'pretrain_hq.jsonl' else 'fine'] or name in paths:
+        name = Path(r['path']).name
+        repo, rev = REPOS['mini' if name == 'pretrain_hq.jsonl' else 'fine']
+        if r['source'] != f'hf://datasets/{repo}@{rev}/{name}' or name in paths:
             raise ValueError('Unexpected or duplicate source: '+r['source'])
         role = 'unsplit' if name == 'pretrain_hq.jsonl' else next((k for k,v in EVAL.items() if v == name), 'train')
         p = Path(r['path']).resolve()
-        if name != p.name or r['candidate_role'] != role or file_identity(p) != {k:r[k] for k in ('path','bytes','sha256')}:
+        if r['candidate_role'] != role or file_identity(p) != {k:r[k] for k in ('path','bytes','sha256')}:
             raise ValueError('Invalid raw file identity: '+str(p))
         paths[name] = p
     if set(paths) != expected:
@@ -255,7 +255,7 @@ def prepare_one(root, run, exp, train, heldout, raw_records, split_report, budge
     if file_identity(frozen)!=best['tokenizer']: raise ValueError('Selected tokenizer changed')
     dump(work/'tokenizer_trials.json',dict(selection='highest calibration bytes/token among exact-vocab roundtrip-passing trials; ties smaller budget',trials=trials,selected=best))
     if before != [file_identity(p) for p in [*train,*heldout.values()]]: raise ValueError('Sources changed during BPE trials')
-    config['preparation']['source'].update(train_source=[str(p) for p in train],val_source=str(heldout['validation']),use_manifest=False,seed=42,download_dir=str(root/'raw'))
+    config['preparation']['source'].update(train_source=[str(p) for p in train],val_source=str(heldout['validation']),seed=42,download_dir=str(root/'raw'))
     config['preparation']['benchmark_sources']=[str(heldout['calibration']),str(heldout['test'])]
     config['preparation']['tokenizer']['max_chars']=best['train_chars']
     config['output']['root_dir']=str(root/'experiments')

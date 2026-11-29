@@ -7,7 +7,7 @@ from Step02_data.data07_prepare_dataset import prepare_dataset
 
 
 # 与 Step01 Workflow 使用同样的语料来源和划分配置。
-SOURCE_CONFIG = SourceConfig()
+SOURCE_CONFIG = SourceConfig(train_source="datasets/raw")  # 显式本地语料目录
 DATA_CONFIG = DataConfig(
     train_limit=1_000,
     val_limit=100,

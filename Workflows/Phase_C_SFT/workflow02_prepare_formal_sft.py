@@ -24,7 +24,10 @@ from Step06_post_training.post01_conversation import normalize_messages
 from Step06_post_training.post02_chat_template import TEMPLATE_VERSION, render_normalized_batch
 from Step06_post_training.post03_sft_data import open_sft_writers, finalize_sft_data, sha256_file, verify_sft_data
 
-SOURCE = 'hf://datasets/jingyaogong/minimind_dataset@a248e68061227acb720f57197569e2964c938d6e/sft_mini_512.jsonl'
+REPO_ID = 'jingyaogong/minimind_dataset'
+REVISION = 'a248e68061227acb720f57197569e2964c938d6e'
+FILENAME = 'sft_mini_512.jsonl'
+SOURCE = f'hf://datasets/{REPO_ID}@{REVISION}/{FILENAME}'  # 历史报告身份格式
 RAW_SHA = '475039fa9b80ad365bc23d837b1a7695c7c680d950713a91359621fbb7607852'
 TOKENIZER_SHA = 'f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3'
 SEED = 42
@@ -425,8 +428,8 @@ def main():
         if disk_free(output) < 8*1024**3 or (args.raw_file is None and disk_free(args.storage_dir) < 2*1024**3):
             raise RuntimeError('Insufficient space for SFT preparation')
         if args.raw_file is None:
-            from Step00_corpus.corpus01_sources import download_hf_file
-            raw = download_hf_file(SOURCE,args.storage_dir)
+            from Step00_corpus.corpus01_sources import download_corpus
+            raw = download_corpus(REPO_ID, REVISION, {FILENAME: RAW_SHA}, args.storage_dir)[FILENAME][0]
         else:
             raw = args.raw_file
         report = prepare_candidate(raw,output,tokenizer,expected_raw_sha=RAW_SHA,

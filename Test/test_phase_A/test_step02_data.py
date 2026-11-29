@@ -218,7 +218,7 @@ def local_pipeline(tmp_path):
     train_file.write_text("<|endoftext|>".join(train_texts), encoding="utf-8")
     val_file.write_text("<|endoftext|>".join(val_texts), encoding="utf-8")
     sources = resolve_sources(SourceConfig(
-        train_source=train_file, val_source=val_file, use_manifest=False,
+        train_source=train_file, val_source=val_file,
     ))
     tokenizer_path = tmp_path / "tokenizer.json"
     train_tokenizer(TokenizerConfig(vocab_size=280), train_texts, tokenizer_path)

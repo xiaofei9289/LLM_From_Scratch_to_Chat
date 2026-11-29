@@ -11,6 +11,7 @@ from time import perf_counter
 
 import torch
 
+from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
 from Step01_tokenizer.tokenizer00_config import TokenizerConfig
@@ -30,8 +31,7 @@ from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step05_inference_pipeline.inference04_engine import InferenceEngine
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ("https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
-          "wikitext-2-raw-v1/train-00000-of-00001.parquet")
+SOURCE = WIKITEXT_SOURCE
 SEED = 42
 TRAIN_LIMIT = 1000
 VAL_LIMIT = 100
@@ -65,7 +65,7 @@ def verify(device_name, version):
     # 1. Step00：允许复用原始语料缓存，但不使用已生成的 Tokenizer 或 Dataset。
     print("\n--- Step00: Corpus ---")
     sources = resolve_sources(SourceConfig(
-        train_source=SOURCE, val_source=None, use_manifest=False,
+        train_source=SOURCE, val_source=None,
         download_dir=ROOT / "datasets/verification/step00/downloads",
         val_ratio=0.1, seed=SEED,
     ))

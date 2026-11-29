@@ -10,6 +10,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
+from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import labeled_documents, resolve_sources
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
@@ -21,10 +22,7 @@ from Step02_data.data06_data_loader import build_dataloader, build_cyclic_datalo
 
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = (
-    "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
-    "wikitext-2-raw-v1/train-00000-of-00001.parquet"
-)
+SOURCE = WIKITEXT_SOURCE
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
 EXPECTED_SHA256 = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"
 SEED = 42
@@ -155,7 +153,7 @@ def main(version):
 
     sources = resolve_sources(SourceConfig(
         train_source=SOURCE, download_dir=ROOT / "datasets/verification/step00/downloads",
-        use_manifest=False, seed=SEED, val_ratio=0.1,
+        seed=SEED, val_ratio=0.1,
     ))
     print(f"Source file: {sources.train_files[0]}")
     texts = {"train": [], "val": []}

@@ -1,5 +1,7 @@
 # B03 — Corpus Selection（训练语料选择与准备）
 
+> 2026-11-29 Minimal 维护说明：以下正文保留历史设计、命令和验收事实；旧 HTTP 下载、自定义 hf:// 输入、use_manifest 已废弃，当前操作以 [Stage00 Minimal](../Phase_A_Base_Pipeline/Stage00_HF_Download_Policy.md) 为准。历史结果不代表新版本复验。
+
 > 日期：2026-11-25
 > 基准：`LLM_From_Scratch_to_Chat_20261125_204148.zip`，另采用已更新的 B00、B02 文档。
 > 前置：[B00 Overview](B00_overview.md) · [B01 Model Capability Target](B01_model_capability_target.md) · [B02 Hardware & Compute Budget](B02_hardware_compute_budget.md)

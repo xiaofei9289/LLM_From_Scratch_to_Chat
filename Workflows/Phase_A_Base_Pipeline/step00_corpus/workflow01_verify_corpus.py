@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
+from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
 from Step00_corpus.corpus02_reader import iter_documents
@@ -13,12 +14,8 @@ from Step00_corpus.corpus02_reader import iter_documents
 # 仅用于功能验证，不作为正式训练语料。
 # 如需验证本地文件，可将 train_source 改为本地文件路径。
 SOURCE_CONFIG = SourceConfig(
-    train_source=(
-        "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/"
-        "wikitext-2-raw-v1/train-00000-of-00001.parquet"
-    ),
+    train_source=WIKITEXT_SOURCE,
     download_dir=Path("datasets/verification/step00/downloads"),
-    use_manifest=False,
     text_column="text",
     val_ratio=0.1,
     seed=42,

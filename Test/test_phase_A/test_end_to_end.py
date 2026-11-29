@@ -26,7 +26,7 @@ def test_end_to_end(tmp_path):
     train_file.write_text("hello world 你好 " * 30 + "<|endoftext|>" + "hello GPT " * 30, encoding="utf-8")
     val_file.write_text("hello validation 你好 " * 20, encoding="utf-8")
     sources = resolve_sources(SourceConfig(
-        train_source=train_file, val_source=val_file, use_manifest=False,
+        train_source=train_file, val_source=val_file,
     ))
 
     # 2. Tokenizer：只使用训练文本，保存并重新加载实际词表。
