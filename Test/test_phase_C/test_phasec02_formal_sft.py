@@ -190,7 +190,7 @@ def test_batch_failure_no_publish(tmp_path):
 def test_real_batch_tokenizer_equivalence(tmp_path):
     pytest.importorskip('tiktoken')
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     from Step06_post_training.post01_conversation import normalize_messages
     from Step06_post_training.post02_chat_template import render_conversation, render_normalized_batch

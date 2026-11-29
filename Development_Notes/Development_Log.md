@@ -890,3 +890,13 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 本轮仅更新笔记和独立的操作者报告摘录；不修改 Python、正式配置、原始测试报告或权重，不声称重跑测试或已同步云端。
 
 合并入库记录：Commit `6185b65`（`6185b650d1192079dc277d6a1e46e9273f5508de`）；打包 `LLM_From_Scratch_to_Chat_20261128_143923.zip`（13,078,515 bytes，620 条目，CRC PASS；SHA256 `b92a76615659aed98cc83d8296b9aacaa7afc43ec1d9b57353a9fea00353786e`）。含 D-Lite-V Universal 评估候选、本地验收笔记与 CPU 证据；不含 1.2G SFT 最终备份 tar；不等于正式 GPU/外部依赖接口/质量放行或夸克增量备份 PASS。
+
+## 2026-11-29 — Stage01 BPE Core / Training Flow Separation（候选替换）
+
+- 输入基准：`LLM_From_Scratch_to_Chat_20261129_111547.zip`，Git Commit `735da393ac2d86628b60d0dff25219bdc4cae1c8`，SHA256 `b1c4a98a310842f6d0d5a871be2e656f3fb3c07cc7d7e15fd028cedaa2e6ddee`。此前生成的 Stage01 Minimal 包未应用；本次直接基于上述最新快照实施，不叠加该包的其他简化建议。
+- 将 `BpeTables`、`BpeTrainingState` 移入 `tokenizer01_bpe_core.py`。`BpeTrainingState` 统一管理数组双向链表、Pair 频率与位置、最大堆、最高频 Pair 选择、局部 Merge 和堆更新。
+- `tokenizer03_train_bpe.py` 只保留 Pre-token 词频汇总、训练循环、词表/合并规则生成及 Special Tokens 注册；训练参数和停止条件保持不变。
+- `tokenizer02_tokenizer.py` 改为直接从 `tokenizer01_bpe_core.py` 导入 `BpeTables`，不再依赖训练流程模块。`tokenizer03_train_bpe.py` 仍重新导出 `BpeTables`，保留旧导入路径兼容；`Step01_tokenizer.__init__` 改为从 core 导出 `BpeTables`。
+- 同步更新 Phase A / Phase C 测试、C08 前置验证 Workflow 和 Step01 设计说明；增加 BPE Training State 与 `min_frequency` 专项测试。
+- 容器侧验证：Python compileall PASS；BPE 核心、架构依赖与朴素参考算法对照 **10 passed**。当前容器未安装 `tiktoken`，未执行真实 Encode/Decode、Save/Load 和完整 Phase A/B/C 回归；这些须在 MacBook 环境验收。
+- 本次只交付替换候选，不代表已应用到 MacBook、已 Git Commit 或已完成 GPU/正式语料验收。Stage00、历史 EXP001 Tokenizer、Checkpoint、Dataset 和冻结发布均不修改。

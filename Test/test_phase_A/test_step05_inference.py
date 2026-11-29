@@ -244,7 +244,7 @@ def test_stream_close_and_model_reuse():
 def byte_tokenizer():
     pytest.importorskip("tiktoken")
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     specials = {"<|bos|>": 256, "<|eos|>": 257}
     vocab = {i: bytes([i]) for i in range(256)}
     vocab.update({i: text.encode() for text, i in specials.items()})
@@ -333,7 +333,7 @@ def test_prompt_special_tokens(byte_tokenizer):
 
 def test_missing_eos(byte_tokenizer):
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     vocab = dict(byte_tokenizer.vocab)
     del vocab[257]
     tokenizer = ByteLevelBPETokenizer(BpeTables(vocab, {}, {"<|bos|>": 256}))

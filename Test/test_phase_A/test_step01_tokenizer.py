@@ -1,5 +1,6 @@
 """Step01 验收：不依赖 Corpus 或 Step02。"""
 
+import ast
 from collections import Counter
 import hashlib
 from pathlib import Path
@@ -12,14 +13,18 @@ import pytest
 
 from Step01_tokenizer.tokenizer00_config import TokenizerConfig
 from Step01_tokenizer.tokenizer01_bpe_core import (
+    BpeTables,
+    BpeTrainingState,
     SPECIAL_TOKENS,
     SPLIT_PATTERN,
     initialize_vocab,
-    merge_token_pairs,
     pre_tokenize_text,
 )
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-from Step01_tokenizer.tokenizer03_train_bpe import train_bpe
+from Step01_tokenizer.tokenizer03_train_bpe import (
+    BpeTables as TrainBpeTables,
+    train_bpe,
+)
 from Step01_tokenizer.tokenizer04_train_tokenizer import limited_documents, train_tokenizer
 
 
@@ -83,12 +88,30 @@ def test_pre_tokenization():
     assert pre_tokenize_text("") == Counter()
 
 
-def test_merge_token_pairs():
-    # 重叠的 aa 必须从左向右合并，不允许同一 Token 被合并两次。
-    assert merge_token_pairs([97, 97, 97, 97, 97], (97, 97), 256) == [256, 256, 97]
-    assert merge_token_pairs([97, 98, 97, 98, 99], (97, 98), 256) == [256, 256, 99]
-    assert merge_token_pairs([97, 98], (98, 97), 256) == [97, 98]
-    assert merge_token_pairs([], (97, 98), 256) == []
+def test_tokenizer_does_not_depend_on_training_flow():
+    source = Path(__file__).resolve().parents[2] / "Step01_tokenizer" / "tokenizer02_tokenizer.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
+    assert any(node.level == 1 and node.module == "tokenizer01_bpe_core" for node in imports)
+    assert not any(node.level == 1 and node.module == "tokenizer03_train_bpe" for node in imports)
+
+
+def test_bpe_core_owns_training_state_and_tables():
+    # 训练状态与训练结果属于 BPE 核心；旧训练模块导入路径仍兼容。
+    assert TrainBpeTables is BpeTables
+    state = BpeTrainingState(Counter({b"ab": 1, b"abc": 2}))
+    assert state.pop_best_pair() == (97, 98)
+    state.merge_pair((97, 98), 256)
+    assert state.pop_best_pair() == (256, 99)
+    state.merge_pair((256, 99), 257)
+    assert state.pop_best_pair() is None
+
+
+def test_bpe_state_min_frequency():
+    state = BpeTrainingState(Counter({b"ab": 1}))
+    assert state.pop_best_pair(min_frequency=2) is None
+    assert state.pop_best_pair(min_frequency=1) == (97, 98)
+
 
 
 def test_bpe_training():

@@ -88,7 +88,7 @@ Workflow 只消费 Corpus 标注的 Train 文档，Validation 文档不传入训
 
 朴素 BPE 每轮重新扫描全部 Pre-token 并统计所有相邻 Pair。随着语料和 Merge 次数增大，重复扫描成本高；而一次合并真正改变的只有相邻的少数边界。
 
-当前实现使用 `_BpeTrainingState` 集中管理以下数据：
+当前实现将 `BpeTrainingState` 放在 `tokenizer01_bpe_core.py`，集中管理以下数据与算法操作。训练流程只调用 `pop_best_pair()` 和 `merge_pair()`，不直接操作链表或最大堆：
 
 | 数据结构 | 职责 |
 | --- | --- |
@@ -98,7 +98,7 @@ Workflow 只消费 Corpus 标注的 Train 文档，Validation 文档不传入训
 | `pair_positions` | Pair 出现位置的集合，定位需要修改的节点 |
 | `heap` | 通过负频率模拟最大堆，快速选择当前最高频 Pair |
 
-合并前删除受影响的旧边界（最多三个），合并后添加新边界（最多两个），只更新相关 Pair 的频率和位置。相同 Token 的 Pair 出现重叠时按位置排序；已失效的位置跳过。堆允许暂存旧记录，弹出时核对当前频率，并在堆增长超过阈值时重建。
+`BpeTrainingState` 在初始化时建立链表、Pair 频率、Pair 位置和最大堆。`pop_best_pair()` 负责选择满足最低频率的最高频 Pair；`merge_pair()` 负责合并、局部更新和堆维护。合并前删除受影响的旧边界（最多三个），合并后添加新边界（最多两个），只更新相关 Pair 的频率和位置。相同 Token 的 Pair 出现重叠时按位置排序；已失效的位置跳过。堆允许暂存旧记录，弹出时核对当前频率，并在堆增长超过阈值时重建。
 
 这些优化改变的是计算过程，不应改变 BPE 的结果。因此测试中另设朴素参考实现，比较优化前后的词表、Merge 顺序及特殊 Token ID。
 
@@ -154,12 +154,12 @@ Workflow 只消费 Corpus 标注的 Train 文档，Validation 文档不传入训
 | 顺序 | 源码 | 职责 | 主要接口 |
 | --- | --- | --- | --- |
 | 1 | [tokenizer00_config.py](../../Step01_tokenizer/tokenizer00_config.py) | 定义训练配置 | `TokenizerConfig` |
-| 2 | [tokenizer01_bpe_core.py](../../Step01_tokenizer/tokenizer01_bpe_core.py) | 基础词表、正则切分、参考 Pair 合并、特殊 Token 常量 | `initialize_vocab`, `pre_tokenize_text`, `merge_token_pairs`, `SPLIT_PATTERN_STRING`, `SPECIAL_TOKENS` |
-| 3 | [tokenizer03_train_bpe.py](../../Step01_tokenizer/tokenizer03_train_bpe.py) | 词频统计、训练状态、局部合并、最大堆、特殊 Token 注册 | `train_bpe`, `BpeTables` |
+| 2 | [tokenizer01_bpe_core.py](../../Step01_tokenizer/tokenizer01_bpe_core.py) | 基础词表、正则切分、BPE 训练状态（链表/最大堆/局部合并）、训练结果表 | `initialize_vocab`, `pre_tokenize_text`, `BpeTrainingState`, `BpeTables` |
+| 3 | [tokenizer03_train_bpe.py](../../Step01_tokenizer/tokenizer03_train_bpe.py) | 统计 Pre-token 词频、组织 Merge 循环、注册 Special Tokens | `train_bpe` |
 | 4 | [tokenizer02_tokenizer.py](../../Step01_tokenizer/tokenizer02_tokenizer.py) | 构建 tiktoken 编码器、编解码、批量接口、保存与加载 | `ByteLevelBPETokenizer` |
 | 5 | [tokenizer04_train_tokenizer.py](../../Step01_tokenizer/tokenizer04_train_tokenizer.py) | 限制语料规模、训练、构建及保存产物 | `limited_documents`, `train_tokenizer` |
 
-先建立配置和基础 BPE 工具，再实现能生成训练表的算法；编码器依赖训练表，最终由训练入口串联整个过程。配置模块与基础工具可以独立实现，文件编号不等于真实开发顺序。`merge_token_pairs()` 是基础参考工具，优化训练走链表局部合并，而不是调用它全量扫描。
+`tokenizer01_bpe_core.py` 保存可复用的 BPE 核心数据结构与算法；`tokenizer03_train_bpe.py` 只组织训练流程并生成训练表；`tokenizer02_tokenizer.py` 只依赖核心训练结果，不依赖训练流程模块。`merge_token_pairs()` 是朴素参考工具，正式优化训练走链表局部合并，而不是调用它全量扫描。`tokenizer03_train_bpe.py` 仍导入并重新导出 `BpeTables`，兼容原有导入路径。
 
 ### 4.2 模块依赖关系
 
@@ -172,7 +172,6 @@ flowchart TD
     T --> E[tokenizer02_tokenizer.py]
     B --> CORE[tokenizer01_bpe_core.py]
     E --> CORE
-    E --> B
     E --> TK[tiktoken]
     CORE --> RX[regex]
 ```

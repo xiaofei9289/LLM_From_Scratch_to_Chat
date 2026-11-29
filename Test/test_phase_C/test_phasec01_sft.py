@@ -182,7 +182,7 @@ def test_chat_generation_and_stream():
 def test_real_tokenizer_if_available(tmp_path):
     pytest.importorskip('tiktoken')
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     vocab={i:bytes([i]) for i in range(256)}; special={s:256+i for i,s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i:s.encode() for s,i in special.items()})
@@ -227,7 +227,7 @@ def test_ddp_resume(tmp_path):
 def test_real_tokenizer_end_to_end(tmp_path):
     pytest.importorskip("tiktoken")
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     vocab={i:bytes([i]) for i in range(256)}
     special={s:256+i for i,s in enumerate(SPECIAL_TOKENS)}

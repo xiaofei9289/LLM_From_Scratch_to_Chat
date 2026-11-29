@@ -92,7 +92,7 @@ def tiny(out):
     from dataclasses import replace
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer03_train_bpe import BpeTables
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step03_model.model00_configure.model00_config import BaseModelConfig
     from Step03_model.model03_GPT_model.gpt_model import GPT
     from Step04_training_pipeline.pipeline01_configure import TrainingConfig

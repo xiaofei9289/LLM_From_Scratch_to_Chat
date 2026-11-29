@@ -6,8 +6,7 @@ from pathlib import Path
 
 import tiktoken
 
-from .tokenizer01_bpe_core import SPLIT_PATTERN_STRING
-from .tokenizer03_train_bpe import BpeTables
+from .tokenizer01_bpe_core import BpeTables, SPLIT_PATTERN_STRING
 
 
 class ByteLevelBPETokenizer:
