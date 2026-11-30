@@ -361,3 +361,105 @@ def test_training_loop_checkpoint_intervals(tmp_path):
     for step in (3, 4):
         saved = torch.load(tmp_path / f'checkpoint_step_{step}.pt', weights_only=True)
         assert saved['global_step'] == step
+
+
+@pytest.mark.parametrize("name,value", [
+    ("grad_clip", float("nan")), ("grad_clip", float("inf")), ("grad_clip", True),
+    ("learning_rate", float("nan")), ("learning_rate", -1), ("muon_learning_rate", float("inf")),
+    ("muon_momentum", 1), ("weight_decay", -1), ("betas", (0.9, 1)),
+    ("betas", (True, 0.95)), ("betas", (0.9,)), ("min_lr_ratio", float("nan")),
+    ("seed", -1), ("seed", 2**32), ("compile_model", 1), ("log_csv", "false"),
+])
+def test_stage04_numeric_and_flag_validation(name, value):
+    with pytest.raises(ValueError, match=name):
+        TrainingConfig(**{name: value})
+
+
+@pytest.mark.parametrize("step", [-1, True, 1.5])
+def test_stage04_invalid_scheduler_step(step):
+    with pytest.raises(ValueError, match="step"):
+        get_lr_multiplier(step, TrainingConfig())
+
+
+@pytest.mark.parametrize("corruption", ["negative_step", "bool_step", "past_end", "optimizer_names", "optimizer_groups", "model_shape", "rng"])
+def test_stage04_checkpoint_preflight_does_not_mutate(tmp_path, corruption):
+    source = make_trainer()
+    source.train_step()
+    path = tmp_path / "checkpoint.pt"
+    source.save_checkpoint(path)
+    saved = torch.load(path, weights_only=True)
+    if corruption == "negative_step":
+        saved["global_step"] = -1
+    elif corruption == "bool_step":
+        saved["global_step"] = True
+    elif corruption == "past_end":
+        saved["global_step"] = source.config.max_steps + 1
+    elif corruption == "optimizer_names":
+        saved["optimizers"].pop("muon")
+    elif corruption == "optimizer_groups":
+        saved["optimizers"]["muon"]["param_groups"] = []
+    elif corruption == "model_shape":
+        key = next(iter(saved["model"]))
+        saved["model"][key] = torch.zeros(1)
+    else:
+        saved["rng_state"].pop("numpy")
+    torch.save(saved, path)
+    target = make_trainer()
+    before = {name: value.clone() for name, value in target.raw_model.state_dict().items()}
+    rng = torch.get_rng_state().clone()
+    with pytest.raises(ValueError):
+        target.load_checkpoint(path)
+    assert target.global_step == 0
+    assert target.train_loader.batch_sampler.start_position == 0
+    assert all(torch.equal(before[name], value) for name, value in target.raw_model.state_dict().items())
+    assert all(not optimizer.state for optimizer in target.optimizers.values())
+    assert torch.equal(torch.get_rng_state(), rng)
+
+
+@pytest.mark.parametrize("kwargs", [{"num_workers": True}, {"num_workers": -1}, {"use_validation": 1}, {"save_checkpoints": 0}])
+def test_stage04_entry_validation(tmp_path, kwargs):
+    trainer = make_trainer()
+    with pytest.raises(ValueError):
+        run_pretraining(trainer.raw_model.config, trainer.config, tmp_path, **kwargs)
+
+
+def test_shared_rng_context_restores_after_failure():
+    from Step04_training_pipeline.pipeline05_checkpoint import capture_rng_state, preserve_rng_state
+    before = capture_rng_state(torch.device('cpu'))
+    with pytest.raises(RuntimeError, match='injected'):
+        with preserve_rng_state(torch.device('cpu')):
+            random.random(); np.random.rand(); torch.rand(4)
+            raise RuntimeError('injected')
+    after = capture_rng_state(torch.device('cpu'))
+    assert before['python'] == after['python'] and before['numpy'] == after['numpy']
+    assert torch.equal(before['torch'], after['torch'])
+
+
+def test_shared_checkpoint_scan_and_output(tmp_path):
+    from Step04_training_pipeline.pipeline05_checkpoint import list_checkpoints, validate_training_output, prune_checkpoints
+    output = tmp_path / 'output'
+    output.mkdir()
+    external = tmp_path / 'external.pt'
+    external.write_bytes(b'keep')
+    validate_training_output(output, external)
+    with pytest.raises(ValueError, match='latest checkpoint'):
+        validate_training_output(output, external, require_local_resume=True)
+    p2, p10 = [output / f'checkpoint_step_{n}.pt' for n in (2, 10)]
+    p10.touch(); p2.touch()
+    assert list_checkpoints(output) == [p2, p10]
+    with pytest.raises(FileExistsError):
+        validate_training_output(output)
+    with pytest.raises(ValueError, match='latest checkpoint'):
+        validate_training_output(output, p2)
+    validate_training_output(output, p10, require_local_resume=True)
+    link = output / 'checkpoint_step_3.pt'
+    link.symlink_to(external)
+    with pytest.raises(ValueError, match='ambiguous'):
+        validate_training_output(output, p10)
+    prune_checkpoints(output, 1)
+    assert not p2.exists() and p10.exists() and link.is_symlink() and external.read_bytes() == b'keep'
+    link.unlink()
+    p10.unlink()
+    (output / 'training_metrics.csv').touch()
+    with pytest.raises(ValueError, match='unrelated metrics'):
+        validate_training_output(output, external)

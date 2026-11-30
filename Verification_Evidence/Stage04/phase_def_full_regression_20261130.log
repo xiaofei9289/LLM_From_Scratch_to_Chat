@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 87 items / 1 error
+
+==================================== ERRORS ====================================
+___________ ERROR collecting Test/test_phase_F/test_phasef03_api.py ____________
+ImportError while importing test module '/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/Test/test_phase_F/test_phasef03_api.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Test/test_phase_F/test_phasef03_api.py:6: in <module>
+    from fastapi.testclient import TestClient
+E   ModuleNotFoundError: No module named 'fastapi'
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.84s ===============================
+PYTEST_EXIT_CODE=2

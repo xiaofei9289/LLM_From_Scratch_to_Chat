@@ -1,0 +1,56 @@
+=== Step04 - Real Corpus Pretraining Verification ===
+Tokenizer: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step01/tokenizer.json
+Dataset: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step02/v20261130
+Output: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step04/v20261130112144
+Device: cpu | PyTorch: 2.15.0
+[PASS] Step01 verified tokenizer identity and vocabulary size
+[PASS] Published dataset and both tokenizer fingerprints
+[PASS] Train / validation counts match accepted dataset
+[PASS] Initial validation loss and PPL are finite
+Step 0 | Val Loss: 6.932615 | PPL: 1025.171641
+Effective batch: 8 | Tokens/step: 1,024 | Planned tokens: 204,800
+
+--- Run pretraining ---
+DP Size: 1
+Device: cpu
+Precision: fp32; compile: False; deterministic: False
+Vocabulary Size: 1,024
+Model Parameters: 139,584
+Training Samples: 1,429
+Tokens per Step: 1,024
+Max Steps: 200
+Start Step: 0
+Step 1/200 | Loss: 6.9312 | Grad Norm: 0.6074 | AdamW LR: 3.00e-04 | Muon LR: 3.00e-04
+Step 20/200 | Loss: 5.9369 | Grad Norm: 0.5353 | AdamW LR: 2.98e-03 | Muon LR: 2.98e-03
+Step 40/200 | Loss: 5.8473 | Grad Norm: 0.6611 | AdamW LR: 2.84e-03 | Muon LR: 2.84e-03
+Step 50 | Val Loss: 5.5978 | PPL: 269.8386
+Step 60/200 | Loss: 5.3717 | Grad Norm: 0.7106 | AdamW LR: 2.56e-03 | Muon LR: 2.56e-03
+Step 80/200 | Loss: 5.1813 | Grad Norm: 0.7231 | AdamW LR: 2.19e-03 | Muon LR: 2.19e-03
+Step 100/200 | Loss: 4.7624 | Grad Norm: 0.8747 | AdamW LR: 1.76e-03 | Muon LR: 1.76e-03
+Step 100 | Val Loss: 5.0659 | PPL: 158.5170
+Step 120/200 | Loss: 4.9980 | Grad Norm: 0.7143 | AdamW LR: 1.32e-03 | Muon LR: 1.32e-03
+Step 140/200 | Loss: 4.8123 | Grad Norm: 0.8218 | AdamW LR: 9.12e-04 | Muon LR: 9.12e-04
+Step 150 | Val Loss: 4.8708 | PPL: 130.4280
+Step 160/200 | Loss: 4.8555 | Grad Norm: 0.7567 | AdamW LR: 5.85e-04 | Muon LR: 5.85e-04
+Step 180/200 | Loss: 4.7714 | Grad Norm: 0.7626 | AdamW LR: 3.73e-04 | Muon LR: 3.73e-04
+Step 200/200 | Loss: 4.7184 | Grad Norm: 0.7607 | AdamW LR: 3.00e-04 | Muon LR: 3.00e-04
+Step 200 | Val Loss: 4.7972 | PPL: 121.1735
+Training completed.
+[PASS] Expected checkpoint files published without temporary files
+Reloaded step 50 | Val Loss: 5.597824 | PPL: 269.838638
+Reloaded step 100 | Val Loss: 5.065862 | PPL: 158.517015
+Reloaded step 150 | Val Loss: 4.870821 | PPL: 130.428010
+Reloaded step 200 | Val Loss: 4.797224 | PPL: 121.173536
+[PASS] Checkpoint steps, configurations, fingerprints and data schedule
+[PASS] Checkpoint contains populated optimizer states and RNG state
+[PASS] Checkpoint weights are finite and final parameters changed
+[PASS] All validation metrics finite and final loss lower than initial
+[PASS] Original tokenizer and dataset fingerprints unchanged
+
+Initial / final Val Loss: 6.932615 / 4.797224
+Initial / final PPL: 1025.171641 / 121.173536
+Final checkpoint: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step04/v20261130112144/checkpoint_step_200.pt
+Checks: 10/10 passed
+Elapsed: 5.00s
+Pretraining Verification: PASSED
+WORKFLOW_EXIT_CODE=0

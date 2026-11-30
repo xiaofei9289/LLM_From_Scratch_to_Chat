@@ -262,3 +262,33 @@ def test_sft_trainer_configures_gpt_runtime_through_public_api():
 
     assert trainer.raw_model.bf16_residual is True
     assert all(block.attention.native_gqa is True for block in trainer.raw_model.blocks)
+
+
+def test_stage04_shared_trainer_infrastructure():
+    from Step04_training_pipeline.pipeline07_base_trainer import BaseTrainer
+    from Step04_training_pipeline.pipeline07_trainer import Trainer
+    assert issubclass(Trainer, BaseTrainer) and issubclass(SFTTrainer, BaseTrainer)
+    assert Trainer.train_step is not SFTTrainer.train_step
+    for name in ('_get_batch', '_sync_context', '_optimizer_step', 'run_on_main', 'save_checkpoint', 'load_checkpoint', '_train_loop'):
+        assert getattr(Trainer, name) is getattr(SFTTrainer, name) is getattr(BaseTrainer, name)
+
+
+def test_v2_sft_entry_with_synthetic_tokenizer(tmp_path):
+    tok = ByteTokenizer()
+    train, val, dataset = [tmp_path / n for n in ('train', 'val', 'data')]
+    write_jsonl(train, [messages('A', 'B'), messages('C', 'D')])
+    write_jsonl(val, [messages('E', 'F')])
+    prepare_sft_data(train, val, dataset, tok, 32)
+    raw = tiny_model(265, 32)
+    base = tmp_path / 'base.pt'
+    cfg = config(checkpoint_dir=str(tmp_path / 'sft'))
+    save_checkpoint(base, raw, build_optimizers(raw, cfg, adamw_only=True), 9, cfg, 'data', tok.fingerprint)
+    assert run_sft(base, dataset, cfg, tokenizer=tok, stop_after_step=1) == 1
+    resume = Path(cfg.checkpoint_dir) / 'checkpoint_step_1.pt'
+    assert run_sft(base, dataset, cfg, tokenizer=tok, resume_path=resume) == cfg.max_steps
+    with pytest.raises(FileExistsError, match='already exists'):
+        run_sft(base, dataset, cfg, tokenizer=tok)
+    with pytest.raises(ValueError, match='latest checkpoint'):
+        run_sft(base, dataset, cfg, tokenizer=tok, resume_path=resume)
+    with pytest.raises(ValueError, match='differ from Base'):
+        run_sft(base, dataset, replace(cfg, checkpoint_dir=str(tmp_path)), tokenizer=tok)

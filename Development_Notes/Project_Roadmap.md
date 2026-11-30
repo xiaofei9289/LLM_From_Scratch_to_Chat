@@ -1,5 +1,57 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+## 2026-11-30 — Stage04 最终本地技术验收
+**状态：`STAGE04_LOCAL_PASS_GPU_PENDING`**
+
+本节为 Stage04 最新技术验收结论，优先于下方历史候选状态。
+历史正式实验及其冻结验收记录保持不变。
+
+### 最终实施
+
+- Stage04 Unified Minimal Refactor v2（A–J）。
+- DDP Only：移除 DeviceMesh 和三维并行规划。
+- Pretraining/SFT 共享 BaseTrainer 及训练基础设施。
+- 保留各自 Loss 语义和优化器算法。
+- Rank 0 故障注入测试适配完成。
+- 恢复三个历史 YAML 的 use_manifest: false；
+  Config Loader 仅接受并移除该废弃字段，不恢复旧功能。
+- 三个 Evaluation Profile 原始身份保持不变。
+- 不新增依赖，不改变模型架构或训练超参数。
+
+### MacBook 最终验收
+
+| 项目 | 结果 |
+|---|---|
+| Phase A/B/C | 413 passed, 2 CUDA skipped |
+| Phase D/E | 74 passed |
+| Phase F | 26 passed |
+| 全阶段合计 | 513 passed, 0 failed, 2 skipped |
+| 历史配置专项 | 17/17 PASS（已包含在全量测试中） |
+| 跨版本 CPU Checkpoint | 6/6 EXACT PASS |
+| 真实语料预训练 | 10/10 PASS |
+| 最终源码身份 | 38/38 PASS |
+| 意外源码变更 | 0 |
+
+Python 3.12.13；PyTorch 2.15.0。
+Training、Evaluation、Serving 三套独立虚拟环境验收。
+
+### 验收边界
+
+- MacBook 本地技术验收通过。
+- Git Commit 和源码快照冻结待完成。
+- 云端 CUDA/NCCL 及历史正式 Base/SFT 权重兼容性待验收。
+- CPU 小模型跨版本结果不替代真实多 GPU 验证。
+- EXP001 历史正式结果不变。
+- 不构成 EXP002/EXP003 正式训练授权。
+
+证据目录：`Verification_Evidence/Stage04/`。
+
+---
+
+
+> **2026-11-30 Stage04 候选设计更新：** 现行维护路径改为 DDP Only，移除 DeviceMesh 与三维并行规划。旧拓扑字段仅保留在历史配置/Checkpoint 兼容协议，TP/PP/FSDP/ZeRO 不可执行。验证入口改为 `python -m Workflows.Phase_B_Base_Model_Scaling.workflow00_verify_ddp_runtime --device cpu`（多进程使用 torchrun）。引入共享 BaseTrainer，保留 Pretraining/SFT 独立 train_step。以下历史设计与验收结论不覆盖、不重跑；新候选仍待 MacBook/GPU 验收。
+
+
 ## 当前权威状态（2026-11-28 · EXP001 v3 技术验收完成）
 
 > 本节优先于下方全部历史状态、旧待办及候选验收门槛；历史内容原样保留。技术验收已完成，归档结项尚待独立备份及冻结核对。不得将本次 PASS 理解为模型质量达标、生产就绪或其他实验的训练授权。

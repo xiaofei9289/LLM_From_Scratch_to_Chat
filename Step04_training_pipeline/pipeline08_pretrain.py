@@ -4,10 +4,8 @@ from contextlib import nullcontext
 import hashlib
 import json
 import os
-import random
 from pathlib import Path
 
-import numpy as np
 import torch
 import torch.distributed as dist
 
@@ -19,23 +17,16 @@ from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 
 from .pipeline01_configure import TrainingConfig
-from .pipeline05_checkpoint import dataset_fingerprint
+from .pipeline05_checkpoint import dataset_fingerprint, validate_training_output
 from .pipeline03_optimizer import build_optimizers
 from .pipeline07_trainer import Trainer
 from .pipeline10_monitor import TrainingMonitor
 from .pipeline09_parallelism.parallel01_configure import ParallelConfig
 from .pipeline09_parallelism.parallel02_runtime import (
     initialize_parallel, cleanup_parallel, ParallelRuntime, get_device, deterministic_runtime_state,
+    set_seed, run_on_main,
 )
-from .pipeline09_parallelism.parallel03_data_parallel import require_ddp, wrap_data_parallel
-
-
-def set_seed(seed: int):
-    """设置随机种子。"""
-
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+from .pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
 
 
 def build_dataloaders(
@@ -52,9 +43,7 @@ def build_dataloaders(
     """创建训练集和验证集 DataLoader。"""
 
     # 1. Training Corpus
-    train_corpus = IndexedTokenCorpus(
-        corpus_dir / "train"
-    )
+    train_corpus = IndexedTokenCorpus(corpus_dir / "train")
 
     # 2. Training Dataset
     train_dataset = GPTDataset(
@@ -80,9 +69,7 @@ def build_dataloaders(
     val_loader = None
 
     if use_validation:
-        val_corpus = IndexedTokenCorpus(
-            corpus_dir / "val"
-        )
+        val_corpus = IndexedTokenCorpus(corpus_dir / "val")
 
         if val_corpus.num_tokens <= model_config.context_length:
             print("验证集 Token 不足，跳过验证。")
@@ -120,10 +107,13 @@ def run_pretraining(
     stop_after_step: int | None = None,
 ):
     """统一单设备与 DDP 入口，支持保存与严格续训。"""
+    if type(num_workers) is not int or num_workers < 0:
+        raise ValueError("num_workers must be a nonnegative integer.")
+    if type(use_validation) is not bool or type(save_checkpoints) is not bool:
+        raise ValueError("use_validation and save_checkpoints must be boolean.")
     parallel_config = parallel_config or ParallelConfig(
         world_size=int(os.environ.get("WORLD_SIZE", "1"))
     )
-    require_ddp(parallel_config)
 
     runtime = initialize_parallel(parallel_config, train_config.device,
                                   deterministic=train_config.deterministic)
@@ -148,6 +138,9 @@ def _run_pretraining(
     on_ready=None,
     stop_after_step: int | None = None,
 ):
+    if save_checkpoints:
+        run_on_main(lambda: validate_training_output(train_config.checkpoint_dir, resume_path),
+                    "Training output check", distributed=runtime.config.dp_size > 1)
     # 固定本次训练使用的 Dataset 版本，Worker 也会使用这个绝对路径。
     corpus_dir = Path(corpus_dir).resolve()
     if not (corpus_dir / "_SUCCESS").is_file():
@@ -178,17 +171,13 @@ def _run_pretraining(
                     "请重新运行 Stage 2 准备数据。"
                 )
 
-    # ==========================================
     # 1. Runtime Setup
-    # ==========================================
 
     set_seed(train_config.seed)
 
     device = runtime.device
 
-    # ==========================================
     # 2. Build DataLoaders
-    # ==========================================
 
     train_loader, val_loader = build_dataloaders(
         corpus_dir=corpus_dir,
@@ -207,25 +196,11 @@ def _run_pretraining(
     # 单节点 DDP 使用共享的不可变 Dataset；仅 Rank 0 扫描，包含实际验证集。
     data_hash = None
     if save_checkpoints or resume_path is not None:
-        result = [None, None]
-        if runtime.is_main:
-            try:
-                result[0] = dataset_fingerprint(
-                    corpus_dir, include_validation=val_loader is not None,
-                )
-            except Exception as exc:
-                if runtime.config.dp_size == 1:
-                    raise
-                result[1] = f"{type(exc).__name__}: {exc}"
-        if runtime.config.dp_size > 1:
-            dist.broadcast_object_list(result, src=0)
-        if result[1] is not None:
-            raise RuntimeError(f"Dataset fingerprint failed: {result[1]}")
-        data_hash = result[0]
+        data_hash = run_on_main(lambda: dataset_fingerprint(
+            corpus_dir, include_validation=val_loader is not None),
+            "Dataset fingerprint", distributed=runtime.config.dp_size > 1)
 
-    # ==========================================
     # 3. Build GPT Model
-    # ==========================================
 
     raw_model = GPT(model_config).to(device)
     if train_config.compile_model:
@@ -237,18 +212,11 @@ def _run_pretraining(
         gradient_communication=train_config.gradient_communication,
     )
 
-    # ==========================================
     # 4. Build Optimizers
-    # ==========================================
 
-    optimizers = build_optimizers(
-        raw_model,
-        train_config,
-    )
+    optimizers = build_optimizers(raw_model, train_config)
 
-    # ==========================================
     # 5. Build Trainer
-    # ==========================================
 
     trainer = Trainer(
         model=model,
@@ -260,10 +228,7 @@ def _run_pretraining(
         tokenizer_sha256=current_hash,
     )
 
-    # ==========================================
     # 6. Resume Training
-    # ==========================================
-
     if resume_path is not None:
         trainer.load_checkpoint(resume_path)
 
@@ -271,13 +236,9 @@ def _run_pretraining(
                                        or not trainer.global_step < stop_after_step < train_config.max_steps):
         raise ValueError("Invalid stop_after_step for this training session.")
 
-    # ==========================================
     # 7. Print Training Information
-    # ==========================================
 
-    num_parameters = sum(
-        p.numel() for p in model.parameters()
-    )
+    num_parameters = sum(p.numel() for p in model.parameters())
 
     tokens_per_step = (
         train_config.micro_batch_size
@@ -299,42 +260,29 @@ def _run_pretraining(
 
     # 可选实验记录：复用已校验的身份和实际运行信息，只由 Rank 0 落盘。
     if on_ready is not None:
-        result = [None]
-        if runtime.is_main:
-            try:
-                on_ready({
-                    "dataset_sha256": data_hash,
-                    "tokenizer_sha256": current_hash,
-                    "model_parameters": num_parameters,
-                    "trainable_parameters": sum(p.numel() for p in raw_model.parameters() if p.requires_grad),
-                    "training_samples": len(train_loader.dataset),
-                    "train_documents": train_loader.dataset.corpus.num_documents,
-                    "train_tokens": train_loader.dataset.corpus.num_tokens,
-                    "usable_train_tokens": len(train_loader.dataset) * model_config.context_length,
-                    "validation_enabled": val_loader is not None,
-                    "dp_size": runtime.config.dp_size,
-                    "tokens_per_step": tokens_per_step,
-                    "max_steps": train_config.max_steps,
-                    "start_step": trainer.global_step,
-                    "device": str(device),
-                    "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
-                    "torch_version": str(torch.__version__),
-                    "cuda_version": torch.version.cuda,
-                    "backend": str(dist.get_backend()) if dist.is_initialized() else None,
-                    "runtime_policy": deterministic_runtime_state(),
-                })
-            except Exception as exc:
-                if runtime.config.dp_size == 1:
-                    raise
-                result[0] = f"{type(exc).__name__}: {exc}"
-        if runtime.config.dp_size > 1:
-            dist.broadcast_object_list(result, src=0)
-        if result[0] is not None:
-            raise RuntimeError(f"Experiment setup failed: {result[0]}")
+        trainer.run_on_main(lambda: on_ready({
+            "dataset_sha256": data_hash,
+            "tokenizer_sha256": current_hash,
+            "model_parameters": num_parameters,
+            "trainable_parameters": sum(p.numel() for p in raw_model.parameters() if p.requires_grad),
+            "training_samples": len(train_loader.dataset),
+            "train_documents": train_loader.dataset.corpus.num_documents,
+            "train_tokens": train_loader.dataset.corpus.num_tokens,
+            "usable_train_tokens": len(train_loader.dataset) * model_config.context_length,
+            "validation_enabled": val_loader is not None,
+            "dp_size": runtime.config.dp_size,
+            "tokens_per_step": tokens_per_step,
+            "max_steps": train_config.max_steps,
+            "start_step": trainer.global_step,
+            "device": str(device),
+            "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
+            "torch_version": str(torch.__version__),
+            "cuda_version": torch.version.cuda,
+            "backend": str(dist.get_backend()) if dist.is_initialized() else None,
+            "runtime_policy": deterministic_runtime_state(),
+        }), "Experiment setup")
 
-    # ==========================================
     # 8. Start Training
-    # ==========================================
 
     # 合成 benchmark 禁用 checkpoint 时默认不落盘；正式训练记录本地 CSV。
     monitor = (

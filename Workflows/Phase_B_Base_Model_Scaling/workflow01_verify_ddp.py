@@ -136,7 +136,7 @@ def verify_ddp(runtime, precision="fp32", bucket_view=False, gradient_communicat
             assert observed[0][2] == (base_lr * multiplier,) * len(trainer.optimizers[name].param_groups)
             assert actual[f"{name}_lr"] == base_lr * multiplier
         assert len(updates) == 2 * (step + 1)
-        assert_optimizer_replicas(trainer, runtime.mesh["dp"].get_group() if dp > 1 else None, dp)
+        assert_optimizer_replicas(trainer, dist.group.WORLD if dp > 1 else None, dp)
         torch.testing.assert_close(actual["train_loss"], expected["train_loss"], rtol=2e-3, atol=2e-4)
         # Muon 内部正交化及浮点归约顺序可能带来舍入差异。
         for param, ref in zip(raw_model.parameters(), reference.parameters()):
@@ -145,10 +145,10 @@ def verify_ddp(runtime, precision="fp32", bucket_view=False, gradient_communicat
             torch.testing.assert_close(param, ref, rtol=param_rtol, atol=param_atol)
             if dp > 1:
                 peers = [torch.empty_like(param) for _ in range(dp)]
-                dist.all_gather(peers, param.detach(), group=runtime.mesh["dp"].get_group())
+                dist.all_gather(peers, param.detach(), group=dist.group.WORLD)
                 for peer in peers:
                     torch.testing.assert_close(param, peer, rtol=0, atol=0)
-                dist.all_gather(peers, param.grad.detach(), group=runtime.mesh["dp"].get_group())
+                dist.all_gather(peers, param.grad.detach(), group=dist.group.WORLD)
                 for peer in peers:
                     torch.testing.assert_close(param.grad, peer, rtol=0, atol=0)
         if runtime.is_main:

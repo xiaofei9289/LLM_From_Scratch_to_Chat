@@ -1,0 +1,81 @@
+
+========================================================================
+EXPERIMENT: EXP001
+========================================================================
+CONFIG: Experiment_Settings/pretraining_configures/exp001_minimind_104m.yaml
+EXPECTED SHA256: f7721a2f2d00a285f0e360acc56088ffce24eb082fb89294970b5fb130159c33
+ACTUAL SHA256:   ef56a3f81e5076c413de6fb6e764312a44e042db1751b670e7dc88839126f61d
+MODEL CONFIG MATCH: True
+HEAD SHA256: ef56a3f81e5076c413de6fb6e764312a44e042db1751b670e7dc88839126f61d
+WORKTREE MATCHES HEAD: True
+HISTORICAL CONFIG FOUND: ba1c0d8a12a0a75a9673c433e5890f145a959206
+FULL YAML SEMANTIC MATCH: False
+HISTORICAL MODEL MATCH: True
+CHANGED SECTIONS: ['preparation']
+===== HISTORICAL → CURRENT DIFF =====
+--- historical
++++ current
+@@ -75,7 +75,6 @@
+   source:
+     train_source: null
+     val_source: null
+-    use_manifest: false
+   tokenizer:
+     max_chars: null  # 显式指定，避免无意使用 20 亿字符默认值
+     doc_cap: 10000
+
+
+========================================================================
+EXPERIMENT: EXP002
+========================================================================
+CONFIG: Experiment_Settings/pretraining_configures/exp002_nanochat_185m.yaml
+EXPECTED SHA256: 112dc40b9205eb40555be4fb9de7b4712b6f152f594a6cdcf9cf2aa85652c595
+ACTUAL SHA256:   8e3687d9c216214c40241199223a3140f0e9e49f43dd67b7fe4fc2f93641ebd4
+MODEL CONFIG MATCH: True
+HEAD SHA256: 8e3687d9c216214c40241199223a3140f0e9e49f43dd67b7fe4fc2f93641ebd4
+WORKTREE MATCHES HEAD: True
+HISTORICAL CONFIG FOUND: ba1c0d8a12a0a75a9673c433e5890f145a959206
+FULL YAML SEMANTIC MATCH: False
+HISTORICAL MODEL MATCH: True
+CHANGED SECTIONS: ['preparation']
+===== HISTORICAL → CURRENT DIFF =====
+--- historical
++++ current
+@@ -75,7 +75,6 @@
+   source:
+     train_source: null
+     val_source: null
+-    use_manifest: false
+   tokenizer:
+     max_chars: null  # 显式指定，避免无意使用 20 亿字符默认值
+     doc_cap: 10000
+
+
+========================================================================
+EXPERIMENT: EXP003
+========================================================================
+CONFIG: Experiment_Settings/pretraining_configures/exp003_nanochat_d20_561m.yaml
+EXPECTED SHA256: d2d419ab8a8b639291a4f6948134e712dfdc5fbaa17140ef347c0bf92ad8ef5c
+ACTUAL SHA256:   93633e8a0b76b15866c32194a08fe6a160da99140ccc889043a457e35690e7b5
+MODEL CONFIG MATCH: True
+HEAD SHA256: 93633e8a0b76b15866c32194a08fe6a160da99140ccc889043a457e35690e7b5
+WORKTREE MATCHES HEAD: True
+HISTORICAL CONFIG FOUND: ba1c0d8a12a0a75a9673c433e5890f145a959206
+FULL YAML SEMANTIC MATCH: False
+HISTORICAL MODEL MATCH: True
+CHANGED SECTIONS: ['preparation']
+===== HISTORICAL → CURRENT DIFF =====
+--- historical
++++ current
+@@ -75,7 +75,6 @@
+   source:
+     train_source: null
+     val_source: null
+-    use_manifest: false
+   tokenizer:
+     max_chars: null  # 显式指定，避免无意使用 20 亿字符默认值
+     doc_cap: 10000
+
+
+CONFIG_IDENTITY_AUDIT_COMPLETE
+AUDIT_EXIT_CODE=0

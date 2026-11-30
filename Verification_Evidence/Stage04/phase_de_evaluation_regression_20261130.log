@@ -1,0 +1,385 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/.venvs/llm-evaluation/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+collecting ... collected 74 items
+
+Test/test_phase_D/test_phased01_chat.py::test_context_exact_fit PASSED   [  1%]
+Test/test_phase_D/test_phased01_chat.py::test_trim_preserves_system_and_order PASSED [  2%]
+Test/test_phase_D/test_phased01_chat.py::test_trim_without_system_and_strict_rejection PASSED [  4%]
+Test/test_phase_D/test_phased01_chat.py::test_current_input_never_truncated[messages0] PASSED [  5%]
+Test/test_phase_D/test_phased01_chat.py::test_current_input_never_truncated[messages1] PASSED [  6%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_history_not_hidden PASSED [  8%]
+Test/test_phase_D/test_phased01_chat.py::test_request_overrides_do_not_mutate_config PASSED [  9%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs0] PASSED [ 10%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs1] PASSED [ 12%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs2] PASSED [ 13%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs3] PASSED [ 14%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs4] PASSED [ 16%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs5] PASSED [ 17%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs6] PASSED [ 18%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_parameters[kwargs7] PASSED [ 20%]
+Test/test_phase_D/test_phased01_chat.py::test_real_gpt_stream_matches_chat_after_trim PASSED [ 21%]
+Test/test_phase_D/test_phased01_chat.py::test_stream_utf8_and_early_close PASSED [ 22%]
+Test/test_phase_D/test_phased01_chat.py::test_fixed_and_continuous_evaluation PASSED [ 24%]
+Test/test_phase_D/test_phased01_chat.py::test_empty_response_stops_continuous_case PASSED [ 25%]
+Test/test_phase_D/test_phased01_chat.py::test_invalid_case_fails_before_generation PASSED [ 27%]
+Test/test_phase_D/test_phased01_chat.py::test_cli_reset_preserves_system_and_rejects_failed_turn PASSED [ 28%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_frozen_protocol_and_prompt_budget PASSED [ 29%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_modified_prompts_rejected PASSED [ 31%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_empty_continuous_response_records_unattempted_turns PASSED [ 32%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_automatic_rows_cover_all_planned_turns FAILED [ 33%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_real_tiny_interface_checks PASSED [ 35%]
+Test/test_phase_D/test_phased02_joint_protocol.py::test_asset_mismatch_fail_closed FAILED [ 36%]
+Test/test_phase_E/test_evaluation_core.py::test_conditional_multitoken_alignment_against_manual PASSED [ 37%]
+Test/test_phase_E/test_evaluation_core.py::test_boundary_fallback_and_truncation_audit PASSED [ 39%]
+Test/test_phase_E/test_evaluation_core.py::test_rolling_matches_manual_token_score PASSED [ 40%]
+Test/test_phase_E/test_evaluation_core.py::test_engine_benchmark_real_tiny_cpu PASSED [ 41%]
+Test/test_phase_E/test_evaluation_core.py::test_frozen_samples_deterministic_and_content_sensitive PASSED [ 43%]
+Test/test_phase_E/test_evaluation_core.py::test_historical_evidence_checksums_and_metrics FAILED [ 44%]
+Test/test_phase_E/test_evaluation_core.py::test_asset_sha_and_unknown_reference PASSED [ 45%]
+Test/test_phase_E/test_evaluation_core.py::test_chat_plain_and_native_rules_and_no_manual PASSED [ 47%]
+Test/test_phase_E/test_evaluation_core.py::test_report_partial_never_fake_complete FAILED [ 48%]
+Test/test_phase_E/test_evaluation_core.py::test_benchmark_preflight_rejects_late_overflow_before_any_trial PASSED [ 50%]
+Test/test_phase_E/test_evaluation_core.py::test_benchmark_capacity_exact_boundary_and_shared_policy PASSED [ 51%]
+Test/test_phase_E/test_exp001_acceptance_v2.py::test_offline_reference_verifies_bytes_and_rejects_tampering PASSED [ 52%]
+Test/test_phase_E/test_exp001_acceptance_v2.py::test_resume_rechecks_archive_and_live_bytes PASSED [ 54%]
+Test/test_phase_E/test_external_integration.py::test_actual_lm_eval_adapter_contract PASSED [ 55%]
+Test/test_phase_E/test_external_integration.py::test_actual_transformers_cached_reference_stream PASSED [ 56%]
+Test/test_phase_E/test_native_chat_template.py::test_native_template_formats_preserve_bytes PASSED [ 58%]
+Test/test_phase_E/test_native_chat_template.py::test_missing_or_unsupported_template_rejected[chat_template.jinja-  ] PASSED [ 59%]
+Test/test_phase_E/test_native_chat_template.py::test_missing_or_unsupported_template_rejected[tokenizer_config.json-{}] PASSED [ 60%]
+Test/test_phase_E/test_native_chat_template.py::test_missing_or_unsupported_template_rejected[tokenizer_config.json-{"chat_template": []}] PASSED [ 62%]
+Test/test_phase_E/test_native_chat_template.py::test_missing_or_unsupported_template_rejected[template.txt-test] PASSED [ 63%]
+Test/test_phase_E/test_native_chat_template.py::test_actual_transformers_native_template_render PASSED [ 64%]
+Test/test_phase_E/test_universal.py::test_profiles_match_candidate_architecture[exp001-16-768-512] FAILED [ 66%]
+Test/test_phase_E/test_universal.py::test_profiles_match_candidate_architecture[exp002-12-768-2048] FAILED [ 67%]
+Test/test_phase_E/test_universal.py::test_profiles_match_candidate_architecture[exp003-20-1280-2048] FAILED [ 68%]
+Test/test_phase_E/test_universal.py::test_pending_asset_templates_rejected[exp002] FAILED [ 70%]
+Test/test_phase_E/test_universal.py::test_pending_asset_templates_rejected[exp003] FAILED [ 71%]
+Test/test_phase_E/test_universal.py::test_generic_registry_and_joint_and_serving[exp002] FAILED [ 72%]
+Test/test_phase_E/test_universal.py::test_generic_registry_and_joint_and_serving[exp003] FAILED [ 74%]
+Test/test_phase_E/test_universal.py::test_checkpoint_metadata_must_match_manifest FAILED [ 75%]
+Test/test_phase_E/test_universal.py::test_reference_source_layout_and_depth_checked FAILED [ 77%]
+Test/test_phase_E/test_universal.py::test_native_template_system_merge_no_mutation PASSED [ 78%]
+Test/test_phase_E/test_universal.py::test_native_cache_wrapper_masks_specials_and_stops PASSED [ 79%]
+Test/test_phase_E/test_universal.py::test_cross_report_only_compatible_and_tamper PASSED [ 81%]
+Test/test_phase_E/test_verifiable_scoring.py::test_exact[12-True] PASSED [ 82%]
+Test/test_phase_E/test_verifiable_scoring.py::test_exact[ 12\n-True] PASSED [ 83%]
+Test/test_phase_E/test_verifiable_scoring.py::test_exact[\u7b54\u6848\u662f12\u3002-False] PASSED [ 85%]
+Test/test_phase_E/test_verifiable_scoring.py::test_exact[012-False] PASSED [ 86%]
+Test/test_phase_E/test_verifiable_scoring.py::test_exact[12\n13-False] PASSED [ 87%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[{"ok":true}-True] PASSED [ 89%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[{"ok":1}-False] PASSED [ 90%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[{"ok":false,"ok":true}-False] PASSED [ 91%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[```json\n{"ok":true}\n```-False] PASSED [ 93%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[{"ok":true,"extra":0}-False] PASSED [ 94%]
+Test/test_phase_E/test_verifiable_scoring.py::test_json_type_duplicate_strict[{"ok":NaN}-False] PASSED [ 95%]
+Test/test_phase_E/test_verifiable_scoring.py::test_lines_and_constraints PASSED [ 97%]
+Test/test_phase_E/test_verifiable_scoring.py::test_continuous_strict_denominator_and_diagnostics PASSED [ 98%]
+Test/test_phase_E/test_verifiable_scoring.py::test_all_frozen_rules_have_passing_witness PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________ test_automatic_rows_cover_all_planned_turns __________________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_automatic_rows_cover_all_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1106304d0>
+
+    def test_automatic_rows_cover_all_planned_turns(tmp_path,monkeypatch):
+        import sys
+        from Step07_chat import chat01_engine
+        policy,cases=joint.load_protocol()
+        protocol=tmp_path/'protocol'; protocol.mkdir()
+        (protocol/'prompts.jsonl').write_bytes((joint.PROTOCOL/'prompts.jsonl').read_bytes())
+        ckpt=tmp_path/'mock.pt'; ckpt.write_bytes(b'mock-checkpoint')
+        tok=tmp_path/'mock.json'; tok.write_bytes(b'mock-tokenizer')
+        policy.update(checkpoint_sha256=joint.sha(ckpt),tokenizer_sha256=joint.sha(tok))
+        (protocol/'protocol.json').write_text(json.dumps(policy))
+        monkeypatch.setattr(joint,'PROTOCOL',protocol)
+        from Evaluation import experiments
+>       original_profile=experiments.profile('exp001')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_D/test_phased02_joint_protocol.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp001'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+_______________________ test_asset_mismatch_fail_closed ________________________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_asset_mismatch_fail_close0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110643fb0>
+
+    def test_asset_mismatch_fail_closed(tmp_path,monkeypatch):
+        import sys
+        p=tmp_path/'bad.pt'; p.write_bytes(b'bad')
+        t=tmp_path/'bad.json'; t.write_bytes(b'bad')
+        out=tmp_path/'out'
+        monkeypatch.setattr(sys,'argv',['joint','--checkpoint',str(p),'--tokenizer',str(t),'--output-root',str(out),'--device','cpu'])
+>       with pytest.raises(ValueError,match='identity mismatch'): joint.main()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'identity mismatch'
+E         Actual message: 'Candidate model configuration changed; review and version the experiment profile before evaluation'
+
+Test/test_phase_D/test_phased02_joint_protocol.py:99: AssertionError
+----------------------------- Captured stdout call -----------------------------
+FAILED 
+Evidence: /private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_asset_mismatch_fail_close0/out/20261130T025550_753976Z
+________________ test_historical_evidence_checksums_and_metrics ________________
+
+    def test_historical_evidence_checksums_and_metrics():
+>       h=historical_evidence()
+          ^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_evaluation_core.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+Evaluation/evidence.py:38: in historical_evidence
+    profile("exp001")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp001'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+___________________ test_report_partial_never_fake_complete ____________________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_report_partial_never_fake0')
+
+    def test_report_partial_never_fake_complete(tmp_path):
+        protocol={'protocol_id':PROTOCOL_ID,'shared_sha256':shared_hashes(),'source_sha256':source_hashes(),'diagnostic_protocol_sha256':sha(ROOT/'Experiment_Settings/evaluation_protocols/shared/verifiable_chat.json'),'tasks':{}}
+        registry={'registry_id':'D_Lite_V_universal_models_v2','experiment_id':'exp001','profile_sha256':profile_sha('exp001'),'models':{m:{'status':'unavailable'} for m in ('own_base','own_sft','reference_base','reference_chat')}}
+        p=tmp_path/'p.json';r=tmp_path/'r.json';write_new(p,protocol);write_new(r,registry)
+>       report=aggregate(p,r,[],tmp_path/'report')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_evaluation_core.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+Evaluation/report.py:53: in aggregate
+    missing=sorted('/'.join(x) for x in required-records.keys());history=historical_evidence(eid,registry)
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Evaluation/evidence.py:38: in historical_evidence
+    profile("exp001")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp001'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+________ test_profiles_match_candidate_architecture[exp001-16-768-512] _________
+
+eid = 'exp001', depth = 16, width = 768, ctx = 512
+
+    @pytest.mark.parametrize('eid,depth,width,ctx',[('exp001',16,768,512),('exp002',12,768,2048),('exp003',20,1280,2048)])
+    def test_profiles_match_candidate_architecture(eid,depth,width,ctx):
+>       p=profile(eid);cfg=p['own_model_config'];assert (cfg['n_layers'],cfg['d_model'],cfg['context_length'])==(depth,width,ctx)
+          ^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp001'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+________ test_profiles_match_candidate_architecture[exp002-12-768-2048] ________
+
+eid = 'exp002', depth = 12, width = 768, ctx = 2048
+
+    @pytest.mark.parametrize('eid,depth,width,ctx',[('exp001',16,768,512),('exp002',12,768,2048),('exp003',20,1280,2048)])
+    def test_profiles_match_candidate_architecture(eid,depth,width,ctx):
+>       p=profile(eid);cfg=p['own_model_config'];assert (cfg['n_layers'],cfg['d_model'],cfg['context_length'])==(depth,width,ctx)
+          ^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp002'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+_______ test_profiles_match_candidate_architecture[exp003-20-1280-2048] ________
+
+eid = 'exp003', depth = 20, width = 1280, ctx = 2048
+
+    @pytest.mark.parametrize('eid,depth,width,ctx',[('exp001',16,768,512),('exp002',12,768,2048),('exp003',20,1280,2048)])
+    def test_profiles_match_candidate_architecture(eid,depth,width,ctx):
+>       p=profile(eid);cfg=p['own_model_config'];assert (cfg['n_layers'],cfg['d_model'],cfg['context_length'])==(depth,width,ctx)
+          ^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp003'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+________________ test_pending_asset_templates_rejected[exp002] _________________
+
+eid = 'exp002'
+
+    @pytest.mark.parametrize('eid',['exp002','exp003'])
+    def test_pending_asset_templates_rejected(eid):
+>       with pytest.raises(ValueError,match='Manifest pending'):build_registry_from_manifest(eid,CONFIG_ROOT/eid/'assets.template.json')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Manifest pending'
+E         Actual message: 'Candidate model configuration changed; review and version the experiment profile before evaluation'
+
+Test/test_phase_E/test_universal.py:39: AssertionError
+________________ test_pending_asset_templates_rejected[exp003] _________________
+
+eid = 'exp003'
+
+    @pytest.mark.parametrize('eid',['exp002','exp003'])
+    def test_pending_asset_templates_rejected(eid):
+>       with pytest.raises(ValueError,match='Manifest pending'):build_registry_from_manifest(eid,CONFIG_ROOT/eid/'assets.template.json')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Manifest pending'
+E         Actual message: 'Candidate model configuration changed; review and version the experiment profile before evaluation'
+
+Test/test_phase_E/test_universal.py:39: AssertionError
+_____________ test_generic_registry_and_joint_and_serving[exp002] ______________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_generic_registry_and_join0')
+eid = 'exp002'
+
+    @pytest.mark.parametrize('eid',['exp002','exp003'])
+    def test_generic_registry_and_joint_and_serving(tmp_path,eid):
+>       mp,m=future_manifest(tmp_path,eid);reg=build_registry_from_manifest(eid,mp)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+Test/test_phase_E/test_universal.py:19: in future_manifest
+    cfg=profile(eid)['own_model_config'];tok=tmp/'tokenizer.json';tok.write_text('{}')
+        ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp002'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+_____________ test_generic_registry_and_joint_and_serving[exp003] ______________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_generic_registry_and_join1')
+eid = 'exp003'
+
+    @pytest.mark.parametrize('eid',['exp002','exp003'])
+    def test_generic_registry_and_joint_and_serving(tmp_path,eid):
+>       mp,m=future_manifest(tmp_path,eid);reg=build_registry_from_manifest(eid,mp)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+Test/test_phase_E/test_universal.py:19: in future_manifest
+    cfg=profile(eid)['own_model_config'];tok=tmp/'tokenizer.json';tok.write_text('{}')
+        ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp003'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+_________________ test_checkpoint_metadata_must_match_manifest _________________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_checkpoint_metadata_must_0')
+
+    def test_checkpoint_metadata_must_match_manifest(tmp_path):
+>       mp,m=future_manifest(tmp_path,'exp002');s=Path(m['models']['own_sft']['weights']['path']);ck=torch.load(s,weights_only=True);ck['task_identity']['parent_checkpoint_sha256']='0'*64;torch.save(ck,s)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+Test/test_phase_E/test_universal.py:19: in future_manifest
+    cfg=profile(eid)['own_model_config'];tok=tmp/'tokenizer.json';tok.write_text('{}')
+        ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp002'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+________________ test_reference_source_layout_and_depth_checked ________________
+
+tmp_path = PosixPath('/private/var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/pytest-of-xiaofei/pytest-18/test_reference_source_layout_a0')
+
+    def test_reference_source_layout_and_depth_checked(tmp_path):
+        c=tmp_path/'meta.json';write_new(c,{'model_config':{'sequence_len':2048,'vocab_size':65536,'n_layer':12,'n_head':6,'n_kv_head':6,'n_embd':768}})
+        r=dict(config=_entry(c),context=2048,source_dir='/local/trusted/checkout',source_revision='d6d86cb'+'0'*33,revision='1'*40,layout='nanochat_d6d86cb_native',tokenizer_format='tiktoken_json',tokenizer_provenance='TEST')
+>       assert validate_entry(r,profile('exp002'))['n_layer']==12
+                                ^^^^^^^^^^^^^^^^^
+
+Test/test_phase_E/test_universal.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+experiment_id = 'exp002'
+
+    def profile(experiment_id='exp001'):
+        p=read_json(profile_path(experiment_id))
+        if p['schema_version']!=1 or p['experiment_id']!=experiment_id:raise ValueError('Experiment profile mismatch')
+>       if sha_file(ROOT/p['pretraining_config'])!=p['pretraining_config_sha256']:raise ValueError('Candidate model configuration changed; review and version the experiment profile before evaluation')
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Candidate model configuration changed; review and version the experiment profile before evaluation
+
+Evaluation/experiments.py:23: ValueError
+======================== 13 failed, 61 passed in 5.23s =========================
+PYTEST_EXIT_CODE=1

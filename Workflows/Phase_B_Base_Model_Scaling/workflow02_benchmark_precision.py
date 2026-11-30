@@ -19,7 +19,7 @@ from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline07_trainer import Trainer
 from Step04_training_pipeline.pipeline08_pretrain import set_seed
 from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel, deterministic_runtime_state
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel, require_ddp
+from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
 
 
 def benchmark(args, settings, runtime):
@@ -52,7 +52,7 @@ def benchmark(args, settings, runtime):
                                      pin_memory=config.pin_memory and device.type == "cuda",
                                      persistent_workers=config.persistent_workers)
     trainer = Trainer(model, loader, None, build_optimizers(raw_model, config), config)
-    group = runtime.mesh["dp"].get_group() if dp > 1 else None
+    group = dist.group.WORLD if dp > 1 else None
 
     # 先触发编译、分配优化器状态并预热；不将冷启动算入吞吐。
     warmup_start = time.perf_counter()
@@ -135,7 +135,6 @@ def main():
         parser.error("warmup and steps must be positive")
     settings = load_experiment(args.experiment)
     config = build_parallel_config(settings, int(os.environ.get("WORLD_SIZE", "1")))
-    require_ddp(config)
     runtime = initialize_parallel(config, args.device,
                                   deterministic=settings["training"].get("deterministic", False))
     try:

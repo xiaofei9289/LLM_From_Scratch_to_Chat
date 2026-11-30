@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import math
 
 
 @dataclass
@@ -58,8 +59,24 @@ class TrainingConfig:
     wandb_project: str | None = None  # 可选；不安装或不配置则不导入 WandB
 
     def __post_init__(self):
-        if type(self.deterministic) is not bool:
-            raise ValueError("deterministic must be a boolean.")
+        for name in ("deterministic", "compile_model", "native_gqa", "flash_attention",
+                     "bf16_residual", "fused_adamw", "gradient_as_bucket_view",
+                     "pin_memory", "persistent_workers", "log_csv"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be a boolean.")
+        for name in ("grad_clip", "learning_rate", "muon_learning_rate", "muon_momentum",
+                     "weight_decay", "min_lr_ratio"):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"{name} must be a finite nonnegative number.")
+        if self.grad_clip <= 0:
+            raise ValueError("grad_clip must be positive.")
+        if not 0 <= self.muon_momentum < 1:
+            raise ValueError("muon_momentum must be in [0, 1).")
+        if (not isinstance(self.betas, (tuple, list)) or len(self.betas) != 2
+                or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v < 1
+                       for v in self.betas)):
+            raise ValueError("betas must contain two finite numbers in [0, 1).")
         for name in ("micro_batch_size", "gradient_accumulation_steps", "max_steps",
                      "eval_interval", "eval_batches", "checkpoint_interval", "log_interval", "warmup_steps", "seed"):
             if type(getattr(self, name)) is not int:
@@ -81,6 +98,8 @@ class TrainingConfig:
         ) <= 0:
             raise ValueError("Training steps, intervals and grad_clip must be positive.")
 
+        if not 0 <= self.seed < 2**32:
+            raise ValueError("seed must be in [0, 2**32).")
         if not 0 <= self.warmup_steps < self.max_steps:
             raise ValueError("Invalid warmup_steps.")
 

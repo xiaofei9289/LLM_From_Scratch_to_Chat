@@ -75,6 +75,7 @@ preparation:
   source:
     train_source: null
     val_source: null
+    use_manifest: false
   tokenizer:
     max_chars: null  # 显式指定，避免无意使用 20 亿字符默认值
     doc_cap: 10000

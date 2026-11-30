@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+Test/test_phase_B/test_phaseb09_local_pilot.py::test_rank0_validation_failure_propagates PASSED [100%]
+
+============================== 1 passed in 3.97s ===============================
+PYTEST_EXIT_CODE=0

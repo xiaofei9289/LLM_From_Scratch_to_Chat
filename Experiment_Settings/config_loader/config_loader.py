@@ -15,6 +15,13 @@ def load_experiment(path: str | Path) -> dict:
     if not isinstance(settings, dict):
         raise ValueError("Experiment YAML must contain a mapping.")
 
+    # Preserve frozen YAML bytes; only the legacy disabled flag is accepted.
+    preparation = settings.get("preparation")
+    source = preparation.get("source") if isinstance(preparation, dict) else None
+    if isinstance(source, dict) and "use_manifest" in source:
+        if source.pop("use_manifest") is not False:
+            raise ValueError("preparation.source.use_manifest must be false; manifest source selection is unsupported.")
+
     return settings
 
 
@@ -27,9 +34,19 @@ def build_parallel_config(settings: dict, world_size: int = 1):
     """读取并行拓扑；GPU 总数由启动环境传入，而不是写死在 YAML。"""
     from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
 
-    config = ParallelConfig(world_size=world_size, **settings.get("parallelism", {}))
-    config.validate_model(build_model_config(settings))
-    return config
+    legacy = settings.get("parallelism", {})
+    if not isinstance(legacy, dict) or set(legacy) - {"dp_strategy", "tp_size", "pp_size"}:
+        raise ValueError("Invalid parallelism configuration.")
+    if (legacy.get("dp_strategy", "ddp") != "ddp"
+            or any(type(legacy.get(name, 1)) is not int or legacy.get(name, 1) != 1
+                   for name in ("tp_size", "pp_size"))):
+        raise ValueError("Training supports only DDP with TP=PP=1.")
+    return ParallelConfig(world_size=world_size)
+
+
+def serialize_parallel_config(config):
+    """Keep historical resolved_config.yaml wire format; not runtime planning."""
+    return dict(world_size=config.world_size, tp_size=1, pp_size=1, dp_strategy="ddp")
 
 
 def build_training_config(settings: dict, **overrides):

@@ -3,11 +3,8 @@ import argparse
 import os
 from contextlib import nullcontext
 from pathlib import Path
-import random
 
 import numpy as np
-import torch
-import torch.distributed as dist
 import yaml
 
 from Step02_data.data06_data_loader import build_cyclic_dataloader, build_dataloader
@@ -15,9 +12,9 @@ from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
-from Step04_training_pipeline.pipeline05_checkpoint import read_parent_checkpoint
+from Step04_training_pipeline.pipeline05_checkpoint import read_parent_checkpoint, validate_training_output
 from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
-from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import (initialize_parallel, cleanup_parallel, set_seed, run_on_main)
 from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
 from .post02_chat_template import TEMPLATE_VERSION
 from .post03_sft_data import verify_sft_data
@@ -38,36 +35,20 @@ def run_sft(base_checkpoint, dataset_dir, config: TrainingConfig, *, resume_path
     runtime = initialize_parallel(ParallelConfig(world_size=int(os.environ.get("WORLD_SIZE", "1"))),
                                   config.device, deterministic=config.deterministic)
     try:
-        random.seed(config.seed)
-        np.random.seed(config.seed)
-        torch.manual_seed(config.seed)
+        def check_output():
+            if Path(config.checkpoint_dir).resolve() == Path(base_checkpoint).resolve().parent:
+                raise ValueError("SFT output directory must differ from Base checkpoint directory")
+            validate_training_output(config.checkpoint_dir, resume_path, require_local_resume=True)
+        run_on_main(check_output, "SFT output check", distributed=runtime.config.dp_size > 1)
+        set_seed(config.seed)
         parent, parent_sha = read_parent_checkpoint(base_checkpoint, tokenizer.fingerprint)
         model_config = BaseModelConfig(**parent["model_config"])
         if model_config.vocab_size != len(tokenizer.vocab):
             raise ValueError("Base Model vocabulary size mismatch")
         # 各 rank 读取父文件；Rank 0 校验全部数据文件，广播身份/错误。
-        result = [None, None]
-        if runtime.is_main:
-            try:
-                result[0] = verify_sft_data(dataset_dir, tokenizer.fingerprint, model_config.context_length)
-                output = Path(config.checkpoint_dir).resolve()
-                if output == Path(base_checkpoint).resolve().parent:
-                    raise ValueError("SFT output directory must differ from Base checkpoint directory")
-                existing = list(output.glob("checkpoint_step_*.pt"))
-                if resume_path is None and (existing or (output / "training_metrics.csv").exists()):
-                    raise FileExistsError("SFT requires a new output directory")
-                if resume_path is not None:
-                    resume = Path(resume_path).resolve()
-                    if resume.parent != output or resume not in existing or any(
-                            int(p.stem.rsplit("_", 1)[-1]) > int(resume.stem.rsplit("_", 1)[-1]) for p in existing):
-                        raise ValueError("Resume the latest SFT checkpoint in its original output directory")
-            except Exception as exc:
-                result[1] = f"{type(exc).__name__}: {exc}"
-        if runtime.config.dp_size > 1:
-            dist.broadcast_object_list(result, src=0)
-        if result[1]:
-            raise ValueError(result[1])
-        data_sha = result[0]
+        data_sha = run_on_main(lambda: verify_sft_data(
+            dataset_dir, tokenizer.fingerprint, model_config.context_length),
+            "SFT dataset verification", distributed=runtime.config.dp_size > 1)
         task = {"stage": "sft", "template_version": TEMPLATE_VERSION,
                 "parent_checkpoint_sha256": parent_sha, "loss_normalization": "global_token_mean",
                 "optimizer": "adamw", "dataset_order": "numpy_pcg64_permutation_v1",

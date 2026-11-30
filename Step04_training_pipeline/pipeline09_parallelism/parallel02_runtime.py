@@ -1,10 +1,12 @@
-"""使用 PyTorch 原生 DeviceMesh 组织 DP、PP、TP 通信组。"""
+"""原生 DDP：每进程绑定设备，仅使用默认通信组。"""
 import os
+import random
 from dataclasses import dataclass
+
+import numpy as np
 
 import torch
 import torch.distributed as dist
-from torch.distributed.device_mesh import DeviceMesh, init_device_mesh
 
 from .parallel01_configure import ParallelConfig
 
@@ -14,19 +16,9 @@ class ParallelRuntime:
     config: ParallelConfig
     rank: int
     device: torch.device
-    mesh: DeviceMesh | None
-
     @property
     def dp_rank(self) -> int:
-        return self.config.coordinates(self.rank)[0]
-
-    @property
-    def pp_rank(self) -> int:
-        return self.config.coordinates(self.rank)[1]
-
-    @property
-    def tp_rank(self) -> int:
-        return self.config.coordinates(self.rank)[2]
+        return self.rank
 
     @property
     def is_main(self) -> bool:
@@ -81,6 +73,8 @@ def initialize_parallel(config: ParallelConfig, device: str = "auto", *,
     if world_size != config.world_size:
         raise ValueError("Parallel config world_size must match torchrun WORLD_SIZE.")
 
+    if not 0 <= rank < world_size or local_rank < 0:
+        raise ValueError("Invalid RANK or LOCAL_RANK.")
     configure_deterministic_runtime(deterministic)
     device = get_device(device)
     if device.type == "cuda":
@@ -88,15 +82,36 @@ def initialize_parallel(config: ParallelConfig, device: str = "auto", *,
             device = torch.device("cuda", local_rank)
         torch.cuda.set_device(device)
 
-    mesh = None
     if world_size > 1:
         dist.init_process_group("nccl" if device.type == "cuda" else "gloo")
-        mesh = init_device_mesh(
-            device.type, config.mesh_shape, mesh_dim_names=("dp", "pp", "tp")
-        )
-    return ParallelRuntime(config, rank, device, mesh)
+    return ParallelRuntime(config, rank, device)
 
 
 def cleanup_parallel() -> None:
     if dist.is_initialized():
         dist.destroy_process_group()
+
+
+def set_seed(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def run_on_main(action, description, *, distributed: bool, return_result=True):
+    """All ranks call at the same boundary; rank zero returns a small result or error."""
+    if not distributed:
+        value = action()
+        return value if return_result else None
+    result = [None, None]
+    if dist.get_rank() == 0:
+        try:
+            value = action()
+            if return_result:
+                result[0] = value
+        except Exception as exc:
+            result[1] = f"{type(exc).__name__}: {exc}"
+    dist.broadcast_object_list(result, src=0)
+    if result[1] is not None:
+        raise RuntimeError(f"{description} failed: {result[1]}")
+    return result[0]

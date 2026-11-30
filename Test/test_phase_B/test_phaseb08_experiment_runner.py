@@ -118,3 +118,9 @@ def test_cli_ddp_manifest(experiment):
         rows = list(csv.DictReader(f))
     assert len(rows) == 5
     assert int(rows[-1]['tokens_seen']) == 128
+
+
+def test_stage04_resolved_config_legacy_wire_format(experiment):
+    path, _, _, _ = experiment
+    resolved = run_experiment(path, mode='pilot', run_id='wire', pilot_steps=2, world_size=2, dry_run=True)
+    assert resolved['parallelism'] == dict(world_size=2, tp_size=1, pp_size=1, dp_strategy='ddp')

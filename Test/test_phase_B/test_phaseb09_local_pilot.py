@@ -151,11 +151,11 @@ def test_rank0_validation_failure_propagates(experiment, tmp_path):
     script=tmp_path/'inject_failure.py'
     script.write_text('''import os, sys
 from Experiment_Settings.experiment_runner import run_experiment
-from Step04_training_pipeline import pipeline07_trainer
+from Step04_training_pipeline import pipeline07_base_trainer
 
-def fail(**kwargs):
+def fail(*args, **kwargs):
     raise OSError("injected validation failure")
-pipeline07_trainer.evaluate = fail
+pipeline07_base_trainer.evaluate = fail
 try:
     run_experiment(sys.argv[1], mode="pilot", run_id="fault", pilot_steps=2)
 except RuntimeError as exc:

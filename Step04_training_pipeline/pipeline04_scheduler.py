@@ -12,6 +12,9 @@ def get_lr_multiplier(
 ) -> float:
     """计算 Linear Warmup + Cosine Decay 学习率乘数。"""
 
+    if type(step) is not int or step < 0:
+        raise ValueError("step must be a nonnegative integer.")
+
     # global_step 从 0 开始，实际更新次数从 1 开始
     step = min(step + 1, config.max_steps)
 

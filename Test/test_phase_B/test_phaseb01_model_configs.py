@@ -93,3 +93,67 @@ def test_candidate_budget(name, target, steps, warmup):
     model, config, parallel, plan = resolve_training_config(settings, 1, mode='pilot', pilot_steps=3)
     assert (config.max_steps, config.warmup_steps, parallel.dp_size) == (3, 0, 1)
     assert plan['planned_tokens'] == 3 * config.micro_batch_size * config.gradient_accumulation_steps * model.context_length
+
+
+@pytest.mark.parametrize("eid", ["exp001", "exp002", "exp003"])
+def test_frozen_pretraining_template_identity(eid):
+    from Evaluation.experiments import profile, ROOT
+    from Step00_corpus.corpus00_config import SourceConfig
+
+    p = profile(eid)  # Strict raw-byte SHA256 and model identity check.
+    path = ROOT / p["pretraining_config"]
+    before = path.read_bytes()
+    source = load_experiment(path)["preparation"]["source"]
+    assert "use_manifest" not in source
+    SourceConfig(**source)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("flag", [False, True, None, 0, "false"])
+def test_legacy_source_flag(tmp_path, flag):
+    import yaml
+    from Step00_corpus.corpus00_config import SourceConfig
+
+    path = tmp_path / "legacy.yaml"
+    expected = {"preparation": {"source": {"train_source": "explicit.jsonl"}}}
+    path.write_text(yaml.safe_dump(expected), encoding="utf-8")
+    assert load_experiment(path) == expected  # New config without legacy flag.
+    raw = {"preparation": {"source": {"train_source": "explicit.jsonl", "use_manifest": flag}}}
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    before = path.read_bytes()
+    if flag is False:
+        assert load_experiment(path) == expected
+        assert SourceConfig(**load_experiment(path)["preparation"]["source"]).train_source == "explicit.jsonl"
+    else:
+        with pytest.raises(ValueError, match="use_manifest must be false"):
+            load_experiment(path)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("workflow", ["prepare", "benchmark"])
+def test_legacy_flag_reaches_data_preparation(tmp_path, workflow):
+    import yaml
+    from types import SimpleNamespace
+
+    settings = load_experiment(CONFIG_DIR / "local_pilot_tiny.yaml")
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    train.write_text('{"text":"same training document"}\n', encoding="utf-8")
+    val.write_bytes(train.read_bytes())
+    settings["preparation"]["source"].update(
+        train_source=str(train), val_source=str(val) if workflow == "prepare" else None,
+        use_manifest=False,
+    )
+    path = tmp_path / "legacy.yaml"
+    path.write_text(yaml.safe_dump(settings), encoding="utf-8")
+    before = path.read_bytes()
+    if workflow == "prepare":
+        from Workflows.Phase_B_Base_Model_Scaling.workflow05_prepare_experiment_data import prepare_experiment_data
+        with pytest.raises(ValueError, match="Exact train/validation"):
+            prepare_experiment_data(path, tmp_path / "prepared")
+        assert not (tmp_path / "prepared" / "_SUCCESS").exists()
+    else:
+        from Workflows.Phase_B_Base_Model_Scaling.workflow09_benchmark_data_preparation import run_worker
+        with pytest.raises(ValueError, match="Benchmark requires explicit unlimited"):
+            run_worker(SimpleNamespace(config=path))
+    assert path.read_bytes() == before

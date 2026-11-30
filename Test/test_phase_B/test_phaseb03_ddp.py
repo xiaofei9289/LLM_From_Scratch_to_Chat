@@ -9,7 +9,8 @@ import pytest
 import torch
 
 from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import require_ddp
+from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import ParallelRuntime
 from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step03_model.model00_configure.model00_config import BaseModelConfig
@@ -95,9 +96,80 @@ run_pretraining(model, training, sys.argv[1],
         assert_state_close(actual[key], expected[key])
 
 
-@pytest.mark.parametrize("config", [ParallelConfig(world_size=2, tp_size=2),
-                                    ParallelConfig(world_size=2, pp_size=2),
-                                    ParallelConfig(world_size=2, dp_strategy="fsdp2")])
-def test_unsupported_backends(config):
-    with pytest.raises(ValueError, match="only DDP"):
-        require_ddp(config)
+@pytest.mark.parametrize("kwargs", [{"gradient_as_bucket_view": 1}, {"gradient_communication": "invalid"}, {"gradient_communication": "bf16"}])
+def test_unsupported_communication(kwargs):
+    runtime = ParallelRuntime(ParallelConfig(), 0, torch.device("cpu"))
+    with pytest.raises(ValueError):
+        wrap_data_parallel(None, runtime, **kwargs)
+
+
+def test_default_ddp_runtime():
+    result = run_torchrun("-m", "Workflows.Phase_B_Base_Model_Scaling.workflow00_verify_ddp_runtime", "--device", "cpu")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.count("DDP_RUNTIME_PASS") == 2
+
+
+def test_rank_zero_save_failure_propagates():
+    code = '''
+import torch
+from torch.utils.data import TensorDataset
+from Step02_data.data06_data_loader import build_cyclic_dataloader
+from Step03_model.model00_configure.model00_config import BaseModelConfig
+from Step03_model.model03_GPT_model.gpt_model import GPT
+from Step04_training_pipeline.pipeline01_configure import TrainingConfig
+from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
+from Step04_training_pipeline.pipeline07_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from unittest.mock import patch
+runtime = initialize_parallel(ParallelConfig(2), "cpu")
+try:
+    model = GPT(BaseModelConfig(vocab_size=16, context_length=4, d_model=16, n_layers=1, n_heads=2, n_kv_heads=1, d_ff=32))
+    cfg = TrainingConfig(micro_batch_size=1, max_steps=2, warmup_steps=0, tokenizer_path=None)
+    x = torch.zeros(8, 4, dtype=torch.long)
+    trainer = Trainer(wrap_data_parallel(model, runtime), build_cyclic_dataloader(TensorDataset(x,x), 1, rank=runtime.rank, world_size=2), None, build_optimizers(model,cfg), cfg)
+    with patch("Step04_training_pipeline.pipeline07_base_trainer.save_checkpoint", side_effect=OSError("injected failure")):
+        try:
+            trainer.save_checkpoint("unused.pt")
+        except RuntimeError as exc:
+            assert "injected failure" in str(exc)
+            print("SAVE_FAILURE_PROPAGATED", flush=True)
+        else:
+            raise AssertionError("save unexpectedly succeeded")
+finally:
+    cleanup_parallel()
+'''
+    result = run_torchrun("--no-python", sys.executable, "-c", code)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.count("SAVE_FAILURE_PROPAGATED") == 2
+
+
+def test_shared_rank_zero_result_and_error():
+    code = '''
+from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel, run_on_main
+runtime = initialize_parallel(ParallelConfig(2), 'cpu')
+try:
+    calls = []
+    def action():
+        calls.append(runtime.rank)
+        return {'identity': 'test'}
+    assert run_on_main(action, 'test', distributed=True) == {'identity': 'test'}
+    assert calls == ([0] if runtime.is_main else [])
+    assert run_on_main(lambda: lambda: None, 'callback', distributed=True, return_result=False) is None
+    def fail():
+        raise OSError('injected')
+    try:
+        run_on_main(fail, 'early check', distributed=True)
+    except RuntimeError as exc:
+        assert 'early check failed: OSError: injected' in str(exc)
+    else:
+        raise AssertionError('missing broadcast failure')
+    print('SHARED_RANK_ZERO_PASS', flush=True)
+finally:
+    cleanup_parallel()
+'''
+    result = run_torchrun('--no-python', sys.executable, '-c', code)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.count('SHARED_RANK_ZERO_PASS') == 2

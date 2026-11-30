@@ -1,5 +1,8 @@
 > **最新执行入口：** [单实验训练验收说明](README_Final_Training_Readiness.md)。旧三组集中运行及 Windows 验收流程仅为历史。
 
+> **2026-11-30 Stage04 候选设计更新：** 现行维护路径改为 DDP Only，移除 DeviceMesh 与三维并行规划。旧拓扑字段仅保留在历史配置/Checkpoint 兼容协议，TP/PP/FSDP/ZeRO 不可执行。验证入口改为 `python -m Workflows.Phase_B_Base_Model_Scaling.workflow00_verify_ddp_runtime --device cpu`（多进程使用 torchrun）。引入共享 BaseTrainer，保留 Pretraining/SFT 独立 train_step。以下历史设计与验收结论不覆盖、不重跑；新候选仍待 MacBook/GPU 验收。
+
+
 # LLM From Scratch to Chat
 
 从零构建一个模块化 GPT 语言模型，逐步完成 Tokenizer、Data Pipeline、Model Architecture、Pretraining、阶段性验证与 Inference，并为后续 Post-Training 和 Chat Model 开发奠定基础。
@@ -95,6 +98,7 @@ LLM_From_Scratch_to_Chat/
 │   ├── pipeline04_scheduler.py
 │   ├── pipeline05_checkpoint.py
 │   ├── pipeline06_evaluator.py
+│   ├── pipeline07_base_trainer.py
 │   ├── pipeline07_trainer.py
 │   ├── pipeline08_pretrain.py
 │   └── pipeline09_parallelism/

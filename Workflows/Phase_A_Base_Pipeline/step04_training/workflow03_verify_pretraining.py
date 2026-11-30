@@ -42,27 +42,27 @@ def evaluate_model(model, loader, device, config):
     return evaluate(model, loader, device, max_batches=config.eval_batches)
 
 
-def verify(device_name, version):
+def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH, expected_sha256=EXPECTED_SHA256):
     start = perf_counter()
     device = get_device(device_name)
     output = OUTPUT_ROOT / f"v{version:03d}"  # 每次使用独立目录
     print("=== Step04 - Real Corpus Pretraining Verification ===")
-    print(f"Tokenizer: {TOKENIZER_PATH}\nDataset: {DATASET_DIR}\nOutput: {output}")
+    print(f"Tokenizer: {tokenizer_path}\nDataset: {dataset_dir}\nOutput: {output}")
     print(f"Device: {device} | PyTorch: {torch.__version__}")
     if device.type == "cuda":
         print(f"GPU: {torch.cuda.get_device_name(device)}")
 
     # 1. 复用已经验收的 Tokenizer 和 Dataset，不重新生成。
-    fingerprint = tokenizer_fingerprint(TOKENIZER_PATH)
-    vocab = json.loads(TOKENIZER_PATH.read_text(encoding="utf-8"))["vocab"]
+    fingerprint = tokenizer_fingerprint(tokenizer_path)
+    vocab = json.loads(tokenizer_path.read_text(encoding="utf-8"))["vocab"]
     check("Step01 verified tokenizer identity and vocabulary size",
-          fingerprint == EXPECTED_SHA256 and len(vocab) == 1024)
-    metadata = {split: json.loads((DATASET_DIR / f"{split}.meta.json").read_text(encoding="utf-8"))
+          fingerprint == expected_sha256 and len(vocab) == 1024)
+    metadata = {split: json.loads((dataset_dir / f"{split}.meta.json").read_text(encoding="utf-8"))
                 for split in EXPECTED_COUNTS}
     check("Published dataset and both tokenizer fingerprints",
-          (DATASET_DIR / "_SUCCESS").is_file()
+          (dataset_dir / "_SUCCESS").is_file()
           and all(m["tokenizer_sha256"] == fingerprint for m in metadata.values()))
-    data_hash = dataset_fingerprint(DATASET_DIR, include_validation=True)
+    data_hash = dataset_fingerprint(dataset_dir, include_validation=True)
 
     model_config = BaseModelConfig(vocab_size=len(vocab), context_length=128,
                                    d_model=64, n_layers=2, n_heads=4, n_kv_heads=2,
@@ -72,14 +72,14 @@ def verify(device_name, version):
         learning_rate=0.003, muon_learning_rate=0.003, warmup_steps=min(10, MAX_STEPS - 1),
         min_lr_ratio=0.1, device=str(device), precision="fp32", seed=42,
         eval_interval=INTERVAL, eval_batches=37, checkpoint_interval=INTERVAL,
-        checkpoint_dir=str(output), tokenizer_path=str(TOKENIZER_PATH), log_interval=20,
+        checkpoint_dir=str(output), tokenizer_path=str(tokenizer_path), log_interval=20,
     )
     # 创建独立版本目录；不覆盖已有验收 Checkpoint。
     output.mkdir(parents=True, exist_ok=False)
 
     # 2. 使用与正式入口相同的模型初始化和 DataLoader，获得 Step 0 基准。
     set_seed(train_config.seed)
-    train_loader, val_loader = build_dataloaders(DATASET_DIR, DATASET_DIR / "indices",
+    train_loader, val_loader = build_dataloaders(dataset_dir, dataset_dir / "indices",
                                                  model_config, train_config, num_workers=0)
     counts = {split: (len(loader.dataset.corpus), loader.dataset.corpus.num_tokens,
                       len(loader.dataset))
@@ -98,7 +98,7 @@ def verify(device_name, version):
 
     # 3. 调用真正的预训练入口，不复制 Trainer 的训练循环。
     print("\n--- Run pretraining ---")
-    run_pretraining(model_config, train_config, DATASET_DIR, num_workers=0)
+    run_pretraining(model_config, train_config, dataset_dir, num_workers=0)
 
     # 4. 从磁盘读取真实 Checkpoint，并在同一完整验证集上重新评估。
     steps = sorted(set(range(INTERVAL, MAX_STEPS + 1, INTERVAL)) | {MAX_STEPS})
@@ -138,8 +138,8 @@ def verify(device_name, version):
           all(math.isfinite(row[key]) for row in history for key in ("val_loss", "perplexity"))
           and final["val_loss"] < baseline["val_loss"])
     check("Original tokenizer and dataset fingerprints unchanged",
-          tokenizer_fingerprint(TOKENIZER_PATH) == fingerprint
-          and dataset_fingerprint(DATASET_DIR, include_validation=True) == data_hash)
+          tokenizer_fingerprint(tokenizer_path) == fingerprint
+          and dataset_fingerprint(dataset_dir, include_validation=True) == data_hash)
 
     with (output / "validation.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=["step", "val_loss", "perplexity"])
@@ -156,7 +156,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     parser.add_argument("--version", type=int, default=1)
+    parser.add_argument("--dataset-dir", type=Path, default=DATASET_DIR)
+    parser.add_argument("--tokenizer-path", type=Path, default=TOKENIZER_PATH)
+    parser.add_argument("--expected-tokenizer-sha256", default=EXPECTED_SHA256)
     args = parser.parse_args()
     if args.version <= 0:
         parser.error("--version must be positive")
-    verify(args.device, args.version)
+    verify(args.device, args.version, args.dataset_dir, args.tokenizer_path, args.expected_tokenizer_sha256)

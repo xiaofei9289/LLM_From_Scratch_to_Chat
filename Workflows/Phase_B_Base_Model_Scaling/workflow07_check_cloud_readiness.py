@@ -8,7 +8,6 @@ import torch
 from Experiment_Settings.config_loader.config_loader import load_experiment, resolve_training_config
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline05_checkpoint import tokenizer_fingerprint, dataset_fingerprint
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import require_ddp
 from Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment import main as check_environment
 from .workflow05_prepare_experiment_data import file_identity
 
@@ -16,7 +15,6 @@ from .workflow05_prepare_experiment_data import file_identity
 def check_plan(config_path, world_size, *, output_root=None, source_path_mapper=None):
     settings = load_experiment(config_path)
     model, training, parallel, budget = resolve_training_config(settings, world_size, mode='formal')
-    require_ddp(parallel)
     data = settings.get('data', {})
     if not data.get('corpus_dir') or not data.get('tokenizer_path'):
         raise ValueError('Use a prepared experiment configuration.')

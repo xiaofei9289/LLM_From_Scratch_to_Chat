@@ -45,3 +45,17 @@ def test_resume_cpu_gloo(tmp_path, precision):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Distributed resume verification passed." in result.stdout
+
+
+@pytest.mark.parametrize("rank", [-1, 2, True])
+def test_stage04_checkpoint_rank_boundary(tmp_path, rank):
+    config = TrainingConfig(tokenizer_path=None)
+    model = GPT(BaseModelConfig(vocab_size=32, context_length=8, d_model=32,
+                               n_layers=1, n_heads=4, n_kv_heads=2, d_ff=64))
+    optimizers = build_optimizers(model, config)
+    topology = {"strategy": "ddp", "dp_size": 2, "tp_size": 1, "pp_size": 1, "device_type": "cpu"}
+    path = tmp_path / "ddp.pt"
+    save_checkpoint(path, model, optimizers, 0, config,
+                    parallel_topology=topology, rank_rng_states=[capture_rng_state(torch.device("cpu")) for _ in range(2)])
+    with pytest.raises(ValueError, match="dp_rank"):
+        load_checkpoint(path, model, optimizers, config, parallel_topology=topology, dp_rank=rank)

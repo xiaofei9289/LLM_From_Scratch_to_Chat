@@ -12,9 +12,9 @@ import subprocess
 
 import yaml
 
-from Experiment_Settings.config_loader.config_loader import load_experiment, resolve_training_config
+from Experiment_Settings.config_loader.config_loader import load_experiment, resolve_training_config, serialize_parallel_config
 from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import require_ddp
+from Step04_training_pipeline.pipeline05_checkpoint import validate_training_output
 
 
 def _name(value):
@@ -63,7 +63,6 @@ def run_experiment(config_path, *, mode, run_id, pilot_steps=None, pilot_warmup=
         overrides['device'] = device
     model, training, parallel, plan = resolve_training_config(
         settings, size, mode=mode, pilot_steps=pilot_steps, pilot_warmup=pilot_warmup, **overrides)
-    require_ddp(parallel)
     if stop_after_step is not None and (mode != "pilot" or type(stop_after_step) is not int
                                         or not 0 < stop_after_step < training.max_steps):
         raise ValueError("--stop-after-step is only for a Pilot before its planned final step.")
@@ -75,7 +74,7 @@ def run_experiment(config_path, *, mode, run_id, pilot_steps=None, pilot_warmup=
     if type(workers) is not int or workers < 0 or type(validation) is not bool:
         raise ValueError('data.num_workers must be a nonnegative integer; use_validation must be boolean.')
     resolved = dict(experiment_name=name, run_id=run_id, mode=mode,
-                    model=asdict(model), training=asdict(training), parallelism=asdict(parallel),
+                    model=asdict(model), training=asdict(training), parallelism=serialize_parallel_config(parallel),
                     data=dict(corpus_dir=corpus, tokenizer_path=tokenizer, num_workers=workers, use_validation=validation),
                     budget=plan, output=dict(run_dir=str(run_dir)))
     if preparation_dir:
@@ -103,10 +102,7 @@ def run_experiment(config_path, *, mode, run_id, pilot_steps=None, pilot_warmup=
         if not manifest_path.is_file() or not resolved_path.is_file():
             raise ValueError('Resume requires an existing experiment run with its manifest and resolved config.')
         # 只续训本 Run 最新 checkpoint，避免旧分支遗留更高步数 checkpoint。
-        checkpoints = [(int(m.group(1)), p) for p in checkpoint_dir.glob('checkpoint_step_*.pt')
-                       if (m := re.fullmatch(r'checkpoint_step_(\d+)\.pt', p.name)) and p.is_file()]
-        if not checkpoints or resume_path != max(checkpoints, key=lambda item: item[0])[1].resolve():
-            raise ValueError('Resume must use the latest checkpoint of this run.')
+        validate_training_output(checkpoint_dir, resume_path, require_local_resume=True)
         previous = load_experiment(resolved_path)
         previous['training'].setdefault('keep_last_n_checkpoints', None)
         previous['training'].setdefault('deterministic', False)

@@ -118,3 +118,33 @@ def test_optional_wandb_rng_and_metrics(tmp_path, monkeypatch):
     assert torch.equal(torch.get_rng_state(), state[1])
     assert logs[0]['global_step'] == 1
     assert logs[0]['train_loss'] == 1.0
+
+
+def test_stage04_direct_entry_protects_existing_output(tmp_path):
+    trainer = make_trainer()
+    corpus = tmp_path / 'corpus'
+    for split in ('train', 'val'):
+        with TokenBinWriter(corpus / split, dtype='uint16') as writer:
+            writer.append_document([i % 32 for i in range(137)])
+        build_and_save_indices(IndexedTokenCorpus(corpus / split), corpus / 'indices', 8, prefix=split, shuffle=False)
+    (corpus / '_SUCCESS').touch()
+    output = tmp_path / 'run'
+    output.mkdir()
+    checkpoint = output / 'checkpoint_step_1.pt'
+    checkpoint.write_bytes(b'original checkpoint')
+    config = replace(trainer.config, checkpoint_dir=str(output))
+    with pytest.raises(FileExistsError, match='already exists'):
+        run_pretraining(trainer.raw_model.config, config, corpus)
+    assert checkpoint.read_bytes() == b'original checkpoint'
+    assert list(output.iterdir()) == [checkpoint]
+
+
+def test_v2_output_guard_before_model_or_dataset(tmp_path):
+    trainer = make_trainer()
+    output = tmp_path / 'run'
+    output.mkdir()
+    (output / 'checkpoint_step_1.pt').write_bytes(b'original')
+    config = replace(trainer.config, checkpoint_dir=str(output))
+    with pytest.raises(FileExistsError, match='already exists'):
+        run_pretraining(trainer.raw_model.config, config, tmp_path / 'missing')
+    assert (output / 'checkpoint_step_1.pt').read_bytes() == b'original'

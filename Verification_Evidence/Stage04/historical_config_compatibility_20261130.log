@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 17 items
+
+Test/test_phase_B/test_phaseb01_model_configs.py::test_model_config[EXP001] PASSED [  5%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_model_config[EXP002] PASSED [ 11%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_model_config[EXP003] PASSED [ 17%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_load_experiment_requires_mapping PASSED [ 23%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_candidate_budget[exp001_minimind_104m-None-None-None] PASSED [ 29%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_candidate_budget[exp002_nanochat_185m-3711959040-7080-354] PASSED [ 35%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_candidate_budget[exp003_nanochat_d20_561m-11219763200-21400-1070] PASSED [ 41%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_frozen_pretraining_template_identity[exp001] PASSED [ 47%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_frozen_pretraining_template_identity[exp002] PASSED [ 52%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_frozen_pretraining_template_identity[exp003] PASSED [ 58%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_source_flag[False] PASSED [ 64%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_source_flag[True] PASSED [ 70%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_source_flag[None] PASSED [ 76%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_source_flag[0] PASSED [ 82%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_source_flag[false] PASSED [ 88%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_flag_reaches_data_preparation[prepare] PASSED [ 94%]
+Test/test_phase_B/test_phaseb01_model_configs.py::test_legacy_flag_reaches_data_preparation[benchmark] PASSED [100%]
+
+============================== 17 passed in 2.10s ==============================
+PYTEST_EXIT_CODE=0

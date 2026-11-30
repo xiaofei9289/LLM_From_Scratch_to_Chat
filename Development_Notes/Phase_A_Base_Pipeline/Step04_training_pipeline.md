@@ -1,5 +1,76 @@
 # Step04 — Training Pipeline
 
+## 2026-11-30 — Stage04 最终本地技术验收
+**状态：`STAGE04_LOCAL_PASS_GPU_PENDING`**
+
+本节为 Stage04 最新技术验收结论，优先于下方历史候选状态。
+历史正式实验及其冻结验收记录保持不变。
+
+### 最终实施
+
+- Stage04 Unified Minimal Refactor v2（A–J）。
+- DDP Only：移除 DeviceMesh 和三维并行规划。
+- Pretraining/SFT 共享 BaseTrainer 及训练基础设施。
+- 保留各自 Loss 语义和优化器算法。
+- Rank 0 故障注入测试适配完成。
+- 恢复三个历史 YAML 的 use_manifest: false；
+  Config Loader 仅接受并移除该废弃字段，不恢复旧功能。
+- 三个 Evaluation Profile 原始身份保持不变。
+- 不新增依赖，不改变模型架构或训练超参数。
+
+### MacBook 最终验收
+
+| 项目 | 结果 |
+|---|---|
+| Phase A/B/C | 413 passed, 2 CUDA skipped |
+| Phase D/E | 74 passed |
+| Phase F | 26 passed |
+| 全阶段合计 | 513 passed, 0 failed, 2 skipped |
+| 历史配置专项 | 17/17 PASS（已包含在全量测试中） |
+| 跨版本 CPU Checkpoint | 6/6 EXACT PASS |
+| 真实语料预训练 | 10/10 PASS |
+| 最终源码身份 | 38/38 PASS |
+| 意外源码变更 | 0 |
+
+Python 3.12.13；PyTorch 2.15.0。
+Training、Evaluation、Serving 三套独立虚拟环境验收。
+
+### 验收边界
+
+- MacBook 本地技术验收通过。
+- Git Commit 和源码快照冻结待完成。
+- 云端 CUDA/NCCL 及历史正式 Base/SFT 权重兼容性待验收。
+- CPU 小模型跨版本结果不替代真实多 GPU 验证。
+- EXP001 历史正式结果不变。
+- 不构成 EXP002/EXP003 正式训练授权。
+
+证据目录：`Verification_Evidence/Stage04/`。
+
+### 真实 WikiText 语料验收
+
+- Dataset：`outputs/verification/step02/v20261130`
+- Tokenizer SHA256：
+  `cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e`
+- CPU FP32，139584 参数，词表 1024，上下文 128。
+- Effective Batch 8，1024 tokens/step。
+- 200/200 steps，累计 204800 tokens。
+- Validation Loss：6.932615 → 4.797224。
+- Validation PPL：1025.171641 → 121.173536。
+- 四个 Checkpoint 全部成功重新加载。
+- 原始 Dataset 与 Tokenizer 指纹保持不变。
+- Workflow 10/10 PASS，耗时 5.00s。
+
+最终验证权重：
+`outputs/verification/step04/v20261130112144/checkpoint_step_200.pt`
+
+SHA256：
+`b49460bcb120d3d0a1cee648612bddb77c12899e4effd75eb8a8127583278e53`
+
+模型权重不纳入 Git；仅归档验收日志与文件指纹。
+
+---
+
+
 > 路径维护说明（Phase 目录重组后）：当前复验命令和源码链接已按新目录更新；原验收日期、结果、冻结版本信息及明确标注的历史命令保持不变。本次路径维护不代表重新执行验收。
 
 > 验收日期：2026-11-25。核心源码基线为 `LLM_From_Scratch_to_Chat_20261125_142809.zip`，叠加 `pipeline05_checkpoint.py` 的 CUDA RNG 初始化顺序修复；验收依据为 Windows 实际运行日志、扩展测试和三个专项 Workflow，以及 `verification_artifacts_20261125_150620.zip` 的独立产物核验。Git Commit ID：`6ee7063`。模块实现顺序按依赖关系整理，不代表真实 Git 提交顺序。
@@ -310,3 +381,27 @@ Step05 的真实推理验收应使用 `outputs/verification/step04/v002/checkpoi
 ## 2026-11-27 — B06.14 训练可复现性（本轮增量）
 
 Seed 固定随机序列；Checkpoint 恢复训练状态；底层 GPU 算法还需确定性约束。真实 EXP001 两次连续训练普通 BF16 模式也有差异，确定性诊断通过。`TrainingConfig.deterministic` 默认 False，由 Runtime 在 Device/DDP 初始化之前调用 PyTorch；严格续训专项使用同一入口。原训练算法不变。详见 [B06.14](../Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)。
+
+
+## 2026-11-30 — Stage04 Unified Minimal Refactor（实施候选）
+
+- 唯一输入：`LLM_From_Scratch_to_Chat_20261130_085431.zip`，SHA256 `d7e69d65d90a606df9abaf8af7ab1ec6f3e3175650e0626d109c3dc6be933eb8`，Commit `04ea9ba3fc44c62ff61f88d7824609b1090f9245`，Tree `dcc35355e1e01793e45404e4d0fec5ac11b58f14`。
+- A：TrainingConfig 有限数值、类型与 RNG seed 校验；Scheduler 拒绝非法 step；保持原配置字段与 LR 公式。
+- B：DDP Only；移除 DeviceMesh、三维坐标、TP/PP/FSDP/ZeRO 规划；默认 Process Group，CPU Gloo / CUDA NCCL。旧 YAML 仅接受 DDP/TP=PP=1；旧 Resolved Config 和 Checkpoint topology 序列化字段保留。Global batch 仍由 micro batch × accumulation × world size 决定。
+- C：新增 `pipeline07_base_trainer.py`；共享 DDP/AMP、batch、no_sync、optimizer 更新、Rank 0 异常传播、Checkpoint 与 train loop 调度。Pretraining mean 与 SFT global supervised token mean 的计算顺序、归一化、优化器算法和公开入口保留。
+- D：Checkpoint 基础步数、optimizer 名称/组结构、模型 keys/shape、RNG 基础校验先于状态加载；保留 legacy 格式及缺信息警告。不是任意损坏 payload 的事务回滚；历史正式权重仍须独立验证。
+- E：Monitor 复用 session metrics 构造；保留 CSV 字段、WandB 可选、日志截断、RNG 隔离及跨 Rank MAX 聚合。
+- F：实验入口、相关 Workflow、跨阶段 SFT 与测试适配；`workflow00_verify_parallel_mesh` 替换为 `workflow00_verify_ddp_runtime`。Step04 真实语料 Workflow 可显式指定 Dataset、Tokenizer 与 SHA256。
+- 不新增必装依赖；不修改 Stage00–03 核心模型、三组正式 YAML、历史归档、权重或验收证据；不启动正式训练。
+- 状态：`STAGE04_PATCH_CANDIDATE_READY_MACOS_ACCEPTANCE_PENDING`。容器验证详情以替换包 VALIDATION_REPORT 为准；MacBook 锁定环境、真实语料、CUDA/NCCL、正式历史权重待验收。
+
+
+## 2026-11-30 — Stage04 Unified Minimal Refactor v2（Infrastructure Simplification）
+
+- G：统一 `list_checkpoints()` 与 `validate_training_output()`；按标准十进制 step 数值排序；拒绝非标准名称、符号链接等歧义输出条目；保留 Retention 对非标准条目的不删除行为。直接 Pretraining 允许恢复到空输出目录，SFT 与 Experiment Runner 仍须从原目录最新权重恢复。
+- H：Runtime 提供共享 `set_seed()`、`run_on_main()`；保留原 Pretrain seed 导入路径与 BaseTrainer 方法；提前执行输出保护；SFT 仍独立处理父权重继承、任务身份和监督 Loss。单设备 SFT 保留原始异常类型，多 Rank 广播 RuntimeError。
+- I：共享 `preserve_rng_state()`，异常时也恢复 RNG；Monitor CSV/WandB 字段与日志协议不变。
+- J：原 085431 与 v2 CPU 合成 Pretraining/SFT 双向恢复及连续训练完整状态 6/6 精确一致；核心专项 198 passed / 4 skipped，另行 SFT 入口 1 passed。实际日志以交付包为准。
+- 本轮不拆分新生产模块，不改变 Checkpoint/Dataset/Tokenizer 身份算法、优化器数学、正式 YAML 或依赖。保留有限 DataLoader 和 Legacy Checkpoint 路径。
+- 容器全量 A/B/C 因缺 tiktoken 收集失败；D/E/F 候选与原始基准均 84 passed / 13 failed / 3 skipped，失败集合一致（Evaluation 配置身份问题），不得标为通过。MacBook 真实语料及 GPU/历史权重仍待验收。
+- 状态：`STAGE04_V2_PATCH_CANDIDATE_READY_MACOS_ACCEPTANCE_PENDING`；未在用户 MacBook 应用或提交。
