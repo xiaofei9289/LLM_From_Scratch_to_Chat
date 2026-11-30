@@ -1,0 +1,38 @@
+===== 1. Bundle Integrity =====
+README.md: OK
+apply.py: OK
+files/Step02_data/data05_get_dataset.py: OK
+files/Step04_training_pipeline/pipeline08_pretrain.py: OK
+files/Test/test_phase_A/test_step02_data.py: OK
+files/Test/test_phase_B/test_phaseb03_ddp.py: OK
+manifest.json: OK
+validation_logs/abc.log: OK
+validation_logs/abc_available.log: OK
+validation_logs/apply_rehearsal.log: OK
+validation_logs/baseline.log: OK
+validation_logs/compat.log: OK
+validation_logs/def.log: OK
+validation_logs/entry.log: OK
+validation_logs/mode_rehearsal_v2.log: OK
+validation_logs/targeted.log: OK
+verify_compatibility.py: OK
+verify_entry_compatibility.py: OK
+===== 2. Final Source Identity =====
+BASELINE_IDENTITY_PASS
+SOURCE_IDENTITY_PASS Step02_data/data05_get_dataset.py
+SOURCE_IDENTITY_PASS Step04_training_pipeline/pipeline08_pretrain.py
+SOURCE_IDENTITY_PASS Test/test_phase_A/test_step02_data.py
+SOURCE_IDENTITY_PASS Test/test_phase_B/test_phaseb03_ddp.py
+FINAL_SOURCE_IDENTITY_PASS 4
+UNEXPECTED_TRACKED_CHANGES=0
+FROZEN_ASSETS_PASS 14
+UNEXPECTED_UNTRACKED_FILES=0
+===== 3. Git Diff Check =====
+SOURCE_DIFF_CHECK_PASS
+===== 4. Checkpoint Readback =====
+checkpoint_step_50.pt: OK
+checkpoint_step_100.pt: OK
+checkpoint_step_150.pt: OK
+checkpoint_step_200.pt: OK
+CHECKPOINT_READBACK_PASS 4
+POST_FREEZE_FINAL_SOURCE_AUDIT_COMPLETE

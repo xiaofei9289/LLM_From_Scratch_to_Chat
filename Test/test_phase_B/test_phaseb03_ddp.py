@@ -173,3 +173,51 @@ finally:
     result = run_torchrun('--no-python', sys.executable, '-c', code)
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.count('SHARED_RANK_ZERO_PASS') == 2
+
+
+@pytest.mark.parametrize("save_checkpoints", [True, False])
+def test_rank_zero_validation_loader_failure_propagates(tmp_path, save_checkpoints):
+    import numpy as np
+
+    corpus = tmp_path / "corpus"
+    for split in ("train", "val"):
+        with TokenBinWriter(corpus / split, dtype="uint16") as writer:
+            writer.append_document([i % 32 for i in range(137)])
+        build_and_save_indices(IndexedTokenCorpus(corpus / split), corpus / "indices",
+                               8, prefix=split, shuffle=False)
+    (corpus / "_SUCCESS").touch()
+    # Real corruption: the first validation offset must be zero.
+    np.array([1, 137], dtype="<u8").tofile(corpus / "val.offsets.bin")
+    code = '''
+import os
+import sys
+from Step03_model.model00_configure.model00_config import BaseModelConfig
+from Step04_training_pipeline.pipeline01_configure import TrainingConfig
+from Step04_training_pipeline import pipeline08_pretrain as pretrain
+
+# Ensure no rank enters fingerprinting or model initialization after the failure.
+def unexpected(*args, **kwargs):
+    raise AssertionError("advanced beyond validation initialization")
+pretrain.dataset_fingerprint = unexpected
+pretrain.GPT = unexpected
+model = BaseModelConfig(vocab_size=32, context_length=8, d_model=32,
+                        n_layers=1, n_heads=4, n_kv_heads=2, d_ff=64)
+training = TrainingConfig(micro_batch_size=2, max_steps=3, warmup_steps=1,
+                          tokenizer_path=None, device="cpu", checkpoint_dir=sys.argv[2])
+try:
+    pretrain.run_pretraining(model, training, sys.argv[1],
+                             save_checkpoints=sys.argv[3] == "True")
+except RuntimeError as exc:
+    assert str(exc) == "Validation loader initialization failed: ValueError: Offsets 起止位置与 Token 文件不一致", str(exc)
+    print("VALIDATION_LOADER_FAILURE_PROPAGATED rank=" + os.environ["RANK"], flush=True)
+else:
+    raise AssertionError("validation loader unexpectedly succeeded")
+'''
+    checkpoints = tmp_path / "checkpoints"
+    result = run_torchrun("--no-python", sys.executable, "-c", code,
+                          str(corpus), str(checkpoints), str(save_checkpoints))
+    assert result.returncode == 0, result.stdout + result.stderr
+    for rank in (0, 1):
+        assert result.stdout.count(f"VALIDATION_LOADER_FAILURE_PROPAGATED rank={rank}") == 1
+    assert not list(checkpoints.glob("*.pt"))
+    assert not (checkpoints / "training_metrics.csv").exists()

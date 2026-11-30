@@ -1,5 +1,91 @@
 # Step04 — Training Pipeline
 
+## 2026-11-30 — Stage02/04 Post-Freeze Correctness
+
+**状态：`POST_FREEZE_LOCAL_PASS_GPU_PENDING`**
+
+本节记录 113923 冻结版本之后的局部正确性修复，
+不重新开启 Stage00–04 架构重构。
+
+### 实施基准
+
+- Snapshot：LLM_From_Scratch_to_Chat_20261130_113923.zip
+- Base Commit：54ceea9149030fc91b6ff761a94cc8dc719040b2
+- Patch：Stage02_Stage04_Post_Freeze_Correctness_Patch_v2_20261130
+- 仅修改四个项目文件：两个生产源码、两个测试文件。
+- 149 insertions，25 deletions。
+- 无新增依赖，保留原有文件权限。
+
+### 正确性修复
+
+- Step02：拒绝非法 Shuffle Sample ID、
+  非法 Sample Index 文档位置和反向文档范围；
+  增加整数 dtype 与数组维度检查。
+- 保留 Memmap、索引格式、Dataset Fingerprint、
+  Cyclic Sampler 和 data08 并行编码。
+- Step04：复用 run_on_main 传播 Rank 0 验证
+  Loader 初始化异常；Loader 仍只保留在 Rank 0。
+- 保留 build_dataloaders 原有调用接口。
+- 不修改 BaseTrainer、Checkpoint Schema、
+  模型架构、优化器算法及正式实验配置。
+- SFT 入口类似的初始化风险留待 Stage06 独立审查。
+
+### MacBook 最终技术验收
+
+| 项目 | 结果 |
+|---|---|
+| 专项测试 | 55/55 PASS |
+| 新增测试 | 18/18 PASS |
+| Phase A/B/C | 431 passed, 2 CUDA skipped |
+| Phase D/E | 74 passed |
+| Phase F | 26 passed |
+| 全阶段回归 | 531 passed, 0 failed, 2 skipped |
+| Trainer/SFT 跨版本 | 6/6 EXACT PASS |
+| Pretraining Entry 跨版本 | 6/6 EXACT PASS |
+| 真实语料 Workflow | 10/10 PASS |
+| 最终源码身份 | 4/4 PASS |
+| 历史冻结资产 | 14/14 PASS |
+| Checkpoint SHA256 回验 | 4/4 PASS |
+| 意外文件变更 | 0 |
+
+Python 3.12.13，PyTorch 2.15.0。
+Training、Evaluation、Serving 三套独立环境验收。
+
+### 真实 WikiText 复验
+
+- CPU FP32，139584 参数，词表 1024，上下文 128。
+- Effective Batch 8，200/200 steps，204800 tokens。
+- Validation Loss：6.932615 → 4.797224。
+- Final PPL：121.173536。
+- Final Train Loss：4.7184。
+- Final Grad Norm：0.7607。
+- 与 113923 基准在日志显示精度下完全一致。
+- 四个 Checkpoint 成功重新加载。
+- 原始 Dataset 和 Tokenizer 指纹保持不变。
+- Workflow 10/10 PASS，耗时 4.74s。
+
+验证输出：
+`outputs/verification/step04/v20261130140118`
+
+最终 Checkpoint SHA256：
+`766b1b9230ab9716e2f024bf7b54b672b8920a8bc8ef545119f0dc7231d467e7`
+
+### 验收边界
+
+- MacBook 本地技术验收通过。
+- 本记录编制时 Git Commit 与新快照待完成。
+- CPU 精确一致性不替代 CUDA/NCCL 验收。
+- 历史正式 Base/SFT 权重兼容性仍待独立验收。
+- EXP001 历史正式结果及冻结资产保持不变。
+- 不构成 EXP002/EXP003 正式训练授权。
+- 不将验证权重本体纳入 Git。
+
+证据目录：
+`Verification_Evidence/Post_Freeze_Correctness/`
+
+---
+
+
 ## 2026-11-30 — Stage04 最终本地技术验收
 **状态：`STAGE04_LOCAL_PASS_GPU_PENDING`**
 

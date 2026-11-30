@@ -66,32 +66,40 @@ def build_dataloaders(
     )
 
     # 4. Validation DataLoader
-    val_loader = None
-
-    if use_validation:
-        val_corpus = IndexedTokenCorpus(corpus_dir / "val")
-
-        if val_corpus.num_tokens <= model_config.context_length:
-            print("验证集 Token 不足，跳过验证。")
-
-        else:
-            val_dataset = GPTDataset(
-                corpus=val_corpus,
-                index_dir=index_dir,
-                context_length=model_config.context_length,
-                prefix="val",
-            )
-
-            val_loader = build_dataloader(
-                dataset=val_dataset,
-                batch_size=train_config.eval_batch_size or train_config.micro_batch_size,
-                num_workers=num_workers,
-                drop_last=False,
-                pin_memory=pin_memory,
-                persistent_workers=train_config.persistent_workers,
-            )
+    val_loader = build_validation_loader(
+        corpus_dir, index_dir, model_config, train_config, num_workers, pin_memory,
+    ) if use_validation else None
 
     return train_loader, val_loader
+
+
+def build_validation_loader(
+    corpus_dir: Path,
+    index_dir: Path,
+    model_config: BaseModelConfig,
+    train_config: TrainingConfig,
+    num_workers: int = 0,
+    pin_memory: bool = False,
+):
+    val_corpus = IndexedTokenCorpus(corpus_dir / "val")
+    if val_corpus.num_tokens <= model_config.context_length:
+        print("验证集 Token 不足，跳过验证。")
+        return None
+
+    val_dataset = GPTDataset(
+        corpus=val_corpus,
+        index_dir=index_dir,
+        context_length=model_config.context_length,
+        prefix="val",
+    )
+    return build_dataloader(
+        dataset=val_dataset,
+        batch_size=train_config.eval_batch_size or train_config.micro_batch_size,
+        num_workers=num_workers,
+        drop_last=False,
+        pin_memory=pin_memory,
+        persistent_workers=train_config.persistent_workers,
+    )
 
 
 def run_pretraining(
@@ -179,17 +187,31 @@ def _run_pretraining(
 
     # 2. Build DataLoaders
 
-    train_loader, val_loader = build_dataloaders(
+    train_loader, _ = build_dataloaders(
         corpus_dir=corpus_dir,
         index_dir=index_dir,
         model_config=model_config,
         train_config=train_config,
         num_workers=num_workers,
-        use_validation=use_validation and runtime.is_main,
+        use_validation=False,
         rank=runtime.dp_rank,
         world_size=runtime.config.dp_size,
         pin_memory=train_config.pin_memory and device.type == "cuda",
     )
+
+    # 所有 Rank 进入同一错误传播边界，验证 Loader 只保留在 Rank 0。
+    val_loader = None
+
+    def initialize_validation():
+        nonlocal val_loader
+        val_loader = build_validation_loader(
+            corpus_dir, index_dir, model_config, train_config, num_workers,
+            train_config.pin_memory and device.type == "cuda",
+        )
+
+    if use_validation:
+        run_on_main(initialize_validation, "Validation loader initialization",
+                    distributed=runtime.config.dp_size > 1, return_result=False)
 
     # 仅计算一次数据指纹，Checkpoint 保存时直接复用。
     # 验证集确实参与评估时，才将其文件纳入指纹。

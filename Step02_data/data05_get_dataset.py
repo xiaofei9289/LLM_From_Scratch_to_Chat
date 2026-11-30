@@ -62,7 +62,12 @@ class GPTDataset(Dataset):
             mmap_mode="r",
         )
 
-        # 基本检查
+        # 只检查索引头部，避免扫描或复制大型 Memmap。
+        if (self.document_idx.ndim != 1 or self.shuffle_idx.ndim != 1
+                or any(idx.dtype.kind not in "iu" for idx in
+                       (self.document_idx, self.sample_idx, self.shuffle_idx))):
+            raise ValueError("Index 必须使用整数类型，Document/Shuffle Index 必须为一维")
+
         if self.sample_idx.shape != (len(self.shuffle_idx) + 1, 2):
             raise ValueError("Sample Index 与 Shuffle Index 不匹配")
 
@@ -105,10 +110,14 @@ class GPTDataset(Dataset):
 
         # 第一步：找到真正的样本编号
         sample_id = int(self.shuffle_idx[index])
+        if not 0 <= sample_id < len(self):
+            raise IndexError("Shuffle Index 中的样本编号超出范围")
 
         # 第二步：取得样本起点与终点
         start_doc, start_offset = self.sample_idx[sample_id]
         end_doc, end_offset = self.sample_idx[sample_id + 1]
+        if not 0 <= start_doc <= end_doc < len(self.document_idx):
+            raise IndexError("Sample Index 中的文档位置超出范围或顺序无效")
 
         parts = []
 

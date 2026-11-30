@@ -376,3 +376,48 @@ def test_insufficient_split_and_success_marker(local_pipeline):
     assert not (short_val.output_dir / "indices" / "val_sample_idx.npy").exists()
     val_corpus = IndexedTokenCorpus(short_val.output_dir / "val")
     assert val_corpus.num_tokens == len(val_corpus) == 0
+
+
+@pytest.mark.parametrize("sample_id", [-2, -1, 3, 4])
+def test_corrupt_shuffle_sample_id(tmp_path, sample_id):
+    dataset = make_dataset(tmp_path)
+    path = dataset.index_dir / "train_shuffle_idx.npy"
+    indices = dataset.shuffle_idx.copy()
+    corpus, index_dir = dataset.corpus, dataset.index_dir
+    del dataset
+    indices[0] = sample_id
+    np.save(path, indices)
+    with pytest.raises(IndexError, match="Shuffle Index"):
+        GPTDataset(corpus, index_dir, 4)[0]
+
+
+@pytest.mark.parametrize("start_doc,end_doc", [(-1, -1), (-1, 0), (0, -1), (2, 1), (0, 3), (3, 3)])
+def test_corrupt_sample_document_positions(tmp_path, start_doc, end_doc):
+    dataset = make_dataset(tmp_path)
+    path = dataset.index_dir / "train_sample_idx.npy"
+    indices = dataset.sample_idx.copy()
+    corpus, index_dir = dataset.corpus, dataset.index_dir
+    del dataset
+    # With (-1,-1), the old reader silently returned the last document.
+    indices[0] = [start_doc, 0]
+    indices[1] = [end_doc, 4]
+    np.save(path, indices)
+    with pytest.raises(IndexError, match="Sample Index"):
+        GPTDataset(corpus, index_dir, 4)[0]
+
+
+@pytest.mark.parametrize("name", ["document", "sample", "shuffle"])
+@pytest.mark.parametrize("invalid", ["float", "shape"])
+def test_corrupt_index_header(tmp_path, name, invalid):
+    dataset = make_dataset(tmp_path)
+    path = dataset.index_dir / f"train_{name}_idx.npy"
+    indices = np.array(getattr(dataset, f"{name}_idx"))
+    corpus, index_dir = dataset.corpus, dataset.index_dir
+    del dataset
+    if invalid == "float":
+        indices = indices.astype(np.float64) + 0.5
+    else:
+        indices = indices[..., None]
+    np.save(path, indices)
+    with pytest.raises(ValueError, match="Index"):
+        GPTDataset(corpus, index_dir, 4)
