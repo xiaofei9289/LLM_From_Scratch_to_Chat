@@ -1,0 +1,35 @@
+=== Step05 - Real Streaming Verification ===
+Checkpoint: outputs/verification/step04/v20261130140118/checkpoint_step_200.pt
+Tokenizer: outputs/verification/step01/tokenizer.json
+PyTorch: 2.15.0
+[PASS] Accepted tokenizer identity
+[PASS] Checkpoint binds accepted tokenizer
+
+--- CPU / FP32 ---
+[PASS] Loaded step 200 in evaluation mode on requested device
+
+Greedy short prompt: prompt=8 tokens | generated=16 | cache=True
+[PASS] Greedy short prompt: token stream equals collected generation
+Text chunks (16): [' ,', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the', ' the']
+[PASS] Greedy short prompt: text stream equals full generation (both prompt modes)
+
+Seeded top-k Unicode prompt: prompt=17 tokens | generated=24 | cache=True
+[PASS] Seeded top-k Unicode prompt: token stream equals collected generation
+Text chunks (24): [' ,', ' the', ' f', 'o', 'at', 'or', 'y', ' ,', ' and', ' s', 'r', 'il', 'al', ' f', 'em', 'a', ' and', ' h', 'om', 's', ' are', ' d', 'in', 'er']
+[PASS] Seeded top-k Unicode prompt: text stream equals full generation (both prompt modes)
+
+Long prompt (no cache): prompt=227 tokens | generated=8 | cache=False
+[PASS] Long prompt (no cache): token stream equals collected generation
+Text chunks (8): ['19', '0', '0', '0', '0', '0', '0', '0']
+[PASS] Long prompt (no cache): text stream equals full generation (both prompt modes)
+[PASS] Zero generation: prompt policy and no model forward
+[PASS] Lazy stream, early close and engine reuse
+First chunk: ' ,' | forwards before close: 1/16
+[PASS] Controlled UTF-8: split characters and final incomplete bytes
+Controlled byte tokens: [228, 189, 160, 240, 159, 153, 130, 228, 189] | chunks: ['你', '🙂', '�']
+[PASS] Original tokenizer and checkpoint unchanged
+
+Checks: 13/13 passed
+Elapsed: 0.16s
+Streaming Verification: PASSED
+WORKFLOW_EXIT_CODE=0

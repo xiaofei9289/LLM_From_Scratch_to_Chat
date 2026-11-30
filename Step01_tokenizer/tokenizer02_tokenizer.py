@@ -89,6 +89,10 @@ class ByteLevelBPETokenizer:
         """Token IDs -> 文本。"""
         return self.enc.decode(token_ids)
 
+    def decode_batch(self, token_ids: list[list[int]], num_threads: int = 8) -> list[str]:
+        """使用 tiktoken 原生批量解码，保持顺序和 decode 的 UTF-8 语义。"""
+        return self.enc.decode_batch(token_ids, num_threads=num_threads)
+
     def decode_single_token_bytes(self, token_id: int) -> bytes:
         """查看单个 Token 对应的原始字节（可能不是完整 UTF-8 字符）。"""
         return self.enc.decode_single_token_bytes(token_id)

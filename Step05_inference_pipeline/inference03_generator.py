@@ -3,10 +3,11 @@
 import codecs
 from collections.abc import Iterator, Callable
 from contextlib import closing
+from numbers import Integral
 
 import torch
 
-from .inference02_sampling import sample_next_tokens
+from .inference02_sampling import sample_next_tokens, _validate_token_id
 from Step03_model.model01_components.component06_kv_cache import KVCache
 
 
@@ -17,6 +18,11 @@ class GenerationCancelled(RuntimeError):
 def check_cancel(cancel_check):
     if cancel_check is not None and cancel_check():
         raise GenerationCancelled("Generation cancelled")
+
+
+def _validate_count(value, minimum, name):
+    if isinstance(value, bool) or not isinstance(value, Integral) or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
 
 
 def _forward_batch_last_logits(
@@ -39,6 +45,10 @@ def prefill(
     kv_cache: list[KVCache] | None = None,
 ) -> torch.Tensor:
     """单次 Prompt Forward，填充空 Cache，返回 [V]。"""
+    if not prompt_ids:
+        raise ValueError("Input must contain at least one token (e.g. BOS).")
+    for token in prompt_ids:
+        _validate_token_id(token, model.config.vocab_size, "prompt token ID")
     return _forward_batch_last_logits(model, [prompt_ids], kv_cache)[0]
 
 
@@ -49,8 +59,13 @@ def decode(
     kv_cache: list[KVCache],
 ) -> torch.Tensor:
     """单 Token 返回 [V]；一列 Batch Token 返回 [B, V]。"""
-    if isinstance(token_id, int):
+    if isinstance(token_id, Integral):
+        _validate_token_id(token_id, model.config.vocab_size, "decode token ID")
         return _forward_batch_last_logits(model, [[token_id]], kv_cache)[0]
+    if not isinstance(token_id, list) or not token_id:
+        raise ValueError("decode requires a token ID or a non-empty list")
+    for token in token_id:
+        _validate_token_id(token, model.config.vocab_size, "decode token ID")
     return _forward_batch_last_logits(model, [[i] for i in token_id], kv_cache)
 
 
@@ -74,10 +89,12 @@ def stream_batch_token_ids(
     check_cancel(cancel_check)
     if not token_ids:
         raise ValueError("Input must contain at least one token (e.g. BOS).")
-    if num_samples < 1:
-        raise ValueError("num_samples must be >= 1")
-    if max_new_tokens < 0:
-        raise ValueError("max_new_tokens must be >= 0")
+    _validate_count(num_samples, 1, "num_samples")
+    _validate_count(max_new_tokens, 0, "max_new_tokens")
+    for token in token_ids:
+        _validate_token_id(token, model.config.vocab_size, "prompt token ID")
+    if eos_token_id is not None:
+        _validate_token_id(eos_token_id, model.config.vocab_size, "eos_token_id")
     if max_new_tokens == 0:
         return
 
@@ -194,8 +211,7 @@ def generate_batch_token_ids(
     use_kv_cache: bool = True,
 ) -> tuple[list[list[int]], list[list[int]]]:
     """收集批量流式输出，返回各行完整序列和新生成序列。"""
-    if num_samples < 1:
-        raise ValueError("num_samples must be >= 1")
+    _validate_count(num_samples, 1, "num_samples")
     prompt_ids = list(token_ids)
     generated = [[] for _ in range(num_samples)]
     for column in stream_batch_token_ids(
@@ -269,32 +285,12 @@ def generate_text(
 ) -> str:
     """生成文本；默认返回完整续写，include_prompt=False 时仅返回新内容。"""
 
-    token_ids, bos_token, forbidden_ids, eos_token_id = _prepare_prompt(
-        tokenizer, prompt, stop_at_eos
-    )
-
-    # 自回归生成
-    output_ids, generated_ids = generate_token_ids(
-        model=model,
-        token_ids=token_ids,
-        max_new_tokens=max_new_tokens,
-        greedy=greedy,
-        temperature=temperature,
-        top_k=top_k,
-        forbidden_token_ids=forbidden_ids,
-        eos_token_id=eos_token_id,
-        seed=seed,
+    return generate_batch_text(
+        model, tokenizer, prompt, num_samples=1, max_new_tokens=max_new_tokens,
+        greedy=greedy, temperature=temperature, top_k=top_k,
+        stop_at_eos=stop_at_eos, seed=seed, include_prompt=include_prompt,
         use_kv_cache=use_kv_cache,
-    )
-
-    # 根据需要返回新生成内容或完整文本。
-    if not include_prompt:
-        return tokenizer.decode(generated_ids)
-
-    # 完整文本不包含最初添加的 BOS。
-    if bos_token is not None:
-        output_ids = output_ids[1:]
-    return tokenizer.decode(output_ids)
+    )[0]
 
 
 def generate_batch_text(
@@ -315,16 +311,23 @@ def generate_batch_text(
     token_ids, bos_token, forbidden_ids, eos_token_id = _prepare_prompt(
         tokenizer, prompt, stop_at_eos
     )
-    output_ids, generated_ids = generate_batch_token_ids(
-        model, token_ids, num_samples=num_samples, max_new_tokens=max_new_tokens,
-        greedy=greedy, temperature=temperature, top_k=top_k,
-        forbidden_token_ids=forbidden_ids, eos_token_id=eos_token_id,
-        seed=seed, use_kv_cache=use_kv_cache,
-    )
-    if not include_prompt:
-        return [tokenizer.decode(row) for row in generated_ids]
+    _validate_count(num_samples, 1, "num_samples")
+    options = dict(max_new_tokens=max_new_tokens, greedy=greedy, temperature=temperature,
+                   top_k=top_k, forbidden_token_ids=forbidden_ids,
+                   eos_token_id=eos_token_id, seed=seed, use_kv_cache=use_kv_cache)
     start = 1 if bos_token is not None else 0
-    return [tokenizer.decode(row[start:]) for row in output_ids]
+    if num_samples == 1:
+        output, generated = generate_token_ids(model, token_ids, **options)
+        return [tokenizer.decode(output[start:] if include_prompt else generated)]
+    output_ids, generated_ids = generate_batch_token_ids(
+        model, token_ids, num_samples=num_samples, **options,
+    )
+    rows = [row[start:] for row in output_ids] if include_prompt else generated_ids
+    # 真实 ByteLevelBPETokenizer 使用 tiktoken 原生接口；兼容旧的轻量 tokenizer adapter。
+    decode_batch = getattr(tokenizer, "decode_batch", None)
+    if callable(decode_batch):
+        return decode_batch(rows)
+    return [tokenizer.decode(row) for row in rows]
 
 
 def stream_text(

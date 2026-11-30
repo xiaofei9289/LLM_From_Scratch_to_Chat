@@ -1,0 +1,163 @@
+Device: cpu; max_new_tokens: 64; checkpoint directory: outputs/verification/step04/v20261130140118; dataset: outputs/verification/step02/v20261130; tokenizer: outputs/verification/step01/tokenizer.json
+
+========================================================================
+story: 'Once upon a time'
+
+--- greedy ---
+Step  50: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 100: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 150: ' , the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the 194444444444444444'
+Step 200: ' , the the the the the the the the the the the the the the the the the the the fooooooooooooooooooooooooooooooo , and the 190000000'
+
+--- topk20_seed42 ---
+Step  50: ' the the  51818  574 3 \n = = = = = = = = = = = \n =ro = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = ='
+Step 100: ' the the 20191820007 000 " of dim of the Bhibo 192286 2000810000919 , 1 , and the Sparllisteding the the 2011'
+Step 150: ' , the 198 \n The the the boicicicialial the Bororate to stimrland , a satharlele , the caming the cooier in the 254 5 , , and Ca , 199 .'
+Step 200: ' , the fo . = \n \n \n \n = = = = \n The Peranan Sever . The Ma , which the barnnnganey . The Farara 3000009 . \n In  1945040'
+
+--- topk20_seed43 ---
+Step  50: ' with ced the the @-@ a the @-@  1919918252 . In the 18 627171 ,epss of of Scc S 13 255418620 4219111190561'
+Step 100: ' minion , and dinoralal the criten with bands the Pe , " . The sging with the Sye and the sistal real of the puuing the colatsss and dllling the srer .'
+Step 150: ' for the Newewepprrring to graericicss of the stra @-@ @-@ 61 . Townsendend was and the patonon , in the coolalalal . Buananany and ca and'
+Step 200: ' maring the facalal the 1910 287 , suna . Townsended by Goron @-@ damed , and anstster , 200714798 , and simericican , a pories'
+
+--- topk50_seed42 ---
+Step  50: ' theoy inedn and and cut . a c the a  @.@ The = = = = = = = = = = = = = = = = = = = \n \n \n Theis = = = = = =e M b alulr = = = = = =c ,'
+Step 100: ' the lested with the lilliny Pan of the 61823 . The den to hutioning the the the Hooooamss and  2031467 for Bestrated and and fabs . Nberanen'
+Step 150: ' , Bggar and longllecene , the li was as 15 ) 5595 – 19470000 a sin of a RAApe the The Bodomadel was dameeaas " Silent'
+Step 200: ' , ber , cisendyminion the the figyal " \n \n \n In can on the stands of Wanccvonon , , 704 . The ey Eagate Boter in sid . In Grachle'
+
+========================================================================
+encyclopedic: 'The history of the city'
+
+--- greedy ---
+Step  50: ' , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , ,'
+Step 100: ' , the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 150: ' of the the the the the the the the the the the the the the the the the the 1944444 , and the 194 , and the 194 , and the 194 , and the 1944 , and the 194444444 ,'
+Step 200: ' of the the the the the the the fatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatat'
+
+--- topk20_seed42 ---
+Step  50: ' , , the the in . " , , 620 3 The The = = = = = = = = = = \n =ro = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = ='
+Step 100: ' , the 204 and marntili , the stganerggroen to annars . . \n = = = = = \n = = = = = = = = = = = = = = = = = = = = = \n \n \n = = = ='
+Step 150: ' of the 193 \n The the gener and the braoric in the the dandlen , Forer of the NHLefinin of the Pe . In 190864400098 , , and headader , , the'
+Step 200: ' of the fatorylelele to Cen , which mal to rever , presys , as a cral in the danding to sler , and 30 , a brorororororent . Apor , and a hurg'
+
+--- topk20_seed43 ---
+Step  50: 'inting the theing to theed , , and ,a  the and theed . The The The \n \n = = = = = = = = = = = = = = = = = = \n = = = = = =r = = = = = = = \n = = =ue'
+Step 100: ' by lritic , in sa was the Glluenenggroe to a dreror and pote was rennnmdarononss in 20198 , . \n Pars and mome , and the srera'
+Step 150: ' is mmmma in the lrro , with a a state . Townownsendnd . \n \n The Cona in the the faratuuan , 200784937 , and poppppllarer the s'
+Step 200: ' as as the the facrea was the a caronon in Sees of the facing 709 @,@ 2 @.@ 1 , a civicic . \n \n The the New , , but which was the sring the the the noae ,'
+
+--- topk50_seed42 ---
+Step  50: ' ,edic ,e f a ,am and cing the a corfanemoic . . Tialed the the as of the the the N , , . Thems . ppisgreat @-@urororo of the m . to . =cad'
+Step 100: ' , were he is lolara the revies " the cillan on Aces Sla was Casen to the the anttttts the the mows and thn , in Dmid with wisting of the Newie of Mal'
+Step 150: ' of Eury Seli , with ras and sined with tinic , and was serly are and to sineded , and the his Shhorer 1926 07 a busfley and ca " . It a minr'
+Step 200: ' of an lerly Nola Moses Alland and tin of the hroyndatch @-@ broroves . \n \n The 19745084 71 as de of Reneneppis of Won . " N'
+
+========================================================================
+science: 'The earth is'
+
+--- greedy ---
+Step  50: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 100: ' the the the the the the the the the the the 20000000000000000000000000000000000000000000000000000'
+Step 150: ' the the the the the the the the 1944 , 194 , 19444 , 1944 , 194 , 194 , and the 194 , and the 1944 , and the 194 , and the 1944 , and the'
+Step 200: ' the the the the 190000000000000000000000000000000000000000000000000000000000'
+
+--- topk20_seed42 ---
+Step  50: ' the the a the in cee a ,ed , the the @-@ and anded in theed aing , the for a a of the and 6360020 , , 1920 619200    1202019  and  6709'
+Step 100: ' the the 206 and bllor and Paring that bill to Novitalfor , sining . \n \n \n \n \n \n = = = = = = = = = = = = = = = = = = = = = = \n \n \n = = = ='
+Step 150: ' the the 19528007 \n In 3 @,@ 237 , " Moolahar , a 1855 . \n The Canpppss , the Nooooooer 2080 matatalal red'
+Step 200: ' the pooonfent , the ble in the papitoaton , pory Shs . \n Agrooo , and a cavsss in the 21400009706 , Maraa , a st'
+
+--- topk20_seed43 ---
+Step  50: ' b \n = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =r = = = = = = = \n = = =u ='
+Step 100: ' deadened to momorieryy of anping fctriied the Poed . \n \n The Bhatatara in the the caring a the Namaey and the the sias , and the sin . \n'
+Step 150: ' wisting the 79 , saruglong , and sand of the listalal to stiltia Sancioa . It in the paton , and the ma of in fatatarny in 200 . \n Ho'
+Step 200: ' semalal , ported as the gral rele the broitoata " . \n \n The Ciorly greadaded in mmms , 200006798 , the pres . The 2008411'
+
+--- topk50_seed42 ---
+Step  50: ' the asyf thee and and as "apal , , in Suroed cro of setf to s the theo the the the the C the the to a re the s for theep penorenic and 2  . Theleing of ler'
+Step 100: ' the lonona cists that his Panuuganiusa . The distoric with Nisss sined the the The Shoi was the smeleeleasederxcho , a bass Smed was to'
+Step 150: ' the lided 1920 \n . Et 1901 in 100 @.@ 18385 mus , 9 . The 1990060508 Wihietatic mista of a the wa ( 4 @-@ A'
+Step 200: ' the Chai in paring Nelely , and dillay of a wor of Novstorly patat and following the anttal . Warle is reemes @-@ lro = = Acen in Aucher and Bon'
+
+========================================================================
+biography: 'He was born in'
+
+--- greedy ---
+Step  50: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 100: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 150: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the 19444444444444444444 , and the 194 , and the 194'
+Step 200: ' the the the the the the the the the the the the foooooooooooo , and the fatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatatat'
+
+--- topk20_seed42 ---
+Step  50: ' the the  286  5819 3 The The = = = = = = = = = = \n =ro = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = ='
+Step 100: ' the the 20652007 and retteyye in the Baiboling in crita and the mission . \n \n \n \n The following colaa , the the ports of the stiioner in the'
+Step 150: ' the the 198224 , the By ,  03224 and the Conon in the 4 , which a a paraa . The comins , 194 , the daawa . The Gooararray'
+Step 200: ' the soms to gun , the meopleasedss . She land the moicicial the cral in the Canananes and way the coo , a mara , and the bested by the guuee to st'
+
+--- topk20_seed43 ---
+Step  50: ' for crrplrcined 191998652 .07320 6220571 ,epss of , m to the of the the  5104819  4219111941961'
+Step 100: ' in recece of the midly the the fatttntting , the 60462 , rens was promeded in Cined by the pllient of the a 200 , colioiolic . Pc'
+Step 150: ' Miveee of the near . The The Flosed and the wor . \n \n \n \n \n The Cirminion to the the folanggenggllorican in 500 . Booo , the freric'
+Step 200: ' blelele , sents mon , 200001 4 and burter , and date of the pa @-@ disted , 12004 , 20000 . He den , and cal freyy , , 98'
+
+--- topk50_seed42 ---
+Step  50: ' the198 7 Ms the .on in25 208 @,@4742 The = = = = = = = = = = = = = = = \n \n \n Thear = = = = = = L Pil P =ar =ro = = = = = =c \n'
+Step 100: ' the Netatpcharaonpe chha of eatilttls were con .  20068600 phhlrands the their a dwdaturrohe the sliereal and Ben'
+Step 150: ' the Cirdggined on revimalal , Sisan Poolbation Mmoer , and each , and the headadecrrinetch " the sebate Aination . Her is 1059s b'
+Step 200: ' the Chhearer of A. The den , and dotises of the nae of Ompen , the Suuually Croroa . Warle palior Furkna in sarargulist , Bh'
+
+========================================================================
+sports: 'The team won the'
+
+--- greedy ---
+Step  50: ' the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the'
+Step 100: ' the the the the the the the the the 2000000000000000000000000000000000000000000000000000000'
+Step 150: ' the the the the the 1944 , 194 , 194 , 1944 , 1944 , 194 , and the 19444 , and the 1944444 , and the 194 , and the 194444'
+Step 200: ' the the the 1900000000000000000000000000000000000000000000000000000000000'
+
+--- topk20_seed42 ---
+Step  50: ' the the  51818  2186 3 \n = = = = = = = = = = = \n = . \n = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = ='
+Step 100: ' the the 2065200621 . The Gnares in the Sirnined by 191 , Slllling of the homal of the the 9 . The Sivheron 1920 and the 19698'
+Step 150: ' the the 195224 , the statatonawwatits @-@ 0006 . \n Agancining the 3 , but the lroo , a fara , and the sata and the gooararing a'
+Step 200: ' the serery Seee and mola , cerer was was the Banal relelanding . \n The simeries of the foliica in the 29400009706 , Appan , a st'
+
+--- topk20_seed43 ---
+Step  50: 's 5 202197180020209 , to s  , @-@502 6220421 ,043 38 The The \n . \n \n = = = = = = = S = = = = = = = \n \n \n = S \n'
+Step 100: ' Aroengge of the lrened to anganss the a doolohponyggs was was patara in the the coonddalnyleered the the simas , and the sarond'
+Step 150: ' getararaarer , he was the catevertaleal figs with the lorent in 183 3 . The The 13 , and faton , and sent of the Batatatarle . The 200 . \n How'
+Step 200: ' Penaaahoroee par , fal pory 820s , and dllan , 1086 , ,  008 , 20071089800454 208 , a pal and'
+
+--- topk50_seed42 ---
+Step  50: ' theobplon of ,edalyal of the 18 @.@ sring  . = = = = = = = = = = = = = = = \n \n \n The T = = = = = =eninadat the , of   ,  . \n =c S'
+Step 100: ' the Nananoderos habrenndeowhar , potes . \n \n = = = = = \n \n \n \n = \n \n \n Theyy of = = = = stotent foting 30 and a deparget'
+Step 150: ' the Bay , " ( a may camen and the 7ss and a CAASAAASSSSASSSSASSP @-@ Dareer , an the Labos \'s in in a stharany of and h'
+Step 200: ' the Cititation of cor and which had was reval priemementer " Her . The Got , the sten to the the mimrrent of eping Miss the regated @-@ beving . Apis of his dammom'
+
+========================================================================
+narrative: 'In the following year'
+
+--- greedy ---
+Step  50: 'ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss'
+Step 100: 'ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss'
+Step 150: 's , the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the 19444444444444444444'
+Step 200: 's of the the the the the the the the foooooooo , and the fatatatatatatatatatat , and the fatatatatatatatatatatatatatatatatatatatatatatatatatatat'
+
+--- topk20_seed42 ---
+Step  50: 'ss , the andingsss to cal po of . . Inss " a  the theeded toededing of the the the a a a as the the 3 20133020288803  and the the   the '
+Step 100: 'ss , the book " . The Arorerecyle of NAAAA. Parata and foatares , and a mand 200919 , 10000071 , 2020004311'
+Step 150: 's and 193 \n The the garratat , to statues , sols the the gral and 57000 , the camsss of the 594400098 , , and headader , , the'
+Step 200: 's and a sranccal fuis , , San , figatorery 1970 . He was lllllanded in the lima in the fary , the gitation , in 20 19450 . The'
+
+--- topk20_seed43 ---
+Step  50: ' m of the the the l  73 19199 , toed in @-@ @-@502 626171 , s193 418 the @-@ 3 13 255418619 42191113520619'
+Step 100: 'ing chhaes . The Can of a cavicealnpa in the Pares 19341 , fhatataraxalale , the 20198 . Thela , the sal . The Sccarlened'
+Step 150: ' with the mara was dlier , 2011059 , he is foee in 201 moele and the the facialalee 20071 . The Pa , and caved . \n The Andep'
+Step 200: ' limated the facinated for the gropor . Watucha a facing with the Paher , can of the the parchgga , and a satss in anmmmer to phaa , , , was a'
+
+--- topk50_seed42 ---
+Step  50: 's in Mic the ees " for by ced the aing litp ,ed by of 1837 The The The The The . \n \n \n = \n \n \n Theccedent s glegregisypted the @-@ ,ing . , as m'
+Step 100: 's a Apes , to fiviled  20204 The won , to sticeron on limlllase , the the Emmnyndndndly the Eal smkly by Sues , anpitin of each'
+Step 150: 's " Goemi , ft was satata Suro " The buchtle from the Pa , and each , and the headad . Incca And for the sectwrely to crristing song the Sit'
+Step 200: 's mission for the Canenet @-@ tarara in hides of the statal passlan of the a ranan , and Earars of writan cuoonthicatinorer in forate . = = \n He also'

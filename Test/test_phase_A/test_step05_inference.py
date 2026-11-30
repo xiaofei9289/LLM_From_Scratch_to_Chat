@@ -406,3 +406,124 @@ def test_engine_explicit_none_and_false(inference_files, monkeypatch):
     assert options["top_k"] is None and options["seed"] is None
     assert options["max_new_tokens"] == 0
     assert not options["greedy"] and not options["use_kv_cache"] and not options["include_prompt"]
+
+
+@pytest.mark.parametrize('bad', [float('nan'), float('inf')])
+@pytest.mark.parametrize('greedy', [True, False])
+def test_stage05_nonfinite_logits(bad, greedy):
+    scores = torch.tensor([0., bad, 1.])
+    with pytest.raises(ValueError, match='NaN or positive infinity'):
+        sample_next_token(scores, greedy=greedy)
+    with pytest.raises(ValueError, match='NaN or positive infinity'):
+        sample_next_tokens(torch.stack([torch.ones(3), scores]), greedy=greedy)
+    assert sample_next_token(scores, greedy=True, forbidden_token_ids=[1]) == 2
+    assert sample_next_token(torch.tensor([0., -torch.inf, 1.]), greedy=True) == 2
+
+
+@pytest.mark.parametrize('bad', [-1, 3, True, 1.5])
+def test_stage05_forbidden_index(bad):
+    with pytest.raises(ValueError, match='forbidden_token_ids'):
+        sample_next_token(torch.ones(3), greedy=True, forbidden_token_ids=[bad])
+
+
+@pytest.mark.parametrize('options', [dict(temperature=float('nan')), dict(temperature=float('inf')),
+                                     dict(temperature=True), dict(top_k=True), dict(top_k=1.5)])
+def test_stage05_sampling_invalid_numeric(options):
+    with pytest.raises(ValueError):
+        sample_next_token(torch.ones(3), **options)
+
+
+@pytest.mark.parametrize('top_k', [None, 2])
+def test_stage05_extreme_temperature(top_k):
+    for t in (1e-40, 1e-320):
+        assert sample_next_token(torch.tensor([0., 1., 2.]), temperature=t, top_k=top_k) == 2
+        assert sample_next_tokens(torch.tensor([[0., 1., 2.], [-2., -1., -3.]]),
+                                  temperature=t, top_k=top_k) == [2, 1]
+
+
+@pytest.mark.parametrize('fn, shape', [(sample_next_token, (1, 3)), (sample_next_tokens, (3,)),
+                                      (sample_next_tokens, (0, 3)), (sample_next_token, (0,))])
+def test_stage05_sampling_shape(fn, shape):
+    with pytest.raises(ValueError):
+        fn(torch.empty(shape))
+
+
+@pytest.mark.parametrize('prompt, options, message', [
+    ([1.8, 2], {}, 'prompt token ID'), ([True], {}, 'prompt token ID'),
+    ([-1], {}, 'prompt token ID'), ([32], {}, 'prompt token ID'),
+    ([-1] + [1]*9, {}, 'prompt token ID'),
+    ([1], {'num_samples': True}, 'num_samples'), ([1], {'num_samples': 1.5}, 'num_samples'),
+    ([1], {'max_new_tokens': True}, 'max_new_tokens'), ([1], {'max_new_tokens': 1.5}, 'max_new_tokens'),
+    ([1], {'eos_token_id': -1}, 'eos_token_id'), ([1], {'eos_token_id': 32}, 'eos_token_id'),
+])
+def test_stage05_generation_input_validation(monkeypatch, prompt, options, message):
+    model = make_model()
+    monkeypatch.setattr(model, 'forward', lambda *a, **k: pytest.fail('invalid input reached forward'))
+    with pytest.raises(ValueError, match=message):
+        generate_batch_token_ids(model, prompt, **options)
+
+
+@pytest.mark.parametrize('binding', ['training', 'sft', 'unbound'])
+def test_stage05_loader_tokenizer_binding(inference_files, binding):
+    from Step05_inference_pipeline.inference01_loader import load_for_inference
+    config, _, checkpoint = inference_files
+    checkpoint.pop('tokenizer_sha256')
+    if binding == 'training':
+        checkpoint['training_config'] = {'tokenizer_path': '/original/tokenizer.json'}
+    elif binding == 'sft':
+        checkpoint['task_identity'] = {'stage': 'sft'}
+    else:
+        checkpoint['training_config'] = {'tokenizer_path': None}
+    torch.save(checkpoint, config.checkpoint_path)
+    if binding == 'unbound':
+        assert load_for_inference(config)[2] == checkpoint['global_step']
+    else:
+        with pytest.raises(ValueError, match='Tokenizer'):
+            load_for_inference(config)
+
+
+def test_stage05_loader_tied_weight_conflict(inference_files):
+    from Step05_inference_pipeline.inference01_loader import load_for_inference
+    config, _, checkpoint = inference_files
+    checkpoint['model']['lm_head.weight'] = checkpoint['model']['embedding.embedding.weight'].clone() + 1
+    torch.save(checkpoint, config.checkpoint_path)
+    with pytest.raises(ValueError, match='tied weights'):
+        load_for_inference(config)
+
+
+@pytest.mark.parametrize('include_prompt', [False, True])
+def test_stage05_native_batch_decode(inference_files, monkeypatch, include_prompt):
+    from Step05_inference_pipeline.inference01_loader import load_for_inference
+    config, _, _ = inference_files
+    model, tokenizer, _ = load_for_inference(config)
+    calls = []
+    original = tokenizer.decode_batch
+    def traced(rows):
+        calls.append(rows)
+        return original(rows)
+    monkeypatch.setattr(tokenizer, 'decode_batch', traced)
+    opts = dict(max_new_tokens=5, seed=43, top_k=5, include_prompt=include_prompt)
+    single = generator.generate_text(model, tokenizer, '你🙂', **opts)
+    assert generator.generate_batch_text(model, tokenizer, '你🙂', num_samples=1, **opts) == [single]
+    assert not calls
+    batch = generator.generate_batch_text(model, tokenizer, '你🙂', num_samples=3, **opts)
+    assert len(calls) == 1 and batch == [tokenizer.decode(row) for row in calls[0]]
+
+
+def test_stage05_legacy_text_adapter():
+    class Legacy:
+        special_token_to_id = {}
+        def encode(self, text, prepend=None): return [1, 2]
+        def decode(self, ids): return ','.join(map(str, ids))
+    assert generator.generate_batch_text(make_model(), Legacy(), 'x', num_samples=3,
+                                         max_new_tokens=0) == ['1,2']*3
+
+
+def test_stage05_direct_prefill_decode_validation(monkeypatch):
+    model = make_model()
+    monkeypatch.setattr(model, 'forward', lambda *a, **k: pytest.fail('invalid input reached forward'))
+    with pytest.raises(ValueError, match='prompt token ID'):
+        generator.prefill(model, [1.8])
+    for bad in (True, [1.8], [-1], [32], [], 1.8):
+        with pytest.raises(ValueError, match='decode'):
+            generator.decode(model, bad, [])

@@ -1,0 +1,71 @@
+===== 1. Baseline Identity =====
+BASELINE_IDENTITY_PASS
+===== 2. Source and Evidence Audit =====
+SOURCE_IDENTITY_PASS Step01_tokenizer/tokenizer02_tokenizer.py
+SOURCE_IDENTITY_PASS Step05_inference_pipeline/inference01_loader.py
+SOURCE_IDENTITY_PASS Step05_inference_pipeline/inference02_sampling.py
+SOURCE_IDENTITY_PASS Step05_inference_pipeline/inference03_generator.py
+SOURCE_IDENTITY_PASS Test/test_phase_A/test_step01_tokenizer.py
+SOURCE_IDENTITY_PASS Test/test_phase_A/test_step05_inference.py
+SOURCE_IDENTITY_PASS Workflows/Phase_A_Base_Pipeline/step05_inference/workflow01_verify_loading.py
+SOURCE_IDENTITY_PASS Workflows/Phase_A_Base_Pipeline/step05_inference/workflow02_verify_generation.py
+SOURCE_IDENTITY_PASS Workflows/Phase_A_Base_Pipeline/step05_inference/workflow03_verify_streaming.py
+SOURCE_IDENTITY_PASS Workflows/Phase_A_Base_Pipeline/step05_inference/workflow04_verify_batch.py
+SOURCE_IDENTITY_PASS Workflows/Phase_A_Base_Pipeline/step05_inference/workflow05_evaluate_generation.py
+FINAL_SOURCE_IDENTITY_PASS 11
+UNEXPECTED_TRACKED_CHANGES=0
+FROZEN_ASSETS_PASS 14
+EVIDENCE_PASS targeted_regression_20261130.log
+EVIDENCE_PASS phase_abc_regression_20261130.log
+EVIDENCE_PASS phase_de_regression_20261130.log
+EVIDENCE_PASS phase_f_regression_20261130.log
+EVIDENCE_PASS cross_version_inference_20261130.log
+EVIDENCE_PASS workflow01_verify_loading_20261130.log
+EVIDENCE_PASS workflow02_verify_generation_20261130.log
+EVIDENCE_PASS workflow03_verify_streaming_20261130.log
+EVIDENCE_PASS workflow04_verify_batch_20261130.log
+EVIDENCE_PASS workflow05_evaluate_generation_20261130.log
+VALIDATION_LOGS_PASS 10
+UNEXPECTED_UNTRACKED_FILES=0
+VALIDATION_REPORT_PASS 5
+GENERATION_MATRIX_PASS 96
+GENERATION_SUMMARY_PASS 16
+REPORT_ARCHIVE_PASS validation.csv
+REPORT_ARCHIVE_PASS generation.csv
+REPORT_ARCHIVE_PASS generation_summary.csv
+REPORT_ARCHIVE_PASS generation.txt
+REPORT_ARCHIVE_PASS 4
+===== 3. Historical Evidence Integrity =====
+checkpoint_sha256.txt: OK
+cross_version_cpu_20261130.log: OK
+evaluation_config_identity_audit_20261130.log: OK
+final_source_audit_20261130.log: OK
+historical_config_compatibility_20261130.log: OK
+phase_abc_full_regression_20261130.log: OK
+phase_abc_full_regression_final_20261130.log: OK
+phase_abc_post_identity_fix_20261130.log: OK
+phase_de_evaluation_regression_20261130.log: OK
+phase_de_evaluation_regression_final_20261130.log: OK
+phase_def_full_regression_20261130.log: OK
+phase_f_post_identity_fix_20261130.log: OK
+phase_f_serving_regression_20261130.log: OK
+rank0_validation_fix_20261130.log: OK
+stage04_targeted_tests_20261130.log: OK
+workflow03_verify_pretraining_20261130.log: OK
+checkpoint_sha256.txt: OK
+cross_version_cpu_20261130.log: OK
+cross_version_entry_20261130.log: OK
+final_source_audit_20261130.log: OK
+phase_abc_regression_20261130.log: OK
+phase_de_regression_20261130.log: OK
+phase_f_regression_20261130.log: OK
+targeted_regression_20261130.log: OK
+workflow03_verify_pretraining_20261130.log: OK
+===== 4. Real Checkpoint Integrity =====
+checkpoint_step_50.pt: OK
+checkpoint_step_100.pt: OK
+checkpoint_step_150.pt: OK
+checkpoint_step_200.pt: OK
+===== 5. Source Diff Check =====
+SOURCE_DIFF_CHECK_PASS
+STAGE05_FINAL_SOURCE_AUDIT_PASS

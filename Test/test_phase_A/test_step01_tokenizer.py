@@ -277,3 +277,21 @@ def test_tokenizer_fingerprint(tmp_path):
     assert second.merges == first.merges
     assert second.fingerprint == hashlib.sha256(path.read_bytes()).hexdigest()
     assert second.fingerprint != first.fingerprint
+
+
+@pytest.mark.parametrize('threads', [1, 2, 8])
+def test_native_batch_decode(tmp_path, threads):
+    tokenizer = ByteLevelBPETokenizer(train_bpe(['hello 你好🙂'] * 3, vocab_size=280))
+    path = tmp_path / 'tokenizer.json'
+    tokenizer.save(path)
+    original = path.read_bytes()
+    tokenizer = ByteLevelBPETokenizer.load(path)
+    rows = [tokenizer.encode(text) for text in ('', 'hello', '你好', '🙂', 'a\n\x00')]
+    # 单个非法 UTF-8 字节的 replace 语义，以及特殊 Token。
+    rows += [[next(i for i, b in tokenizer.vocab.items() if b == b'\xe4')],
+             [tokenizer.encode_special('<|bos|>')], []]
+    assert tokenizer.decode_batch(rows, num_threads=threads) == [tokenizer.decode(row) for row in rows]
+    assert tokenizer.decode_batch([], num_threads=threads) == []
+    assert tokenizer.fingerprint == hashlib.sha256(original).hexdigest()
+    tokenizer.save(path)
+    assert path.read_bytes() == original

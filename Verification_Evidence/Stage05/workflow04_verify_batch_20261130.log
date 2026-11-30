@@ -1,0 +1,62 @@
+=== Step05 - Real Batch Generation Verification ===
+Checkpoint: outputs/verification/step04/v20261130140118/checkpoint_step_200.pt
+Tokenizer: outputs/verification/step01/tokenizer.json
+PyTorch: 2.15.0
+[PASS] Accepted tokenizer identity
+[PASS] Checkpoint binds accepted tokenizer
+
+--- CPU / FP32 ---
+[PASS] Loaded step 200 and accepted model configuration
+Controlled stop ID: 1019 (<|assistant_end|>; test only)
+
+Short prompt: prompt=8 | batch=4 | new tokens=16
+[PASS] Short prompt: serial / batch / cache / stream token IDs agree
+[PASS] Short prompt: single prefill, batch decode, cache replication / fallback
+[PASS] Short prompt: finite and matching per-step logits
+Cached forward trace (batch, length, cache): [(1, 8, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True), (4, 1, True)]
+Max cache/full logits difference: 2.3841858e-06
+
+Window overflow: prompt=126 | batch=4 | new tokens=6
+[PASS] Window overflow: serial / batch / cache / stream token IDs agree
+[PASS] Window overflow: single prefill, batch decode, cache replication / fallback
+[PASS] Window overflow: finite and matching per-step logits
+Cached forward trace (batch, length, cache): [(1, 126, True), (4, 1, True), (4, 1, True), (4, 128, False), (4, 128, False), (4, 128, False)]
+Max cache/full logits difference: 1.9073486e-06
+
+Long prompt: prompt=136 | batch=4 | new tokens=6
+[PASS] Long prompt: serial / batch / cache / stream token IDs agree
+[PASS] Long prompt: single prefill, batch decode, cache replication / fallback
+[PASS] Long prompt: finite and matching per-step logits
+Cached forward trace (batch, length, cache): [(1, 128, False), (4, 128, False), (4, 128, False), (4, 128, False), (4, 128, False), (4, 128, False)]
+Max cache/full logits difference: 0
+[PASS] Seeded batch reproducibility and global RNG isolation
+Distinct sampled continuations: 4/4 (diagnostic)
+[PASS] Independent EOS, active rows and clean output (cache=False)
+Active rows: [3, 2, 1] | returned lengths: [0, 1, 2]
+[PASS] Independent EOS, active rows and clean output (cache=True)
+Active rows: [3, 2, 1] | returned lengths: [0, 1, 2]
+[PASS] Engine batch text equals single generation (both prompt modes)
+[PASS] Native batch decode equals individual decode
+[PASS] Zero batch generation returns correct text without forward
+
+Performance diagnostic: prompt=64, new=32/row, warmup=2, repeats=5
+B | Mode           | Total ms | All tokens/s | Speedup vs serial/cache
+1 | serial/cache   |    7.722 |      4143.85 |    1.000x
+1 | batch/no cache |   14.452 |      2214.22 |    0.534x
+1 | batch/cache    |    7.715 |      4147.72 |    1.001x
+2 | serial/cache   |   15.201 |      4210.31 |    1.000x
+2 | batch/no cache |   21.246 |      3012.35 |    0.715x
+2 | batch/cache    |    7.972 |      8028.06 |    1.907x
+4 | serial/cache   |   30.908 |      4141.29 |    1.000x
+4 | batch/no cache |   34.638 |      3695.40 |    0.892x
+4 | batch/cache    |    8.810 |     14529.08 |    3.508x
+8 | serial/cache   |   61.319 |      4174.92 |    1.000x
+8 | batch/no cache |   62.042 |      4126.21 |    0.988x
+8 | batch/cache    |   10.227 |     25031.68 |    5.996x
+Timing is diagnostic only; throughput is aggregate across all samples.
+[PASS] Original tokenizer and checkpoint unchanged
+
+Checks: 19/19 passed
+Elapsed: 2.17s
+Batch Generation Verification: PASSED
+WORKFLOW_EXIT_CODE=0

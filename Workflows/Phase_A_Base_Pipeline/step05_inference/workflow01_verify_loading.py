@@ -31,11 +31,11 @@ def check(name, ok):
 
 
 @torch.inference_mode()
-def verify_checkpoint(path, step, device):
+def verify_checkpoint(path, step, device, tokenizer_path=TOKENIZER_PATH):
     # 1. 读取原始 Checkpoint 作为参考；实际加载交给 Step05 Loader。
     saved = torch.load(path, map_location="cpu", weights_only=True)
     config = InferenceConfig(checkpoint_path=str(path),
-                             tokenizer_path=str(TOKENIZER_PATH), device=str(device))
+                             tokenizer_path=str(tokenizer_path), device=str(device))
     model, tokenizer, loaded_step = load_for_inference(config)
     print(f"\nCheckpoint step {step}: {path.name}")
     check("Restored step, model config and tokenizer identity",
@@ -76,22 +76,22 @@ def verify_checkpoint(path, step, device):
     print(f"Logits: {list(logits.shape)} | Range: [{logits.min().item():.6f}, {logits.max().item():.6f}]")
 
 
-def verify(device_name, version):
+def verify(device_name, version, checkpoint_dir=None, tokenizer_path=TOKENIZER_PATH):
     start = perf_counter()
-    directory = CHECKPOINT_ROOT / f"v{version:03d}"
+    directory = checkpoint_dir or CHECKPOINT_ROOT / f"v{version:03d}"
     paths = [directory / f"checkpoint_step_{step}.pt" for step in STEPS]
     print("=== Step05 - Real Checkpoint Loading Verification ===")
-    print(f"Tokenizer: {TOKENIZER_PATH}\nCheckpoints: {directory}")
+    print(f"Tokenizer: {tokenizer_path}\nCheckpoints: {directory}")
     print(f"PyTorch: {torch.__version__} | CUDA available: {torch.cuda.is_available()}")
 
     # 推理只依赖 Tokenizer 和 Checkpoint，不要求训练 Dataset 存在。
-    raw = TOKENIZER_PATH.read_bytes()
+    raw = tokenizer_path.read_bytes()
     vocab = json.loads(raw)["vocab"]
     check("Accepted tokenizer identity and contiguous vocabulary",
           hashlib.sha256(raw).hexdigest() == EXPECTED_TOKENIZER_SHA
           and sorted(map(int, vocab)) == list(range(1024)))
     check("All four expected checkpoints exist", all(p.is_file() for p in paths))
-    before = {p: fingerprint(p) for p in [TOKENIZER_PATH, *paths]}
+    before = {p: fingerprint(p) for p in [tokenizer_path, *paths]}
 
     if device_name == "both":
         devices = [torch.device("cpu")]
@@ -109,7 +109,7 @@ def verify(device_name, version):
         if device.type == "cuda":
             print(f"GPU: {torch.cuda.get_device_name(device)}")
         for step, path in zip(STEPS, paths):
-            verify_checkpoint(path, step, device)
+            verify_checkpoint(path, step, device, tokenizer_path)
 
     check("Original tokenizer and checkpoint files unchanged",
           all(fingerprint(p) == digest for p, digest in before.items()))
@@ -122,7 +122,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=["both", "cpu", "cuda"], default="both")
     parser.add_argument("--version", type=int, default=2)
+    parser.add_argument("--checkpoint-dir", type=Path)
+    parser.add_argument("--tokenizer-path", type=Path, default=TOKENIZER_PATH)
     args = parser.parse_args()
     if args.version <= 0:
         parser.error("--version must be positive")
-    verify(args.device, args.version)
+    verify(args.device, args.version, args.checkpoint_dir, args.tokenizer_path)

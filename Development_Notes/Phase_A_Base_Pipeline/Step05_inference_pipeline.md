@@ -1,5 +1,130 @@
 # Step05 — Inference Pipeline
 
+## 2026-11-30 — Stage05 Minimal Refactor A–G
+
+**状态：`STAGE05_LOCAL_PASS_GPU_PENDING`**
+
+### 1. 实施基准
+
+- Snapshot: LLM_From_Scratch_to_Chat_20261130_140659.zip
+- Commit: 6332fbd068f8c703fd2e4896d04b92e75a0449ee
+- Tree: 3714a2f634a0e42f48e10960425b29dee865d7d6
+- Patch: Stage05_Minimal_Refactor_20261130.zip
+- MacBook 为唯一源码维护端。
+- 本次记录编制时，Git Commit 和新 Snapshot 尚待完成。
+
+### 2. 设计原则
+
+- Minimal Refactor + Correctness Hardening。
+- 保留六文件 Inference Engine 架构。
+- 保留唯一自回归 Generation Loop。
+- 保留自研 Prefill、Decode、Static KV Cache。
+- 保留 Single Prefill、Cache Replication、Batch Generation。
+- 保留 Python codecs UTF-8 增量解码。
+- 不引入 Transformers Generation、vLLM 或新依赖。
+- Step01 仅允许增加 tiktoken 原生 decode_batch 薄封装。
+
+### 3. A–G 实施内容
+
+| 项目 | 实施内容 |
+|---|---|
+| A | Sampling 数值正确性、索引及参数校验 |
+| B | Generation、Prefill、Decode 输入保护 |
+| C | Checkpoint Tokenizer Identity 和 Weight Tying 校验 |
+| D | 单样本与批量文本生成逻辑复用 |
+| E | 五个真实推理 Workflow 路径及身份适配 |
+| F | 回归测试、跨版本验证及验收证据 |
+| G | tiktoken 原生 Batch Decode |
+
+### 4. 修改范围
+
+- 生产源码：4 个文件。
+- 测试源码：2 个文件。
+- Verification Workflow：5 个文件。
+- 共修改 11 个文件，新增 317 行、删除 89 行。
+- 生产源码净增加 51 行，其中 Step01 增加 4 行。
+- Step05 从 665 行增加至 712 行。
+- 新增 41 个测试用例。
+- 新增模块、删除模块、新增依赖均为 0。
+- Tokenizer 词表、BPE 算法、序列化及指纹保持不变。
+- Checkpoint Schema 和正式实验配置保持不变。
+
+### 5. MacBook 本地验收
+
+| 验收内容 | 结果 |
+|---|---|
+| Tokenizer / Inference 专项 | 93/93 PASS |
+| Phase A/B/C | 472 passed, 2 CUDA skipped |
+| Phase D/E | 74 passed |
+| Phase F | 26 passed |
+| 全阶段回归 | 574 collected, 572 passed, 0 failed, 2 skipped |
+| 容器 Token 跨版本比较 | 40/40 EXACT PASS |
+| MacBook 跨版本推理 | 113/113 EXACT PASS |
+| 真实 Checkpoint 身份 | 4/4 PASS |
+| Workflow01 Loading | 19/19 PASS |
+| Workflow02 Generation / Cache | 15/15 PASS |
+| Workflow03 Streaming | 13/13 PASS |
+| Workflow04 Batch Generation / Decode | 19/19 PASS |
+| Workflow05 Quality Evaluation | 10/10 PASS |
+| 真实 Workflow 合计 | 76/76 PASS |
+
+### 6. 真实模型复验
+
+- PyTorch 2.15.0，CPU，FP32。
+- Model Parameters: 139584。
+- Vocabulary Size: 1024。
+- Context Length: 128。
+- Checkpoint: step 50 / 100 / 150 / 200。
+- 复用 outputs/verification/step04/v20261130140118。
+- 复用 outputs/verification/step02/v20261130。
+- 评估版本: v20261130153415。
+
+| Step | Validation Loss | PPL |
+|---:|---:|---:|
+| 50 | 5.597824 | 269.838638 |
+| 100 | 5.065862 | 158.517015 |
+| 150 | 4.870821 | 130.428010 |
+| 200 | 4.797224 | 121.173536 |
+
+- 96 组生成结果完整，验证指标与训练历史一致。
+- Cache / Full Forward 的最大 Logits 绝对误差为 2.3841858e-06。
+- 原生 Batch Decode 与逐行解码文本完全一致。
+- Streaming、提前关闭、独立 EOS 和窗口溢出均通过。
+- 原始 Tokenizer、Dataset、Checkpoint 和训练历史未改变。
+
+### 7. CPU 性能诊断
+
+- No Cache: 2216.91 tokens/s。
+- KV Cache: 4130.88 tokens/s。
+- KV Cache 端到端加速: 1.863x。
+- Batch Size=8, Batch / Cache: 25031.68 aggregate tokens/s。
+- 相对 Serial / Cache 加速: 5.996x。
+- 以上仅为本地小模型推理诊断，不代表 GPU 正式模型性能。
+- tiktoken 原生 Batch Decode 独立性能收益尚未测量。
+
+### 8. 源码与证据保护
+
+- 最终源码身份: 11/11 PASS。
+- 历史冻结资产: 14/14 PASS。
+- Stage04 历史证据: 16/16 PASS。
+- Post-Freeze 历史证据: 9/9 PASS。
+- Stage05 验收日志: 10/10 PASS。
+- 新评估报告: 4/4 PASS。
+- 意外源码修改: 0。
+- 证据目录: Verification_Evidence/Stage05/。
+- Stage05 不再主动修改生产源码。
+
+### 9. 后续边界
+
+- CUDA/NCCL 验收仍待云端完成。
+- EXP001 历史正式权重兼容性仍待独立验证。
+- EXP001 历史正式成果保持冻结。
+- EXP002 / EXP003 尚未授权启动正式训练。
+- Stage05 完成本地冻结后进入 Stage06 独立设计审查。
+
+---
+
+
 > **2026-11-28 实施候选更新：** 底层 stream_batch_token_ids 与 stream_token_ids 新增可选 cancel_check/on_sample；默认采样、KV Cache、生成循环不变。 [实现与验收](../Phase_F_Deployment/F01_F04_implementation_and_verification.md)。
 
 

@@ -1,0 +1,116 @@
+EXACT_INFERENCE_PASS real_100:A:False:False
+EXACT_INFERENCE_PASS real_100:A:False:True
+EXACT_INFERENCE_PASS real_100:A:True:False
+EXACT_INFERENCE_PASS real_100:A:True:True
+EXACT_INFERENCE_PASS real_100:Once upon a time:False:False
+EXACT_INFERENCE_PASS real_100:Once upon a time:False:True
+EXACT_INFERENCE_PASS real_100:Once upon a time:True:False
+EXACT_INFERENCE_PASS real_100:Once upon a time:True:True
+EXACT_INFERENCE_PASS real_100:decode
+EXACT_INFERENCE_PASS real_100:ids:1
+EXACT_INFERENCE_PASS real_100:ids:3
+EXACT_INFERENCE_PASS real_100:你好🙂:False:False
+EXACT_INFERENCE_PASS real_100:你好🙂:False:True
+EXACT_INFERENCE_PASS real_100:你好🙂:True:False
+EXACT_INFERENCE_PASS real_100:你好🙂:True:True
+EXACT_INFERENCE_PASS real_150:A:False:False
+EXACT_INFERENCE_PASS real_150:A:False:True
+EXACT_INFERENCE_PASS real_150:A:True:False
+EXACT_INFERENCE_PASS real_150:A:True:True
+EXACT_INFERENCE_PASS real_150:Once upon a time:False:False
+EXACT_INFERENCE_PASS real_150:Once upon a time:False:True
+EXACT_INFERENCE_PASS real_150:Once upon a time:True:False
+EXACT_INFERENCE_PASS real_150:Once upon a time:True:True
+EXACT_INFERENCE_PASS real_150:decode
+EXACT_INFERENCE_PASS real_150:ids:1
+EXACT_INFERENCE_PASS real_150:ids:3
+EXACT_INFERENCE_PASS real_150:你好🙂:False:False
+EXACT_INFERENCE_PASS real_150:你好🙂:False:True
+EXACT_INFERENCE_PASS real_150:你好🙂:True:False
+EXACT_INFERENCE_PASS real_150:你好🙂:True:True
+EXACT_INFERENCE_PASS real_200:A:False:False
+EXACT_INFERENCE_PASS real_200:A:False:True
+EXACT_INFERENCE_PASS real_200:A:True:False
+EXACT_INFERENCE_PASS real_200:A:True:True
+EXACT_INFERENCE_PASS real_200:Once upon a time:False:False
+EXACT_INFERENCE_PASS real_200:Once upon a time:False:True
+EXACT_INFERENCE_PASS real_200:Once upon a time:True:False
+EXACT_INFERENCE_PASS real_200:Once upon a time:True:True
+EXACT_INFERENCE_PASS real_200:decode
+EXACT_INFERENCE_PASS real_200:ids:1
+EXACT_INFERENCE_PASS real_200:ids:3
+EXACT_INFERENCE_PASS real_200:你好🙂:False:False
+EXACT_INFERENCE_PASS real_200:你好🙂:False:True
+EXACT_INFERENCE_PASS real_200:你好🙂:True:False
+EXACT_INFERENCE_PASS real_200:你好🙂:True:True
+EXACT_INFERENCE_PASS real_50:A:False:False
+EXACT_INFERENCE_PASS real_50:A:False:True
+EXACT_INFERENCE_PASS real_50:A:True:False
+EXACT_INFERENCE_PASS real_50:A:True:True
+EXACT_INFERENCE_PASS real_50:Once upon a time:False:False
+EXACT_INFERENCE_PASS real_50:Once upon a time:False:True
+EXACT_INFERENCE_PASS real_50:Once upon a time:True:False
+EXACT_INFERENCE_PASS real_50:Once upon a time:True:True
+EXACT_INFERENCE_PASS real_50:decode
+EXACT_INFERENCE_PASS real_50:ids:1
+EXACT_INFERENCE_PASS real_50:ids:3
+EXACT_INFERENCE_PASS real_50:你好🙂:False:False
+EXACT_INFERENCE_PASS real_50:你好🙂:False:True
+EXACT_INFERENCE_PASS real_50:你好🙂:True:False
+EXACT_INFERENCE_PASS real_50:你好🙂:True:True
+EXACT_INFERENCE_PASS sampling:k=2
+EXACT_INFERENCE_PASS sampling:k=999
+EXACT_INFERENCE_PASS sampling:k=None
+EXACT_INFERENCE_PASS synthetic:eos
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=False:topk:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=0:cache=True:topk:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=False:topk:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=1:cache=True:topk:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=False:topk:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:full:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:full:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:greedy:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:greedy:batch=3
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:topk:batch=1
+EXACT_INFERENCE_PASS synthetic:prompt=2:cache=True:topk:batch=3
+EXACT_INFERENCE_PASS synthetic_text:A:False:False
+EXACT_INFERENCE_PASS synthetic_text:A:False:True
+EXACT_INFERENCE_PASS synthetic_text:A:True:False
+EXACT_INFERENCE_PASS synthetic_text:A:True:True
+EXACT_INFERENCE_PASS synthetic_text:Once upon a time:False:False
+EXACT_INFERENCE_PASS synthetic_text:Once upon a time:False:True
+EXACT_INFERENCE_PASS synthetic_text:Once upon a time:True:False
+EXACT_INFERENCE_PASS synthetic_text:Once upon a time:True:True
+EXACT_INFERENCE_PASS synthetic_text:decode
+EXACT_INFERENCE_PASS synthetic_text:你好🙂:False:False
+EXACT_INFERENCE_PASS synthetic_text:你好🙂:False:True
+EXACT_INFERENCE_PASS synthetic_text:你好🙂:True:False
+EXACT_INFERENCE_PASS synthetic_text:你好🙂:True:True
+EXACT_INFERENCE_CASES 113
+STAGE05_INFERENCE_PARITY_PASS
+REAL_CHECKPOINT_PARITY_PASS 4

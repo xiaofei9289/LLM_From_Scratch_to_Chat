@@ -124,6 +124,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=["both", "cpu", "cuda"], default="both")
     parser.add_argument("--version", type=int, default=2)
+    parser.add_argument("--checkpoint-dir", type=Path)
+    parser.add_argument("--tokenizer-path", type=Path, default=TOKENIZER)
     args = parser.parse_args()
     if args.version <= 0:
         parser.error("version must be positive")
@@ -132,18 +134,22 @@ def main():
     devices = ["cpu", "cuda"] if args.device == "both" else [args.device]
     torch.set_num_threads(1)
     start = perf_counter()
-    path = CHECKPOINT_ROOT / f"v{args.version:03d}/checkpoint_step_200.pt"
-    before = {p: fingerprint(p) for p in (TOKENIZER, path)}
+    path = (args.checkpoint_dir or CHECKPOINT_ROOT / f"v{args.version:03d}") / "checkpoint_step_200.pt"
+    tokenizer_path = args.tokenizer_path
+    before = {p: fingerprint(p) for p in (tokenizer_path, path)}
     checks = Checks()
     print("=== Step05 - Real Streaming Verification ===")
-    print(f"Checkpoint: {path}\nTokenizer: {TOKENIZER}\nPyTorch: {torch.__version__}")
-    checks.check("Accepted tokenizer identity", before[TOKENIZER] == TOKENIZER_SHA)
+    print(f"Checkpoint: {path}\nTokenizer: {tokenizer_path}\nPyTorch: {torch.__version__}")
+    checks.check("Accepted tokenizer identity", before[tokenizer_path] == TOKENIZER_SHA)
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    checks.check("Checkpoint binds accepted tokenizer", saved.get("tokenizer_sha256") == before[tokenizer_path])
+    del saved
     for device in devices:
         print(f"\n--- {device.upper()} / FP32 ---")
         if device == "cuda":
             print(f"GPU: {torch.cuda.get_device_name(0)}")
         engine = InferenceEngine(InferenceConfig(checkpoint_path=str(path),
-                                 tokenizer_path=str(TOKENIZER), device=device))
+                                 tokenizer_path=str(tokenizer_path), device=device))
         model = engine.model
         checks.check("Loaded step 200 in evaluation mode on requested device",
                      engine.checkpoint_step == 200 and not model.training

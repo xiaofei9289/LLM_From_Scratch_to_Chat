@@ -1,0 +1,46 @@
+=== Step05 - Real Checkpoint Loading Verification ===
+Tokenizer: outputs/verification/step01/tokenizer.json
+Checkpoints: outputs/verification/step04/v20261130140118
+PyTorch: 2.15.0 | CUDA available: False
+[PASS] Accepted tokenizer identity and contiguous vocabulary
+[PASS] All four expected checkpoints exist
+
+--- CPU / FP32 ---
+
+Checkpoint step 50: checkpoint_step_50.pt
+[PASS] Restored step, model config and tokenizer identity
+[PASS] Eval mode, FP32, device, parameter count and weight tying
+[PASS] Every loaded state tensor exactly matches the checkpoint and is finite
+[PASS] Real prompt round-trip and inference logits
+Parameters: 139,584 | Prompt IDs: [1015, 79, 110, 361, 699, 262, 258, 630]
+Logits: [1, 8, 1024] | Range: [-4.615386, 5.425241]
+
+Checkpoint step 100: checkpoint_step_100.pt
+[PASS] Restored step, model config and tokenizer identity
+[PASS] Eval mode, FP32, device, parameter count and weight tying
+[PASS] Every loaded state tensor exactly matches the checkpoint and is finite
+[PASS] Real prompt round-trip and inference logits
+Parameters: 139,584 | Prompt IDs: [1015, 79, 110, 361, 699, 262, 258, 630]
+Logits: [1, 8, 1024] | Range: [-5.413793, 5.206173]
+
+Checkpoint step 150: checkpoint_step_150.pt
+[PASS] Restored step, model config and tokenizer identity
+[PASS] Eval mode, FP32, device, parameter count and weight tying
+[PASS] Every loaded state tensor exactly matches the checkpoint and is finite
+[PASS] Real prompt round-trip and inference logits
+Parameters: 139,584 | Prompt IDs: [1015, 79, 110, 361, 699, 262, 258, 630]
+Logits: [1, 8, 1024] | Range: [-6.588234, 5.595092]
+
+Checkpoint step 200: checkpoint_step_200.pt
+[PASS] Restored step, model config and tokenizer identity
+[PASS] Eval mode, FP32, device, parameter count and weight tying
+[PASS] Every loaded state tensor exactly matches the checkpoint and is finite
+[PASS] Real prompt round-trip and inference logits
+Parameters: 139,584 | Prompt IDs: [1015, 79, 110, 361, 699, 262, 258, 630]
+Logits: [1, 8, 1024] | Range: [-6.833705, 6.063849]
+[PASS] Original tokenizer and checkpoint files unchanged
+
+Checks: 19/19 passed
+Elapsed: 0.08s
+Model Loading Verification: PASSED
+WORKFLOW_EXIT_CODE=0

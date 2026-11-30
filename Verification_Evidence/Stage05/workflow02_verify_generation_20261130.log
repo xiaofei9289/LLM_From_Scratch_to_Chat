@@ -1,0 +1,50 @@
+=== Step05 - Real Generation / KV Cache Verification ===
+Checkpoint: outputs/verification/step04/v20261130140118/checkpoint_step_200.pt
+Tokenizer: outputs/verification/step01/tokenizer.json
+PyTorch: 2.15.0
+[PASS] Accepted tokenizer identity
+[PASS] Checkpoint binds accepted tokenizer
+
+--- CPU / FP32 ---
+[PASS] Loaded step 200 and accepted model configuration
+
+Short prompt: prompt=8 tokens | max_new_tokens=16
+[PASS] Short prompt: greedy token IDs, length and prompt unchanged
+[PASS] Short prompt: actual forward path and cache fallback
+[PASS] Short prompt: per-step finite logits and FP32 agreement
+Max cache/full logits difference: 2.3841858e-06
+Cached forward trace (length, cache): [(8, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True), (1, True)]
+Generated IDs: [264, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260]
+
+Window overflow: prompt=126 tokens | max_new_tokens=6
+[PASS] Window overflow: greedy token IDs, length and prompt unchanged
+[PASS] Window overflow: actual forward path and cache fallback
+[PASS] Window overflow: per-step finite logits and FP32 agreement
+Max cache/full logits difference: 1.9073486e-06
+Cached forward trace (length, cache): [(126, True), (1, True), (1, True), (128, False), (128, False), (128, False)]
+Generated IDs: [268, 259, 259, 259, 259, 266]
+
+Long prompt: prompt=136 tokens | max_new_tokens=6
+[PASS] Long prompt: greedy token IDs, length and prompt unchanged
+[PASS] Long prompt: actual forward path and cache fallback
+[PASS] Long prompt: per-step finite logits and FP32 agreement
+Max cache/full logits difference: 0
+Cached forward trace (length, cache): [(128, False), (128, False), (128, False), (128, False), (128, False), (128, False)]
+Generated IDs: [32, 383, 48, 48, 48, 48]
+[PASS] Seeded top-k sampling reproducible
+[PASS] Engine continuation matches generated token decoding
+Prompt: 'Once upon a time'
+Continuation: ' , the the the the the the the the the the the the the the the'
+
+Performance diagnostic: prompt=64, generated=32, warmup=2, repeats=5
+Mode       | TTFT ms | Later ms/token | Total ms | tokens/s
+No Cache   |   0.470 |          0.450 |   14.435 |  2216.91
+KV Cache   |   0.491 |          0.234 |    7.747 |  4130.88
+End-to-end speedup (no cache / cache): 1.863x
+Timing is diagnostic only; small models may be slower with cache.
+[PASS] Original tokenizer and checkpoint unchanged
+
+Checks: 15/15 passed
+Elapsed: 0.25s
+Generation / KV Cache Verification: PASSED
+WORKFLOW_EXIT_CODE=0

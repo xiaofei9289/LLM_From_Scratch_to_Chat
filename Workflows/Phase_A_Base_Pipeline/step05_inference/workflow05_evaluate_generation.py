@@ -63,7 +63,9 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def verify(device_name, version):
+def verify(device_name, version, checkpoint_dir=CHECKPOINTS, tokenizer_path=TOKENIZER, dataset_dir=None):
+    legacy_dataset = dataset_dir is None
+    dataset_dir = DATASET if legacy_dataset else dataset_dir
     from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
     from Step02_data.data05_get_dataset import GPTDataset
     from Step02_data.data06_data_loader import build_dataloader
@@ -82,22 +84,32 @@ def verify(device_name, version):
     if device == 'cpu':
         torch.set_num_threads(1)
     output = OUTPUT_ROOT / f'v{version:03d}'
-    paths = [CHECKPOINTS / f'checkpoint_step_{step}.pt' for step in STEPS]
-    history_path = CHECKPOINTS / 'validation.csv'
+    paths = [checkpoint_dir / f'checkpoint_step_{step}.pt' for step in STEPS]
+    history_path = checkpoint_dir / 'validation.csv'
     print('=== Step05 - Generation Quality Evaluation ===')
-    print(f'Checkpoint directory: {CHECKPOINTS}\nTokenizer: {TOKENIZER}\nDataset: {DATASET}')
+    print(f'Checkpoint directory: {checkpoint_dir}\nTokenizer: {tokenizer_path}\nDataset: {dataset_dir}')
     print(f'Device: {device} | PyTorch: {torch.__version__} | Output: {output}')
     print(f'Prompts: {len(PROMPTS)} | Sampling settings: {len(SETTINGS)} | New tokens: {MAX_NEW_TOKENS}')
 
     # 1. 确认上游产物与 Step04 验收时一致。
-    tok_hash = fingerprint(TOKENIZER)
+    tok_hash = fingerprint(tokenizer_path)
     check('Accepted tokenizer identity', tok_hash == TOKENIZER_SHA)
     check('Published dataset and all required checkpoint/history files exist',
-          (DATASET / '_SUCCESS').is_file() and all(p.is_file() for p in [*paths, history_path]))
-    before = {p: fingerprint(p) for p in [TOKENIZER, *paths, history_path]}
-    data_hash = dataset_fingerprint(DATASET, include_validation=True)
-    check('Accepted dataset fingerprint',
-          data_hash == 'acba9e802989bcff94dae0053dee810f3b5efb19715a6055c033b44619f7aaf1')
+          (dataset_dir / '_SUCCESS').is_file() and all(p.is_file() for p in [*paths, history_path]))
+    before = {p: fingerprint(p) for p in [tokenizer_path, *paths, history_path]}
+    data_hash = dataset_fingerprint(dataset_dir, include_validation=True)
+    # 旧默认仍要求历史固定指纹；显式路径要求所有四个权重绑定同一数据及词表。
+    metadata = [json.loads((dataset_dir / f'{split}.meta.json').read_text(encoding='utf-8'))
+                for split in ('train', 'val')]
+    identities_ok = all(m.get('tokenizer_sha256') == tok_hash for m in metadata)
+    for step, path in zip(STEPS, paths):
+        saved = torch.load(path, map_location='cpu', weights_only=True)
+        identities_ok &= (saved.get('dataset_sha256') == data_hash
+                          and saved.get('tokenizer_sha256') == tok_hash
+                          and saved.get('global_step') == step)
+        del saved
+    check('Accepted dataset fingerprint', identities_ok and (not legacy_dataset or
+          data_hash == 'acba9e802989bcff94dae0053dee810f3b5efb19715a6055c033b44619f7aaf1'))
     with history_path.open(encoding='utf-8-sig', newline='') as file:
         history = {int(r['step']): r for r in csv.DictReader(file)}
     check('Complete finite Step04 validation history',
@@ -105,7 +117,7 @@ def verify(device_name, version):
               math.isfinite(float(r[k])) for r in history.values() for k in ('val_loss', 'perplexity')))
 
     # 2. 所有模型使用相同的完整 Validation Dataset（146 个 Sample）。
-    val_dataset = GPTDataset(IndexedTokenCorpus(DATASET / 'val'), DATASET / 'indices', 128, prefix='val')
+    val_dataset = GPTDataset(IndexedTokenCorpus(dataset_dir / 'val'), dataset_dir / 'indices', 128, prefix='val')
     val_loader = build_dataloader(val_dataset, batch_size=4, num_workers=0, drop_last=False)
     check('Accepted complete validation dataset', len(val_dataset) == 146)
     # 防止覆盖历史评估。失败时保留该次目录供排查。
@@ -119,7 +131,7 @@ def verify(device_name, version):
 
     # 3. 每个 Checkpoint 加载一次；复用同一模型做定量评估与生成。
     for step, path in zip(STEPS, paths):
-        engine = InferenceEngine(InferenceConfig(checkpoint_path=str(path), tokenizer_path=str(TOKENIZER),
+        engine = InferenceEngine(InferenceConfig(checkpoint_path=str(path), tokenizer_path=str(tokenizer_path),
                                                 device=device, stop_at_eos=False))
         saved = torch.load(path, map_location='cpu', weights_only=True)
         loaded_ok &= (engine.checkpoint_step == step == saved['global_step']
@@ -176,7 +188,7 @@ def verify(device_name, version):
     write_csv(output / 'generation.csv', rows)
     write_csv(output / 'generation_summary.csv', summary)
     with (output / 'generation.txt').open('w', encoding='utf-8') as file:
-        file.write(f'Device: {device}; max_new_tokens: {MAX_NEW_TOKENS}; checkpoint version: v002\n')
+        file.write(f'Device: {device}; max_new_tokens: {MAX_NEW_TOKENS}; checkpoint directory: {checkpoint_dir}; dataset: {dataset_dir}; tokenizer: {tokenizer_path}\n')
         for category, prompt in PROMPTS:
             file.write(f'\n{"=" * 72}\n{category}: {prompt!r}\n')
             for name, *_ in SETTINGS:
@@ -188,7 +200,7 @@ def verify(device_name, version):
           ('validation.csv', 'generation.csv', 'generation_summary.csv', 'generation.txt')))
     check('Original tokenizer, dataset, checkpoints and history unchanged',
           all(fingerprint(p) == h for p, h in before.items())
-          and dataset_fingerprint(DATASET, include_validation=True) == data_hash)
+          and dataset_fingerprint(dataset_dir, include_validation=True) == data_hash)
     print(f'\nGenerated {len(rows)} continuations. Reports: {output}')
     print(f'Checks: 10/10 passed\nElapsed: {perf_counter() - start:.2f}s')
     print('Generation Quality Evaluation: PASSED (evaluation procedure only)')
@@ -198,7 +210,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto')
     parser.add_argument('--version', type=int, default=1, help='独立评估输出版本；不改变上游 v002')
+    parser.add_argument('--checkpoint-dir', type=Path, default=CHECKPOINTS)
+    parser.add_argument('--tokenizer-path', type=Path, default=TOKENIZER)
+    parser.add_argument('--dataset-dir', type=Path)
     args = parser.parse_args()
     if args.version <= 0:
         parser.error('--version must be positive')
-    verify(args.device, args.version)
+    verify(args.device, args.version, args.checkpoint_dir, args.tokenizer_path, args.dataset_dir)
