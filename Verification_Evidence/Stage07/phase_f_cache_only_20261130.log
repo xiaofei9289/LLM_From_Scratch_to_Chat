@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/xiaofei/.venvs/llm-serving/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 28 items
+
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_exact_sample_metadata[tokens0--stop] PASSED [  3%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_exact_sample_metadata[tokens1-A-stop] PASSED [  7%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_exact_sample_metadata[tokens2-ABCD-length] PASSED [ 10%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_exact_sample_metadata[tokens3-\u4f60-stop] PASSED [ 14%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_tiny_real_legacy_equivalence_and_trim PASSED [ 17%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_cancel_before_prefill_and_between_steps PASSED [ 21%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_cancel_partial_utf8_no_flush PASSED [ 25%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_stage07_normal_tail_flush_and_metadata PASSED [ 28%]
+Test/test_phase_F/test_phasef01_generation_metadata.py::test_stage07_early_close_no_finish PASSED [ 32%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_config_validation_and_identity PASSED [ 35%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_fifo_capacity_cancel_waiting_and_active_lease PASSED [ 39%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_parallel_worker_ownership PASSED [ 42%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_queue_timeout_and_stalled_consumer PASSED [ 46%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_failure_degrades_ready_and_drains_waiters PASSED [ 50%]
+Test/test_phase_F/test_phasef02_worker_pool.py::test_startup_failure_closes_initialized_workers PASSED [ 53%]
+Test/test_phase_F/test_phasef03_api.py::test_http_json_sse_same_counts_and_auth PASSED [ 57%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data0-404] PASSED [ 60%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data1-400] PASSED [ 64%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data2-400] PASSED [ 67%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data3-400] PASSED [ 71%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data4-400] PASSED [ 75%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data5-400] PASSED [ 78%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data6-400] PASSED [ 82%]
+Test/test_phase_F/test_phasef03_api.py::test_invalid_api_fields[data7-400] PASSED [ 85%]
+Test/test_phase_F/test_phasef03_api.py::test_body_limit PASSED           [ 89%]
+Test/test_phase_F/test_phasef03_api.py::test_disconnect_does_not_release_active_worker PASSED [ 92%]
+Test/test_phase_F/test_phasef03_api.py::test_real_tiny_chat_engine_over_http PASSED [ 96%]
+Test/test_phase_F/test_phasef03_api.py::test_non_exp001_model_discovery_and_api PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../.venvs/llm-serving/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/xiaofei/.venvs/llm-serving/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 28 passed, 1 warning in 1.21s =========================
+PYTEST_EXIT_CODE=0

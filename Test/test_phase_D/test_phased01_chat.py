@@ -157,3 +157,153 @@ def test_cli_reset_preserves_system_and_rejects_failed_turn(monkeypatch):
     assert (configs[0].temperature, configs[0].top_k, configs[0].seed) == (.5, 3, None)
     assert calls[2] == [msg("system","S"),msg("user","Q1"),msg("assistant","A"),msg("user","Q2")]
     assert calls[3] == [msg("system","S"),msg("user","Q3")]
+
+
+@pytest.mark.parametrize('context,trim', [(0,True), (True,True), (32.5,True), (32,'false'), (32,1)])
+def test_stage07_context_contract(context, trim):
+    with pytest.raises(ValueError):
+        prepare_chat_context(ByteTokenizer(), [msg('user','Q')], context, 4, trim_history=trim)
+
+
+class CountingCacheTokenizer(ByteTokenizer):
+    def __init__(self):
+        self.singles = []
+
+    def encode_batch(self, *args, **kwargs):
+        pytest.fail('online chat must not call batch encoding')
+
+    def encode_ordinary(self, text):
+        self.singles.append(text)
+        return super().encode_ordinary(text)
+
+
+@pytest.mark.parametrize('system', [False, True])
+@pytest.mark.parametrize('drop', [0, 1, 4])
+def test_stage07_cache_exact(system, drop):
+    prefix = [msg('system','规则')] if system else []
+    turns = [m for i in range(4) for m in (msg('user',f'U{i} <|bos|>'),msg('assistant','回答'))]
+    rows = prefix + turns + [msg('user','Q🙂')]
+    expected = render(prefix + turns[2*drop:] + rows[-1:])
+    tok = CountingCacheTokenizer(); original = deepcopy(rows)
+    assert prepare_chat_context(tok, rows, len(expected)+4, 4) == (expected, drop)
+    first = list(tok.singles)
+    assert len(first) == len(set(first)) == 6 + (drop if system else 0)
+    assert prepare_chat_context(tok, rows, len(expected)+4, 4) == (expected, drop)
+    assert tok.singles == first + first
+    assert rows == original
+
+
+@pytest.mark.parametrize('trim', [False, True])
+def test_stage07_no_batch_for_valid_chat(trim):
+    tok = CountingCacheTokenizer()
+    rows = [msg('user','Q')]
+    assert prepare_chat_context(tok, rows, 32, 4, trim_history=trim) == (render(rows),0)
+    assert tok.singles == ['Q']
+
+
+def test_stage07_invalid_history_before_encoding():
+    tok = CountingCacheTokenizer()
+    with pytest.raises(ValueError):
+        prepare_chat_context(tok, [msg('user','Q'), msg('assistant',' '), msg('user','Q')],32,4)
+    assert tok.singles == []
+
+
+def test_stage07_legacy_cache():
+    class Legacy(ByteTokenizer):
+        def __init__(self): self.calls = []
+        def encode_ordinary(self, text):
+            self.calls.append(text)
+            return super().encode_ordinary(text)
+    tok = Legacy()
+    rows = [msg('user','old'),msg('assistant','answer')]*20 + [msg('user','Q')]
+    expected = render(rows[-1:])
+    assert prepare_chat_context(tok,rows,len(expected)+4,4) == (expected,20)
+    assert tok.calls == ['old','answer','Q']
+
+
+def test_stage07_native_tiktoken_cache(monkeypatch):
+    pytest.importorskip('tiktoken')
+    from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
+    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables, SPECIAL_TOKENS
+    vocab = {i:bytes([i]) for i in range(256)}
+    special = {s:256+i for i,s in enumerate(SPECIAL_TOKENS)}
+    vocab.update({i:s.encode() for s,i in special.items()})
+    tok = ByteLevelBPETokenizer(BpeTables(vocab,{},special))
+    rows = [msg('system','规则'),msg('user','old <|bos|>'),msg('assistant','🙂'),msg('user','你好')]
+    expected = render_conversation(tok,[rows[0],rows[-1]],for_generation=True)[0]
+    calls = []; ordinary = tok.encode_ordinary
+    def spy(text):
+        calls.append(text); return ordinary(text)
+    def forbidden(*args, **kwargs):
+        pytest.fail('online chat must not call batch encoding')
+    monkeypatch.setattr(tok, 'encode_ordinary', spy)
+    monkeypatch.setattr(type(tok.enc), 'encode_ordinary_batch', forbidden)
+    assert prepare_chat_context(tok,rows,len(expected)+4,4) == (expected,1)
+    assert len(calls) == len(set(calls)) == 4
+    assert expected.count(special['<|bos|>'])==1
+
+
+@pytest.mark.parametrize('payload,expected', [(b'',[]),(b'A\xe4\xbd',['A','�']),('你🙂'.encode(),['你','🙂']),(b'\xffA',['�','A'])])
+def test_stage07_iterdecode_chunks(monkeypatch,payload,expected):
+    engine=make_engine(); closed=[]
+    def tokens(*args,**kwargs):
+        try: yield from payload
+        finally: closed.append(True)
+    monkeypatch.setattr(chat01_engine,'stream_token_ids',tokens)
+    assert list(engine.stream([msg('user','Q')])) == expected
+    assert closed==[True]
+
+
+@pytest.mark.parametrize('flag,value', [('--max-new-tokens','0'),('--temperature','nan'),('--top-k','0'),('--seed',str(2**64))])
+def test_stage07_cli_preflight(monkeypatch,flag,value):
+    monkeypatch.setattr(chat02_cli,'ChatEngine',lambda *_:pytest.fail('model loaded'))
+    monkeypatch.setattr(sys,'argv',['cli','--checkpoint','x','--tokenizer','y',flag,value])
+    with pytest.raises(SystemExit) as exc: chat02_cli.main()
+    assert exc.value.code==2
+
+
+@pytest.mark.parametrize('case',[None,[],1,{'messages':[]},{'messages':[msg('assistant','A')]}])
+def test_stage07_invalid_eval_case(case):
+    with pytest.raises(ValueError): evaluate_case(None,case)
+
+
+@pytest.mark.parametrize('mode',['normal','checkpoint_loading','checkpoint_generation','tokenizer_loading','tokenizer_generation','prompts_replaced','existing_output','bad_case','empty','bad_budget'])
+def test_stage07_evaluation_identity(monkeypatch,tmp_path,mode):
+    import hashlib,json
+    from types import SimpleNamespace
+    from Step07_chat import chat03_evaluate as module
+    ck,tok,prompts,out = [tmp_path/n for n in ('ck','tok','prompts','out')]
+    ck.write_bytes(b'checkpoint'); tok.write_bytes(b'tokenizer')
+    rows = {'messages':[msg('user','Q\u2028🙂')]}
+    raw = (json.dumps(rows,ensure_ascii=False)+'\r\n').encode()
+    if mode=='bad_case': raw=b'[]\n'
+    if mode=='empty': raw=b'\n'
+    prompts.write_bytes(raw)
+    sha=lambda b:hashlib.sha256(b).hexdigest()
+    calls=[]
+    class Engine:
+        def __init__(self,config):
+            calls.append('load')
+            if mode=='checkpoint_loading': ck.write_bytes(b'changed')
+            if mode=='tokenizer_loading': tok.write_bytes(b'changed')
+            if mode=='prompts_replaced': prompts.write_text('{"user_turns":["different"]}\n')
+            self.tokenizer=SimpleNamespace(fingerprint=sha(tok.read_bytes()))
+            self.checkpoint_step=3
+        def chat(self,messages,**kwargs):
+            if mode=='checkpoint_generation': ck.write_bytes(b'changed')
+            if mode=='tokenizer_generation': tok.write_bytes(b'changed')
+            calls.append(messages); return 'A'
+    monkeypatch.setattr(module,'ChatEngine',Engine)
+    monkeypatch.setattr(sys,'argv',['eval','--checkpoint',str(ck),'--tokenizer',str(tok),'--prompts',str(prompts),'--output',str(out),'--max-new-tokens','0' if mode=='bad_budget' else '4'])
+    if mode=='existing_output': out.write_bytes(b'keep')
+    if mode in ('normal','prompts_replaced'):
+        module.main(); result=json.loads(out.read_text())
+        assert result['prompts_sha256']==sha(raw)
+        assert result['checkpoint_sha256']==sha(b'checkpoint')
+        assert result['tokenizer_sha256']==sha(b'tokenizer')
+        assert result['generations']==[{'messages':rows['messages'],'response':'A'}]
+    else:
+        with pytest.raises((ValueError,FileExistsError)): module.main()
+        if mode=='existing_output': assert out.read_bytes()==b'keep'
+        else: assert not out.exists()
+        if mode in ('existing_output','bad_case','empty','bad_budget'): assert calls==[]

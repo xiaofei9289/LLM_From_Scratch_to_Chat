@@ -1,5 +1,30 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
+
+**状态：`STAGE07_LOCAL_PASS_GPU_PENDING`**
+
+- Stage00–06 已完成本地冻结。
+- Stage07 最终选择 Cache Only。
+- 保留 functools.cache 与 codecs.iterdecode。
+- 在线 Chat 不使用 encode_batch，不引入自适应阈值。
+- 离线数据准备的批量编码不变。
+- 最终全量回归：664 passed / 0 failed / 2 CUDA skipped。
+- 最终跨版本精确比较：53/53 PASS。
+- 真实 Evaluation JSON 报告字节一致。
+- 五组性能测试语义一致，在线批量编码调用为0。
+- 10、50、100轮历史分别加速2.2331x、3.8841x、4.4046x。
+- 最终生产源码329行，无新增模块或依赖。
+- 源码审计完成：6个预期修改，560个不变。
+- 冻结资产14/14、历史证据46/46 PASS。
+- Stage07 保留13份验收日志。
+- 待 Git Commit 与独立 Snapshot 核验。
+- Stage00–07 全部本地冻结后进入云端技术验收。
+- EXP001 历史资产不变，EXP002/003 不自动授权。
+
+---
+
+
 ## 2026-11-30 — Stage06 Minimal Refactor A–H
 
 **状态：`STAGE06_LOCAL_PASS_GPU_PENDING`**

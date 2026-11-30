@@ -1,0 +1,96 @@
+Python: 3.12.13
+Platform: macOS-27.2.1-arm64-arm-64bit
+tiktoken: 0.14.0
+Tokenizer SHA256: cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e
+Batch threads: 8
+Warmup: 3
+Repeats: 21
+Timing unit: ms
+Generation budget: 32
+Benchmark scope: context preparation only
+
+===== CASE: single_turn =====
+NATIVE_BATCH_ENCODING_EXACT_PASS
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+history_turns=0 context=128 prompt_tokens=43 dropped_turns=0
+ENCODING_COUNTS A_baseline ordinary_calls=1 batch_calls=0 batch_texts=0 total_encoded_texts=1
+ENCODING_COUNTS B_cache_only ordinary_calls=1 batch_calls=0 batch_texts=0 total_encoded_texts=1
+ENCODING_COUNTS C_cache_and_batch ordinary_calls=0 batch_calls=1 batch_texts=1 total_encoded_texts=1
+BENCHMARK A_baseline median_ms=0.007000 min_ms=0.006083 max_ms=0.011833
+BENCHMARK B_cache_only median_ms=0.008708 min_ms=0.008167 max_ms=0.013125
+BENCHMARK C_cache_and_batch median_ms=0.043417 min_ms=0.034667 max_ms=0.089125
+CACHE_SPEEDUP=0.8039x
+BATCH_INCREMENTAL_SPEEDUP=0.2006x
+TOTAL_SPEEDUP=0.1612x
+CONTEXT_BENCHMARK_CASE_PASS single_turn
+
+===== CASE: short_history =====
+NATIVE_BATCH_ENCODING_EXACT_PASS
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+history_turns=4 context=512 prompt_tokens=227 dropped_turns=0
+ENCODING_COUNTS A_baseline ordinary_calls=9 batch_calls=0 batch_texts=0 total_encoded_texts=9
+ENCODING_COUNTS B_cache_only ordinary_calls=9 batch_calls=0 batch_texts=0 total_encoded_texts=9
+ENCODING_COUNTS C_cache_and_batch ordinary_calls=0 batch_calls=1 batch_texts=9 total_encoded_texts=9
+BENCHMARK A_baseline median_ms=0.041875 min_ms=0.039750 max_ms=0.044208
+BENCHMARK B_cache_only median_ms=0.046625 min_ms=0.044209 max_ms=0.049833
+BENCHMARK C_cache_and_batch median_ms=0.212333 min_ms=0.195625 max_ms=0.314625
+CACHE_SPEEDUP=0.8981x
+BATCH_INCREMENTAL_SPEEDUP=0.2196x
+TOTAL_SPEEDUP=0.1972x
+CONTEXT_BENCHMARK_CASE_PASS short_history
+
+===== CASE: medium_history =====
+NATIVE_BATCH_ENCODING_EXACT_PASS
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+history_turns=10 context=128 prompt_tokens=89 dropped_turns=9
+ENCODING_COUNTS A_baseline ordinary_calls=120 batch_calls=0 batch_texts=0 total_encoded_texts=120
+ENCODING_COUNTS B_cache_only ordinary_calls=30 batch_calls=0 batch_texts=0 total_encoded_texts=30
+ENCODING_COUNTS C_cache_and_batch ordinary_calls=9 batch_calls=1 batch_texts=21 total_encoded_texts=30
+BENCHMARK A_baseline median_ms=0.464958 min_ms=0.447958 max_ms=0.500875
+BENCHMARK B_cache_only median_ms=0.211750 min_ms=0.195708 max_ms=0.225209
+BENCHMARK C_cache_and_batch median_ms=0.610375 min_ms=0.585875 max_ms=0.665375
+CACHE_SPEEDUP=2.1958x
+BATCH_INCREMENTAL_SPEEDUP=0.3469x
+TOTAL_SPEEDUP=0.7618x
+CONTEXT_BENCHMARK_CASE_PASS medium_history
+
+===== CASE: long_history =====
+NATIVE_BATCH_ENCODING_EXACT_PASS
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+history_turns=50 context=128 prompt_tokens=91 dropped_turns=49
+ENCODING_COUNTS A_baseline ordinary_calls=2600 batch_calls=0 batch_texts=0 total_encoded_texts=2600
+ENCODING_COUNTS B_cache_only ordinary_calls=150 batch_calls=0 batch_texts=0 total_encoded_texts=150
+ENCODING_COUNTS C_cache_and_batch ordinary_calls=49 batch_calls=1 batch_texts=101 total_encoded_texts=150
+BENCHMARK A_baseline median_ms=10.328041 min_ms=9.717125 max_ms=68.718250
+BENCHMARK B_cache_only median_ms=2.336166 min_ms=2.242792 max_ms=21.467416
+BENCHMARK C_cache_and_batch median_ms=3.247250 min_ms=3.061875 max_ms=9.965791
+CACHE_SPEEDUP=4.4209x
+BATCH_INCREMENTAL_SPEEDUP=0.7194x
+TOTAL_SPEEDUP=3.1806x
+CONTEXT_BENCHMARK_CASE_PASS long_history
+
+===== CASE: very_long_history =====
+NATIVE_BATCH_ENCODING_EXACT_PASS
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+history_turns=100 context=128 prompt_tokens=91 dropped_turns=99
+ENCODING_COUNTS A_baseline ordinary_calls=10200 batch_calls=0 batch_texts=0 total_encoded_texts=10200
+ENCODING_COUNTS B_cache_only ordinary_calls=300 batch_calls=0 batch_texts=0 total_encoded_texts=300
+ENCODING_COUNTS C_cache_and_batch ordinary_calls=99 batch_calls=1 batch_texts=201 total_encoded_texts=300
+BENCHMARK A_baseline median_ms=38.583500 min_ms=37.709792 max_ms=41.879042
+BENCHMARK B_cache_only median_ms=7.623833 min_ms=7.530583 max_ms=7.973792
+BENCHMARK C_cache_and_batch median_ms=9.035959 min_ms=8.891959 max_ms=10.577042
+CACHE_SPEEDUP=5.0609x
+BATCH_INCREMENTAL_SPEEDUP=0.8437x
+TOTAL_SPEEDUP=4.2700x
+CONTEXT_BENCHMARK_CASE_PASS very_long_history
+
+TOKENIZER_ASSET_IDENTITY_PASS
+NATIVE_BATCH_SEMANTIC_PARITY_PASS 5
+CONTEXT_BENCHMARK_PASS 5
+STAGE07_CONTEXT_PERFORMANCE_COMPLETE
+BENCHMARK_EXIT_CODE=0

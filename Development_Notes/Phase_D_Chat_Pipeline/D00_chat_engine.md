@@ -1,5 +1,38 @@
 # D00 — Independent Chat Pipeline（C-Lite MacBook 功能与 Tiny 接口通过）
 
+## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
+
+**本节记录最新维护源码，不替代 EXP001 历史正式验收身份。**
+
+Stage07 保留四文件架构：
+
+- chat01_engine.py：Chat API、生成参数、Streaming、Metadata。
+- chat02_cli.py：终端交互、历史管理、失败轮次回滚。
+- chat03_evaluate.py：固定历史及连续对话评估、资产身份。
+- chat04_context.py：上下文预算与完整历史轮次裁剪。
+
+最终调用路径：
+
+Messages → Context Preparation → Stage06 Chat Template
+→ Request-local Encoding Cache → Stage05 Generation
+→ Assistant Response。
+
+流式解码统一使用 Python codecs.iterdecode。
+保留取消检查、生成器关闭和正常结束刷新语义。
+
+上下文准备仅使用 functools.cache 包装 encode_ordinary。
+缓存生命周期限定在单次请求内，不使用跨请求缓存。
+移除在线批量编码与批量适配逻辑。
+不改变 Stage06 System 合并及特殊 Token 规则。
+不改变原有完整轮次裁剪、SFT Template 和权重格式。
+
+最终生产源码329行。
+全量回归664 passed，跨版本53/53 EXACT。
+MacBook 技术验收完成，GPU 验收单独进行。
+
+---
+
+
 ## 当前权威状态（2026-11-28 · EXP001 v3 技术验收完成）
 
 > 本节优先于下方全部历史状态、旧待办及候选验收门槛；历史内容原样保留。技术验收已完成，归档结项尚待独立备份及冻结核对。不得将本次 PASS 理解为模型质量达标、生产就绪或其他实验的训练授权。

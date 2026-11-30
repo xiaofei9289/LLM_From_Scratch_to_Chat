@@ -1,0 +1,140 @@
+FINAL_SOURCE_IDENTITY_PASS 6
+Python: 3.12.13
+Platform: macOS-27.2.1-arm64-arm-64bit
+tiktoken: 0.14.0
+Tokenizer SHA256: cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e
+Warmup: 3
+Repeats: 21
+Timing unit: ms
+Generation budget: 32
+Benchmark scope: context preparation only
+
+===== CASE: single_turn =====
+ENCODING_COUNTS A_baseline ordinary_calls=1 batch_calls=0 batch_texts=0 total_encoded_texts=1
+ENCODING_COUNTS B_final_cache_only ordinary_calls=1 batch_calls=0 batch_texts=0 total_encoded_texts=1
+ENCODING_COUNTS C_previous_cache_batch ordinary_calls=0 batch_calls=1 batch_texts=1 total_encoded_texts=1
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+FINAL_ONLINE_NO_BATCH_PASS
+history_turns=0 context=128 prompt_tokens=43 dropped_turns=0
+BENCHMARK A_baseline median_ms=0.006167 min_ms=0.005459 max_ms=0.007125
+BENCHMARK B_final_cache_only median_ms=0.007209 min_ms=0.006541 max_ms=0.009792
+BENCHMARK C_previous_cache_batch median_ms=0.047750 min_ms=0.037667 max_ms=0.081541
+FINAL_CACHE_SPEEDUP=0.8555x
+CACHE_ONLY_VS_BATCH_SPEEDUP=6.6237x
+PREVIOUS_BATCH_SPEEDUP=0.1292x
+FINAL_CONTEXT_CASE_PASS single_turn
+
+===== CASE: short_history =====
+ENCODING_COUNTS A_baseline ordinary_calls=9 batch_calls=0 batch_texts=0 total_encoded_texts=9
+ENCODING_COUNTS B_final_cache_only ordinary_calls=9 batch_calls=0 batch_texts=0 total_encoded_texts=9
+ENCODING_COUNTS C_previous_cache_batch ordinary_calls=0 batch_calls=1 batch_texts=9 total_encoded_texts=9
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+FINAL_ONLINE_NO_BATCH_PASS
+history_turns=4 context=512 prompt_tokens=227 dropped_turns=0
+BENCHMARK A_baseline median_ms=0.036209 min_ms=0.034000 max_ms=0.044125
+BENCHMARK B_final_cache_only median_ms=0.037500 min_ms=0.035834 max_ms=0.043458
+BENCHMARK C_previous_cache_batch median_ms=0.210417 min_ms=0.199125 max_ms=0.255000
+FINAL_CACHE_SPEEDUP=0.9656x
+CACHE_ONLY_VS_BATCH_SPEEDUP=5.6111x
+PREVIOUS_BATCH_SPEEDUP=0.1721x
+FINAL_CONTEXT_CASE_PASS short_history
+
+===== CASE: medium_history =====
+ENCODING_COUNTS A_baseline ordinary_calls=120 batch_calls=0 batch_texts=0 total_encoded_texts=120
+ENCODING_COUNTS B_final_cache_only ordinary_calls=30 batch_calls=0 batch_texts=0 total_encoded_texts=30
+ENCODING_COUNTS C_previous_cache_batch ordinary_calls=9 batch_calls=1 batch_texts=21 total_encoded_texts=30
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+FINAL_ONLINE_NO_BATCH_PASS
+history_turns=10 context=128 prompt_tokens=89 dropped_turns=9
+BENCHMARK A_baseline median_ms=0.411916 min_ms=0.388125 max_ms=0.433083
+BENCHMARK B_final_cache_only median_ms=0.184459 min_ms=0.172750 max_ms=0.196959
+BENCHMARK C_previous_cache_batch median_ms=0.606000 min_ms=0.561792 max_ms=0.649209
+FINAL_CACHE_SPEEDUP=2.2331x
+CACHE_ONLY_VS_BATCH_SPEEDUP=3.2853x
+PREVIOUS_BATCH_SPEEDUP=0.6797x
+FINAL_CONTEXT_CASE_PASS medium_history
+
+===== CASE: long_history =====
+ENCODING_COUNTS A_baseline ordinary_calls=2600 batch_calls=0 batch_texts=0 total_encoded_texts=2600
+ENCODING_COUNTS B_final_cache_only ordinary_calls=150 batch_calls=0 batch_texts=0 total_encoded_texts=150
+ENCODING_COUNTS C_previous_cache_batch ordinary_calls=49 batch_calls=1 batch_texts=101 total_encoded_texts=150
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+FINAL_ONLINE_NO_BATCH_PASS
+history_turns=50 context=128 prompt_tokens=91 dropped_turns=49
+BENCHMARK A_baseline median_ms=8.588458 min_ms=8.392459 max_ms=10.178250
+BENCHMARK B_final_cache_only median_ms=2.211167 min_ms=2.165167 max_ms=2.450833
+BENCHMARK C_previous_cache_batch median_ms=3.225458 min_ms=3.042625 max_ms=4.078667
+FINAL_CACHE_SPEEDUP=3.8841x
+CACHE_ONLY_VS_BATCH_SPEEDUP=1.4587x
+PREVIOUS_BATCH_SPEEDUP=2.6627x
+FINAL_CONTEXT_CASE_PASS long_history
+
+===== CASE: very_long_history =====
+ENCODING_COUNTS A_baseline ordinary_calls=10200 batch_calls=0 batch_texts=0 total_encoded_texts=10200
+ENCODING_COUNTS B_final_cache_only ordinary_calls=300 batch_calls=0 batch_texts=0 total_encoded_texts=300
+ENCODING_COUNTS C_previous_cache_batch ordinary_calls=99 batch_calls=1 batch_texts=201 total_encoded_texts=300
+PROMPT_IDS_EXACT_PASS
+DROPPED_TURNS_EXACT_PASS
+FINAL_ONLINE_NO_BATCH_PASS
+history_turns=100 context=128 prompt_tokens=91 dropped_turns=99
+BENCHMARK A_baseline median_ms=33.030625 min_ms=32.140625 max_ms=36.688666
+BENCHMARK B_final_cache_only median_ms=7.499166 min_ms=7.320000 max_ms=7.885459
+BENCHMARK C_previous_cache_batch median_ms=8.955041 min_ms=8.757125 max_ms=10.589167
+FINAL_CACHE_SPEEDUP=4.4046x
+CACHE_ONLY_VS_BATCH_SPEEDUP=1.1941x
+PREVIOUS_BATCH_SPEEDUP=3.6885x
+FINAL_CONTEXT_CASE_PASS very_long_history
+
+===== FINAL BENCHMARK SUMMARY =====
+[
+  {
+    "case": "single_turn",
+    "baseline_ms": 0.006167,
+    "final_cache_only_ms": 0.007209,
+    "previous_cache_batch_ms": 0.04775,
+    "final_speedup": 0.855458454709391,
+    "cache_only_vs_batch_speedup": 6.623664863365238
+  },
+  {
+    "case": "short_history",
+    "baseline_ms": 0.036209,
+    "final_cache_only_ms": 0.0375,
+    "previous_cache_batch_ms": 0.210417,
+    "final_speedup": 0.9655733333333333,
+    "cache_only_vs_batch_speedup": 5.61112
+  },
+  {
+    "case": "medium_history",
+    "baseline_ms": 0.411916,
+    "final_cache_only_ms": 0.184459,
+    "previous_cache_batch_ms": 0.606,
+    "final_speedup": 2.233103291246293,
+    "cache_only_vs_batch_speedup": 3.2852829083969874
+  },
+  {
+    "case": "long_history",
+    "baseline_ms": 8.588458,
+    "final_cache_only_ms": 2.211167,
+    "previous_cache_batch_ms": 3.225458,
+    "final_speedup": 3.8841290594514115,
+    "cache_only_vs_batch_speedup": 1.4587129782598962
+  },
+  {
+    "case": "very_long_history",
+    "baseline_ms": 33.030625,
+    "final_cache_only_ms": 7.499166,
+    "previous_cache_batch_ms": 8.955041,
+    "final_speedup": 4.404573121864485,
+    "cache_only_vs_batch_speedup": 1.194138254840605
+  }
+]
+TOKENIZER_ASSET_IDENTITY_PASS
+FINAL_CONTEXT_SEMANTIC_PARITY_PASS 5
+FINAL_ONLINE_NO_BATCH_PASS 5
+FINAL_CONTEXT_BENCHMARK_PASS 5
+STAGE07_CACHE_ONLY_PERFORMANCE_COMPLETE
+BENCHMARK_EXIT_CODE=0

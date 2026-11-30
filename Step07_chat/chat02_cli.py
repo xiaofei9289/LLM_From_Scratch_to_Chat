@@ -2,7 +2,7 @@
 import argparse
 from contextlib import closing
 from Step05_inference_pipeline.inference00_config import InferenceConfig
-from .chat01_engine import ChatEngine
+from .chat01_engine import ChatEngine, validate_generation_options
 
 
 def main():
@@ -21,9 +21,14 @@ def main():
     args = parser.parse_args()
     if args.system is not None and not args.system.strip():
         parser.error("--system must be nonempty")
+    seed = None if args.random_seed else args.seed
+    try:
+        validate_generation_options(args.max_new_tokens, args.greedy, args.temperature, args.top_k, seed)
+    except ValueError as exc:
+        parser.error(str(exc))
     engine = ChatEngine(InferenceConfig(checkpoint_path=args.checkpoint, tokenizer_path=args.tokenizer,
         device=args.device, max_new_tokens=args.max_new_tokens, greedy=args.greedy,
-        temperature=args.temperature, top_k=args.top_k, seed=None if args.random_seed else args.seed))
+        temperature=args.temperature, top_k=args.top_k, seed=seed))
     system = [] if args.system is None else [{"role": "system", "content": args.system}]
     history = []
     while True:

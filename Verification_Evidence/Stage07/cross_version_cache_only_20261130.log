@@ -1,0 +1,18 @@
+/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step07/stage07_sft_fixture_20261130/checkpoints/checkpoint_step_3.pt: OK
+/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step01/tokenizer.json: OK
+EXISTING_SFT_PREFLIGHT_PASS
+EXACT_CHAT_PARITY_PASS synthetic 20
+EXACT_CONTROLLED_STREAM_PASS synthetic 7
+EXACT_EVALUATION_CASES_PASS synthetic 3
+Saved 3 generations to /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage07_parity_wiu321hf/real_base/report.json
+Saved 3 generations to /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage07_parity_wiu321hf/real_candidate/report.json
+EXACT_CHAT_PARITY_PASS real 20
+EXACT_CONTROLLED_STREAM_PASS real 0
+EXACT_EVALUATION_CASES_PASS real 3
+REAL_CHAT_EVALUATION_REPORT_PARITY_PASS
+EXISTING_SFT_ASSETS_PASS
+STAGE07_CHAT_PARITY_PASS
+/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step07/stage07_sft_fixture_20261130/checkpoints/checkpoint_step_3.pt: OK
+/Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step01/tokenizer.json: OK
+FINAL_SFT_AND_TOKENIZER_IDENTITY_PASS
+VERIFICATION_EXIT_CODE=0

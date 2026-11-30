@@ -1,5 +1,50 @@
 # D01–D06 — C-Lite Chat Pipeline 实现与验收
 
+## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
+
+本轮以171141冻结基准完成 Stage07 正确性加固。
+不重写 Stage05 Inference、Stage06 Chat Template 或 Serving。
+
+实施内容：
+
+- ChatEngine 参数边界检查及局部重复逻辑精简。
+- CLI 模型加载前参数预检查。
+- Evaluation Checkpoint 与 Tokenizer 前后身份校验。
+- Prompts 读取、解析和 SHA256 使用同一份字节。
+- Evaluation Case 类型及生成预算检查。
+- 保留独占输出写入，不覆盖历史报告。
+- 请求级 functools.cache 缓存正文编码。
+- Context Length 与 trim_history 严格类型检查。
+- codecs.iterdecode 处理 UTF-8 增量解码。
+- 保留取消检查及提前关闭行为。
+
+原 A–I 批量编码方案通过正确性测试，
+但实际性能不如 Cache Only，最终采用方案 B。
+删除在线 encode_batch 调用及相关适配逻辑。
+离线批量编码不变。
+
+最终验收：
+
+| 项目 | 结果 |
+|---|---|
+| 全量回归 | 664 passed / 2 CUDA skipped |
+| 跨版本生成及评估 | 53/53 EXACT |
+| 真实 Evaluation JSON | 字节一致 |
+| Context 性能及语义 | 5/5 PASS |
+| 在线批量编码 | 0次 |
+| 100轮历史上下文准备 | 4.4046x |
+| 真实资产身份 | 3/3 PASS |
+| 最终源码身份 | 6/6 PASS |
+
+全部原 A–I 及最终 Cache Only 验收证据保留在
+Verification_Evidence/Stage07。
+
+小模型正确性及 CPU 性能验收不代表正式模型质量、
+CUDA/NCCL、生产高并发或正式训练授权。
+
+---
+
+
 > **2026-11-28 最新决策：D-Lite-V（可验证自动评估）**。取消人工评分、盲评及 LLM-as-a-Judge 作为模型质量分数或准入条件，历史证据不删除、不修改、不补造。训练配置冻结、资产核验、备份确认和明确操作授权不是质量评分，仍须保留。C09.02 已完成（Assistant NLL 1.9959423282 / PPL 7.3591344815）；B09 已完成自动 BPB 对照并保留旧原件。当前 C09/D06 正式入口使用 v2 100案例/120计划回答轮次；v1 24/29 仅历史，不再运行旧人工流程。Phase E 已交付 E01–E06 候选代码，真实依赖/数据冻结/参考权重/GPU 实测仍待验收。以最新 [评估实施说明](../Phase_E_Model_Evaluation/E00_overview.md) 与 [待验收清单](../Pending_Verification.md) 为准。以下原记录的人工质量门槛、24/29 执行命令和旧待办均为历史，不再作为当前准入条件。
 
 > **最新本地实测（2026-11-28）：** 9个联合验收文件已补齐，用户 `--prepare-only` 实测24案例/29轮、prompt SHA256 `22994664431c505e221fddd4bdf4700ada3b548ffa76c164e992178122a6e8a3`；新 C-Lite+ 兼容扩展后139/139联合回归通过。C09.02 已归档。Phase D 仍为 C-Lite，不改协议；正式 D06/C09.03 真实模型生成和质量审核尚待执行，备份与历史训练源码身份门槛不变。

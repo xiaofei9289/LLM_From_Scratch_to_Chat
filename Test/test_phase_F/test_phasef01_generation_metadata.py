@@ -51,3 +51,21 @@ def test_cancel_partial_utf8_no_flush(monkeypatch):
     monkeypatch.setattr(gen,'sample_next_tokens',sample)
     with pytest.raises(gen.GenerationCancelled): next(engine.stream_prepared(p,m,cancel_check=stop.is_set))
     assert m.finish_reason is None
+
+
+def test_stage07_normal_tail_flush_and_metadata(monkeypatch):
+    engine=make_engine(); p=engine.prepare_chat(M)
+    seq=iter([0xe4,0xbd,260]); m=GenerationMetadata()
+    monkeypatch.setattr(gen,'sample_next_tokens',lambda *a,**k:[next(seq)])
+    assert list(engine.stream_prepared(p,m))==['�']
+    assert m.completion_tokens==3 and m.finish_reason=='stop' and m.stop_token_sampled
+
+
+def test_stage07_early_close_no_finish(monkeypatch):
+    engine=make_engine(); p=engine.prepare_chat(M); m=GenerationMetadata()
+    monkeypatch.setattr(gen,'sample_next_tokens',lambda *a,**k:[65])
+    from contextlib import closing
+    with closing(engine.stream_prepared(p,m)) as stream:
+        assert next(stream)=='A'
+    assert m.finish_reason is None and m.completion_tokens==1
+    assert m.generation_seconds>=0

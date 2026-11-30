@@ -1,5 +1,156 @@
 # Development Log — 项目开发过程记录
 
+## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
+
+**状态：`STAGE07_LOCAL_PASS_GPU_PENDING`**
+
+### 1. 实施基准及交付
+
+- 基准：LLM_From_Scratch_to_Chat_20261130_171141.zip。
+- Snapshot SHA256: e766ebdbe09c4c0506c767aae3ece37da3e9568f014c8402f725e014d8bdbedf。
+- Base Commit: aa7956843dbd397c6367ccc79a0583864e5996d3。
+- Base Tree: dd815229b2dc77f0bdbe2bd1477544794b39cb89。
+- 原始补丁：Stage07_Minimal_Refactor_20261130.zip。
+- SHA256: ad7d5d96e5192fa05fa765a5568a4a273bc9e973c0dd7e17ebfd5e0e1d8e7347。
+- 增量补丁：Stage07_Cache_Only_20261130.zip。
+- SHA256: 14095e642d79c0ffc4e78839383d525418917b83c945ad81e4742d72973f041e。
+- MacBook 为唯一源码维护端。
+- 当前 Git Commit 与新 Snapshot 独立核验尚待完成。
+
+### 2. 最终设计决策
+
+采用 Correctness Hardening + Minimal Refactor。
+原 A–I 版本已完成正确性验证。
+真实性能测试发现在线批量编码不适合当前短文本 Chat 场景。
+用户最终选择方案 B：Cache Only。
+
+| 项目 | 最终决定 |
+|---|---|
+| ChatEngine 公共接口 | 保留 |
+| PreparedChat / GenerationMetadata | 保留 |
+| CLI 历史及失败回滚 | 保留 |
+| Generation 参数检查 | 加固 |
+| Evaluation 资产身份 | 加固 |
+| Prompts SHA256 | 与实际解析字节绑定 |
+| Context Budget | 保留 |
+| 完整轮次裁剪 | 保留 |
+| functools.cache | 请求级普通正文编码缓存 |
+| codecs.iterdecode | 标准库 UTF-8 流式解码 |
+| 在线 encode_batch | 移除 |
+| 离线 encode_batch | 保留 |
+| 自适应编码阈值 | 不引入 |
+| Stage00–06 | 不修改 |
+| 新生产模块 / 新依赖 | 0 / 0 |
+
+### 3. 最终源码变更
+
+| 文件 | 新增行 | 删除行 |
+|---|---:|---:|
+| Step07_chat/chat01_engine.py | 41 | 25 |
+| Step07_chat/chat02_cli.py | 7 | 2 |
+| Step07_chat/chat03_evaluate.py | 39 | 17 |
+| Step07_chat/chat04_context.py | 15 | 2 |
+| Test/test_phase_D/test_phased01_chat.py | 150 | 0 |
+| Test/test_phase_F/test_phasef01_generation_metadata.py | 18 | 0 |
+| 合计 | 270 | 46 |
+
+生产源码净增加56行，273行增至329行。
+相比原 A–I 版本346行，减少17行。
+最终仅修改6个跟踪文件，无生产模块新增或删除。
+
+### 4. 最终运行验收
+
+- 原 A–I 专项：94/94 PASS。
+- 最终 Cache Only 全量：666 collected / 664 passed /
+  0 failed / 2 CUDA skipped。
+- Phase A/B/C：523 passed / 2 skipped。
+- Phase D/E：113 passed。
+- Phase F：28 passed。
+- 最终跨版本精确比较：53/53 PASS。
+- Synthetic Chat 20、Real Chat 20。
+- Controlled Streaming 7、Evaluation Cases 6。
+- Prompt IDs、Dropped Turns、生成结果及 Streaming Chunks EXACT。
+- Generation Metadata 除耗时外 EXACT。
+- 真实 Evaluation JSON 报告逐字节一致。
+- SFT 验收权重与 Tokenizer 前后身份一致。
+- 最终跨版本验证复用原 SFT 权重，无重新训练。
+
+### 5. 最终 Context Benchmark
+
+macOS arm64，Python 3.12.13，tiktoken 0.14.0。
+每组预热3次，正式测量21次，采用中位数。
+
+| 历史轮次 | 原版 ms | Cache Only ms | Cache + Batch ms |
+|---:|---:|---:|---:|
+| 0 | 0.006167 | 0.007209 | 0.047750 |
+| 4 | 0.036209 | 0.037500 | 0.210417 |
+| 10 | 0.411916 | 0.184459 | 0.606000 |
+| 50 | 8.588458 | 2.211167 | 3.225458 |
+| 100 | 33.030625 | 7.499166 | 8.955041 |
+
+- 最终版相对原版：0.8555x、0.9656x、2.2331x、
+  3.8841x、4.4046x。
+- 最终版相对 Cache + Batch：6.6237x、5.6111x、
+  3.2853x、1.4587x、1.1941x。
+- 100轮编码次数由10200下降至300。
+- 五组在线批量编码调用均为0。
+- 五组 Prompt IDs 与历史裁剪结果精确一致。
+- 性能结论仅限 Context Preparation。
+- 不代表端到端模型生成速度。
+- 缓存减少重复正文编码，但最坏情况下模板重复组装
+  仍具有二次复杂度。
+
+### 6. 真实验收资产
+
+- Base：checkpoint_step_200.pt，139584参数，
+  vocabulary 1024，context 128。
+- Base SHA256:
+  766b1b9230ab9716e2f024bf7b54b672b8920a8bc8ef545119f0dc7231d467e7。
+- Tokenizer SHA256:
+  cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e。
+- SFT：CPU FP32，3步技术验证。
+- SFT 路径：
+  outputs/verification/step07/stage07_sft_fixture_20261130/checkpoints/checkpoint_step_3.pt。
+- SFT SHA256:
+  dfebc7081de7b2c1754e807386b51a8ee8652abbbacfe45737c7accf0c303750。
+- SFT validation loss: 6.040370273590088。
+- SFT validation perplexity: 420.0485389759071。
+- 验收资产保存在 outputs，不进入源码快照。
+- 小模型技术验证不代表模型质量达标，
+  也不代表可移植的 Resume 训练包。
+
+### 7. 最终源码审计
+
+- 566个基准跟踪文件中，6个预期修改，
+  560个完全不变。
+- 原始补丁14/14、增量补丁9/9完整性通过。
+- 历史冻结资产14/14 PASS。
+- 历史验收证据46/46 PASS。
+- Stage07 原 A–I 证据7份、最终方案证据5份、
+  最终源码审计1份。
+- 审计 SHA256: 6f9f887ee61048ba82498e0cf51d7bb5d2deea5580dbc6bdfc2c594f16f1d8cb。
+- Git Diff Check PASS。
+- 无意外变更或文件删除。
+
+### 8. 验收限制及后续
+
+本地运行时验收已完成。
+待完成 Git Commit、完整快照及独立核验后，
+Stage00–07 基础流水线全部进入本地冻结状态。
+
+CUDA/NCCL、正式规模性能、长文档、高并发、
+千轮历史及32K上下文性能尚未验收。
+Checkpoint 前后身份检查不能证明检测所有瞬时文件替换。
+仍要求使用不可变正式资产。
+
+EXP001 历史正式成果与原冻结发布保持不变。
+不推定 EXP001 历史正式权重兼容性已经完成验收。
+EXP002/003 不自动获得正式训练授权。
+下一阶段单独开展云端技术验收。
+
+---
+
+
 ## 2026-11-30 — Stage06 Minimal Refactor A–H
 
 **状态：`STAGE06_LOCAL_PASS_GPU_PENDING`**
