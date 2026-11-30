@@ -911,3 +911,53 @@ Linux 使用现有统一环境 `/root/rivermind-data/venvs/llm_from_scratch_to_c
 - 容器验证：compileall PASS；Stage02/DP/Index/并行数据准备专项 `43 passed, 6 skipped`。6 项跳过由容器缺少 `tiktoken`（5项）和 `pyarrow`（1项）导致；多进程测试出现 4 条 fork DeprecationWarning。Phase C 全量测试 `17 passed, 3 skipped`。
 - 完整 Phase A/B/C 联合测试在收集阶段因缺少 `tiktoken` 出现 3 个导入错误；Phase B 全量测试在 120 秒限制内未完成。未将二者标记为通过。未运行 macOS Spawn、真实 Tokenizer/Parquet、大规模正式语料、CUDA/DDP/NCCL。当前容器依赖版本与项目锁定版本不一致。
 - 状态：`STAGE02_PATCH_CANDIDATE_READY_MACOS_ACCEPTANCE_PENDING`。本次仅生成可校验补丁候选，未应用到用户 MacBook、未创建 Git Commit、未生成正式 Snapshot。
+
+
+## 2026-11-29 — Stage03 Minimal Refactor Replacement Candidate
+
+- 实施基准：`LLM_From_Scratch_to_Chat_20261129_195154.zip`；SHA256 `4a760bd17bd037ef8d1ca6aefc126ab90759504ac7be5c5d508995fd1e52c2bf`；Git Commit `fb7c319fb7088113ff8b5986dff03242d42fecef`；Tree `447fbd0f4cac2b2b18014fadf8d6e09f6505324c`。
+- 用户确认架构决策：QK Norm 固定保留；Residual Scaling 与 Embedding Residual 保留为默认关闭的可选实验功能；SwiGLU 为默认 MLP，ReLU² 保留为可选 MLP。
+- 生成 Stage03 Minimal Refactor 替换候选：Config 有限正数/布尔类型校验；KV Cache 容量、K/V shape/dtype/device 和状态一致性检查；GPT 统一 `configure_runtime()` 接口；Pretraining/SFT Trainer 改用公开接口；Step03 Workflow 支持显式 Dataset/Tokenizer/期望 SHA256 参数；补充对应测试及文档记录。
+- 保留所有模型组件、计算顺序、参数名、`state_dict` 路径、正式实验 YAML 和 Checkpoint 格式。
+- 当前状态仅为替换包候选；尚未应用到用户 MacBook，尚未运行其 `.venv` 测试，尚未 Git Commit 或生成新的 Snapshot。CUDA、正式 Checkpoint 加载及云端 GPU 验收待执行。
+
+
+## 2026-11-30 — Stage03 MacBook Local Acceptance
+
+- 实施基准：`LLM_From_Scratch_to_Chat_20261129_195154.zip`。
+- 基准 Git Commit：`fb7c319fb7088113ff8b5986dff03242d42fecef`。
+- Stage03 替换包 SHA256：`b57d70a988fc6f91b6441651b4997aeaa2f59c41152a7f076416cc8b5e8efb2f`。
+- 补丁完整性、Check Only、11 个文件替换及 Git Diff Check 全部通过。
+- MacBook 环境：Python 3.12.13，PyTorch 2.15.0，pytest 9.2.0。
+- Python compileall：PASS。
+- Stage03 专项测试：82 collected，80 passed，2 skipped，0 failed，8.24s。
+- Phase A/B/C 全量回归：354 collected，352 passed，2 skipped，0 failed，59.69s。
+- 相比 Stage02 新增 23 项测试，全部通过。
+- 两项跳过均为 CUDA 专项测试。
+- 真实语料 Functional Verification：CPU/FP32，11/11 PASS。
+- Dataset：`outputs/verification/step02/v20261130`。
+- Tokenizer SHA256：`cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e`。
+- 验证模型参数量：139584。
+- Train Loss：6.923357。
+- Validation Loss：6.945240。
+- Gradient Norm：0.806937。
+- Cache/Full Forward 最大 Logits 绝对误差：3.5762787e-07。
+- 保留全部已确认模型架构选项、正式实验配置和历史资产。
+
+### Acceptance Evidence
+
+- `Verification_Evidence/Stage03/phase_abc_full_regression_20261130.log`
+  - SHA256：`01fd6a173a12a28c8cfa3743a70de41c1153a63ffeb31da6e8ee0a797e43efd3`
+- `Verification_Evidence/Stage03/stage03_targeted_tests_20261130.log`
+  - SHA256：`bf3186be7723fee74597c7eb25e72082c3ccd93e63606b0b1f41cd8eda207901`
+- `Verification_Evidence/Stage03/workflow01_verify_model_20261130.log`
+  - SHA256：`8c86893265fd8ac66dfab0cb2b95682a90153b220cdd03f7c7aacea5a93e0ccb`
+
+### Acceptance Status
+
+`STAGE03_LOCAL_PASS_GPU_PENDING`
+
+MacBook 本地技术验收通过。云端 CUDA、正式历史
+Base/SFT Checkpoint 兼容性及 GPU 技术验收仍待完成。
+本次验收不构成新的正式训练或部署授权。
+历史验收记录继续保留。

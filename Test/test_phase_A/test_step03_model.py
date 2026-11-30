@@ -340,3 +340,84 @@ def test_model_cache_contract():
         caches[0].append(torch.zeros(1, 2, 1, 8), torch.zeros(1, 2, 1, 8))
         with pytest.raises(ValueError, match="lengths mismatch"):
             model(ids, kv_cache=caches)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("qk_norm_scale", math.nan),
+    ("qk_norm_scale", math.inf),
+    ("qk_norm_scale", -math.inf),
+    ("qk_norm_scale", True),
+    ("norm_eps", math.nan),
+    ("norm_eps", math.inf),
+    ("norm_eps", False),
+    ("rope_theta", math.nan),
+    ("rope_theta", -math.inf),
+])
+def test_config_rejects_non_finite_or_invalid_float_values(field, value):
+    with pytest.raises(ValueError, match=field):
+        small_config(**{field: value})
+
+
+@pytest.mark.parametrize("field", ["tie_weights", "use_residual_scaling", "use_embedding_residual"])
+def test_config_rejects_non_boolean_architecture_flags(field):
+    with pytest.raises(ValueError, match=field):
+        small_config(**{field: 1})
+
+
+@pytest.mark.parametrize("capacity", [0, -1, True, 1.5])
+def test_kv_cache_requires_positive_integer_capacity(capacity):
+    with pytest.raises(ValueError, match="max_seq_len"):
+        KVCache(capacity)
+
+
+def test_kv_cache_rejects_dtype_device_and_state_mismatch_before_write():
+    cache = KVCache(4)
+    k = torch.randn(1, 2, 1, 4)
+    v = torch.randn_like(k)
+    cache.append(k, v)
+    old_length = cache.length
+    old_key = cache.key[:, :, :old_length].clone()
+    old_value = cache.value[:, :, :old_length].clone()
+
+    with pytest.raises(ValueError, match="dtype mismatch"):
+        cache.append(k.to(torch.bfloat16), v.to(torch.bfloat16))
+    with pytest.raises(ValueError, match="device mismatch"):
+        cache.append(k.to("meta"), v.to("meta"))
+    assert cache.length == old_length
+    torch.testing.assert_close(cache.key[:, :, :old_length], old_key)
+    torch.testing.assert_close(cache.value[:, :, :old_length], old_value)
+
+    cache.value = None
+    with pytest.raises(ValueError, match="state is incomplete"):
+        cache.append(k, v)
+    assert cache.length == old_length
+
+
+@pytest.mark.parametrize("num_samples", [0, -1, True, 1.5])
+def test_kv_cache_replicate_requires_positive_integer(num_samples):
+    cache = KVCache(4)
+    k = torch.randn(1, 2, 1, 4)
+    cache.append(k, k.clone())
+    with pytest.raises(ValueError, match="num_samples"):
+        cache.replicate(num_samples)
+
+
+def test_gpt_runtime_configuration_is_public_and_checkpoint_neutral():
+    model = make_model()
+    state_keys = tuple(model.state_dict())
+    parameter_ids = tuple(id(parameter) for parameter in model.parameters())
+
+    model.configure_runtime(native_gqa=True, bf16_residual=True)
+    assert model.bf16_residual is True
+    assert all(block.attention.native_gqa is True for block in model.blocks)
+
+    model.configure_runtime(native_gqa=False, bf16_residual=False)
+    assert model.bf16_residual is False
+    assert all(block.attention.native_gqa is False for block in model.blocks)
+    assert tuple(model.state_dict()) == state_keys
+    assert tuple(id(parameter) for parameter in model.parameters()) == parameter_ids
+
+    with pytest.raises(ValueError, match="native_gqa"):
+        model.configure_runtime(native_gqa=1, bf16_residual=False)
+    with pytest.raises(ValueError, match="bf16_residual"):
+        model.configure_runtime(native_gqa=False, bf16_residual=1)

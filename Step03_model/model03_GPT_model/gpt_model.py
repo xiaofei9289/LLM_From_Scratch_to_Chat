@@ -69,6 +69,18 @@ class GPT(nn.Module):
         if config.tie_weights:
             self.lm_head.weight = self.embedding.embedding.weight
 
+    def configure_runtime(self, *, native_gqa: bool, bf16_residual: bool) -> None:
+        """设置非持久化运行时选项，不改变模型参数或 Checkpoint 结构。"""
+        if type(native_gqa) is not bool:
+            raise ValueError("native_gqa must be a boolean")
+        if type(bf16_residual) is not bool:
+            raise ValueError("bf16_residual must be a boolean")
+
+        # Validate first, then update the model and all Attention blocks together.
+        self.bf16_residual = bf16_residual
+        for block in self.blocks:
+            block.attention.native_gqa = native_gqa
+
     @staticmethod
     def _init_weights(module: nn.Module):
 

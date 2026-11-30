@@ -374,3 +374,68 @@ Development_Notes/Phase_A_Base_Pipeline/Step03_model.md
 尚未验证的范围包括：实际规模长序列与显存压力、CUDA 混合精度端到端训练、不同 SDPA 后端的性能/兼容性、分布式训练、参数更新及收敛、严格 Checkpoint 续训、生成质量、超窗缓存策略及多请求调度。这些不属于本次 95 项检查的通过结论。
 
 下一阶段 Step04 需要验证项目 Loss、Optimizer（Muon/AdamW 等适用配置）、Scheduler、Trainer、Evaluator、Checkpoint、参数更新、恢复训练及真实小规模预训练。优先复用现有 `Test/test_phase_A/test_step04_training.py`；根据实际源码扩展 Readiness Check，不修改已验收的核心模型以满足测试。
+
+
+## 2026-11-29 — Stage03 Architecture Review 与 Minimal Refactor 决策
+
+本节记录后续重构决策，不覆盖上文历史验收日期、Commit、测试结果或历史路径。当前实施输入基准为 `LLM_From_Scratch_to_Chat_20261129_195154.zip`，Snapshot SHA256 `4a760bd17bd037ef8d1ca6aefc126ab90759504ac7be5c5d508995fd1e52c2bf`，Git Commit `fb7c319fb7088113ff8b5986dff03242d42fecef`，Tree `447fbd0f4cac2b2b18014fadf8d6e09f6505324c`。
+
+### 架构决策（冻结）
+
+- QK Norm 固定保留：所有 Attention 的 Q/K 均执行 RMSNorm；`qk_norm_scale` 仅控制归一化后的缩放，不增加 `use_qk_norm` 开关。计算顺序保持 Projection → RoPE → Q/K RMSNorm → Q/K Scale → Cache（如启用）→ KV Head Expansion / Native GQA → SDPA。
+- Residual Scaling 保留为可选实验功能，默认关闭；`resid_lambdas` 初始化为 1。
+- Embedding Residual 保留为可选实验功能，默认关闭；`x0_lambdas` 初始化为 0。
+- SwiGLU 保持默认 MLP；ReLU² 保留为可选 MLP。
+- 不移动或删除现有模型组件，不改变 Parameter 名称、`state_dict` 路径、正式实验配置或 Checkpoint 格式。
+
+### Minimal Refactor 范围
+
+1. `BaseModelConfig`：对 `qk_norm_scale`、`norm_eps`、`rope_theta` 执行有限正数及类型检查；对架构布尔选项执行严格 bool 检查。
+2. `KVCache`：检查容量、四维浮点 K/V、shape、dtype、device、已有状态及 replicate 参数；所有兼容性检查在写入前完成。
+3. `GPT.configure_runtime()`：统一设置非持久化 `native_gqa` 与 `bf16_residual` 运行时选项，不新增 Parameter/Buffer。
+4. Pretraining Trainer 与 SFT Trainer 只调用 GPT 公开接口，不再遍历 GPT 内部 Block/Attention。
+5. Step03 Functional Verification Workflow 支持显式指定 Dataset、Tokenizer 和期望 Tokenizer SHA256；保留原固定样本计数、词表大小与数据身份检查。
+6. 增加 Config、KV Cache、Runtime API 和 SFT Runtime 配置测试。
+
+本次替换包是基于上述 Snapshot 的实施候选。生成候选文件不代表用户本地已应用、测试已通过、Git 已提交或 Stage03 已冻结。MacBook CPU 全量回归及云端 GPU/Checkpoint 兼容性验收均待执行。
+
+
+## 2026-11-30 — Stage03 MacBook Local Acceptance
+
+- 实施基准：`LLM_From_Scratch_to_Chat_20261129_195154.zip`。
+- 基准 Git Commit：`fb7c319fb7088113ff8b5986dff03242d42fecef`。
+- Stage03 替换包 SHA256：`b57d70a988fc6f91b6441651b4997aeaa2f59c41152a7f076416cc8b5e8efb2f`。
+- 补丁完整性、Check Only、11 个文件替换及 Git Diff Check 全部通过。
+- MacBook 环境：Python 3.12.13，PyTorch 2.15.0，pytest 9.2.0。
+- Python compileall：PASS。
+- Stage03 专项测试：82 collected，80 passed，2 skipped，0 failed，8.24s。
+- Phase A/B/C 全量回归：354 collected，352 passed，2 skipped，0 failed，59.69s。
+- 相比 Stage02 新增 23 项测试，全部通过。
+- 两项跳过均为 CUDA 专项测试。
+- 真实语料 Functional Verification：CPU/FP32，11/11 PASS。
+- Dataset：`outputs/verification/step02/v20261130`。
+- Tokenizer SHA256：`cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e`。
+- 验证模型参数量：139584。
+- Train Loss：6.923357。
+- Validation Loss：6.945240。
+- Gradient Norm：0.806937。
+- Cache/Full Forward 最大 Logits 绝对误差：3.5762787e-07。
+- 保留全部已确认模型架构选项、正式实验配置和历史资产。
+
+### Acceptance Evidence
+
+- `Verification_Evidence/Stage03/phase_abc_full_regression_20261130.log`
+  - SHA256：`01fd6a173a12a28c8cfa3743a70de41c1153a63ffeb31da6e8ee0a797e43efd3`
+- `Verification_Evidence/Stage03/stage03_targeted_tests_20261130.log`
+  - SHA256：`bf3186be7723fee74597c7eb25e72082c3ccd93e63606b0b1f41cd8eda207901`
+- `Verification_Evidence/Stage03/workflow01_verify_model_20261130.log`
+  - SHA256：`8c86893265fd8ac66dfab0cb2b95682a90153b220cdd03f7c7aacea5a93e0ccb`
+
+### Acceptance Status
+
+`STAGE03_LOCAL_PASS_GPU_PENDING`
+
+MacBook 本地技术验收通过。云端 CUDA、正式历史
+Base/SFT Checkpoint 兼容性及 GPU 技术验收仍待完成。
+本次验收不构成新的正式训练或部署授权。
+历史验收记录继续保留。

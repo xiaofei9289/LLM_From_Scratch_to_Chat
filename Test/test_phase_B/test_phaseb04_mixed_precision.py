@@ -42,6 +42,8 @@ def make_trainer(device="cpu", **options):
 def test_training_dtypes(precision, residual, gqa):
     trainer = make_trainer(precision=precision, bf16_residual=residual, native_gqa=gqa)
     model = trainer.raw_model
+    assert model.bf16_residual is residual
+    assert all(block.attention.native_gqa is gqa for block in model.blocks)
     dtypes = []
     residual_dtypes = []
     block_handle = model.blocks[0].register_forward_hook(lambda m, i, o: residual_dtypes.append(o.dtype))

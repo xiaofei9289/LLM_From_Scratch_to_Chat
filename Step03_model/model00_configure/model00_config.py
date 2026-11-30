@@ -1,5 +1,6 @@
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass
@@ -52,9 +53,13 @@ class BaseModelConfig:
         if self.n_kv_heads is None:
             self.n_kv_heads = self.n_heads
 
-        # 2. Validate MLP type
-        if self.mlp_type not in ("swiglu", "relu2"):
+        # 2. Validate architecture choices.
+        if not isinstance(self.mlp_type, str) or self.mlp_type not in ("swiglu", "relu2"):
             raise ValueError("Unsupported MLP type")
+
+        for name in ("tie_weights", "use_residual_scaling", "use_embedding_residual"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be a boolean.")
 
         # Default FFN hidden dimension
         if self.d_ff is None:
@@ -63,8 +68,18 @@ class BaseModelConfig:
             else:
                 self.d_ff = 4 * self.d_model
 
-        if self.qk_norm_scale <= 0:
-            raise ValueError("qk_norm_scale must be positive")
+        # Float-valued architecture parameters must be finite positive numbers.
+        # bool is an int subclass in Python, so reject it explicitly.
+        for name in ("qk_norm_scale", "norm_eps", "rope_theta"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a finite positive number.")
+            try:
+                is_finite = math.isfinite(value)
+            except OverflowError:
+                is_finite = False
+            if not is_finite or value <= 0:
+                raise ValueError(f"{name} must be a finite positive number.")
 
         # Attention Head 维度检查
         if self.d_model % self.n_heads != 0:
@@ -77,9 +92,6 @@ class BaseModelConfig:
         # RoPE 要求 Head Dimension 为偶数
         if self.head_dim % 2 != 0:
             raise ValueError("head_dim must be even for RoPE")
-
-        if self.norm_eps <= 0 or self.rope_theta <= 0:
-            raise ValueError("norm_eps and rope_theta must be positive")
 
     @property
     def head_dim(self) -> int:

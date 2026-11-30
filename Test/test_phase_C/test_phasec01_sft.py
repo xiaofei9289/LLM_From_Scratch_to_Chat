@@ -248,3 +248,17 @@ def test_real_tokenizer_end_to_end(tmp_path):
     assert engine.chat(messages()[:-1])=="".join(engine.stream(messages()[:-1]))
     with pytest.raises(ValueError,match="Chat requires"):
         ChatEngine(replace(inf,checkpoint_path=str(base)))
+
+
+
+def test_sft_trainer_configures_gpt_runtime_through_public_api():
+    model = tiny_model()
+    cfg = config(precision="bf16", native_gqa=True, bf16_residual=True)
+    x, y = data()
+    loader = build_cyclic_dataloader(TensorDataset(x, y), 1)
+    optimizers = build_optimizers(model, cfg, adamw_only=True)
+
+    trainer = SFTTrainer(model, loader, None, optimizers, cfg, "data", "tok", {"stage": "sft"})
+
+    assert trainer.raw_model.bf16_residual is True
+    assert all(block.attention.native_gqa is True for block in trainer.raw_model.blocks)

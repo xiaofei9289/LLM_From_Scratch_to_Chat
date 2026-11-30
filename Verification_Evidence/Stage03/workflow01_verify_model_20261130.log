@@ -1,0 +1,36 @@
+=== Step03 - GPT Model Functional Verification ===
+Tokenizer: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step01/tokenizer.json
+Dataset: /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat/outputs/verification/step02/v20261130
+Seed: 42
+PyTorch: 2.15.0
+CUDA available: False
+[PASS] Step01 verified tokenizer identity and contiguous vocabulary
+Vocabulary size: 1024
+Tokenizer SHA-256: cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e
+Model: BaseModelConfig(vocab_size=1024, context_length=128, d_model=64, n_layers=2, n_heads=4, n_kv_heads=2, qk_norm_scale=1.0, mlp_type='swiglu', d_ff=128, norm_eps=1e-05, rope_theta=10000.0, tie_weights=True, use_residual_scaling=False, use_embedding_residual=False)
+[PASS] Published dataset and both tokenizer fingerprints
+train: documents=1000, tokens=183,024, samples=1,429
+  X=[4, 128], Y=[4, 128], dtype=torch.int64
+[PASS] train: accepted dataset counts and valid next-token batch
+val: documents=100, tokens=18,809, samples=146
+  X=[4, 128], Y=[4, 128], dtype=torch.int64
+[PASS] val: accepted dataset counts and valid next-token batch
+
+--- CPU / FP32 ---
+Parameters: 139,584
+[PASS] Training logits: shape, dtype, device and finite values
+[PASS] Cross-entropy: finite scalar and reference agreement
+[PASS] Backward: every parameter has finite gradient; nonzero global norm
+[PASS] Backward does not update parameters
+Train loss: 6.923357 | Gradient norm: 0.806937
+[PASS] Validation logits and loss are finite
+Validation loss (untrained model): 6.945240
+[PASS] Cached prefill + single/chunk decode matches full forward
+[PASS] All layer caches: length, storage shape, dtype and device
+Max cache/full logits difference: 3.5762787e-07
+KV Cache per layer: [4, 2, 128, 16]; length=128
+
+Checks: 11/11 passed
+Elapsed: 0.10s
+Functional Verification: PASSED
+WORKFLOW_EXIT_CODE=0

@@ -58,9 +58,10 @@ class SFTTrainer:
             raise ValueError("BF16 requires native CUDA BF16 support")
         if config.flash_attention and self.device.type != "cuda":
             raise ValueError("Forced FlashAttention requires CUDA")
-        self.raw_model.bf16_residual = config.bf16_residual
-        for block in self.raw_model.blocks:
-            block.attention.native_gqa = config.native_gqa
+        configure_runtime = getattr(self.raw_model, "configure_runtime", None)
+        if not callable(configure_runtime):
+            raise TypeError("SFT model must provide configure_runtime().")
+        configure_runtime(native_gqa=config.native_gqa, bf16_residual=config.bf16_residual)
         self.global_step = 0
         self.train_iter = None
 

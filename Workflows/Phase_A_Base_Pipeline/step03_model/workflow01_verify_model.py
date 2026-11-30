@@ -32,15 +32,16 @@ def check(results, name, ok):
     print(f"[{'PASS' if ok else 'FAIL'}] {name}")
 
 
-def load_batches(config, results):
-    """只读取已发布的 Dataset，不重新编码或修改磁盘产物。"""
-    published = (DATASET_DIR / "_SUCCESS").is_file()
+def load_batches(config, results, dataset_dir, expected_sha256):
+    """只读取指定的已发布 Dataset，不重新编码或修改磁盘产物。"""
+    dataset_dir = Path(dataset_dir)
+    published = (dataset_dir / "_SUCCESS").is_file()
     metadata = {
-        split: json.loads((DATASET_DIR / f"{split}.meta.json").read_text(encoding="utf-8"))
+        split: json.loads((dataset_dir / f"{split}.meta.json").read_text(encoding="utf-8"))
         for split in ("train", "val")
     }
     check(results, "Published dataset and both tokenizer fingerprints",
-          published and all(meta["tokenizer_sha256"] == EXPECTED_SHA256
+          published and all(meta["tokenizer_sha256"] == expected_sha256
                             for meta in metadata.values()))
     if not all(results):
         return None
@@ -48,8 +49,8 @@ def load_batches(config, results):
     batches = {}
     expected = {"train": (1000, 183024, 1429), "val": (100, 18809, 146)}
     for split in ("train", "val"):
-        corpus = IndexedTokenCorpus(DATASET_DIR / split)
-        dataset = GPTDataset(corpus, DATASET_DIR / "indices", config.context_length, prefix=split)
+        corpus = IndexedTokenCorpus(dataset_dir / split)
+        dataset = GPTDataset(corpus, dataset_dir / "indices", config.context_length, prefix=split)
         x, y = next(iter(build_dataloader(dataset, batch_size=BATCH_SIZE, num_workers=0)))
         print(f"{split}: documents={len(corpus)}, tokens={corpus.num_tokens:,}, samples={len(dataset):,}")
         print(f"  X={list(x.shape)}, Y={list(y.shape)}, dtype={x.dtype}")
@@ -128,18 +129,26 @@ def verify_device(config, batches, device, results):
         print(f"KV Cache per layer: {list(cache_shape)}; length={caches[0].length}")
 
 
-def main(device):
+def _project_path(value):
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else ROOT / path
+
+
+def main(device, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH,
+         expected_tokenizer_sha256=EXPECTED_SHA256):
     started = perf_counter()
     results = []
+    dataset_dir = _project_path(dataset_dir)
+    tokenizer_path = _project_path(tokenizer_path)
     print("=== Step03 - GPT Model Functional Verification ===")
-    print(f"Tokenizer: {TOKENIZER_PATH}\nDataset: {DATASET_DIR}")
+    print(f"Tokenizer: {tokenizer_path}\nDataset: {dataset_dir}")
     print(f"Seed: {SEED}\nPyTorch: {torch.__version__}\nCUDA available: {torch.cuda.is_available()}")
     # 本阶段只需要词表大小和身份，不需要重新创建编码器。
-    raw = TOKENIZER_PATH.read_bytes()
+    raw = tokenizer_path.read_bytes()
     vocab = json.loads(raw)["vocab"]
     fingerprint = hashlib.sha256(raw).hexdigest()
     check(results, "Step01 verified tokenizer identity and contiguous vocabulary",
-          fingerprint == EXPECTED_SHA256 and len(vocab) == 1024
+          fingerprint == expected_tokenizer_sha256 and len(vocab) == 1024
           and {int(i) for i in vocab} == set(range(1024)))
     print(f"Vocabulary size: {len(vocab)}\nTokenizer SHA-256: {fingerprint}")
     config = BaseModelConfig(vocab_size=len(vocab), context_length=CONTEXT_LENGTH,
@@ -147,7 +156,7 @@ def main(device):
                              d_ff=128, mlp_type="swiglu")
     print(f"Model: {config}")
     if all(results):
-        batches = load_batches(config, results)
+        batches = load_batches(config, results, dataset_dir, expected_tokenizer_sha256)
         if batches is not None and all(results):
             devices = ["cpu", "cuda"] if device == "both" else [device]
             for name in devices:
@@ -162,7 +171,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=["cpu", "cuda", "both"], default="both",
                         help="Default: both CPU and CUDA; CPU-only must be requested explicitly.")
+    parser.add_argument("--dataset-dir", default=str(DATASET_DIR),
+                        help="Published Step02 dataset directory; relative paths are resolved from the project root.")
+    parser.add_argument("--tokenizer-path", default=str(TOKENIZER_PATH),
+                        help="Step01 tokenizer JSON path; relative paths are resolved from the project root.")
+    parser.add_argument("--expected-tokenizer-sha256", default=EXPECTED_SHA256,
+                        help="Expected SHA256 of the exact tokenizer JSON file.")
     args = parser.parse_args()
     if args.device in ("cuda", "both") and not torch.cuda.is_available():
         parser.error("CUDA unavailable; use --device cpu for CPU-only verification.")
-    raise SystemExit(main(args.device))
+    if len(args.expected_tokenizer_sha256) != 64 or any(
+            char not in "0123456789abcdefABCDEF" for char in args.expected_tokenizer_sha256):
+        parser.error("--expected-tokenizer-sha256 must be a 64-character hexadecimal SHA256.")
+    raise SystemExit(main(args.device, args.dataset_dir, args.tokenizer_path,
+                          args.expected_tokenizer_sha256.lower()))
