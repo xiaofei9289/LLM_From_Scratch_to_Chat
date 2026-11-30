@@ -1,5 +1,122 @@
 # Development Log — 项目开发过程记录
 
+## 2026-11-30 — Stage06 Minimal Refactor A–H
+
+**状态：`STAGE06_LOCAL_PASS_GPU_PENDING`**
+
+### 1. 实施基准
+
+- Snapshot: LLM_From_Scratch_to_Chat_20261130_154327.zip
+- Commit: 05586e7cf7a95e02bbd2230e38e678fa06d5245f
+- Tree: 8eec8fdc09af7bf4c5907f176140c1433086ab1d
+- Patch: Stage06_Minimal_Refactor_20261130.zip
+- Patch SHA256: 5df6d43f3c6b76b6936cf307f739e9e7a93d44964c7562390a359f6a0402f1d4
+- MacBook 为唯一源码维护端。
+- 当前 Git Commit 和新 Snapshot 尚待完成。
+
+### 2. A–H 实施方案
+
+| 项目 | 实施结果 |
+|---|---|
+| A | Conversation Protocol 保留，增加边界测试 |
+| B | Chat Template 批量编码结果数量检查 |
+| C | SFT Data / Manifest / Metadata 完整性加固 |
+| D | Dataset Index、Padding、Token、Mask 校验 |
+| E | SFTTrainer 核心训练算法原样保留 |
+| F | Rank 0 异常传播、父权重冲突及入口检查 |
+| G | Assistant Evaluation 参数及身份校验 |
+| H | 回归测试、跨版本比较及真实权重验证 |
+
+### 3. 修改范围
+
+- 保留 Step06 七文件架构。
+- 修改生产源码 5 个文件，测试源码 2 个文件。
+- 新增 313 行，删除 22 行。
+- 生产源码新增 99 行、删除 22 行，净增加 77 行。
+- Stage06 生产源码从 497 行增加至 574 行。
+- 测试源码增加 214 行，新增 51 项测试。
+- 不增加生产模块，不删除模块，不增加依赖。
+- post01_conversation.py 和 post05_sft_trainer.py 保持不变。
+- Stage00–05 和 Stage07 生产源码保持冻结。
+
+### 4. 训练语义
+
+- 继续使用 Assistant-only Global Token Mean。
+- 保留梯度累积、DDP 梯度平均及全局监督 Token 归一化。
+- 继续复用 Stage04 BaseTrainer、AdamW、Scheduler 和 Checkpoint。
+- 不改变 Template Version、sft_v1 数据格式及 Checkpoint Schema。
+- 不引入 TRL、Accelerate 或其他训练框架。
+
+### 5. MacBook 本地验收
+
+| 验收内容 | 结果 |
+|---|---|
+| Phase C 专项 | 74/74 PASS |
+| 新增测试 | 51/51 PASS |
+| Phase A/B/C | 523 passed, 2 CUDA skipped |
+| Phase D/E | 74 passed |
+| Phase F | 26 passed |
+| 全阶段回归 | 625 collected, 623 passed, 0 failed, 2 skipped |
+| 合成数据文件比较 | 10/10 EXACT PASS |
+| 真实数据文件比较 | 10/10 EXACT PASS |
+| 合成训练及 Resume | 4/4 EXACT PASS |
+| 真实训练及 Resume | 4/4 EXACT PASS |
+| 独立 Assistant Evaluation | EXACT PASS |
+| 两进程 Gloo DDP | PASS |
+| Rank 0 初始化异常传播 | PASS |
+| 父 Checkpoint tied-weight 冲突拒绝 | PASS |
+
+### 6. 真实权重复验
+
+- 使用 Stage04 checkpoint_step_200.pt。
+- Model Parameters: 139584。
+- Vocabulary Size: 1024。
+- Context Length: 128。
+- CPU / FP32，3 个 SFT Steps。
+- 4 条训练对话、2 条验证对话。
+- 跨版本精确比较：rtol=0, atol=0。
+
+| SFT Step | Train Loss | Supervised Tokens |
+|---:|---:|---:|
+| 1 | 7.4763 | 9 |
+| 2 | 6.4608 | 6 |
+| 3 | 5.8873 | 9 |
+
+- Step 3 训练期间 Validation Loss: 6.040370273590088。
+- Step 3 训练期间 PPL: 420.0485389759071。
+- 独立 Assistant Loss: 6.040369987487793。
+- 独立 Assistant PPL: 420.0484187990734。
+- 重构前后独立评估指标完全一致。
+- 比较的是训练状态及指标，不要求序列化文件 SHA256 相同。
+- 本轮为小规模技术验证，不评价正式模型对话质量。
+
+### 7. 最终源码审计
+
+- 修改文件身份: 7/7 PASS。
+- 未改变的跟踪文件: 552。
+- 意外源码变更: 0。
+- 历史冻结资产: 14/14 PASS。
+- 历史验收证据: 40/40 PASS。
+- 原始 Base Checkpoint / Tokenizer 身份: 2/2 PASS。
+- 五份验证日志及最终审计报告完整。
+- 证据目录: Verification_Evidence/Stage06/。
+- 旧审计日志因重复执行产生目录冲突，已移至项目外备份。
+- 修正版最终审计全部通过。
+
+### 8. 后续边界
+
+- CUDA/NCCL 和正式规模性能验收仍待完成。
+- EXP001 历史正式权重保持冻结。
+- EXP001 历史正式权重兼容性仍待独立验收。
+- 不覆盖历史 C08 训练计划及源码身份。
+- 当前 Resume 比较不等同于直接跨版本恢复中间 Checkpoint。
+- Stage04 公共 Resume Loader 的 tied-weight 检查未越界修改。
+- EXP002 / EXP003 正式训练仍需独立授权。
+- Stage06 完成本地冻结后进入 Stage07 设计审查。
+
+---
+
+
 ## 2026-11-30 — Stage05 Minimal Refactor A–G
 
 **状态：`STAGE05_LOCAL_PASS_GPU_PENDING`**

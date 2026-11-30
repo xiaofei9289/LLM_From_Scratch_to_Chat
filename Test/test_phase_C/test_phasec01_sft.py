@@ -292,3 +292,184 @@ def test_v2_sft_entry_with_synthetic_tokenizer(tmp_path):
         run_sft(base, dataset, cfg, tokenizer=tok, resume_path=resume)
     with pytest.raises(ValueError, match='differ from Base'):
         run_sft(base, dataset, replace(cfg, checkpoint_dir=str(tmp_path)), tokenizer=tok)
+
+
+@pytest.mark.parametrize('rows', [[], [{'role':'assistant','content':'x'}],
+    [{'role':'user','content':' '}], [*messages(), {'role':'system','content':'x'}]])
+def test_stage06_conversation_invalid(rows):
+    from Step06_post_training.post01_conversation import normalize_messages
+    with pytest.raises(ValueError):
+        normalize_messages(rows)
+
+
+def test_stage06_conversation_nonmutation():
+    from Step06_post_training.post01_conversation import normalize_messages
+    rows = [{'role':'system','content':'S'}, *messages('U','A'), *messages('U2','A2')]
+    before = json.dumps(rows)
+    assert normalize_messages(rows)[0]['content'] == 'S\n\nU'
+    assert normalize_messages(rows[:-1], for_generation=True)[-1]['role'] == 'user'
+    assert json.dumps(rows) == before
+
+
+@pytest.fixture
+def stage06_data(tmp_path):
+    tok = ByteTokenizer()
+    train,val,root = [tmp_path/n for n in ('train','val','data')]
+    write_jsonl(train,[messages('A','B'),messages('C','DEF')])
+    write_jsonl(val,[messages('E','F')])
+    prepare_sft_data(train,val,root,tok,32)
+    return root,tok
+
+
+@pytest.mark.parametrize('seed', [None,42])
+@pytest.mark.parametrize('index', [-1,2,True,1.5])
+def test_stage06_dataset_index(stage06_data, seed, index):
+    root,_ = stage06_data
+    ds = SFTDataset(root/'train',32,256,shuffle_seed=seed)
+    with pytest.raises(IndexError,match='index'):
+        ds[index]
+
+
+@pytest.mark.parametrize('length,pad', [(0,256),(True,256),(32,-1),(32,True),(32,265)])
+def test_stage06_dataset_config(stage06_data, length, pad):
+    root,_ = stage06_data
+    with pytest.raises(ValueError):
+        SFTDataset(root/'train',length,pad,vocab_size=265)
+
+
+@pytest.mark.parametrize('mutation', ['first_mask','invalid_mask','no_supervision','token','mask_size'])
+def test_stage06_dataset_corruption(stage06_data, mutation):
+    import numpy as np
+    root,_ = stage06_data
+    p = root/'train.mask.bin'; data = bytearray(p.read_bytes())
+    if mutation == 'token':
+        p = root/'train.bin'; data = bytearray(p.read_bytes()); data[:2] = (265).to_bytes(2,'little')
+    elif mutation == 'first_mask': data[0] = 1
+    elif mutation == 'invalid_mask': data[1] = 2
+    elif mutation == 'no_supervision': data[:] = bytes(len(data))
+    else: data.pop()
+    p.write_bytes(data)
+    with pytest.raises(ValueError):
+        SFTDataset(root/'train',32,256,vocab_size=265)[0]
+
+
+@pytest.mark.parametrize('mutation', ['tokenizer','stats','mask_size','offsets'])
+def test_stage06_manifest_semantics(stage06_data, mutation):
+    from Step06_post_training.post03_sft_data import sha256_file
+    root,tok = stage06_data
+    path = root/'manifest.json'; manifest = json.loads(path.read_text())
+    if mutation == 'stats': manifest['splits']['train']['tokens'] += 1
+    else:
+        name = {'tokenizer':'train.meta.json','mask_size':'train.mask.bin','offsets':'train.offsets.bin'}[mutation]
+        p = root/name
+        if mutation == 'tokenizer':
+            meta = json.loads(p.read_text()); meta['tokenizer_sha256'] = 'wrong'; p.write_text(json.dumps(meta))
+        elif mutation == 'mask_size': p.write_bytes(p.read_bytes()[:-1])
+        else: p.write_bytes((1).to_bytes(8,'little') + p.read_bytes()[8:])
+        manifest['files'][name] = sha256_file(p)
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError):
+        verify_sft_data(root,tok.fingerprint,32)
+
+
+@pytest.mark.parametrize('kwargs', [{'num_workers':-1},{'num_workers':True},{'num_workers':1.5},
+    {'stop_after_step':0},{'stop_after_step':True},{'stop_after_step':3}])
+def test_stage06_entry_preflight(tmp_path, kwargs):
+    with pytest.raises(ValueError,match='num_workers|stop_after_step'):
+        run_sft(tmp_path/'missing',tmp_path/'missing',config(),**kwargs)
+
+
+def stage06_parent(root, tok, *, conflict=None):
+    model = tiny_model(265,32); cfg = config(); path = root/'base.pt'
+    save_checkpoint(path,model,build_optimizers(model,cfg,adamw_only=True),9,cfg,'base',tok.fingerprint)
+    if conflict:
+        ck = torch.load(path,weights_only=True)
+        head = ck['model']['lm_head.weight']
+        ck['model']['lm_head.weight'] = head.clone()+1 if conflict=='value' else head.double()
+        torch.save(ck,path)
+    return path
+
+
+@pytest.mark.parametrize('conflict', ['value','dtype'])
+def test_stage06_parent_tied_conflict(tmp_path, stage06_data, conflict):
+    root,tok = stage06_data
+    parent = stage06_parent(tmp_path,tok,conflict=conflict)
+    out = tmp_path/'out'
+    with pytest.raises(ValueError,match='tied weights disagree'):
+        run_sft(parent,root,config(checkpoint_dir=str(out)),tokenizer=tok)
+    assert not out.exists()
+
+
+def stage06_validation_worker(rank, root, port):
+    import os
+    from Step06_post_training import post06_sft_train as entry
+    os.environ.update(RANK=str(rank),LOCAL_RANK=str(rank),WORLD_SIZE='2',MASTER_ADDR='127.0.0.1',MASTER_PORT=str(port))
+    torch.set_num_threads(1)
+    root = Path(root); original = entry.SFTDataset
+    def inject(prefix,*args,**kwargs):
+        if Path(prefix).name == 'val' and rank == 0:
+            raise ValueError('injected validation loader failure')
+        return original(prefix,*args,**kwargs)
+    entry.SFTDataset = inject
+    with pytest.raises(RuntimeError,match='SFT validation loader initialization failed: ValueError: injected validation loader failure'):
+        entry.run_sft(root/'base.pt',root/'data',config(checkpoint_dir=str(root/'ddp')),tokenizer=ByteTokenizer())
+    assert not dist.is_initialized()
+    (root/f'rank{rank}.ok').touch()
+
+
+@pytest.mark.skipif(not dist.is_gloo_available(),reason='Gloo unavailable')
+def test_stage06_rank_zero_validation_failure(tmp_path, stage06_data):
+    import socket
+    _,tok = stage06_data
+    stage06_parent(tmp_path,tok)
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0)); port = sock.getsockname()[1]
+    mp.spawn(stage06_validation_worker,args=(str(tmp_path),port),nprocs=2,join=True)
+    assert all((tmp_path/f'rank{r}.ok').is_file() for r in (0,1))
+    assert not (tmp_path/'ddp').exists()
+
+
+@pytest.mark.parametrize('batch_size,exists', [(0,False),(4,True)])
+def test_stage06_evaluation_preflight(tmp_path, monkeypatch, batch_size, exists):
+    import sys
+    from Step06_post_training.post07_sft_evaluate import main
+    output = tmp_path/'report.json'
+    if exists: output.write_text('keep')
+    monkeypatch.setattr(sys,'argv',['eval','--checkpoint','missing','--tokenizer','missing',
+        '--dataset','missing','--output',str(output),'--batch-size',str(batch_size)])
+    with pytest.raises(FileExistsError if exists else ValueError): main()
+    if exists: assert output.read_text() == 'keep'
+    else: assert not output.exists()
+
+
+@pytest.mark.parametrize('mode', ['success','nonfinite','changed_checkpoint'])
+def test_stage06_evaluation_identity(tmp_path, stage06_data, monkeypatch, mode):
+    import sys
+    from types import ModuleType
+    from Step06_post_training import post07_sft_evaluate as entry
+    from Step06_post_training.post03_sft_data import sha256_file
+    root,tok = stage06_data
+    checkpoint = tmp_path/'weights.pt'; checkpoint.write_bytes(b'fixture')
+    model = tiny_model(265,32).eval()
+    loader = ModuleType('Step05_inference_pipeline.inference01_loader')
+    loader.load_for_inference = lambda *a,**kw: (model,tok,3)
+    monkeypatch.setitem(sys.modules,loader.__name__,loader)
+    original = entry.evaluate
+    def evaluate(*a,**kw):
+        result = original(*a,**kw)
+        if mode == 'nonfinite': result['val_loss'] = float('nan')
+        if mode == 'changed_checkpoint': checkpoint.write_bytes(b'changed')
+        return result
+    monkeypatch.setattr(entry,'evaluate',evaluate)
+    output=tmp_path/'report.json'
+    monkeypatch.setattr(sys,'argv',['eval','--checkpoint',str(checkpoint),'--tokenizer','synthetic',
+        '--dataset',str(root),'--output',str(output),'--device','cpu'])
+    if mode != 'success':
+        with pytest.raises(ValueError,match='Non-finite|Checkpoint changed'): entry.main()
+        assert not output.exists()
+    else:
+        entry.main()
+        result=json.loads(output.read_text())
+        assert result['checkpoint_sha256']==sha256_file(checkpoint)
+        assert result['evaluation_dataset_sha256']==verify_sft_data(root,tok.fingerprint,32)
+        assert result['checkpoint_step']==3 and result['assistant_ppl']>0

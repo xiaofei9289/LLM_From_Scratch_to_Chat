@@ -1,5 +1,38 @@
 # C01–C07 — SFT 实现与验收笔记
 
+## 2026-11-30 — Stage06 Minimal Refactor A–H
+
+本轮正确性加固：
+
+1. Chat Template 检查批量编码结果数量。
+2. SFT Data 检查 Token 范围、Mask、Metadata 和 Manifest。
+3. SFTDataset 统一索引、Padding 及监督 Token 校验。
+4. SFT Entry 复用 run_on_main 传播 Rank 0 初始化异常。
+5. 拒绝父 Checkpoint 中声明 Weight Tying 但张量冲突的权重。
+6. Assistant Evaluation 加固参数、有限数值及身份检查。
+
+Conversation Protocol 和 SFTTrainer 保持不变。
+Template Version 和 sft_v1 数据格式保持不变。
+
+验收结果：
+
+- 专项测试 74/74 PASS，新增测试 51/51 PASS。
+- 两进程 Gloo 梯度及 Resume 回归通过。
+- Rank 0 初始化异常传播测试通过。
+- 父权重数值与 dtype 冲突拒绝测试通过。
+- 合成及真实数据文件共 20/20 逐字节一致。
+- 合成及真实训练比较共 8/8 EXACT PASS。
+- 独立 Assistant Loss / PPL 跨版本精确一致。
+- 历史冻结资产及原始 Base Checkpoint 保持不变。
+
+完整验收记录见 Development_Log.md。
+原始证据见 Verification_Evidence/Stage06/。
+
+本轮不改变历史正式训练授权及运行身份。
+
+---
+
+
 > **2026-11-28 最新决策：D-Lite-V（可验证自动评估）**。取消人工评分、盲评及 LLM-as-a-Judge 作为模型质量分数或准入条件，历史证据不删除、不修改、不补造。训练配置冻结、资产核验、备份确认和明确操作授权不是质量评分，仍须保留。C09.02 已完成（Assistant NLL 1.9959423282 / PPL 7.3591344815）；B09 已完成自动 BPB 对照并保留旧原件。当前 C09/D06 正式入口使用 v2 100案例/120计划回答轮次；v1 24/29 仅历史，不再运行旧人工流程。Phase E 已交付 E01–E06 候选代码，真实依赖/数据冻结/参考权重/GPU 实测仍待验收。以最新 [评估实施说明](../Phase_E_Model_Evaluation/E00_overview.md) 与 [待验收清单](../Pending_Verification.md) 为准。以下原记录的人工质量门槛、24/29 执行命令和旧待办均为历史，不再作为当前准入条件。
 
 > **2026-11-28 更新：** EXP001 B08/B09 自动评估、C01–C07 技术验收及 C08 正式 SFT 18262/18262 已完成；操作者已批准 C08，原 B09 归档中的 `HUMAN_GATE_PENDING` 与未填写的盲评表保持原样，不补造 G3 评分或阈值。C09/D06 尚待正式评估；EXP002/003 独立授权。以下原记录、命令与待办仅为当时历史状态，当前行动见 [路线图](../Project_Roadmap.md)、[待验收清单](../Pending_Verification.md) 及 [C09](../Phase_C_SFT/C09_sft_evaluation.md)。

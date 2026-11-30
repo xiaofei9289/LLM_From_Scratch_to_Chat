@@ -210,3 +210,36 @@ def test_real_batch_tokenizer_equivalence(tmp_path):
     result=prepare_candidate(raw,tmp_path/'data',tok,expected_raw_sha=sha256_file(raw),context=128,val_per_mille=300,encode_batch_size=9,num_threads=4)
     prepare_sft_data(tmp_path/'data/train.jsonl',tmp_path/'data/val.jsonl',tmp_path/'reference',tok,128)
     assert result['dataset_sha256']==verify_sft_data(tmp_path/'reference',tok.fingerprint,128)
+
+
+@pytest.mark.parametrize('delta', [-1,1])
+def test_stage06_batch_message_count(delta):
+    from Step06_post_training.post02_chat_template import render_normalized_batch
+    class Broken(ByteTokenizer):
+        def encode_batch(self,texts,**kwargs):
+            result = super().encode_batch(texts,**kwargs)
+            return result[:-1] if delta < 0 else result+[[]]
+    with pytest.raises(ValueError,match='count mismatch'):
+        render_normalized_batch(Broken(),[messages()])
+
+
+@pytest.mark.parametrize('ids,mask', [([256,265],[0,1]),([256,-1],[0,1]),([256,1.5],[0,1]),
+    ([256,1],[1,1]),([256,1],[0,0]),([256,1],[0,2]),([256,1],[0.,1.])])
+def test_stage06_writer_rejects_invalid(tmp_path,ids,mask):
+    from Step06_post_training.post03_sft_data import open_sft_writers
+    with open_sft_writers(tmp_path/'data',ByteTokenizer(),32) as writers:
+        writer = writers['train']
+        with pytest.raises(ValueError): writer.append(ids,mask)
+        assert writer.stats['retained']==writer.writer.num_documents==0
+        assert writer.mask_file.tell()==0
+
+
+def test_stage06_prepublication_validation(tmp_path):
+    from Step06_post_training.post03_sft_data import open_sft_writers, finalize_sft_data
+    tok=ByteTokenizer(); root=tmp_path/'data'
+    with open_sft_writers(root,tok,32) as writers:
+        for writer in writers.values(): writer.append([256,260],[0,1])
+    (root/'val.mask.bin').write_bytes(b'')
+    with pytest.raises(ValueError,match='mask length'):
+        finalize_sft_data(root,tok,32,writers,{'train':'a','val':'b'})
+    assert not (root/'manifest.json').exists() and not (root/'_SUCCESS').exists()

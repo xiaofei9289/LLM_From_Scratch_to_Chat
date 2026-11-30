@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from Step02_data.data02_binary_writer import TokenBinWriter
+from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from .post02_chat_template import TEMPLATE_VERSION, render_conversation
 
 
@@ -19,7 +20,8 @@ def sha256_file(path):
 
 class SFTSplitWriter:
     """写入已经编码的完整对话，同时保存对齐的 Mask 与统计。"""
-    def __init__(self, writer, mask_file, context_length):
+    def __init__(self, writer, mask_file, context_length, vocab_size):
+        self.vocab_size = vocab_size
         self.writer, self.mask_file, self.context_length = writer, mask_file, context_length
         self.stats = {"retained": 0, "too_long": 0, "duplicates": 0,
                       "supervised_tokens": 0, "tokens": 0}
@@ -27,13 +29,19 @@ class SFTSplitWriter:
     def append(self, ids, mask):
         if not 2 <= len(ids) <= self.context_length + 1 or len(ids) != len(mask):
             raise ValueError("Invalid encoded conversation length/mask")
-        if mask[0] != 0 or not any(mask[1:]) or any(m not in (0, 1) for m in mask):
+        tokens = np.asarray(ids)
+        if (tokens.ndim != 1 or not np.issubdtype(tokens.dtype, np.integer)
+                or tokens.min() < 0 or tokens.max() >= self.vocab_size):
+            raise ValueError("Token ID outside SFT vocabulary or invalid token array")
+        flags = np.asarray(mask)
+        if (flags.ndim != 1 or flags.dtype.kind not in "biu" or flags[0] != 0
+                or not np.any(flags[1:]) or np.any((flags != 0) & (flags != 1))):
             raise ValueError("Invalid supervision mask")
         self.writer.append_document(ids)
         np.asarray(mask, dtype=np.uint8).tofile(self.mask_file)
         self.stats["retained"] += 1
         self.stats["tokens"] += len(ids)
-        self.stats["supervised_tokens"] += sum(mask[1:])
+        self.stats["supervised_tokens"] += int(flags[1:].sum())
 
 
 @contextmanager
@@ -42,16 +50,35 @@ def open_sft_writers(root, tokenizer, context_length):
     if not tokenizer.fingerprint or type(context_length) is not int or context_length < 1:
         raise ValueError("Require saved Tokenizer identity and positive context_length")
     root = Path(root)
+    vocab_size = len(tokenizer.vocab)
+    if not 0 < vocab_size <= 2**32 or set(tokenizer.vocab) != set(range(vocab_size)):
+        raise ValueError("SFT requires contiguous Tokenizer vocabulary")
     root.mkdir()
-    dtype = "uint16" if max(tokenizer.vocab) <= 65535 else "uint32"
+    dtype = "uint16" if vocab_size <= 65536 else "uint32"
     with ExitStack() as stack:
         writers = {}
         for split in ("train", "val"):
             writer = stack.enter_context(TokenBinWriter(root / split, dtype=dtype,
                                          tokenizer_sha256=tokenizer.fingerprint))
             mask_file = stack.enter_context((root / f"{split}.mask.bin").open("wb"))
-            writers[split] = SFTSplitWriter(writer, mask_file, context_length)
+            writers[split] = SFTSplitWriter(writer, mask_file, context_length, vocab_size)
         yield writers
+
+
+def _verify_split(root, split, tokenizer_sha256, context_length, stats):
+    prefix = root / split
+    meta = json.loads(Path(f"{prefix}.meta.json").read_text(encoding="utf-8"))
+    if meta.get("tokenizer_sha256") != tokenizer_sha256:
+        raise ValueError(f"SFT split Tokenizer identity mismatch: {split}")
+    corpus = IndexedTokenCorpus(prefix)
+    if (not len(corpus) or stats.get("retained") != len(corpus)
+            or stats.get("tokens") != corpus.num_tokens):
+        raise ValueError(f"SFT split metadata/statistics mismatch: {split}")
+    lengths = np.diff(corpus.offsets)
+    if np.any(lengths < 2) or np.any(lengths > context_length + 1):
+        raise ValueError(f"Invalid SFT conversation length: {split}")
+    if Path(f"{prefix}.mask.bin").stat().st_size != corpus.num_tokens:
+        raise ValueError(f"SFT mask length mismatch: {split}")
 
 
 def finalize_sft_data(root, tokenizer, context_length, writers, source_hashes):
@@ -64,6 +91,7 @@ def finalize_sft_data(root, tokenizer, context_length, writers, source_hashes):
         stats = dict(writers[split].stats)
         if not stats["retained"]:
             raise ValueError(f"No retained conversations in {split}")
+        _verify_split(root, split, tokenizer.fingerprint, context_length, stats)
         stats["source_sha256"] = source_hashes[split]
         slots = stats["retained"] * context_length
         stats["padding_ratio"] = 1 - (stats["tokens"] - stats["retained"]) / slots
@@ -136,6 +164,10 @@ def verify_sft_data(root, tokenizer_sha256, context_length):
     for name, digest in manifest["files"].items():
         if sha256_file(root / name) != digest:
             raise ValueError(f"SFT dataset fingerprint mismatch: {name}")
+    if set(manifest["splits"]) != {"train", "val"}:
+        raise ValueError("Incomplete SFT split manifest")
+    for split in ("train", "val"):
+        _verify_split(root, split, tokenizer_sha256, context_length, manifest["splits"][split])
     return hashlib.sha256(raw).hexdigest()
 
 

@@ -1,0 +1,60 @@
+SFT Step 1/3 | Loss 5.5711 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 5.5822 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 5.585221290588379, 'perplexity': 266.4592411380058}
+SFT Step 3/3 | Loss 5.5226 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 5.584228801727295, 'perplexity': 266.1949145015621}
+SFT Step 1/3 | Loss 5.5711 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 5.5822 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 5.585221290588379, 'perplexity': 266.4592411380058}
+SFT Step 3/3 | Loss 5.5226 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 5.584228801727295, 'perplexity': 266.1949145015621}
+SFT Step 1/3 | Loss 5.5711 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 5.5822 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 5.585221290588379, 'perplexity': 266.4592411380058}
+SFT Step 3/3 | Loss 5.5226 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 5.584228801727295, 'perplexity': 266.1949145015621}
+SFT Step 1/3 | Loss 5.5711 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 5.5822 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 5.585221290588379, 'perplexity': 266.4592411380058}
+SFT Step 3/3 | Loss 5.5226 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 5.584228801727295, 'perplexity': 266.1949145015621}
+EXACT_DATA_AND_LABELS_PASS synthetic 10
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_base/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_candidate/full/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_base/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_base/resume/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_candidate/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_candidate/resume/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_base/resume/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/synthetic_candidate/resume/checkpoint_step_3.pt; rtol=0, atol=0
+EXACT_TRAINING_AND_RESUME_PASS synthetic 4
+ASSET_IDENTITY_PASS synthetic
+SFT Step 1/3 | Loss 7.4763 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 6.4608 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 6.104363441467285, 'perplexity': 447.80749502684114}
+SFT Step 3/3 | Loss 5.8873 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 6.040370273590088, 'perplexity': 420.0485389759071}
+SFT Step 1/3 | Loss 7.4763 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 6.4608 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 6.104363441467285, 'perplexity': 447.80749502684114}
+SFT Step 3/3 | Loss 5.8873 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 6.040370273590088, 'perplexity': 420.0485389759071}
+{'checkpoint_step': 3, 'checkpoint_sha256': '1c6eb11449b0a03525b5006bc3f38c4a14259fa22985bbd3d9e12b2a8543dd32', 'tokenizer_sha256': 'cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e', 'evaluation_dataset_sha256': 'd0224d084aa5db25ca1a52192f31b62233a0d1782c16544979fb1f8b8ece2dd3', 'template_version': 'messages_v1_system_into_user_assistant_end', 'precision': 'fp32', 'assistant_loss': 6.040369987487793, 'assistant_ppl': 420.0484187990734}
+SFT Step 1/3 | Loss 7.4763 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 6.4608 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 6.104363441467285, 'perplexity': 447.80749502684114}
+SFT Step 3/3 | Loss 5.8873 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 6.040370273590088, 'perplexity': 420.0485389759071}
+SFT Step 1/3 | Loss 7.4763 | Supervised tokens 9 | LR 1.00e-03
+SFT Step 2/3 | Loss 6.4608 | Supervised tokens 6 | LR 5.50e-04
+SFT validation step 2: {'val_loss': 6.104363441467285, 'perplexity': 447.80749502684114}
+SFT Step 3/3 | Loss 5.8873 | Supervised tokens 9 | LR 1.00e-04
+SFT validation step 3: {'val_loss': 6.040370273590088, 'perplexity': 420.0485389759071}
+{'checkpoint_step': 3, 'checkpoint_sha256': '8815d33ce37e7758238884f9ddf8e6f0fd708d5aabbeb69d0d409efb0f250f00', 'tokenizer_sha256': 'cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e', 'evaluation_dataset_sha256': 'd0224d084aa5db25ca1a52192f31b62233a0d1782c16544979fb1f8b8ece2dd3', 'template_version': 'messages_v1_system_into_user_assistant_end', 'precision': 'fp32', 'assistant_loss': 6.040369987487793, 'assistant_ppl': 420.0484187990734}
+EXACT_DATA_AND_LABELS_PASS real 10
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_base/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_candidate/full/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_base/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_base/resume/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_candidate/full/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_candidate/resume/checkpoint_step_3.pt; rtol=0, atol=0
+CHECKPOINT_AND_METRICS_PASS: /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_base/resume/checkpoint_step_3.pt vs /var/folders/g6/8rtgds5j33l4ryq106pkhpcc0000gn/T/stage06_parity_980dhkdr/real_candidate/resume/checkpoint_step_3.pt; rtol=0, atol=0
+EXACT_TRAINING_AND_RESUME_PASS real 4
+REAL_ASSISTANT_EVALUATION_PARITY_PASS
+ASSET_IDENTITY_PASS real
+STAGE06_REAL_ASSET_PARITY_PASS
+STAGE06_SFT_PARITY_PASS
+VERIFICATION_EXIT_CODE=0

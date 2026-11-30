@@ -29,10 +29,11 @@ def render_normalized_batch(tokenizer, conversations, *, num_threads=8):
     if not conversations:
         return []
     texts = [m["content"] for messages in conversations for m in messages]
-    bodies = iter(tokenizer.encode_batch(texts, num_threads=num_threads, allow_special=False))
+    encoded = tokenizer.encode_batch(texts, num_threads=num_threads, allow_special=False)
+    if len(encoded) != len(texts):
+        raise ValueError("Encoded message count mismatch")
+    bodies = iter(encoded)
     results = []
     for messages in conversations:
         results.append(_assemble(tokenizer, messages, [next(bodies) for _ in messages]))
-    if next(bodies, None) is not None:
-        raise ValueError("Unexpected extra encoded messages")
     return results

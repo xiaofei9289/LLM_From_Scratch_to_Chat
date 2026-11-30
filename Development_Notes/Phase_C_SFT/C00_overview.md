@@ -1,5 +1,33 @@
 # C00 — SFT 总体架构（D++ 独立任务流水线 + 公共基础设施）
 
+## 2026-11-30 — Stage06 Minimal Refactor A–H
+
+当前开发版本继续采用 D++ 独立 SFT 任务流水线与公共训练基础设施。
+
+保留 Step06_post_training 七文件架构：
+
+- post01_conversation: Conversation Protocol。
+- post02_chat_template: Token IDs 与 Assistant Mask。
+- post03_sft_data: 离线数据编码、身份验证及发布。
+- post04_sft_dataset: Conversation 样本、Padding 与 Labels。
+- post05_sft_trainer: Assistant-only Global Token Mean。
+- post06_sft_train: 训练入口、父权重继承与 DDP Runtime。
+- post07_sft_evaluate: Assistant Loss / PPL。
+
+继续复用 tiktoken、Stage02 IndexedTokenCorpus、
+Cyclic Batch Sampler、Stage03 GPT 和 Stage04 BaseTrainer。
+
+不合并 GPTDataset 与 SFTDataset，不改变 SFT 数学，
+不引入 TRL、Accelerate 或新的依赖。
+
+本地专项测试 74/74 PASS，全阶段回归 623 passed，
+跨版本数据比较 20/20 PASS、训练比较 8/8 EXACT PASS。
+
+该记录仅更新当前开发版本，不替代下方历史 EXP001 正式运行身份。
+
+---
+
+
 ## 当前权威状态（2026-11-28 · EXP001 v3 技术验收完成）
 
 > 本节优先于下方全部历史状态、旧待办及候选验收门槛；历史内容原样保留。技术验收已完成，归档结项尚待独立备份及冻结核对。不得将本次 PASS 理解为模型质量达标、生产就绪或其他实验的训练授权。

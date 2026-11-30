@@ -1,5 +1,25 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+## 2026-11-30 — Stage06 Minimal Refactor A–H
+
+**状态：`STAGE06_LOCAL_PASS_GPU_PENDING`**
+
+- Stage00–05 已完成本地冻结。
+- Stage06 已完成实施、全量回归、真实权重跨版本验证及最终源码审计。
+- Stage06 专项测试 74/74 PASS。
+- 全项目 625 collected / 623 passed / 0 failed / 2 CUDA skipped。
+- 数据文件逐字节比较 20/20 PASS。
+- 训练及 Resume 精确比较 8/8 PASS。
+- 真实 Assistant Evaluation 精确一致。
+- 历史冻结资产 14/14 PASS，历史证据 40/40 PASS。
+- 当前仅待文档归档、Git Commit 和独立 Snapshot 核验。
+- 通过后进入 Stage07 Chat Engine 最小化重构审查。
+- 云端 GPU 验收及历史正式权重兼容性仍待完成。
+- EXP001 历史成果保持冻结，EXP002/003 不自动授权。
+
+---
+
+
 ## 2026-11-30 — Stage05 Minimal Refactor A–G
 
 **状态：`STAGE05_LOCAL_PASS_GPU_PENDING`**

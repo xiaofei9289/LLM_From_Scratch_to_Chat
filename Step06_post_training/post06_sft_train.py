@@ -5,6 +5,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
+import torch
 import yaml
 
 from Step02_data.data06_data_loader import build_cyclic_dataloader, build_dataloader
@@ -25,6 +26,11 @@ from .post05_sft_trainer import SFTTrainer, SFTMonitor
 def run_sft(base_checkpoint, dataset_dir, config: TrainingConfig, *, resume_path=None,
             num_workers=0, stop_after_step=None, tokenizer=None):
     """单设备或 torchrun Native DDP；正式数据/父 checkpoint 必须为不可变文件。"""
+    if type(num_workers) is not int or num_workers < 0:
+        raise ValueError("num_workers must be a nonnegative integer")
+    if stop_after_step is not None and (type(stop_after_step) is not int
+                                       or not 0 < stop_after_step < config.max_steps):
+        raise ValueError("Invalid stop_after_step for SFT")
     if config.tokenizer_path is None:
         raise ValueError("SFT requires Tokenizer path")
     if config.gradient_communication != "fp32":
@@ -55,7 +61,15 @@ def run_sft(base_checkpoint, dataset_dir, config: TrainingConfig, *, resume_path
                 "num_workers": num_workers, "device_type": runtime.device.type,
                 "dp_size": runtime.config.dp_size, "numpy_version": str(np.__version__)}
         raw_model = GPT(model_config)
-        raw_model.load_state_dict(parent["model"])
+        weights = parent["model"]
+        if model_config.tie_weights:
+            embedding = weights.get("embedding.embedding.weight")
+            head = weights.get("lm_head.weight")
+            if isinstance(embedding, torch.Tensor) and isinstance(head, torch.Tensor):
+                if embedding.dtype != head.dtype or not torch.equal(embedding, head):
+                    raise ValueError("Base Checkpoint tied weights disagree: embedding / lm_head")
+        raw_model.load_state_dict(weights)
+        del weights
         del parent
         raw_model.to(runtime.device)
         if config.compile_model:
@@ -64,16 +78,21 @@ def run_sft(base_checkpoint, dataset_dir, config: TrainingConfig, *, resume_path
                                    gradient_communication=config.gradient_communication)
         pad = tokenizer.encode_special("<|bos|>")  # 仅右 padding；对应 labels 全为 -100。
         root = Path(dataset_dir).resolve()
-        train = SFTDataset(root / "train", model_config.context_length, pad, shuffle_seed=config.seed)
+        train = SFTDataset(root / "train", model_config.context_length, pad, shuffle_seed=config.seed,
+                           vocab_size=model_config.vocab_size)
         train_loader = build_cyclic_dataloader(train, config.micro_batch_size, num_workers,
             seed=config.seed, rank=runtime.dp_rank, world_size=runtime.config.dp_size,
             pin_memory=config.pin_memory and runtime.device.type == "cuda", persistent_workers=config.persistent_workers)
         val_loader = None
-        if runtime.is_main:
-            val = SFTDataset(root / "val", model_config.context_length, pad)
+        def initialize_validation():
+            nonlocal val_loader
+            val = SFTDataset(root / "val", model_config.context_length, pad,
+                             vocab_size=model_config.vocab_size)
             val_loader = build_dataloader(val, config.eval_batch_size or config.micro_batch_size,
                 num_workers=num_workers, pin_memory=config.pin_memory and runtime.device.type == "cuda",
                 persistent_workers=config.persistent_workers)
+        run_on_main(initialize_validation, "SFT validation loader initialization",
+                    distributed=runtime.config.dp_size > 1, return_result=False)
         optimizers = build_optimizers(raw_model, config, adamw_only=True)
         trainer = SFTTrainer(model, train_loader, val_loader, optimizers, config, data_sha,
                              tokenizer.fingerprint, task)
