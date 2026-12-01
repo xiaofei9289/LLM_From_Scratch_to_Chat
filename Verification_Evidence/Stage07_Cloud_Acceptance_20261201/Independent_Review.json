@@ -1,0 +1,212 @@
+{
+  "additional_asgi": 590,
+  "archives": {
+    "run_20261201T011327_161317Z.tar.gz": {
+      "manifest_entries": 113,
+      "members": 114,
+      "sha256": "0680647c09fc8408c03b83b814716757ca6a3ff71dd3fe980d8522c4bc94d101"
+    },
+    "run_20261201T014129_840975Z.tar.gz": {
+      "manifest_entries": 46,
+      "members": 47,
+      "sha256": "5c79ab293e01c2f16ba787f2f6ece507aa7497e87e15f4c20e5568b763616b5b"
+    }
+  },
+  "chat": {
+    "native_chat_own_sft": {
+      "cases": 100,
+      "checks": 130,
+      "instruction_rate": 0.007692307692307693,
+      "passed_cases": 1,
+      "passed_checks": 1,
+      "passed_turns": 1,
+      "strict_case_rate": 0.01,
+      "turns": 120
+    },
+    "native_chat_reference_chat": {
+      "cases": 100,
+      "checks": 130,
+      "instruction_rate": 0.015384615384615385,
+      "passed_cases": 2,
+      "passed_checks": 2,
+      "passed_turns": 2,
+      "strict_case_rate": 0.02,
+      "turns": 120
+    },
+    "plain_text_own_base": {
+      "cases": 70,
+      "checks": 80,
+      "instruction_rate": 0.05,
+      "passed_cases": 0,
+      "passed_checks": 4,
+      "passed_turns": 0,
+      "strict_case_rate": 0.0,
+      "turns": 70
+    },
+    "plain_text_own_sft": {
+      "cases": 70,
+      "checks": 80,
+      "instruction_rate": 0.0875,
+      "passed_cases": 4,
+      "passed_checks": 7,
+      "passed_turns": 4,
+      "strict_case_rate": 0.05714285714285714,
+      "turns": 70
+    }
+  },
+  "cloud_stages": 35,
+  "cuda_special_repeat": 2,
+  "evaluation_provenance": {
+    "cache": "/root/rivermind-data/cloud_acceptance/Stage07_e134f42c611e69eb/run_20261201T014129_840975Z/evaluation_caches/attempt_01",
+    "endpoint": "https://huggingface.co",
+    "kind": "offline",
+    "protocol_sha256": "52589b7a76b24c2d3a1a0f30c29e6d2d3378bf699f819da94e4ee61404c2279e",
+    "sample_counts": {
+      "arc_easy": 100,
+      "ceval-valid_computer_network": 19,
+      "ceval-valid_high_school_geography": 19,
+      "ceval-valid_middle_school_history": 20,
+      "ceval-valid_middle_school_mathematics": 19,
+      "ceval-valid_operating_system": 19
+    },
+    "source": "/root/rivermind-data/hf_evaluation_cache",
+    "status": "PASS"
+  },
+  "formal_asset_hash_records": 19,
+  "formal_training_authorized": false,
+  "historical_assistant_evaluation": {
+    "assistant_loss": 1.995942318306575,
+    "assistant_ppl": 7.35913440866823,
+    "checkpoint_sha256": "18c2137e78a40b1c81329bd8fb60d0143208b08eabe60e781fc326369b9af38b",
+    "checkpoint_step": 18262,
+    "evaluation_dataset_sha256": "8fb702fe38d21ed3acadaffd1dfeacb1be8b8f6008587f8799c8cb9537373594",
+    "precision": "fp32",
+    "template_version": "messages_v1_system_into_user_assistant_end",
+    "tokenizer_sha256": "f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3"
+  },
+  "historical_reference_loss": 1.9959423281987552,
+  "inference_trials": 960,
+  "inherited_stages": 18,
+  "mcq": {
+    "own_base": {
+      "accuracy": 0.20918367346938777,
+      "correct": 41,
+      "n": 196,
+      "normalized_accuracy": 0.22959183673469388,
+      "normalized_correct": 45
+    },
+    "own_sft": {
+      "accuracy": 0.22448979591836735,
+      "correct": 44,
+      "n": 196,
+      "normalized_accuracy": 0.25,
+      "normalized_correct": 49
+    },
+    "reference_base": {
+      "accuracy": 0.2193877551020408,
+      "correct": 43,
+      "n": 196,
+      "normalized_accuracy": 0.24489795918367346,
+      "normalized_correct": 48
+    },
+    "reference_chat": {
+      "accuracy": 0.21428571428571427,
+      "correct": 42,
+      "n": 196,
+      "normalized_accuracy": 0.2193877551020408,
+      "normalized_correct": 43
+    }
+  },
+  "precision_short_benchmark": {
+    "bf16": {
+      "accumulation_steps": 1,
+      "cuda_version": "13.2",
+      "dp": 2,
+      "loss": 8.934783935546875,
+      "matmul_precision": "highest",
+      "measured_tokens": 10240,
+      "measurement_seconds": 0.9865198540501297,
+      "measurement_steps": 5,
+      "micro_batch_size": 2,
+      "optimize": [],
+      "peak_allocated_bytes": 2384612864,
+      "peak_reserved_bytes": 2430599168,
+      "precision": "bf16",
+      "runtime_policy": {
+        "cublas": ":4096:8",
+        "cudnn_allow_tf32": true,
+        "cudnn_benchmark": false,
+        "deterministic": false,
+        "matmul_precision": "highest",
+        "tf32_override": "0",
+        "warn_only": false
+      },
+      "step_ms": 197.30397081002593,
+      "tokens_per_s": 10379.922875307544,
+      "tokens_per_step": 2048,
+      "torch_version": "2.15.0+cu132",
+      "warmup_seconds": 1.2028901930898428,
+      "warmup_steps": 3
+    },
+    "fp32": {
+      "accumulation_steps": 1,
+      "cuda_version": "13.2",
+      "dp": 2,
+      "loss": 8.934480667114258,
+      "matmul_precision": "highest",
+      "measured_tokens": 10240,
+      "measurement_seconds": 0.9714202019385993,
+      "measurement_steps": 5,
+      "micro_batch_size": 2,
+      "optimize": [],
+      "peak_allocated_bytes": 2495956480,
+      "peak_reserved_bytes": 2631925760,
+      "precision": "fp32",
+      "runtime_policy": {
+        "cublas": ":4096:8",
+        "cudnn_allow_tf32": true,
+        "cudnn_benchmark": false,
+        "deterministic": false,
+        "matmul_precision": "highest",
+        "tf32_override": "0",
+        "warn_only": false
+      },
+      "step_ms": 194.28404038771987,
+      "tokens_per_s": 10541.267290472966,
+      "tokens_per_step": 2048,
+      "torch_version": "2.15.0+cu132",
+      "warmup_seconds": 1.2403337149880826,
+      "warmup_steps": 3
+    }
+  },
+  "production_serving_authorized": false,
+  "pytest": {
+    "eval": 113,
+    "serve": 28,
+    "train": 525
+  },
+  "pytest_total": 666,
+  "release_commit": "e134f42c611e69ebb89d93e981450927c48d5dab",
+  "release_sha256": "beb0f7db694dda735f75614755bcd97ca1a540f6583c20c98a686031e648d86b",
+  "release_tree": "dde59a6ddfbc5ed4d252f2197cb2e6d91ff7ed84",
+  "scope": "Offline archive verification only; no independent GPU rerun or direct access to cloud asset bytes.",
+  "status": "CLOUD_FINAL_INDEPENDENT_EVIDENCE_PASS",
+  "timing_32_32": {
+    "own_base": {
+      "decode_tokens_s_p50": 62.97116956434304,
+      "ttft_ms_p50": 17.56700244732201
+    },
+    "own_sft": {
+      "decode_tokens_s_p50": 60.878838350124006,
+      "ttft_ms_p50": 18.113949103280902
+    },
+    "reference_base": {
+      "decode_tokens_s_p50": 81.70533156425299,
+      "ttft_ms_p50": 13.279790058732033
+    },
+    "reference_chat": {
+      "decode_tokens_s_p50": 85.42458395490145,
+      "ttft_ms_p50": 12.698205886408687
+    }
+  }
+}

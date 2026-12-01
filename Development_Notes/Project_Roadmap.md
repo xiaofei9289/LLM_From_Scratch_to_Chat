@@ -1,5 +1,21 @@
 # LLM From Scratch to Chat — Project Roadmap
 
+## 2026-12-01 — Stage00–07 Cloud Technical Acceptance Closeout
+
+**状态：`CLOUD_TECHNICAL_ACCEPTANCE_PASS` / `CLOUD_FINAL_INDEPENDENT_EVIDENCE_PASS`**
+
+- 云端验收基准 `LLM_From_Scratch_to_Chat_20261130_182413.zip`，commit `e134f42c611e69ebb89d93e981450927c48d5dab`。
+- GPU00–11 完成；666 passed / 0 failed / 0 skipped；两轮35个最终子任务 PASS。
+- Native DDP FP32/BF16、NCCL、真实预训练/Resume、SFT、EXP001 历史正式权重兼容及单/双卡 Serving 通过。
+- E01 原网络失败保留，使用历史离线缓存恢复，E00–E06 完整通过。四模型784道题记录、960次推理测量。
+- 两轮归档内部证据113/113及46/46校验通过；19项资产哈希记录一致。
+- 详细报告：[Final Acceptance Report](../Verification_Evidence/Stage07_Cloud_Acceptance_20261201/Final_Acceptance_Report.md)。
+- 本轮只归档证据与文档；原生产源码、测试、依赖及配置保持不变。
+- 技术验收不等于质量门槛或生产 SLA；正式训练和生产 Serving 均未授权。
+- 后续：最终归档快照回读，EXP002 独立准备与授权，不启动 EXP003。
+
+---
+
 ## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
 
 **状态：`STAGE07_LOCAL_PASS_GPU_PENDING`**
