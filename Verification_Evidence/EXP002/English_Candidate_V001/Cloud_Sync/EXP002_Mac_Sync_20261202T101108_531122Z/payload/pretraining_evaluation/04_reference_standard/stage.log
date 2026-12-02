@@ -1,0 +1,71 @@
+RUSTBPE_TRAINING_ONLY_IMPORT_GUARD_ACTIVE
+Using the latest cached version of the dataset since allenai/ai2_arc couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'ARC-Easy' at /root/rivermind-data/hf_evaluation_cache/datasets/allenai___ai2_arc/ARC-Easy/0.0.0/210d026faf9955653af8916fad021475a3f00453 (last modified on Sat Nov 28 08:14:14 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'computer_network' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/computer_network/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:14:44 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'operating_system' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/operating_system/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:12 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'middle_school_mathematics' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/middle_school_mathematics/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:29 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'middle_school_history' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/middle_school_history/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:43 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'high_school_geography' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/high_school_geography/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:16:05 2026).
+/root/rivermind-data/cloud_acceptance/Stage07_e134f42c611e69eb/run_20261201T011327_161317Z/venvs/eval/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.1. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+2026-12-01 16:28:37,695 - lm_eval.evaluator - [32m[1mINFO[0m - Setting random seed to 42 | Setting numpy seed to 42 | Setting torch manual seed to 42 | Setting fewshot manual seed to 42
+2026-12-01 16:28:37,695 - lm_eval.evaluator - [32m[1mINFO[0m - Using pre-initialized model
+2026-12-01 16:28:41,250 - lm_eval.tasks - [32m[1mINFO[0m - Selected tasks:
+2026-12-01 16:28:41,251 - lm_eval.tasks - [32m[1mINFO[0m - Task: ceval-valid_high_school_geography (ceval/ceval-valid_high_school_geography.yaml)
+2026-12-01 16:28:41,251 - lm_eval.tasks - [32m[1mINFO[0m - Task: ceval-valid_middle_school_history (ceval/ceval-valid_middle_school_history.yaml)
+2026-12-01 16:28:41,251 - lm_eval.tasks - [32m[1mINFO[0m - Task: ceval-valid_middle_school_mathematics (ceval/ceval-valid_middle_school_mathematics.yaml)
+2026-12-01 16:28:41,251 - lm_eval.tasks - [32m[1mINFO[0m - Task: ceval-valid_operating_system (ceval/ceval-valid_operating_system.yaml)
+2026-12-01 16:28:41,251 - lm_eval.tasks - [32m[1mINFO[0m - Task: ceval-valid_computer_network (ceval/ceval-valid_computer_network.yaml)
+2026-12-01 16:28:41,252 - lm_eval.tasks - [32m[1mINFO[0m - Task: arc_easy (arc/arc_easy.yaml)
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of ceval-valid_high_school_geography from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of ceval-valid_middle_school_history from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of ceval-valid_middle_school_mathematics from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of ceval-valid_operating_system from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of ceval-valid_computer_network from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [33m[1mWARNING[0m - Overwriting default num_fewshot of arc_easy from None to 0
+2026-12-01 16:28:41,252 - lm_eval.evaluator - [32m[1mINFO[0m - Evaluating examples for tasks ['arc_easy', 'ceval-valid_computer_network', 'ceval-valid_operating_system', 'ceval-valid_middle_school_mathematics', 'ceval-valid_middle_school_history', 'ceval-valid_high_school_geography']
+2026-12-01 16:28:41,252 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for ceval-valid_high_school_geography on rank 0...
+2026-12-01 16:28:41,252 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_high_school_geography: Evaluating on 19 examples
+
+  0%|          | 0/19 [00:00<?, ?it/s]
+100%|██████████| 19/19 [00:00<00:00, 914.04it/s]
+2026-12-01 16:28:41,276 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for ceval-valid_middle_school_history on rank 0...
+2026-12-01 16:28:41,276 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_middle_school_history: Evaluating on 20 examples
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+100%|██████████| 20/20 [00:00<00:00, 975.35it/s]
+2026-12-01 16:28:41,297 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for ceval-valid_middle_school_mathematics on rank 0...
+2026-12-01 16:28:41,297 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_middle_school_mathematics: Evaluating on 19 examples
+
+  0%|          | 0/19 [00:00<?, ?it/s]
+100%|██████████| 19/19 [00:00<00:00, 975.56it/s]
+2026-12-01 16:28:41,318 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for ceval-valid_operating_system on rank 0...
+2026-12-01 16:28:41,318 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_operating_system: Evaluating on 19 examples
+
+  0%|          | 0/19 [00:00<?, ?it/s]
+100%|██████████| 19/19 [00:00<00:00, 985.85it/s]
+2026-12-01 16:28:41,338 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for ceval-valid_computer_network on rank 0...
+2026-12-01 16:28:41,338 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_computer_network: Evaluating on 19 examples
+
+  0%|          | 0/19 [00:00<?, ?it/s]
+100%|██████████| 19/19 [00:00<00:00, 996.27it/s]
+2026-12-01 16:28:41,359 - lm_eval.api.task - [32m[1mINFO[0m - Building contexts for arc_easy on rank 0...
+2026-12-01 16:28:41,359 - lm_eval.api.task - [32m[1mINFO[0m - arc_easy: Evaluating on 100 examples
+
+  0%|          | 0/100 [00:00<?, ?it/s]
+100%|██████████| 100/100 [00:00<00:00, 1456.99it/s]
+2026-12-01 16:28:41,490 - lm_eval.evaluator - [32m[1mINFO[0m - Running loglikelihood requests
+2026-12-01 16:28:47,962 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_high_school_geography: Evaluating on 19 examples
+2026-12-01 16:28:47,992 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_middle_school_history: Evaluating on 20 examples
+2026-12-01 16:28:48,020 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_middle_school_mathematics: Evaluating on 19 examples
+2026-12-01 16:28:48,047 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_operating_system: Evaluating on 19 examples
+2026-12-01 16:28:48,073 - lm_eval.api.task - [32m[1mINFO[0m - ceval-valid_computer_network: Evaluating on 19 examples
+2026-12-01 16:28:48,100 - lm_eval.api.task - [32m[1mINFO[0m - arc_easy: Evaluating on 100 examples
+fatal: not a git repository (or any parent up to mount point /root)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+E03_STANDARD_SUBSET_EVALUATION_COMPLETE reference_base

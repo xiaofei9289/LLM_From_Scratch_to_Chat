@@ -1,0 +1,37 @@
+{
+  "status": "CANDIDATE_NOT_AUTHORIZED",
+  "experiment": "EXP002-SFT",
+  "base_checkpoint": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt",
+  "base_checkpoint_sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b",
+  "tokenizer": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/tokenizer.json",
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+  "dataset": "/root/rivermind-data/sft_datasets/exp002_minimind2_mini512_context2048_candidate_v001/dataset",
+  "dataset_sha256": "6b6c1c07b823b832fcfddb4a07ddb7cf8721998e96f3aa0f3d27fc948eea915a",
+  "source_snapshot_sha256": "bad6531a729930724f774b11b2e3139d9874344ca9161a5e004b85082cf25e85",
+  "source_hashes_sha256": "aa5bce94d6a650c9204fc4dd10e00b69268e9c8de5bc95cea2dc7e9f3adf0978",
+  "candidate_config_sha256": "21f1a25f7cc830cba09c5f7290facc7418b91476c4dab77de1c4850f4383a2d1",
+  "raw_path": "/root/rivermind-data/sft_raw/manual/sft_mini_512.jsonl",
+  "raw_sha256": "475039fa9b80ad365bc23d837b1a7695c7c680d950713a91359621fbb7607852",
+  "world_size": 2,
+  "num_workers": 0,
+  "training_python": "/root/rivermind-data/venvs/llm_from_scratch_to_chat/bin/python",
+  "budget": {
+    "epochs_target": 1,
+    "train_samples": 1168544,
+    "global_batch_size": 64,
+    "max_steps": 18259,
+    "warmup_steps": 547,
+    "sample_visits": 1168576,
+    "cyclic_wrap_samples": 32,
+    "compute_positions": 2393243648,
+    "supervised_tokens_one_pass": 619246696,
+    "supervised_tokens_upper_bound": 619312232,
+    "first_stop_step": 20
+  },
+  "formal_sft_authorized": false,
+  "pending": [
+    "corpus selection/license/upstream terms and language/task mix review",
+    "independent backup or separate explicit formal SFT waiver",
+    "operator formal training authorization"
+  ]
+}

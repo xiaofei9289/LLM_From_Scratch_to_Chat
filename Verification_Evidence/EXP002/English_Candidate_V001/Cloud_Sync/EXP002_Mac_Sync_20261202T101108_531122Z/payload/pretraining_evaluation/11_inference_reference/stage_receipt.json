@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "stage": "11_inference_reference",
+  "elapsed_seconds": 137.27882303018123,
+  "files": {
+    "inference.json": "41b9e5ea48c753faecd188f3d5586f531a1f56bf4b00e0c127db30fb1dc3befa",
+    "prefill_forward.json": "f776aba30769fa6e155da7a394650a4eaf9c2fa7015c52a24295057ce41da286",
+    "stage.log": "8dc57e556864fce8dc1d5080bacd230d7c564d82cbb0da71d7d5d79f2e7c88e2"
+  },
+  "finished_utc": "20261201T163633_288728Z"
+}

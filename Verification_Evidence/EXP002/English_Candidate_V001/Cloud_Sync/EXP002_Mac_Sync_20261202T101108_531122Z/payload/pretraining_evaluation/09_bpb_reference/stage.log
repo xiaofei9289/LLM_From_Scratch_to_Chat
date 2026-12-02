@@ -1,0 +1,10 @@
+RUSTBPE_TRAINING_ONLY_IMPORT_GUARD_ACTIVE
+MODEL_PARAMETERS reference_base 185597952
+BPB reference_base 32 / 256
+BPB reference_base 64 / 256
+BPB reference_base 96 / 256
+BPB reference_base 128 / 256
+BPB reference_base 160 / 256
+BPB reference_base 192 / 256
+BPB reference_base 224 / 256
+BPB reference_base 256 / 256

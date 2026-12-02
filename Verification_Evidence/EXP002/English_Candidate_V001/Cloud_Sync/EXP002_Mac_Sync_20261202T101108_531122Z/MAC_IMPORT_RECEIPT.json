@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "archive_sha256": "c2cebeb2bd7e482d0d7a0b4079e67babb44012dbea15146fa572ceb3cfd6c8b5",
+  "verified_files": 98,
+  "final_internal": "112/112 PASS",
+  "imported_utc": "20261202T102039_033714Z",
+  "optional_missing": [
+    {
+      "asset": "EXP002_English_V001_Lightweight_Evidence.zip",
+      "searched": [
+        "/root/rivermind-fs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/published_sources/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/sft_unified_evaluation_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/experiments/exp002_evaluation/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/source_reacceptance_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_batch_shape_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/adapter_runs/EXP002_English_V001_Lightweight_Evidence.zip"
+      ]
+    }
+  ],
+  "optional_skipped": [],
+  "quark_backup": "NOT_PERFORMED"
+}

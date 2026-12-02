@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+if [[ $# -ne 1 || $1 != --authorize-formal-mid-start ]]; then echo "STOP: separate explicit formal-start authorization required" >&2; exit 2; fi
+test ! -e /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_english_runs/20261202T035400_271709Z_ie_58poa/mid_training/checkpoints
+test ! -e /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/formal_first20.log
+/root/rivermind-data/venvs/llm_from_scratch_to_chat/bin/python -I -B -u /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/review_packet/implementation.py verify --run-dir /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa
+unset PET_LOCAL_ADDR GLOO_SOCKET_IFNAME RANK LOCAL_RANK WORLD_SIZE MASTER_ADDR MASTER_PORT PYTHONPATH PYTHONHOME CUDA_VISIBLE_DEVICES
+export HF_ENDPOINT=https://hf-mirror.com HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_XET=1 HF_HUB_DISABLE_TELEMETRY=1 PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=0,1
+cd /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/source_reacceptance_runs/20261202T030844_912453Z/source
+/root/rivermind-data/venvs/llm_from_scratch_to_chat/bin/python -B -u -m torch.distributed.run --standalone --nproc-per-node=2 -m Step06_post_training.post08_post_training --stage mid_training --scope formal --parent-stage base --parent-checkpoint /root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt --parent-sha256 38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b --parent-steps 7080 --dataset /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate --dataset-sha256 1d07085f12dbe8f6d2dd1ceb079d408c17f527894e6c8899570158ad0ca2da6b --config /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/mid_training_config.json --num-workers 0 --stop-after-step 20 2>&1 | tee /root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/formal_first20.log
+echo FORMAL_MID_STEP20_PAUSED_REVIEW_REQUIRED

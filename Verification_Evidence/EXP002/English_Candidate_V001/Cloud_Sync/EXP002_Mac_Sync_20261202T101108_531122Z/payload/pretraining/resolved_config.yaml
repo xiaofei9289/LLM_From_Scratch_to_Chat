@@ -1,0 +1,75 @@
+experiment_name: exp002_nanochat_185m
+run_id: EXP002_formal_001
+mode: formal
+model:
+  vocab_size: 65536
+  context_length: 2048
+  d_model: 768
+  n_layers: 12
+  n_heads: 6
+  n_kv_heads: 3
+  qk_norm_scale: 1.0
+  mlp_type: swiglu
+  d_ff: 4096
+  norm_eps: 1.0e-05
+  rope_theta: 10000.0
+  tie_weights: true
+  use_residual_scaling: false
+  use_embedding_residual: false
+training:
+  micro_batch_size: 4
+  gradient_accumulation_steps: 32
+  max_steps: 7080
+  grad_clip: 1.0
+  learning_rate: 0.0003
+  muon_learning_rate: 0.0003
+  muon_momentum: 0.95
+  weight_decay: 0.1
+  betas:
+  - 0.9
+  - 0.95
+  warmup_steps: 354
+  min_lr_ratio: 0.1
+  device: cuda
+  precision: bf16
+  seed: 42
+  deterministic: true
+  compile_model: true
+  native_gqa: false
+  flash_attention: false
+  bf16_residual: false
+  fused_adamw: false
+  gradient_as_bucket_view: false
+  gradient_communication: fp32
+  pin_memory: false
+  persistent_workers: false
+  eval_interval: 500
+  eval_batches: 50
+  eval_batch_size: null
+  checkpoint_interval: 1000
+  keep_last_n_checkpoints: 3
+  checkpoint_dir: /root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints
+  tokenizer_path: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/prepared/tokenizer.json
+  log_interval: 10
+  log_csv: true
+  wandb_project: null
+parallelism:
+  world_size: 2
+  tp_size: 1
+  pp_size: 1
+  dp_strategy: ddp
+data:
+  corpus_dir: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/prepared/dataset
+  tokenizer_path: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/prepared/tokenizer.json
+  num_workers: 0
+  use_validation: true
+  preparation_dir: /root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/prepared
+budget:
+  global_batch_size: 256
+  tokens_per_step: 524288
+  target_tokens: 3711959040
+  planned_tokens: 3711959040
+  max_steps: 7080
+  warmup_steps: 354
+output:
+  run_dir: /root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001

@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "stage": "06_ceval_reference",
+  "elapsed_seconds": 32.56203542696312,
+  "files": {
+    "diagnostic.json": "0af8c02796a54c8a75082dd4d536f4720ac53334cb8ec9ab7ea6d38737273bd6",
+    "stage.log": "d997278b1192a5f413cea4a90a51c0e22976f27235b9342f43d659f0749c4f2e"
+  },
+  "finished_utc": "20261201T163008_147376Z"
+}

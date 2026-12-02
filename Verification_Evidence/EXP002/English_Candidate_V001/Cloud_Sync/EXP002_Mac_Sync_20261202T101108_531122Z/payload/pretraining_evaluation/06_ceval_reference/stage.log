@@ -1,0 +1,7 @@
+RUSTBPE_TRAINING_ONLY_IMPORT_GUARD_ACTIVE
+MODEL_PARAMETERS reference_base 185597952
+CEVAL_DIAGNOSTIC reference_base ceval-valid_high_school_geography 19
+CEVAL_DIAGNOSTIC reference_base ceval-valid_middle_school_history 20
+CEVAL_DIAGNOSTIC reference_base ceval-valid_middle_school_mathematics 19
+CEVAL_DIAGNOSTIC reference_base ceval-valid_operating_system 19
+CEVAL_DIAGNOSTIC reference_base ceval-valid_computer_network 19

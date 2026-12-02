@@ -1,0 +1,15 @@
+RUSTBPE_TRAINING_ONLY_IMPORT_GUARD_ACTIVE
+Using the latest cached version of the dataset since allenai/ai2_arc couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'ARC-Easy' at /root/rivermind-data/hf_evaluation_cache/datasets/allenai___ai2_arc/ARC-Easy/0.0.0/210d026faf9955653af8916fad021475a3f00453 (last modified on Sat Nov 28 08:14:14 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'computer_network' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/computer_network/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:14:44 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'operating_system' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/operating_system/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:12 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'middle_school_mathematics' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/middle_school_mathematics/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:29 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'middle_school_history' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/middle_school_history/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:15:43 2026).
+Using the latest cached version of the dataset since ceval/ceval-exam couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'high_school_geography' at /root/rivermind-data/hf_evaluation_cache/datasets/ceval___ceval-exam/high_school_geography/0.0.0/617524a00b307ff6f9933702f724131fe12ca7ce (last modified on Sat Nov 28 08:16:05 2026).
+E05 reference_base formal
+MODEL_PARAMETERS reference_base 185597952

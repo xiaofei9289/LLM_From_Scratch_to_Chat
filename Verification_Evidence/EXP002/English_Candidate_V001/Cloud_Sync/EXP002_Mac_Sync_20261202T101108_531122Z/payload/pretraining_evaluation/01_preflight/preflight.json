@@ -1,0 +1,19 @@
+{
+  "status": "PREFLIGHT_PASS",
+  "protocol_sha256": "52589b7a76b24c2d3a1a0f30c29e6d2d3378bf699f819da94e4ee61404c2279e",
+  "protocol_context": 512,
+  "tasks": {
+    "arc_easy": 100,
+    "ceval-valid_computer_network": 19,
+    "ceval-valid_operating_system": 19,
+    "ceval-valid_middle_school_mathematics": 19,
+    "ceval-valid_middle_school_history": 20,
+    "ceval-valid_high_school_geography": 19
+  },
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "source_commit": "d6d86cbf4c0bcc1de5bbab28cae1f98038d0362a",
+  "source_tree": "2bb55bacbf9418116feb861d9505bb225a5b4270",
+  "patch_applied": false,
+  "backup_verified": false,
+  "formal_sft_authorized": false
+}

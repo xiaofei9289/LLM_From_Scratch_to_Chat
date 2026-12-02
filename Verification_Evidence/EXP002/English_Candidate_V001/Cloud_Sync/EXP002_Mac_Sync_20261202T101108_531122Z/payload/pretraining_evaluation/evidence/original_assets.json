@@ -1,0 +1,51 @@
+{
+  "experiment_id": "exp002",
+  "status": "reviewed_formal_assets",
+  "provenance": "EXP002 formal run 7080; checkpoint and completion receipt independently read back and verified by artifact acceptance",
+  "models": {
+    "own_base": {
+      "kind": "own",
+      "stage": "base",
+      "step": 7080,
+      "context": 2048,
+      "model_config": {
+        "vocab_size": 65536,
+        "context_length": 2048,
+        "d_model": 768,
+        "n_layers": 12,
+        "n_heads": 6,
+        "n_kv_heads": 3,
+        "qk_norm_scale": 1.0,
+        "mlp_type": "swiglu",
+        "d_ff": 4096,
+        "norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "tie_weights": true,
+        "use_residual_scaling": false,
+        "use_embedding_residual": false
+      },
+      "weights": {
+        "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt",
+        "sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b"
+      },
+      "tokenizer": {
+        "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/tokenizer.json",
+        "sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f"
+      },
+      "dataset_sha256": "83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6"
+    },
+    "own_sft": {
+      "status": "unavailable",
+      "reason": "SFT not trained"
+    },
+    "reference_base": {
+      "status": "unavailable",
+      "reason": "Reference asset identity not reviewed"
+    },
+    "reference_chat": {
+      "status": "unavailable",
+      "reason": "Reference asset identity not reviewed"
+    }
+  },
+  "historical": {}
+}

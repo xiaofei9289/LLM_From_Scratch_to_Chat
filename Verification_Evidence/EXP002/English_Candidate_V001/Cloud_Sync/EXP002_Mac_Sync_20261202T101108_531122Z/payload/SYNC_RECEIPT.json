@@ -1,0 +1,654 @@
+{
+  "schema": 1,
+  "status": "CORE_EXPORT_PASS_OPTIONAL_GAPS",
+  "created_utc": "20261202T101109_173578Z",
+  "experiment": "EXP002_English_Candidate_V001",
+  "source_commit": "53421f6b112d3216d3ff777d93473e295fdeeef0",
+  "final_archive_internal": "112/112 PASS",
+  "files": {
+    "archives/EXP002_formal_sft640_dual_gpu_evaluation_20261202T054137_y42celf3_dual_gpu_v2.tar.gz": {
+      "source": "/root/rivermind-fs/EXP002_formal_sft640_dual_gpu_evaluation_20261202T054137_y42celf3_dual_gpu_v2.tar.gz",
+      "bytes": 10030813,
+      "sha256": "f40a41b8cc854826b4a773ae728cef7065db677877ec7df1e70cfc9a14336001",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_post_sft_all_in_one_v1_20261202T004734_687612Z.tar.gz": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_post_sft_all_in_one_v1_20261202T004734_687612Z.tar.gz",
+      "bytes": 1513141,
+      "sha256": "b8f7ab278377195559f85ab55f6e21744526e8aeb9b8fae519fe93dbefe43fc5",
+      "identity": "pinned_sha256"
+    },
+    "archives/20261202T013714_151287Z.tar.gz": {
+      "source": "/root/rivermind-fs/20261202T013714_151287Z.tar.gz",
+      "bytes": 2880654,
+      "sha256": "559b73c8e8598891241f33d8fb4b7524a8816e0884a43dc9246d5ab1f84e5234",
+      "identity": "pinned_sha256"
+    },
+    "archives/20261202T020659_036929Z.tar.gz": {
+      "source": "/root/rivermind-fs/20261202T020659_036929Z.tar.gz",
+      "bytes": 90079,
+      "sha256": "09e0e63c596122ee9aad99ffa305a21bcbc5e359da5d18267d78e66d919a921e",
+      "identity": "pinned_sha256"
+    },
+    "archives/20261202T030844_912453Z.tar.gz": {
+      "source": "/root/rivermind-fs/20261202T030844_912453Z.tar.gz",
+      "bytes": 89521,
+      "sha256": "7a57d85fa916dfeae5d162272620905c0381765abacaac57ba88910d419918b4",
+      "identity": "pinned_sha256"
+    },
+    "archives/20261202T033014Z_leb2t_ny.tar.gz": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_batch_shape_runs/20261202T033014Z_leb2t_ny.tar.gz",
+      "bytes": 14949,
+      "sha256": "72228a300663abf7bf8cb9c23567fcf21d16142e5be3a588ee27bc3386855b9a",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_preformal_review_20261202T035400_271709Z_ie_58poa.tar.gz": {
+      "source": "/root/rivermind-fs/EXP002_preformal_review_20261202T035400_271709Z_ie_58poa.tar.gz",
+      "bytes": 535087,
+      "sha256": "908274fb82fcc10c2adb6fa910841c10fedc33fcd2459eeccc3342ce6b2af226",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_preformal_frozen_20261202T035400_271709Z_ie_58poa.tar.gz": {
+      "source": "/root/rivermind-fs/EXP002_preformal_frozen_20261202T035400_271709Z_ie_58poa.tar.gz",
+      "bytes": 6703,
+      "sha256": "19635ee3f8718c5169b4315cb2aca817aba2f700f33b636569cc5b04d48de1bb",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_formal_mid685_20261202T035400_271709Z_ie_58poa.tar.gz": {
+      "source": "/root/rivermind-fs/EXP002_formal_mid685_20261202T035400_271709Z_ie_58poa.tar.gz",
+      "bytes": 17125,
+      "sha256": "4d9b9c9db8cdd04e940672d5c7c65317da65c225b9f2588b2b91bb4c9ade39e4",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_formal_sft640_technical_20261202T054137_y42celf3_sft_technical_evidence.tar.gz": {
+      "source": "/root/rivermind-fs/EXP002_formal_sft640_technical_20261202T054137_y42celf3_sft_technical_evidence.tar.gz",
+      "bytes": 17182,
+      "sha256": "13e5cd4476cd86d0b33b1143919272c42c3596d0adaef61df6159485bc2e7137",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_Dual_GPU_Evaluation_Resume.py": {
+      "source": "/root/rivermind-fs/EXP002_Dual_GPU_Evaluation_Resume.py",
+      "bytes": 19129,
+      "sha256": "512ac73323f1435f4452ebe00f0290bfb0e9951c6acda5e111557974fe0969e1",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_Formal_SFT_and_Unified_Evaluation.py": {
+      "source": "/root/rivermind-fs/EXP002_Formal_SFT_and_Unified_Evaluation.py",
+      "bytes": 36855,
+      "sha256": "70a01380c9b2396321b62c23a3c48d95daedeaca18c0c23e2f54d4e82e2b90c1",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_Formal_Batch_Shape_Acceptance.py": {
+      "source": "/root/rivermind-fs/EXP002_Formal_Batch_Shape_Acceptance.py",
+      "bytes": 12143,
+      "sha256": "fcd9a73f0aa44a0967f882446fc3d76a28fe603e951099c0becb93cb44c140ad",
+      "identity": "pinned_sha256"
+    },
+    "archives/EXP002_PreFormal_All_In_One.py": {
+      "source": "/root/rivermind-fs/EXP002_PreFormal_All_In_One.py",
+      "bytes": 41059,
+      "sha256": "180058ebfe390d19cfcab7adbaa84417ca74148f64add939ff73edc4843afde9",
+      "identity": "pinned_sha256"
+    },
+    "metadata/own_tokenizer.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/tokenizer.json",
+      "bytes": 4139844,
+      "sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+      "identity": "pinned_sha256"
+    },
+    "metadata/mid_dataset_manifest.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate/manifest.json",
+      "bytes": 1623,
+      "sha256": "1d07085f12dbe8f6d2dd1ceb079d408c17f527894e6c8899570158ad0ca2da6b",
+      "identity": "pinned_sha256"
+    },
+    "metadata/sft_dataset_manifest.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/sft_assistant_candidate/manifest.json",
+      "bytes": 1611,
+      "sha256": "4198c3c09269641e94107c40f741a904037fd3e2262cb4a23cc53499c9a9ecb2",
+      "identity": "pinned_sha256"
+    },
+    "metadata/reference_tokenizer.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/tokenizer.json",
+      "bytes": 2974899,
+      "sha256": "83f5f8d1505f63e528b6328476e2b0bd160d7fc9de2011e640da8de639f56ce8",
+      "identity": "pinned_sha256"
+    },
+    "metadata/historical_registry.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/registry.json",
+      "bytes": 3553,
+      "sha256": "759102ca00b0f4acb43ce308711c8ee603f3d395eb06053b4c6952bdcbde21f7",
+      "identity": "pinned_sha256"
+    },
+    "metadata/fineweb_frozen_corpus.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/corpus.json",
+      "bytes": 298657,
+      "sha256": "8d0dd43a1bc934a45bf48fd3f4b4deae266ee4d30dc44e859c6242dcc7c23d7f",
+      "identity": "pinned_sha256"
+    },
+    "metadata/historical_own_bpb.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/08_bpb_own/bpb.json",
+      "bytes": 53243,
+      "sha256": "b37b1a186cef5930c2bc4851c6aac5b6769b51bb14ee9889dfcad159db8cb5c8",
+      "identity": "pinned_sha256"
+    },
+    "metadata/reference_config.json": {
+      "source": "/root/rivermind-data/reference_models/EXP002_nanochat_d12/acquire_20261201T140237_115111Z/remote/base_checkpoints/d12/meta_007080.json",
+      "bytes": 774,
+      "sha256": "53e1f772c764c05392d66ead7d62a34ffdfb852d4cbb7a83435f031da7e8f9d6",
+      "identity": "pinned_sha256"
+    },
+    "metadata/historical_evaluator.py": {
+      "source": "/root/rivermind-data/EXP002_Pre_Report_All_In_One.py",
+      "bytes": 37338,
+      "sha256": "eea8eb8bccefb394a2778978871303acbe6ee04ce826fc944931a559a93ee657",
+      "identity": "pinned_sha256"
+    },
+    "pretraining/experiment_manifest.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/experiment_manifest.json",
+      "bytes": 2012,
+      "sha256": "19c153df6838207629e9724005906ae4ca0e2a1e65e5c3fb2d78bd1a65a0008e",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining/resolved_config.yaml": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/resolved_config.yaml",
+      "bytes": 2038,
+      "sha256": "d9a9f54d7e61253dbb9aebb21de06858c3ae23a75c18651c44a689c867b6f483",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining/tokenizer.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/tokenizer.json",
+      "bytes": 4139844,
+      "sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/continuation.lock": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/continuation.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/continuation_authorization.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/continuation_authorization.json",
+      "bytes": 1477,
+      "sha256": "f797091407e04d73086265c86a47bf9cee72a698de22828bfa484a750413f2d3",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/final_sft_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/final_sft_receipt.json",
+      "bytes": 3598,
+      "sha256": "a15400893fe4058b812da7139f441111033ab87a152763efd3baf3c6925bc4d9",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/formal_sft.yaml": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/formal_sft.yaml",
+      "bytes": 789,
+      "sha256": "21f1a25f7cc830cba09c5f7290facc7418b91476c4dab77de1c4850f4383a2d1",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/launch_authorization.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/launch_authorization.json",
+      "bytes": 2043,
+      "sha256": "8205b0724b83177b4ea62c68a5560bb7e37a3cbc33c9417a1f5d2efdcbdbd1ae",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/source_hashes.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/source_hashes.json",
+      "bytes": 28663,
+      "sha256": "aa5bce94d6a650c9204fc4dd10e00b69268e9c8de5bc95cea2dc7e9f3adf0978",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/step20_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/step20_receipt.json",
+      "bytes": 3654,
+      "sha256": "3942af3f44cab5ec0058b738653b7e7330c00f55b44d95733e322dc14c4429fb",
+      "identity": "transfer_sha256_only"
+    },
+    "old_sft/training_plan_candidate.json": {
+      "source": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/training_plan_candidate.json",
+      "bytes": 1871,
+      "sha256": "6c627afcece3870c7786616b2265213cedda89f4d079f5b7dd0816cca8b6b263",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/run_binding.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/run_binding.json",
+      "bytes": 2003,
+      "sha256": "f6f731b29ff7389cce2a486c78226c16b8e6b5cea41c9714f2ea027d2e26975b",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/01_preflight/preflight.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/01_preflight/preflight.json",
+      "bytes": 654,
+      "sha256": "b5d5dc7d66a652dd54e615263d72dd543ef25f2979ba7955976cf2886ab97131",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/01_preflight/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/01_preflight/stage.log",
+      "bytes": 2330,
+      "sha256": "db499a4cc8eee3c5c85a062cbde82bcc2e08f9e8fcfd616be6b06ed2d565ec5b",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/01_preflight/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/01_preflight/stage_receipt.json",
+      "bytes": 327,
+      "sha256": "8366012ed977229ce115c6a2705e0e8e9b9b2a23d4970ab94aa158946d9269e4",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/02_tokenizer/conversion_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/conversion_receipt.json",
+      "bytes": 932,
+      "sha256": "127ea19fb51d53fd455d8a71aba1bcb82e938991fcd6459c926f213603d3d339",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/02_tokenizer/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/stage.log",
+      "bytes": 42,
+      "sha256": "1c127ff0b9f96dc021c3ec5cf09156edfa25bac13a0c7fce376a9e61195dd808",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/02_tokenizer/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/stage_receipt.json",
+      "bytes": 426,
+      "sha256": "28c87245df1838ca37e8de7a34e28b0d47bcf5af77d39c1579ff12fdf37fb07f",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/02_tokenizer/tokenizer.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/tokenizer.json",
+      "bytes": 2974899,
+      "sha256": "83f5f8d1505f63e528b6328476e2b0bd160d7fc9de2011e640da8de639f56ce8",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/03_registry/assets.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/assets.json",
+      "bytes": 3133,
+      "sha256": "371a87ae41cc4ffdcd061309daabac4cc8a47db633fc90bf07e14c9d41858f0c",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/03_registry/registry.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/registry.json",
+      "bytes": 3553,
+      "sha256": "759102ca00b0f4acb43ce308711c8ee603f3d395eb06053b4c6952bdcbde21f7",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/03_registry/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/stage.log",
+      "bytes": 122,
+      "sha256": "89169dce85f8ddb4ac173f3b054fa46cd210c4f16c27071d5a3c0332135bc93d",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/03_registry/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/stage_receipt.json",
+      "bytes": 413,
+      "sha256": "f9402868af5c5571f4fe2ca927c942674c313ccea7a2619b06f0ecdbc7d8598d",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/04_reference_standard/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/04_reference_standard/stage.log",
+      "bytes": 8273,
+      "sha256": "174ad166e99b121eec233eb08e3f6a3e1b45e880c6b11dd0a10657009f6804cd",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/04_reference_standard/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/04_reference_standard/stage_receipt.json",
+      "bytes": 335,
+      "sha256": "0bf46b5bba2ad5542636844614e585c660a74dcef916ac52dbdcd90ad6f1a5cb",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/04_reference_standard/standard.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/04_reference_standard/standard.json",
+      "bytes": 641148,
+      "sha256": "aed2a4ac202c808c7f06631dd87c66fae7e0a64e38470ff53d8c3d98476a3a95",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/05_ceval_own/diagnostic.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/05_ceval_own/diagnostic.json",
+      "bytes": 255737,
+      "sha256": "dbfa510e1db488afab64c3f0aa7ecae0c8259b13b5b132ee623b5d3664879f94",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/05_ceval_own/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/05_ceval_own/stage.log",
+      "bytes": 345,
+      "sha256": "4eaaa49a9dcb03d1a74f9bdf2c2e3680c7edb0301e9de2089a5dd6f363b573a8",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/05_ceval_own/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/05_ceval_own/stage_receipt.json",
+      "bytes": 328,
+      "sha256": "d1822aaf495526ed5899f79c10cd7d470f897cdeec2b2e9ad2a108884805d13e",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/06_ceval_reference/diagnostic.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/06_ceval_reference/diagnostic.json",
+      "bytes": 255283,
+      "sha256": "0af8c02796a54c8a75082dd4d536f4720ac53334cb8ec9ab7ea6d38737273bd6",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/06_ceval_reference/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/06_ceval_reference/stage.log",
+      "bytes": 423,
+      "sha256": "d997278b1192a5f413cea4a90a51c0e22976f27235b9342f43d659f0749c4f2e",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/06_ceval_reference/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/06_ceval_reference/stage_receipt.json",
+      "bytes": 334,
+      "sha256": "754f4528ae5189a725f598153ea192abce6649eea6bd5bfe31ace622d596b777",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/07_bpb_corpus/corpus.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/corpus.json",
+      "bytes": 298657,
+      "sha256": "8d0dd43a1bc934a45bf48fd3f4b4deae266ee4d30dc44e859c6242dcc7c23d7f",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/07_bpb_corpus/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/stage.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/07_bpb_corpus/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/stage_receipt.json",
+      "bytes": 325,
+      "sha256": "b908b05a52511365f3edb4dccf6638fa0a9d6689d92b74d5335f9faacc22f016",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/08_bpb_own/bpb.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/08_bpb_own/bpb.json",
+      "bytes": 53243,
+      "sha256": "b37b1a186cef5930c2bc4851c6aac5b6769b51bb14ee9889dfcad159db8cb5c8",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/08_bpb_own/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/08_bpb_own/stage.log",
+      "bytes": 217,
+      "sha256": "7e0c8ca43734e666d39458ad12d9c4f60a323ca9a629a5973f32099456390762",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/08_bpb_own/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/08_bpb_own/stage_receipt.json",
+      "bytes": 320,
+      "sha256": "65d8998463cf309b834835e8edafe5f49de616a6239eb5279e32e47491199e8a",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/09_bpb_reference/bpb.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/09_bpb_reference/bpb.json",
+      "bytes": 53316,
+      "sha256": "efdfefe625e938e22698dcf257c8d3346b187be847b027231c977bedf045956a",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/09_bpb_reference/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/09_bpb_reference/stage.log",
+      "bytes": 313,
+      "sha256": "12ca4cd1f50a896fe07252a3fe492d27c623cdd257729211ce20e80c63955267",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/09_bpb_reference/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/09_bpb_reference/stage_receipt.json",
+      "bytes": 325,
+      "sha256": "298a135d6ce8d352b781547a2706ea64f7ddd0fbe65f010a383d68ea3146f6c8",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/10_inference_own/inference.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/10_inference_own/inference.json",
+      "bytes": 100994,
+      "sha256": "a2ba80489e9a9859bf3d45a691a625b311e567a4a593a12afb132761c3d6c6b8",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/10_inference_own/prefill_forward.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/10_inference_own/prefill_forward.json",
+      "bytes": 5502,
+      "sha256": "8206d35ad5a1e8b093b91f55606105d060ce11cc3c31e01a68b945bfa39b149a",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/10_inference_own/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/10_inference_own/stage.log",
+      "bytes": 2386,
+      "sha256": "8560a62bda011778227f4fcff1d404e89526a3d6751207e6069c7230e964a169",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/10_inference_own/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/10_inference_own/stage_receipt.json",
+      "bytes": 428,
+      "sha256": "45f113961db58cd6b6617b08b48ed7e22cefa3ab413227db6b43e66d1ed6aab0",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/11_inference_reference/inference.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/11_inference_reference/inference.json",
+      "bytes": 102013,
+      "sha256": "41b9e5ea48c753faecd188f3d5586f531a1f56bf4b00e0c127db30fb1dc3befa",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/11_inference_reference/prefill_forward.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/11_inference_reference/prefill_forward.json",
+      "bytes": 5538,
+      "sha256": "f776aba30769fa6e155da7a394650a4eaf9c2fa7015c52a24295057ce41da286",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/11_inference_reference/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/11_inference_reference/stage.log",
+      "bytes": 2440,
+      "sha256": "8dc57e556864fce8dc1d5080bacd230d7c564d82cbb0da71d7d5d79f2e7c88e2",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/11_inference_reference/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/11_inference_reference/stage_receipt.json",
+      "bytes": 434,
+      "sha256": "85826ba9608ee27f4c5fd09246eb93b5d53fae4395806185f9f6303c73a431c3",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/12_audit/pre_report_evidence_summary.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/12_audit/pre_report_evidence_summary.json",
+      "bytes": 5268,
+      "sha256": "e94648580a37e86504d19ef1b8426a3810105e231bbbf7394ca511810c4fd038",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/12_audit/stage.log": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/12_audit/stage.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/12_audit/stage_receipt.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/12_audit/stage_receipt.json",
+      "bytes": 342,
+      "sha256": "a496ae0465baca50fbaac023a31b5dc99d7c3e5dbf063df0b32294ae3fcb858a",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/evaluation_script.py": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/evaluation_script.py",
+      "bytes": 37338,
+      "sha256": "eea8eb8bccefb394a2778978871303acbe6ee04ce826fc944931a559a93ee657",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/original_assets.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/original_assets.json",
+      "bytes": 1671,
+      "sha256": "0e3d643125ead811f682bfc3579b7b9aa0ff3b1361dc75db524232d125b0fc90",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/original_own_base_standard.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/original_own_base_standard.json",
+      "bytes": 640540,
+      "sha256": "696041a8df8ac4173f32e8697e87ad3a044472049687affef8b225fceb74e04d",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/original_pretrain_acceptance.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/original_pretrain_acceptance.json",
+      "bytes": 984,
+      "sha256": "26ca5fc3c1c6f8742af51000b5577f1d75fc2420c031f7acff61e963624067f9",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/original_protocol.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/original_protocol.json",
+      "bytes": 46300,
+      "sha256": "52589b7a76b24c2d3a1a0f30c29e6d2d3378bf699f819da94e4ee61404c2279e",
+      "identity": "transfer_sha256_only"
+    },
+    "pretraining_evaluation/evidence/original_registry.json": {
+      "source": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/evidence/original_registry.json",
+      "bytes": 1881,
+      "sha256": "2ed51febf6a7d4501e8c5a0c88d147cbe899a9b61f2d7316b674ce549885cbfd",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/fineweb_backup_receipt.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/fineweb_backup_receipt.json",
+      "bytes": 336,
+      "sha256": "9eb9783023944bfc63c2232e7acb10a50513155d3c2d218473c79e406acdacaf",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/freeze_receipt.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/freeze_receipt.json",
+      "bytes": 448,
+      "sha256": "035d86fdd94cd0bb07dc5731da145833cddaa3eff9ee9e7143ac52f605d3c855",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/manifest.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/manifest.json",
+      "bytes": 776,
+      "sha256": "380c56cbad1482f8e8e3e08b4d9d487d718b731a32f4e241e8b8715b4db0a6bd",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/mid_launch_plan.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/mid_launch_plan.json",
+      "bytes": 3144,
+      "sha256": "37dab31dbc3c2b5b1e22a6168db34d07294c27126fd7348c51d5db5db468fb30",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/mid_training_config.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/mid_training_config.json",
+      "bytes": 1054,
+      "sha256": "c28018ef9ebad29a995a4b6146aa2f28311b1385e4d73741e3d5d1f4260c84a8",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/operator_review.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/operator_review.json",
+      "bytes": 8051,
+      "sha256": "e40404d1b24e51202b9c35d0bc53b0b77a6598b0fb59804543cc72361850f0a9",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/quality_gate_frozen.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/quality_gate_frozen.json",
+      "bytes": 1455,
+      "sha256": "3cf3d05a6a12cf41ec2de294d155b27ba44e94edfb664aef43e7faebe7a864c0",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/sft_config.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/sft_config.json",
+      "bytes": 1044,
+      "sha256": "5ce736cbd417ebe0591f0acbac2ab870b9d5edc4b77a99890b39f2ae4f0af2dc",
+      "identity": "transfer_sha256_only"
+    },
+    "frozen/start_mid_after_authorization.sh": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/frozen/start_mid_after_authorization.sh",
+      "bytes": 2474,
+      "sha256": "0c27121e5d3c076e985dd6f69d279b1a47b54277ba9a4621d800641825a50223",
+      "identity": "transfer_sha256_only"
+    },
+    "mid_metadata/_SUCCESS": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate/_SUCCESS",
+      "bytes": 15,
+      "sha256": "a65094b9e10d38bbbe9ae848b9d0e6d324a6d8d8c25317dfbe8f83b255d77e0b",
+      "identity": "transfer_sha256_only"
+    },
+    "mid_metadata/manifest.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate/manifest.json",
+      "bytes": 1623,
+      "sha256": "1d07085f12dbe8f6d2dd1ceb079d408c17f527894e6c8899570158ad0ca2da6b",
+      "identity": "transfer_sha256_only"
+    },
+    "mid_metadata/train.meta.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate/train.meta.json",
+      "bytes": 222,
+      "sha256": "9301ac6a00b96bcfff829b8f5e31e60b7d2421ea1d50a0b2ae55e7a64a5ae8b3",
+      "identity": "transfer_sha256_only"
+    },
+    "mid_metadata/val.meta.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/mid_packed_candidate/val.meta.json",
+      "bytes": 218,
+      "sha256": "7c2357d22a8e2d2d73df23078d0e1bdff59ca2357444c72e2f6b0b6de4fcd7f1",
+      "identity": "transfer_sha256_only"
+    },
+    "sft_metadata/_SUCCESS": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/sft_assistant_candidate/_SUCCESS",
+      "bytes": 15,
+      "sha256": "a65094b9e10d38bbbe9ae848b9d0e6d324a6d8d8c25317dfbe8f83b255d77e0b",
+      "identity": "transfer_sha256_only"
+    },
+    "sft_metadata/manifest.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/sft_assistant_candidate/manifest.json",
+      "bytes": 1611,
+      "sha256": "4198c3c09269641e94107c40f741a904037fd3e2262cb4a23cc53499c9a9ecb2",
+      "identity": "transfer_sha256_only"
+    },
+    "sft_metadata/train.meta.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/sft_assistant_candidate/train.meta.json",
+      "bytes": 219,
+      "sha256": "fc729f82ec62a3ed9f3d7675bef571e0beafe1f10289f3ee2ef71a19c2f7c0dd",
+      "identity": "transfer_sha256_only"
+    },
+    "sft_metadata/val.meta.json": {
+      "source": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/20261202T013714_151287Z/sft_assistant_candidate/val.meta.json",
+      "bytes": 215,
+      "sha256": "bb0cee78d86be54a725e5d38d63242eb4217b074294e18ac6d7b9e74794a88a7",
+      "identity": "transfer_sha256_only"
+    }
+  },
+  "optional_missing": [
+    {
+      "asset": "EXP002_English_V001_Lightweight_Evidence.zip",
+      "searched": [
+        "/root/rivermind-fs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/published_sources/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/sft_unified_evaluation_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/experiments/exp002_evaluation/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/source_reacceptance_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_batch_shape_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/EXP002_English_V001_Lightweight_Evidence.zip",
+        "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/adapter_runs/EXP002_English_V001_Lightweight_Evidence.zip"
+      ]
+    }
+  ],
+  "optional_skipped": [],
+  "weights_inventory_only": [
+    {
+      "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt",
+      "present": true,
+      "bytes": 1680174967,
+      "sha256_readback": "NOT_PERFORMED"
+    },
+    {
+      "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/checkpoints/checkpoint_step_18259.pt",
+      "present": true,
+      "bytes": 2218143913,
+      "sha256_readback": "NOT_PERFORMED"
+    },
+    {
+      "path": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_english_runs/20261202T035400_271709Z_ie_58poa/mid_training/checkpoints/checkpoint_step_685.pt",
+      "present": true,
+      "bytes": 2218143269,
+      "sha256_readback": "NOT_PERFORMED"
+    },
+    {
+      "path": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/formal_english_runs/20261202T035400_271709Z_ie_58poa/sft/checkpoints/checkpoint_step_640.pt",
+      "present": true,
+      "bytes": 2218143397,
+      "sha256_readback": "NOT_PERFORMED"
+    },
+    {
+      "path": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa/step20_preserved/checkpoint_step_20.pt",
+      "present": true,
+      "bytes": 2218142755,
+      "sha256_readback": "NOT_PERFORMED"
+    }
+  ],
+  "quark_backup": "NOT_PERFORMED",
+  "training_started": false,
+  "serving_started": false,
+  "historical_gate_preserved": true,
+  "revised_gate_note": "English Strict and GSM8K removed from future required evaluation; language pending per last handover. No gate recalculation."
+}

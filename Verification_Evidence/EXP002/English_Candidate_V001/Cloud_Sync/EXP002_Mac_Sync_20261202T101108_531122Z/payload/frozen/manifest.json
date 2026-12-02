@@ -1,0 +1,10 @@
+{
+  "fineweb_backup_receipt.json": "9eb9783023944bfc63c2232e7acb10a50513155d3c2d218473c79e406acdacaf",
+  "freeze_receipt.json": "035d86fdd94cd0bb07dc5731da145833cddaa3eff9ee9e7143ac52f605d3c855",
+  "mid_launch_plan.json": "37dab31dbc3c2b5b1e22a6168db34d07294c27126fd7348c51d5db5db468fb30",
+  "mid_training_config.json": "c28018ef9ebad29a995a4b6146aa2f28311b1385e4d73741e3d5d1f4260c84a8",
+  "operator_review.json": "e40404d1b24e51202b9c35d0bc53b0b77a6598b0fb59804543cc72361850f0a9",
+  "quality_gate_frozen.json": "3cf3d05a6a12cf41ec2de294d155b27ba44e94edfb664aef43e7faebe7a864c0",
+  "sft_config.json": "5ce736cbd417ebe0591f0acbac2ab870b9d5edc4b77a99890b39f2ae4f0af2dc",
+  "start_mid_after_authorization.sh": "0c27121e5d3c076e985dd6f69d279b1a47b54277ba9a4621d800641825a50223"
+}

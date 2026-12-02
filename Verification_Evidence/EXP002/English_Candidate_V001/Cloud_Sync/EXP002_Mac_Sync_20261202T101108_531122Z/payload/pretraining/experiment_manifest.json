@@ -1,0 +1,59 @@
+{
+  "experiment_name": "exp002_nanochat_185m",
+  "run_id": "EXP002_formal_001",
+  "mode": "formal",
+  "source_config": "/root/rivermind-data/readiness/EXP002_2bc8f29/formal_launch/launch_20261201T043541_826878Z/EXP002_formal_frozen.yaml",
+  "budget": {
+    "global_batch_size": 256,
+    "tokens_per_step": 524288,
+    "target_tokens": 3711959040,
+    "planned_tokens": 3711959040,
+    "max_steps": 7080,
+    "warmup_steps": 354
+  },
+  "sessions": [
+    {
+      "started_at": "2026-12-01T04:36:52.694183+00:00",
+      "resume_checkpoint": null,
+      "git": {
+        "commit": null,
+        "dirty": null
+      },
+      "python_version": "3.12.13",
+      "platform": "Linux-5.15.0-191-generic-x86_64-with-glibc2.35",
+      "dataset_sha256": "83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6",
+      "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+      "model_parameters": 184830720,
+      "trainable_parameters": 184830720,
+      "training_samples": 2072519,
+      "train_documents": 4269056,
+      "train_tokens": 4244519648,
+      "usable_train_tokens": 4244518912,
+      "validation_enabled": true,
+      "dp_size": 2,
+      "tokens_per_step": 524288,
+      "max_steps": 7080,
+      "start_step": 0,
+      "device": "cuda:0",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "torch_version": "2.15.0+cu132",
+      "cuda_version": "13.2",
+      "backend": "nccl",
+      "runtime_policy": {
+        "deterministic": true,
+        "warn_only": false,
+        "cublas": ":4096:8",
+        "tf32_override": "0",
+        "cudnn_benchmark": false,
+        "matmul_precision": "highest",
+        "cudnn_allow_tf32": false
+      },
+      "effective_epochs": 0.8745299801835351,
+      "status": "completed",
+      "ended_at": "2026-12-01T13:12:12.006236+00:00"
+    }
+  ],
+  "preparation_dir": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/EXP002_4r1qb1d0/prepared",
+  "tokenizer_artifact": "tokenizer.json",
+  "status": "completed"
+}

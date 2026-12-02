@@ -1,0 +1,2 @@
+RUSTBPE_TRAINING_ONLY_IMPORT_GUARD_ACTIVE
+E02_REGISTRY_FROZEN ['own_base', 'own_sft', 'reference_base', 'reference_chat']

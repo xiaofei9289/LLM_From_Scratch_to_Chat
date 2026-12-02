@@ -1,0 +1,33 @@
+{
+  "script_sha256": "eea8eb8bccefb394a2778978871303acbe6ee04ce826fc944931a559a93ee657",
+  "original_archive_sha256": "2918627232bbb0f9a0560d3e8ca92c3f2520c8e5aa35af5ce791501dd893ec4a",
+  "source_hashes": 100,
+  "snapshot_sha256": "bad6531a729930724f774b11b2e3139d9874344ca9161a5e004b85082cf25e85",
+  "frozen_config_sha256": "a2a601518afd600231c4e138f8d2943c8342cd9ddf7e74dfe1b1c8e72f00fdec",
+  "packages": {
+    "lm_eval": "0.4.9.2",
+    "transformers": "4.57.1",
+    "datasets": "3.6.0",
+    "tokenizers": "0.22.1",
+    "torch": "2.15.0+cu132",
+    "tiktoken": "0.14.0",
+    "numpy": "2.5.5"
+  },
+  "source_commit": "d6d86cbf4c0bcc1de5bbab28cae1f98038d0362a",
+  "source_tree": "2bb55bacbf9418116feb861d9505bb225a5b4270",
+  "reference_revision": "384fdf0cf99615721b29d42be03f93c9f869c515",
+  "reference_assets": {
+    "README.md": "01bf6b5e359aa290bd1067514cbc00dd7c059456099f3e8905f22502daac104c",
+    "base_checkpoints/d12/model_007080.pt": "c2a2a92d4d42f494ee14edfadc5c2c3cc7c38eac79fe2be2316ddc12398b41e9",
+    "base_checkpoints/d12/meta_007080.json": "53e1f772c764c05392d66ead7d62a34ffdfb852d4cbb7a83435f031da7e8f9d6",
+    "tokenizer/tokenizer.pkl": "4c060565a46fe83b49d99005acba796f2a630daa7970eb49f7513b89f9fb40e0",
+    "tokenizer/token_bytes.pt": "ae39c27aae519d14071efc95f9a558ba0b7ede47e7d83ad4f198422b44c5f70e",
+    "course_patch.diff": "75997b70874d161d40aecde085fe5ba87a13ba51da589961b76578e6adc7ecf8"
+  },
+  "metadata_sha256": "652b9200e3a33c4f220cf939c9f326f7f37f4b9ff5f0cff197d48fa7f31a883a",
+  "validation_path": "/root/rivermind-data/llm_experiments/formal_preparation/formal_v001/fineweb_split_zsd7fnpd/validation.jsonl",
+  "validation_sha256": "ed8b0fa616d8c9c4c21b9da5bb357d9083bfb10ea891f6393bd8b8c356312d63",
+  "gpu_inventory": "0, GPU-e8a9dad6-c779-88ec-0d92-c300fd37532b, NVIDIA GeForce RTX 4090, 49140 MiB, 580.119.02\n1, GPU-51a87305-8013-4674-1469-0f412a298831, NVIDIA GeForce RTX 4090, 49140 MiB, 580.119.02",
+  "formal_sft_authorized": false,
+  "backup_verified": false
+}

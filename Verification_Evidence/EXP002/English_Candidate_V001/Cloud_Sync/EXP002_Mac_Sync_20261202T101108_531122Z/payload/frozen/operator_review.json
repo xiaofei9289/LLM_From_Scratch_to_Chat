@@ -1,0 +1,66 @@
+{
+  "run_dir": "/root/rivermind-data/post_training/EXP002_english_nanochat_candidate_v001/preformal_review_runs/20261202T035400_271709Z_ie_58poa",
+  "review_manifest_sha256": "1a62cfb6c527804224fd779d5e4fc0a288a86ed145135dae453d186883c36095",
+  "reviewer": "Project operator (explicit approval in conversation); ChatGPT-assisted sample screening and evidence audit",
+  "reviewed_utc": "2026-12-02T04:12:00+00:00",
+  "dataset_licenses": {
+    "smol": {
+      "license": "Apache-2.0",
+      "evidence_and_conditions": "Pinned HuggingFaceTB/smol-smoltalk card; retain license, notices and attribution, check upstream subset terms; internal experimental use proposed.",
+      "approved_for_intended_use": true
+    },
+    "mmlu": {
+      "license": "MIT",
+      "evidence_and_conditions": "Pinned cais/mmlu card and licensing section; retain copyright and MIT notice; third-party question rights not independently established.",
+      "approved_for_intended_use": true
+    },
+    "gsm": {
+      "license": "MIT",
+      "evidence_and_conditions": "Pinned openai/gsm8k card explicitly states MIT; preserve notice.",
+      "approved_for_intended_use": true
+    },
+    "arc": {
+      "license": "CC BY-SA 4.0 (card metadata)",
+      "evidence_and_conditions": "Pinned allenai/ai2_arc card metadata; licensing section incomplete. Verify upstream license, attribution and share-alike for covered adaptations before distribution; no blanket weight-license conclusion.",
+      "approved_for_intended_use": true
+    }
+  },
+  "language_quality": {
+    "reviewed_samples": 96,
+    "acceptable_samples": 75,
+    "issues_and_disposition": "AI-assisted screening of 96 records (64 unique conversations, 32 cross-stage repeats); 75/96 acceptable, 21/96 flagged; unique 50/64 acceptable. Criterion: usable English/format and no identified material answer/context defect or visible substantive source corruption; not domain-expert verification of every label or statistical estimate of corpus quality. Flagged record IDs and reasons: 1: Unstated assumption: people not hating policy all favor it.; 2: Incorrect possessive mens' rather than men's in editing advice.; 13: Duplicated sentence fragment and OCR text Questions in stem.; 14: Duplicated sentence fragment and OCR text Questions in stem.; 15: Duplicated sentence fragment and OCR text Questions in stem.; 20: Julie renamed Maila in solution; arithmetic remains correct.; 26: Overgeneralized antiderivative properties and convergence wording; main calculations correct.; 29: Overbroad claim that first parameter of every method is self; static/class methods are exceptions.; 32: Initial edit explanation confuses their/its; later self-correction retained.; 35: Stem ends in truncated word th before answer options.; 36: Visible mojibake in price sign.; 38: Extraneous OCR number 59 in stem.; 39: Extraneous OCR number 111 in stem.; 41: Weekend mileage mislabeled as work mileage; final arithmetic correct.; 49: Unstated assumption: people not hating policy all favor it.; 50: Incorrect possessive mens' rather than men's in editing advice.; 60: Julie renamed Maila in solution; arithmetic remains correct.; 74: Overgeneralized antiderivative properties and convergence wording; main calculations correct.; 77: Overbroad claim that first parameter of every method is self; static/class methods are exceptions.; 80: Initial edit explanation confuses their/its; later self-correction retained.; 81: Weekend mileage mislabeled as work mileage; final arithmetic correct.. Minor stylistic/punctuation issues may be retained. Duplicate records classified consistently. Operator explicitly approved retaining frozen corpus for internal research with documented annotation/formatting limitations and residual risk. No dataset edits or new filtering; this is not a human per-item expert certification. Supplemental EXP002_sample_review_96.csv SHA256=89b37a8b644175f7ea543e03be20e1826f5696e484a9fe04db9e1e22b557904e",
+    "approved": true
+  },
+  "semantic_overlap": {
+    "reviewed_exact_exclusion_and_residual_risk": true,
+    "notes": "Normalization exact hash exclusion (74467 heldout hashes); no semantic paraphrase or pretraining contamination proof. Cross-stage repeated training examples intentional; sampled train/val exact overlap 0. Operator explicitly accepted residual risk; no claim of semantic decontamination."
+  },
+  "fineweb_bpb_candidate_id": 1,
+  "fineweb_base_identity_and_protocol_verified": true,
+  "fineweb_protocol_details": "Own Base aggregate candidate 1, BPB 0.9820299162917918, 256 documents, 254632 UTF-8 bytes, 52572 ordinary tokens, total NLL 173325.77887779474 nats. Recomputed row hashes and BPB agree. Deterministic reservoir seed 42, first 1024 Unicode code points, BOS context, no EOS, max context 2048; exact corpus.json. Cloud reported scorer identity and relevant code excerpts; fixed corpus SHA256 and original BPB registry SHA256 matched. Full scorer and registry contents not independently inspected; operator approved this protocol. Full live registry model binding and scorer hash must pass the supplied pre-freeze cloud checks; no claim of independent local inspection of those two files.",
+  "fineweb_text_files": [
+    {
+      "path": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/corpus.json",
+      "sha256": "8d0dd43a1bc934a45bf48fd3f4b4deae266ee4d30dc44e859c6242dcc7c23d7f"
+    }
+  ],
+  "fineweb_scorer_identity": "/root/rivermind-data/EXP002_Pre_Report_All_In_One.py; SHA256=eea8eb8bccefb394a2778978871303acbe6ee04ce826fc944931a559a93ee657; cloud log reports bpb() at lines 324-338, TF32 override 0, roundtrip check, max context 2048, raw UTF-8 byte denominator. Registry /root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/03_registry/registry.json SHA256=759102ca00b0f4acb43ce308711c8ee603f3d395eb06053b4c6952bdcbde21f7 matches original BPB report. Full scorer/registry contents not independently received; operator protocol approval granted; mandatory live-file SHA256 and own_base step/weights/tokenizer binding checks before freeze.",
+  "english_strict_scoring_rubric": "Approved: 40 fixed cases, greedy deterministic generation, primary max_new_tokens=64, 128/256 sensitivity only; use native conversation template with same stop handling; compare decoded assistant text stripped of outer whitespace to expected with exact case-sensitive equality for all strip_exact cases; empty, error, truncation and extra output fail; denominator 40, at least 8 passes. No best-of-budgets selection; report 20 arithmetic, 10 formatting, 10 history separately. Keep existing answer-letter MCQ baseline and report answer-text and option-rotation diagnostics separately; no substitution of diagnostics for the frozen primary metric.",
+  "english_language_compliance_rubric": "Approved: primary 64-token outputs; denominator 40 including empty/error as fail. English natural-language responses or valid requested language-neutral numeric/code-only outputs pass language criterion independently of correctness; non-English prose, mixed non-English prose, gibberish or empty fail. At least 38/40. Human adjudication of ambiguous cases recorded; no Han-character-only proxy.",
+  "evaluation_protocol_approved": true,
+  "quality_thresholds": {
+    "fineweb_bpb_relative_increase_max": 0.15,
+    "arc_easy_validation_accuracy_drop_max_pp": 5,
+    "english_strict_instruction_rate_min": 0.2,
+    "english_response_language_rate_min": 0.95
+  },
+  "quality_thresholds_approved": true,
+  "candidate_configs_approved": true,
+  "backup_policy": {
+    "mode": "same_platform_only_explicit_waiver",
+    "reason": "Operator explicitly approved the 60-file, 6175716065-byte JuiceFS recovery copy with full SHA256 readback and waived additional off-platform backup for this preformal launch. Same-platform copy is not independent disaster recovery; no external backup claimed. Preserve original assets.",
+    "external_receipt_path": "",
+    "external_receipt_sha256": ""
+  },
+  "approve_configuration_freeze": true
+}

@@ -1,0 +1,10 @@
+{
+  "status": "PREFORMAL_REVIEW_AND_CONFIG_FREEZE_PASS_LAUNCH_AUTHORIZATION_PENDING",
+  "review_manifest_sha256": "1a62cfb6c527804224fd779d5e4fc0a288a86ed145135dae453d186883c36095",
+  "review_sha256": "e40404d1b24e51202b9c35d0bc53b0b77a6598b0fb59804543cc72361850f0a9",
+  "formal_training_authorized": false,
+  "formal_training_started": false,
+  "source_commit": "53421f6b112d3216d3ff777d93473e295fdeeef0",
+  "mid_steps": 685,
+  "sft_steps": 640
+}

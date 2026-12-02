@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "stage": "02_tokenizer",
+  "elapsed_seconds": 4.877356864046305,
+  "files": {
+    "conversion_receipt.json": "127ea19fb51d53fd455d8a71aba1bcb82e938991fcd6459c926f213603d3d339",
+    "stage.log": "1c127ff0b9f96dc021c3ec5cf09156edfa25bac13a0c7fce376a9e61195dd808",
+    "tokenizer.json": "83f5f8d1505f63e528b6328476e2b0bd160d7fc9de2011e640da8de639f56ce8"
+  },
+  "finished_utc": "20261201T162747_312038Z"
+}

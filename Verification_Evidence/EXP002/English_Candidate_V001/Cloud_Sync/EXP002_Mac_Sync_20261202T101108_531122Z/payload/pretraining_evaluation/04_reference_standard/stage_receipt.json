@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "stage": "04_reference_standard",
+  "elapsed_seconds": 39.96856695180759,
+  "files": {
+    "stage.log": "174ad166e99b121eec233eb08e3f6a3e1b45e880c6b11dd0a10657009f6804cd",
+    "standard.json": "aed2a4ac202c808c7f06631dd87c66fae7e0a64e38470ff53d8c3d98476a3a95"
+  },
+  "finished_utc": "20261201T162854_174709Z"
+}

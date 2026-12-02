@@ -1,0 +1,34 @@
+{
+  "status": "approved_configuration_and_evaluation_plan_NOT_training_authorization",
+  "source_commit": "53421f6b112d3216d3ff777d93473e295fdeeef0",
+  "base_sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b",
+  "base_fineweb_bpb": 0.9820299162917918,
+  "fineweb_evidence": {
+    "id": 1,
+    "member": "01_identity/pretraining/08_bpb_own/bpb.json",
+    "json_pointer": "/bpb",
+    "value": 0.9820299162917918,
+    "member_sha256": "b37b1a186cef5930c2bc4851c6aac5b6769b51bb14ee9889dfcad159db8cb5c8"
+  },
+  "fineweb_text_files": [
+    {
+      "path": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/07_bpb_corpus/corpus.json",
+      "sha256": "8d0dd43a1bc934a45bf48fd3f4b4deae266ee4d30dc44e859c6242dcc7c23d7f"
+    }
+  ],
+  "fineweb_bpb_max": 1.1293344037355606,
+  "base_arc_easy_validation_accuracy": 0.2736842105263158,
+  "arc_easy_accuracy_min": 0.22368421052631582,
+  "english_strict_instruction_rate_min": 0.2,
+  "english_response_language_rate_min": 0.95,
+  "base_assistant_validation": {
+    "samples": 202,
+    "supervised_tokens": 69750,
+    "dataset_sha256": "4198c3c09269641e94107c40f741a904037fd3e2262cb4a23cc53499c9a9ecb2",
+    "assistant_loss": 2.560541090305561,
+    "assistant_ppl": 12.942818654894628
+  },
+  "evaluation_plan_sha256": "f034dc0ff6e13f6f5fdb37e995bfef9888e283e2ef7a1ccdb539fa9fd20977f0",
+  "test_set_model_selection": false,
+  "formal_training_authorized": false
+}

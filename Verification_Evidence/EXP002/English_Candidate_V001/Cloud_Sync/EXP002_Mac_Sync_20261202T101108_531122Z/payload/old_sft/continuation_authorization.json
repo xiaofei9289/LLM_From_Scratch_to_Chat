@@ -1,0 +1,32 @@
+{
+  "status": "EXP002_SFT_CONTINUATION_AUTHORIZED",
+  "experiment_id": "EXP002",
+  "start_step": 20,
+  "start_checkpoint": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_SFT_formal_001/checkpoints/checkpoint_step_20.pt",
+  "start_checkpoint_sha256": "5e9dca4e9304e63a822bd5b2e5a75d3a937f93740adf7d9fffc3fce07fe1097d",
+  "target_step": 18259,
+  "step20_archive_sha256": "9c92a22a88eea10b5905ce93573f824d7608fa174043774e6cef430a6652fc50",
+  "step20_checkpoint_sha256": "5e9dca4e9304e63a822bd5b2e5a75d3a937f93740adf7d9fffc3fce07fe1097d",
+  "config_sha256": "21f1a25f7cc830cba09c5f7290facc7418b91476c4dab77de1c4850f4383a2d1",
+  "dataset_sha256": "6b6c1c07b823b832fcfddb4a07ddb7cf8721998e96f3aa0f3d27fc948eea915a",
+  "source_hashes_sha256": "aa5bce94d6a650c9204fc4dd10e00b69268e9c8de5bc95cea2dc7e9f3adf0978",
+  "base_checkpoint_sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b",
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+  "independent_backup_verified": false,
+  "backup_status": "WAIVED_BY_OPERATOR_FOR_FORMAL_SFT",
+  "continuation_authorized": true,
+  "formal_sft_complete": false,
+  "gpu_identity": [
+    {
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_bytes": 50864390144,
+      "free_bytes": 50450071552
+    },
+    {
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_bytes": 50864390144,
+      "free_bytes": 50450071552
+    }
+  ],
+  "created_utc": "20261201T174601_754434Z"
+}

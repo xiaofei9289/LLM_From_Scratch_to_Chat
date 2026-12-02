@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "stage": "03_registry",
+  "elapsed_seconds": 26.537283712998033,
+  "files": {
+    "assets.json": "371a87ae41cc4ffdcd061309daabac4cc8a47db633fc90bf07e14c9d41858f0c",
+    "registry.json": "759102ca00b0f4acb43ce308711c8ee603f3d395eb06053b4c6952bdcbde21f7",
+    "stage.log": "89169dce85f8ddb4ac173f3b054fa46cd210c4f16c27071d5a3c0332135bc93d"
+  },
+  "finished_utc": "20261201T162814_035676Z"
+}

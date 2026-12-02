@@ -1,0 +1,38 @@
+{
+  "format": "sft_v1",
+  "template_version": "messages_v1_system_into_user_assistant_end",
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+  "context_length": 2048,
+  "files": {
+    "train.bin": "12eba45f5fb01f4e096ceb3efb2ce1b86113a86bbb65be7003493c14c45923e0",
+    "train.mask.bin": "994326d373d89f9f742a042e8f63ab51debb3c576bdd5ab41c6487716e357ea2",
+    "train.meta.json": "9301ac6a00b96bcfff829b8f5e31e60b7d2421ea1d50a0b2ae55e7a64a5ae8b3",
+    "train.offsets.bin": "2c2c67648a028eb8f7913b77d816906647b9c44bccbe60ce704391bf18c47313",
+    "val.bin": "f339bcb22c5b991ed9b6597eac6233deec61020d9c3b31ee1ad17f4cd971b997",
+    "val.mask.bin": "22ee0e7a289bcdcc223be94dbb9547e2f5da80ce769047f37d82c952313fa786",
+    "val.meta.json": "7c2357d22a8e2d2d73df23078d0e1bdff59ca2357444c72e2f6b0b6de4fcd7f1",
+    "val.offsets.bin": "0daae15e1e271f95bb62ab5bf3d435d81bb6e725ea0c49a21c44f568daf28a8d"
+  },
+  "splits": {
+    "train": {
+      "retained": 175312,
+      "too_long": 0,
+      "duplicates": 0,
+      "supervised_tokens": 358517410,
+      "tokens": 359214051,
+      "source_sha256": "a26d933add53b3b35cdb80f31812633ca1040ff84797c3885fa8cf1b7e8bf9eb",
+      "padding_ratio": 6.600954655100466e-07,
+      "supervised_ratio": 0.9985473276305245
+    },
+    "val": {
+      "retained": 1854,
+      "too_long": 0,
+      "duplicates": 0,
+      "supervised_tokens": 3790050,
+      "tokens": 3797331,
+      "source_sha256": "942909498976cbb5435545f8eebb97be881e654e173ff65eb6e9e4ac7f48cd05",
+      "padding_ratio": 0.0003990000505663671,
+      "supervised_ratio": 0.9981717106593851
+    }
+  }
+}

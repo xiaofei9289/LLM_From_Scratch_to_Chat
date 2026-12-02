@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "stage": "12_audit",
+  "elapsed_seconds": 0.1405785558745265,
+  "files": {
+    "pre_report_evidence_summary.json": "e94648580a37e86504d19ef1b8426a3810105e231bbbf7394ca511810c4fd038",
+    "stage.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finished_utc": "20261201T163633_597637Z"
+}

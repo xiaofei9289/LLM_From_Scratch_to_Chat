@@ -1,0 +1,22 @@
+{
+  "status": "EXP002_PRETRAIN_ARTIFACT_ACCEPTANCE_PASS",
+  "checkpoint": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt",
+  "checkpoint_sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b",
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f",
+  "dataset_sha256": "83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6",
+  "model_parameters": 184830720,
+  "final_step": 7080,
+  "tokens_seen": 3711959040,
+  "train_records": 709,
+  "validation_records": 15,
+  "final_train_loss": 3.160949945449829,
+  "final_val_loss": 3.1887167406082155,
+  "final_perplexity": 24.25727908045545,
+  "session_train_s": 30843.49311892083,
+  "session_wall_s": 30918.108862791676,
+  "peak_allocated_bytes": 14742288384,
+  "peak_reserved_bytes": 15351152640,
+  "backup_verified": false,
+  "formal_sft_authorized": false,
+  "training_tokens_per_second": 120348.20523369683
+}

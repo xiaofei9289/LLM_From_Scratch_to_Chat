@@ -1,0 +1,9 @@
+MODEL_PARAMETERS own_base 184830720
+BPB own_base 32 / 256
+BPB own_base 64 / 256
+BPB own_base 96 / 256
+BPB own_base 128 / 256
+BPB own_base 160 / 256
+BPB own_base 192 / 256
+BPB own_base 224 / 256
+BPB own_base 256 / 256

@@ -1,0 +1,24 @@
+{
+  "status": "TOKENIZER_SAFE_CONVERSION_AND_WRAPPER_EQUIVALENCE_PASS",
+  "source_pickle_sha256": "4c060565a46fe83b49d99005acba796f2a630daa7970eb49f7513b89f9fb40e0",
+  "tokenizer_sha256": "83f5f8d1505f63e528b6328476e2b0bd160d7fc9de2011e640da8de639f56ce8",
+  "tokenizer_format": "tiktoken_json",
+  "vocab_size": 65536,
+  "full_token_checks": 65536,
+  "ordinary_text_checks": 1130,
+  "publisher_token_bytes_checks": 65536,
+  "special_tokens": {
+    "<|bos|>": 65527,
+    "<|user_start|>": 65528,
+    "<|user_end|>": 65529,
+    "<|assistant_start|>": 65530,
+    "<|assistant_end|>": 65531,
+    "<|python_start|>": 65532,
+    "<|python_end|>": 65533,
+    "<|output_start|>": 65534,
+    "<|output_end|>": 65535
+  },
+  "pickle_deserialized": false,
+  "rustbpe_mode": "training_only_fail_on_use_guard",
+  "scope": "Native wrapper reconstructed from exact static data, not direct pickle deserialization; verified against frozen Adapter."
+}

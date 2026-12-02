@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "stage": "07_bpb_corpus",
+  "elapsed_seconds": 1.894012785051018,
+  "files": {
+    "corpus.json": "8d0dd43a1bc934a45bf48fd3f4b4deae266ee4d30dc44e859c6242dcc7c23d7f",
+    "stage.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finished_utc": "20261201T163010_207012Z"
+}

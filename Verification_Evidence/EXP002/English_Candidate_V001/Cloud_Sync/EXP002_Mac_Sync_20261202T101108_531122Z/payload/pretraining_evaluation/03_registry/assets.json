@@ -1,0 +1,72 @@
+{
+  "experiment_id": "exp002",
+  "status": "reviewed_formal_assets",
+  "provenance": "EXP002 pre-report operator-requested evaluation; original own assets and pinned reference repository verified; derived tokenizer exact static conversion; no SFT authorization.",
+  "models": {
+    "own_base": {
+      "kind": "own",
+      "stage": "base",
+      "step": 7080,
+      "context": 2048,
+      "model_config": {
+        "vocab_size": 65536,
+        "context_length": 2048,
+        "d_model": 768,
+        "n_layers": 12,
+        "n_heads": 6,
+        "n_kv_heads": 3,
+        "qk_norm_scale": 1.0,
+        "mlp_type": "swiglu",
+        "d_ff": 4096,
+        "norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "tie_weights": true,
+        "use_residual_scaling": false,
+        "use_embedding_residual": false
+      },
+      "weights": {
+        "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/checkpoints/checkpoint_step_7080.pt",
+        "sha256": "38ff6101448e614ddf91a85aa04469c7b0eb5534b85c59315301471d9304cf2b"
+      },
+      "tokenizer": {
+        "path": "/root/rivermind-data/experiments/exp002_nanochat_185m/EXP002_formal_001/tokenizer.json",
+        "sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f"
+      },
+      "dataset_sha256": "83b47e9592fbb0c568ccec621658ff422029c25d1e8f5b2b56d64ac69af738b6"
+    },
+    "own_sft": {
+      "status": "unavailable",
+      "reason": "SFT not trained"
+    },
+    "reference_base": {
+      "kind": "reference",
+      "family": "nanochat",
+      "stage": "base",
+      "repo": "sh-lee/nanochat-d12-base",
+      "revision": "384fdf0cf99615721b29d42be03f93c9f869c515",
+      "source_revision": "d6d86cbf4c0bcc1de5bbab28cae1f98038d0362a",
+      "source_dir": "/root/rivermind-data/reference_models/EXP002_nanochat_d12/acquire_20261201T140237_115111Z/nanochat_source",
+      "layout": "nanochat_d6d86cb_native",
+      "context": 2048,
+      "weights": {
+        "path": "/root/rivermind-data/reference_models/EXP002_nanochat_d12/acquire_20261201T140237_115111Z/remote/base_checkpoints/d12/model_007080.pt",
+        "sha256": "c2a2a92d4d42f494ee14edfadc5c2c3cc7c38eac79fe2be2316ddc12398b41e9"
+      },
+      "config": {
+        "path": "/root/rivermind-data/reference_models/EXP002_nanochat_d12/acquire_20261201T140237_115111Z/remote/base_checkpoints/d12/meta_007080.json",
+        "sha256": "53e1f772c764c05392d66ead7d62a34ffdfb852d4cbb7a83435f031da7e8f9d6"
+      },
+      "tokenizer": {
+        "path": "/root/rivermind-data/experiments/exp002_evaluation/EXP002_pre_report_all_in_one_v1/02_tokenizer/tokenizer.json",
+        "sha256": "83f5f8d1505f63e528b6328476e2b0bd160d7fc9de2011e640da8de639f56ce8"
+      },
+      "tokenizer_format": "tiktoken_json",
+      "tokenizer_provenance": "Literal extraction of pinned tokenizer.pkl 4c060565a46fe83b49d99005acba796f2a630daa7970eb49f7513b89f9fb40e0; conversion receipt 127ea19fb51d53fd455d8a71aba1bcb82e938991fcd6459c926f213603d3d339"
+    },
+    "reference_chat": {
+      "status": "unavailable",
+      "reason": "Reference asset identity not reviewed"
+    }
+  },
+  "historical": {}
+}

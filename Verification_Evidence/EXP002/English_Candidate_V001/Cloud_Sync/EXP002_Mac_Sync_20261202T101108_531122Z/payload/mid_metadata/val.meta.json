@@ -1,0 +1,8 @@
+{
+  "dtype": "uint16",
+  "offsets_dtype": "uint64",
+  "byte_order": "little",
+  "num_tokens": 3797331,
+  "num_documents": 1854,
+  "tokenizer_sha256": "5090cdd4326839d478ad854c0d0eab802cc05a13d7ba03ac3bda1717f2edeb2f"
+}

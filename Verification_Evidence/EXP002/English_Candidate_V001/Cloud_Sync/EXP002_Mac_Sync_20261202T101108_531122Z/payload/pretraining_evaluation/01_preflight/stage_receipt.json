@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "stage": "01_preflight",
+  "elapsed_seconds": 24.19795302161947,
+  "files": {
+    "preflight.json": "b5d5dc7d66a652dd54e615263d72dd543ef25f2979ba7955976cf2886ab97131",
+    "stage.log": "db499a4cc8eee3c5c85a062cbde82bcc2e08f9e8fcfd616be6b06ed2d565ec5b"
+  },
+  "finished_utc": "20261201T162742_335445Z"
+}

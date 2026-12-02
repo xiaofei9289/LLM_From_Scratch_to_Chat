@@ -1,0 +1,1138 @@
+{
+  "protocol_id": "D_Lite_V_shared_standard_mcq_v2",
+  "harness_version": "0.4.9.2",
+  "packages": {
+    "lm_eval": "0.4.9.2",
+    "transformers": "4.57.1",
+    "datasets": "3.6.0",
+    "tokenizers": "0.22.1",
+    "torch": "2.15.0+cu132",
+    "tiktoken": "0.14.0",
+    "numpy": "2.5.5"
+  },
+  "seed": 42,
+  "num_fewshot": 0,
+  "context": 512,
+  "precision": "fp32_tf32_off",
+  "input_style": "plain_text_all_models",
+  "boundary_policy": "move trailing whitespace; joint encode when stable; explicit separately encoded suffix fallback; preserve targets; left context truncation recorded",
+  "tasks": {
+    "arc_easy": {
+      "source_count": 2376,
+      "split": "test",
+      "dataset_fingerprint": "b019ca21ba59e1f3",
+      "task_config": {
+        "dataset_path": "allenai/ai2_arc",
+        "dataset_name": "ARC-Easy",
+        "test_split": "test",
+        "validation_split": "validation",
+        "doc_to_text": "Question: {{question}}\nAnswer:",
+        "doc_to_choice": "{{choices.text}}",
+        "doc_to_target": "{{choices.label.index(answerKey)}}",
+        "description": "",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 1.0
+        }
+      },
+      "records": [
+        {
+          "index": 26,
+          "doc_sha256": "3030e75ac4dce034025ddac9e561b38f9e4bddfdaf1d706f244fdf060578f5ea"
+        },
+        {
+          "index": 102,
+          "doc_sha256": "bedc30935989d63db3f7394ce6a8c8fa3d79173b2588f19154eb4cd490f3fa39"
+        },
+        {
+          "index": 108,
+          "doc_sha256": "c8c0dc53d77d28495167bfb755406a187b3a1c2cf1708651c5f7dabfb612c2bc"
+        },
+        {
+          "index": 122,
+          "doc_sha256": "7c615921eda784a281bfe7e4d2bd6ec6f7f8f3385b02e4d5ebf9aa90744c1134"
+        },
+        {
+          "index": 130,
+          "doc_sha256": "f7351b3151b90df23c53676046f17a00756b724a90533ef6c4da3755d5356883"
+        },
+        {
+          "index": 131,
+          "doc_sha256": "1cea5cbf69216749d2638ab3af4798083016a7fcbafe59e913698e71f0f5eb22"
+        },
+        {
+          "index": 177,
+          "doc_sha256": "1cd3337dd6eaacb92e7d01f98d685a3112bce1b3e3753acce5eb62c64023cebc"
+        },
+        {
+          "index": 187,
+          "doc_sha256": "7d5be1676e14e37cf840e05a1904e0706e35c586d142a4cd0a6a860c16631ff5"
+        },
+        {
+          "index": 229,
+          "doc_sha256": "4d326ced0043e79064db6a83ea725194f8038e2b4a28454d77848ac99f84833d"
+        },
+        {
+          "index": 271,
+          "doc_sha256": "63b123fa9403b65978bc175e8895b35ed065726dbce24a9f2f985f874cbfdc6f"
+        },
+        {
+          "index": 284,
+          "doc_sha256": "24a7291ff42630a405b670671f581ac34dad10c83e7aaab7bc186a3387efd958"
+        },
+        {
+          "index": 292,
+          "doc_sha256": "4f20e84dbfb90bbd322cb59141172dae75affe28dc751175fa6516da5959a9c3"
+        },
+        {
+          "index": 322,
+          "doc_sha256": "7126f0683d3541ba219171acf0557b8f400889351fb8f473e629d84bfdf6c59a"
+        },
+        {
+          "index": 326,
+          "doc_sha256": "19f785120a6e95879b9452303e717e25a57db89433cc43e1898d6e41011add0f"
+        },
+        {
+          "index": 356,
+          "doc_sha256": "1ec232719a90efa7f45cee452043ced03e637d6d99d6ecf3302c360aabec8a6d"
+        },
+        {
+          "index": 379,
+          "doc_sha256": "cae5c8ad433e90884d2dd3b1d4303dbb3816ef58da1246686eb36da903bf1f6b"
+        },
+        {
+          "index": 383,
+          "doc_sha256": "38ede1b1331bac7aaa22273d8ad00aa4909c6a3a97a92b618aff97d1a89cd1f0"
+        },
+        {
+          "index": 396,
+          "doc_sha256": "d655f3d69d462104003d5c4f049df4468ee507450b259bfcd0aa1f78d2764f59"
+        },
+        {
+          "index": 413,
+          "doc_sha256": "64aafb0f724ea2a3525f00309f6cc0c329c7c890f202dbb8598487a6cbbabb9a"
+        },
+        {
+          "index": 418,
+          "doc_sha256": "964018f04449ba438e0c247eadf48d4a4f67b05c83553151bae205e76a20cb6a"
+        },
+        {
+          "index": 419,
+          "doc_sha256": "880c4faf6ded92bb9eed96177b3c43120983dc446fc344ec3e6668ef39331701"
+        },
+        {
+          "index": 456,
+          "doc_sha256": "446aef2c51eff757e04de84bec8b2a5560d0e832d248789fffa28a77feef248b"
+        },
+        {
+          "index": 511,
+          "doc_sha256": "9f251a51d8379e20d5cf9704a4ca063c2a88600cf23a4418ca5938067ae5f4fd"
+        },
+        {
+          "index": 566,
+          "doc_sha256": "c6b123048b06277adae7811afa300ca9e549ba99c18db5e0209da531b7bd28f7"
+        },
+        {
+          "index": 571,
+          "doc_sha256": "cb18a840b8faa133ada533e5bacad5086c48d7f74066c74232f1051228fbd52d"
+        },
+        {
+          "index": 585,
+          "doc_sha256": "07b5d32ac6fc21a6511a6b1d83c37cc40aab0b0f76c31b1cea92e6495d7b7049"
+        },
+        {
+          "index": 636,
+          "doc_sha256": "13d2cd3bb8afb418f2b0b1b7aaa11fd78524dedf9f134c34bfcebe5505e14b28"
+        },
+        {
+          "index": 653,
+          "doc_sha256": "1625020b8e75831ec4c41a99a382af89eae60426a1acf503b5ddbdbb146d6832"
+        },
+        {
+          "index": 666,
+          "doc_sha256": "eb6f1f8577ac2b2f2fffa05505aca3ffa8d635329dc598ca97c63cf843a7cc0d"
+        },
+        {
+          "index": 669,
+          "doc_sha256": "b8b8ad75dd244d786f29e3524a39d9515db9c4734ca7afaf7caea90279a49a2a"
+        },
+        {
+          "index": 700,
+          "doc_sha256": "7ecd110cd69496c1a72178888947e88bacef152c62426a3a2515f68c175efc9f"
+        },
+        {
+          "index": 787,
+          "doc_sha256": "77c5a7d5457390198562a48a558225fa03300fd5e5bd938a26a72e98ce7b534a"
+        },
+        {
+          "index": 814,
+          "doc_sha256": "f4d4b304b462edf59a48cba9b8c28d0576bb44d4bc9c193c77e40aaa87d74a28"
+        },
+        {
+          "index": 858,
+          "doc_sha256": "a82f0a6c323d7350561410108996e87139aa3f987a0e4dfb23ed55c7ba801275"
+        },
+        {
+          "index": 864,
+          "doc_sha256": "918ea15e9db60776459fcae51c8b4fe4c4869dc27d015ace3aca719b3a3bafa8"
+        },
+        {
+          "index": 870,
+          "doc_sha256": "e5bdd7133d048593f6267122878c19536095a18aa19e3188df014c98d0dc1955"
+        },
+        {
+          "index": 881,
+          "doc_sha256": "d8b1d860053882abd4fd2439d5ae9e666a5a28d96382c649ca78df4359b4fb15"
+        },
+        {
+          "index": 895,
+          "doc_sha256": "487ef0f74317cf68f022adbb192a71c5911dbd61adf8b183768e5d3e2dcfba58"
+        },
+        {
+          "index": 898,
+          "doc_sha256": "b74828b7eb10313f997da6b05a16058d642c469f72e8563196b492009b8a047b"
+        },
+        {
+          "index": 899,
+          "doc_sha256": "0b971bfb63ad4c59e65db495b21fb0265ee1385d5be46f6ce1848c66a5743f81"
+        },
+        {
+          "index": 902,
+          "doc_sha256": "0069fa326058dda2372c9be5b7f31ead4e51a679d73cf4963e816c13102c8c8a"
+        },
+        {
+          "index": 914,
+          "doc_sha256": "74c1268e2f2ff0aabda244bc9f86e2809b0ab1a1cff9e6a9ac490c760112d3f9"
+        },
+        {
+          "index": 933,
+          "doc_sha256": "8ec5f61cc4bc07ab0fcae5f0352f63c8a278cbd171fa79a214a2abe801e36f3b"
+        },
+        {
+          "index": 938,
+          "doc_sha256": "ac8fd29e19cdeb28dd239bac222d5dc26148acb0b0468db5e249c287cc1c5d1b"
+        },
+        {
+          "index": 952,
+          "doc_sha256": "c169ac6449e1f5b6a0be4c73a2cf92920f632308597463eee42ff14ba296bb7a"
+        },
+        {
+          "index": 953,
+          "doc_sha256": "e1c6ec942985c442a88b911400d76788afd2691e29c9314b2ca6c8ca2ef36e11"
+        },
+        {
+          "index": 1002,
+          "doc_sha256": "e57611a26b9b7b58e61e4a2ad806446ad0def38074dce0575cbe97449df91565"
+        },
+        {
+          "index": 1003,
+          "doc_sha256": "7d730ee58fedcf4d4cdcbe253601c18f27028025fa00182516515bb5a59694f3"
+        },
+        {
+          "index": 1010,
+          "doc_sha256": "d087e5c7d3398be0857c687fbe8e815a9d09cfebee50f708b420059b9b110ae4"
+        },
+        {
+          "index": 1076,
+          "doc_sha256": "3dd1b7ca2ea5689ad7e8235288598f67ce00dc0102ec9a4cfd090f438c966e6e"
+        },
+        {
+          "index": 1083,
+          "doc_sha256": "6a7635e3735517a38a766e4c33630f2b91a03189fc38f4a32d095dc34e433623"
+        },
+        {
+          "index": 1084,
+          "doc_sha256": "3109ea5bd5864ff17fd67be427738d062b9d4c2170b18c31f5ea4cbad0874c67"
+        },
+        {
+          "index": 1093,
+          "doc_sha256": "c0674b91dde3ed9184b5987081fa7187706f5a3686ce5ef6c24bfe023fd4c629"
+        },
+        {
+          "index": 1096,
+          "doc_sha256": "d4e691e5ea5c89105911594e5db878cc02e53aa2a432c566eda3c9268c388ed7"
+        },
+        {
+          "index": 1105,
+          "doc_sha256": "2648ef2299e3b912849742a96dbed6a6f956c36c6a4db6b7f2c5b3ef248c88ba"
+        },
+        {
+          "index": 1126,
+          "doc_sha256": "7bd67155bba1caa32b73e5aa64b3946f7ae4c273bdd48541fab2ce3458ccd3e5"
+        },
+        {
+          "index": 1138,
+          "doc_sha256": "5b8a246dda841a92751012d233074c7e816c8f38c1f617fc47b9922cb1d1cb9a"
+        },
+        {
+          "index": 1139,
+          "doc_sha256": "2f605037042ecbd3d25fea0dab1f2b37f9190ef10022866c3f1618ae9660617b"
+        },
+        {
+          "index": 1185,
+          "doc_sha256": "99fae39141aa335f3950c73e6d3e14f3de450f1a040e73d0bec766a2b4ffa23d"
+        },
+        {
+          "index": 1200,
+          "doc_sha256": "23419f855689aa2f1a9e46ffdc98c607a78f6d0d242c7301d9d02f3075f4fbef"
+        },
+        {
+          "index": 1288,
+          "doc_sha256": "b68e2e699ca66f11ebbfe83d8a11229dfb1f6d7f9fa33f4af654b5583f35392d"
+        },
+        {
+          "index": 1292,
+          "doc_sha256": "62f5acad7a52ca55a1534d5fe6f6acecd34dac75891cf6ddd83e508933f6c7ea"
+        },
+        {
+          "index": 1328,
+          "doc_sha256": "4f0ab912103f259d11e31f95fbc6884fd39775c84890835f51906d27f88edfef"
+        },
+        {
+          "index": 1378,
+          "doc_sha256": "ef870abf77ac571f0385c7b80b43dce34fb308305bdec070fd26bdcfa54d28f5"
+        },
+        {
+          "index": 1393,
+          "doc_sha256": "1e18d8fd5ab706190b4690ee84d7fbb2feee018d4aac8bbb5842271691ec7c17"
+        },
+        {
+          "index": 1408,
+          "doc_sha256": "0cdd6ac469e0e331eb2bb835eb75e20eb6dc976dcba181291be2fcff864e50e8"
+        },
+        {
+          "index": 1455,
+          "doc_sha256": "32948a9dbc367e40e0c977c0c77fd9621920c818628ce36c5d3aa1d28d0137fc"
+        },
+        {
+          "index": 1470,
+          "doc_sha256": "320816e9d8bedf6447765a78d45d7233841497fd3632a07c92c0f47a716f4afd"
+        },
+        {
+          "index": 1481,
+          "doc_sha256": "f0b212957ff6c40455ffd658c96b0697a026599fd301f9b2d760bc46f167b686"
+        },
+        {
+          "index": 1482,
+          "doc_sha256": "24a1e5321b67e5b99bc7919dda95cb86f931f906306b049fa0757a7fabd12465"
+        },
+        {
+          "index": 1494,
+          "doc_sha256": "5ae232aa60ee958b2b59e4e4a6157cd9710f22d8d10acf3fb2a27cafe684e747"
+        },
+        {
+          "index": 1516,
+          "doc_sha256": "f6239a3fd7035cebdf639010c19a71f3c431d6076391b336363340a152f429be"
+        },
+        {
+          "index": 1550,
+          "doc_sha256": "657e8748c63917f65b2b36e87bb2d6fb54dfaf8490c3d7f2ac974e481983dc1c"
+        },
+        {
+          "index": 1554,
+          "doc_sha256": "2281a7d5b1474fc7c7e5778acdbeb029a1f5dec9e1c50705bd6c862c37952bce"
+        },
+        {
+          "index": 1556,
+          "doc_sha256": "ead6bbea815391cf9d807f2a2f07239205418673b06f1b030ee146b4e82c97b5"
+        },
+        {
+          "index": 1620,
+          "doc_sha256": "b0709c27ab424fbb607fb94f22f5a3e40f7fae52d73015f062a42d66cf590db8"
+        },
+        {
+          "index": 1635,
+          "doc_sha256": "c567810bdf7a9d0c76b78e0b18d1de400d454dd5ae431e00ebc7feca924a09dc"
+        },
+        {
+          "index": 1643,
+          "doc_sha256": "06b86a440b90357573244590b03d9f2760defd81fc2a6f8d52b6997c033cb515"
+        },
+        {
+          "index": 1718,
+          "doc_sha256": "735ad913c9252baa6d2781a78130e9630c153c89f396cd4f59ca1ad737418324"
+        },
+        {
+          "index": 1728,
+          "doc_sha256": "ca1cc2d0be7aba00ed99dfe843208886192ba21526755a0aa79dd2c6749747ad"
+        },
+        {
+          "index": 1731,
+          "doc_sha256": "d617877965d1b1c1d101527b9d32c2053eae00f57ddf9c53469a345574c04681"
+        },
+        {
+          "index": 1754,
+          "doc_sha256": "b0e4dd07b167d1ec14c1aee3efbf151253f3542ca3d44172f19cc7d743598e2f"
+        },
+        {
+          "index": 1839,
+          "doc_sha256": "cd4011f8cb1fda64918850b61e7720432aad316fb78a162f2443becac8863f0c"
+        },
+        {
+          "index": 1857,
+          "doc_sha256": "5f92d2d6abc9feb6b67fd32329674fef396f8e6e59a5cf11ae064f5102316d8f"
+        },
+        {
+          "index": 1879,
+          "doc_sha256": "257c824dfed339714fae85740f740322acd10a28b7a44c23416b6db3d2735531"
+        },
+        {
+          "index": 1881,
+          "doc_sha256": "a848817c839f81b6e05e572abf2c5d8adee6019ea8b719341f34d555087be3e6"
+        },
+        {
+          "index": 1893,
+          "doc_sha256": "fb977c95767c21234b385fdad78c14c13720605d353b916eef6182599303183f"
+        },
+        {
+          "index": 2044,
+          "doc_sha256": "298e36532c827bc690646cb9f03082e43004d28cc4be70f20270565ed9dd0163"
+        },
+        {
+          "index": 2069,
+          "doc_sha256": "97a1165e721bcae012798bfffd7197574b98546359532d342a043ac27c989293"
+        },
+        {
+          "index": 2187,
+          "doc_sha256": "bbe81d02389e9f1d85ad5ac4a8a4a14a00ff507ed7761e6f8af22f66ab493d2f"
+        },
+        {
+          "index": 2196,
+          "doc_sha256": "472373bf22d6d93cb873b231de8ff0a3f41cea301c3ef2018b11bec4226fd783"
+        },
+        {
+          "index": 2207,
+          "doc_sha256": "63af975743376c09ee0fcad28f2bde43d50384a4569daa8423080b4b83f1e7a0"
+        },
+        {
+          "index": 2232,
+          "doc_sha256": "8c8df14fbb57558f7b80e9296324b1dae5481a144b17c314a445adc3cb4e52a6"
+        },
+        {
+          "index": 2233,
+          "doc_sha256": "fc1da4e124e10707e5837789dcd8246c642ce029e052476392adc8667e13ee50"
+        },
+        {
+          "index": 2261,
+          "doc_sha256": "1d63bb8dfe41b8d073e21622fb508ad92687b8754007c047e9cb389fd405def6"
+        },
+        {
+          "index": 2281,
+          "doc_sha256": "acb7d9e2a02a3602aa1eb2766f361922faf3965fe2d50f4370c86c988c323e5c"
+        },
+        {
+          "index": 2298,
+          "doc_sha256": "c24ae3b87f0b2dd0bba13b0ff9c61e772b356a557d573d1039986cf5ebd3fa97"
+        },
+        {
+          "index": 2299,
+          "doc_sha256": "accd6bc5f9b1914ad1de6ca5129f2fdf5163bb31287b5588a83b18130deac987"
+        },
+        {
+          "index": 2323,
+          "doc_sha256": "a05892e547a7337216279f613341c78c7585ee41ba5577e6f8b1b7e23f9b6420"
+        },
+        {
+          "index": 2364,
+          "doc_sha256": "4bc325d80ef451df64beb33172363f41d5c4e5614b1c4e09aafa7c1b3d3523cb"
+        }
+      ]
+    },
+    "ceval-valid_computer_network": {
+      "source_count": 19,
+      "split": "val",
+      "dataset_fingerprint": "3787cdc3ac62b729",
+      "task_config": {
+        "dataset_path": "ceval/ceval-exam",
+        "dataset_name": "computer_network",
+        "test_split": null,
+        "validation_split": "val",
+        "doc_to_text": "{{question.strip()}}\nA. {{A}}\nB. {{B}}\nC. {{C}}\nD. {{D}}\n答案：",
+        "doc_to_choice": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "doc_to_target": "{{['A', 'B', 'C', 'D'].index(answer)}}",
+        "description": "以下是中国关于计算机网络的单项选择题，请选出其中的正确答案。\n\n",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 2.0
+        }
+      },
+      "records": [
+        {
+          "index": 0,
+          "doc_sha256": "b6b368611452d832fe1504a116a20a9bb305e120e867f7cae2780479bff43045"
+        },
+        {
+          "index": 1,
+          "doc_sha256": "bc0875b5834b4376b3e429368b409e03d5a864ce76f19446e9cb93e0d773fe2a"
+        },
+        {
+          "index": 2,
+          "doc_sha256": "1b5b2d091b38b30f1c3dad525739de702f9fd883cd85b8f5f17f206d83e2f014"
+        },
+        {
+          "index": 3,
+          "doc_sha256": "c2adc0c410d0c405c954fb38a31bfb3c6777e88bea5db47ac1c4e7ee2f922f6f"
+        },
+        {
+          "index": 4,
+          "doc_sha256": "59c2b153f75eeaa3e10a16ffdc97ec58ff2fc15d20af55ce7ab25e78a9b57b59"
+        },
+        {
+          "index": 5,
+          "doc_sha256": "f6f37ffaae41908d1157c9ecf89933a13e1ac44b56f2be4798288e34a545c36f"
+        },
+        {
+          "index": 6,
+          "doc_sha256": "7afb979e320043c4d4028c9805fd42a432fc9104cfa2ab24a2b302cb562d473a"
+        },
+        {
+          "index": 7,
+          "doc_sha256": "ac7cc70749076ff30cb37fcc4441af82b5d9fdddbc2ac0c3f206cced6d60e900"
+        },
+        {
+          "index": 8,
+          "doc_sha256": "ae047243128fd2dc1e7620ae6f83d5760394af965f01bc90ce2f9e4d4235fa7f"
+        },
+        {
+          "index": 9,
+          "doc_sha256": "42258f8336459d2fb993ea49b86be20b7cedc282414b330b6b3553c47633ceab"
+        },
+        {
+          "index": 10,
+          "doc_sha256": "1cad5f86a02a0ff378148fed42a94c985a3a65ce16e1a5af1c27537446a732b4"
+        },
+        {
+          "index": 11,
+          "doc_sha256": "27808f6624d03bac917c12b1eb7fc1eea2baab8fe666db60984be91a3f16a2db"
+        },
+        {
+          "index": 12,
+          "doc_sha256": "082f71150633d0dfe0acabba8c4335d8c6c7a5c0cfd5d97252f8983697061d7f"
+        },
+        {
+          "index": 13,
+          "doc_sha256": "cccf1a8792813bbade65d606240d3244d4063b05dce708b80eddf87d9d329372"
+        },
+        {
+          "index": 14,
+          "doc_sha256": "8521e106ddbf6086f1ab8e653f8f55f57492f9642e31c843237aa7d4a4618619"
+        },
+        {
+          "index": 15,
+          "doc_sha256": "137a3e46c2f336c66772f48261d72eea36e735bd69f1457e463a908a6bbe37c2"
+        },
+        {
+          "index": 16,
+          "doc_sha256": "250bf658c163346bf487d40829d5630dfccd1587b300d84bc400490a6d131aaa"
+        },
+        {
+          "index": 17,
+          "doc_sha256": "08a285c002acdb16dda9f6d276e85f05577aca99d0d961164fc2bc394f116e12"
+        },
+        {
+          "index": 18,
+          "doc_sha256": "f0df9f41e50d888c72ef860b0655e6834080686db2edc857c01dc1f7c7575b34"
+        }
+      ]
+    },
+    "ceval-valid_operating_system": {
+      "source_count": 19,
+      "split": "val",
+      "dataset_fingerprint": "fddd7492bf9acd1b",
+      "task_config": {
+        "dataset_path": "ceval/ceval-exam",
+        "dataset_name": "operating_system",
+        "test_split": null,
+        "validation_split": "val",
+        "doc_to_text": "{{question.strip()}}\nA. {{A}}\nB. {{B}}\nC. {{C}}\nD. {{D}}\n答案：",
+        "doc_to_choice": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "doc_to_target": "{{['A', 'B', 'C', 'D'].index(answer)}}",
+        "description": "以下是中国关于操作系统的单项选择题，请选出其中的正确答案。\n\n",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 2.0
+        }
+      },
+      "records": [
+        {
+          "index": 0,
+          "doc_sha256": "a2288d2d9336a63271de12239ca6f6371b070e9a277d08bec6aa4ba4de8b72fb"
+        },
+        {
+          "index": 1,
+          "doc_sha256": "6ef2c728bcdfd8b5939c2ae84d9800c4e1fa1cea9832f1a179db181f6461b55b"
+        },
+        {
+          "index": 2,
+          "doc_sha256": "a826dc2fc641404a0012edf48585a6488ce7e3b2dfd5fea0d962fc4590ef0a3d"
+        },
+        {
+          "index": 3,
+          "doc_sha256": "0b10979e05725842cfb9ce8a2aa769cddff5a5040794ce596e249a7caefc34fa"
+        },
+        {
+          "index": 4,
+          "doc_sha256": "dcbe39c6bb32aa17fd73e88223e9b3ecf9d708ca0bb1f5806ac1cd1ef4b26fd9"
+        },
+        {
+          "index": 5,
+          "doc_sha256": "00ec17daea78a40a3cddd746341f62d0b2e594cdd1abd4cecf227cbeeac668c6"
+        },
+        {
+          "index": 6,
+          "doc_sha256": "009fb1e7b30a6b4e9c3929d42616ec4ba02d47eefefea99e8f4f5fa7478d0b2c"
+        },
+        {
+          "index": 7,
+          "doc_sha256": "b50617e0af3bc16d40b8890324673a5468f0fa4bfa4fc0ebf24b67d343e1c67c"
+        },
+        {
+          "index": 8,
+          "doc_sha256": "b6c88c25678a99fced92964ccb452b1b5cddcdd319efc88ee9fd4fd960628644"
+        },
+        {
+          "index": 9,
+          "doc_sha256": "c397160004b57db0966bd3093e653402df45cf45d292496de4930d9c505deafa"
+        },
+        {
+          "index": 10,
+          "doc_sha256": "22843806e6b644714e4dc78e1c904e96170a50e0c75f6715c8e97711a8872e7d"
+        },
+        {
+          "index": 11,
+          "doc_sha256": "8224b9573de7d778431a072d9e076f8e68c0fd5295ab68665b49f9da5c25aeaa"
+        },
+        {
+          "index": 12,
+          "doc_sha256": "5e453887ccd959d1895d80a6336fc095fc4a33ede8a3f6a05d67f5382ecdd6f8"
+        },
+        {
+          "index": 13,
+          "doc_sha256": "ed075bd74c4d50d12d2d809533087d7e37c6649b1c8a78aa0dbb50d6e343d964"
+        },
+        {
+          "index": 14,
+          "doc_sha256": "4ce652f668ba619782c137e55a3f9f4146f830e0e313731e5dab3b05b7dec937"
+        },
+        {
+          "index": 15,
+          "doc_sha256": "b67253dbcfe44b8f260764b2969b75c16639340574a52f2d0cf0055d56224adb"
+        },
+        {
+          "index": 16,
+          "doc_sha256": "4373bb1a42c1622f1f1cc683f397d7f4be5d24f4256aa66f90a1fa9946caae3d"
+        },
+        {
+          "index": 17,
+          "doc_sha256": "ba320bc912b764b212556a51f2fbb0919da4b3af9c3c6f5b2014449dbf491cca"
+        },
+        {
+          "index": 18,
+          "doc_sha256": "4c9d2751a4945d4237ee1f2904206b529a8683890e7983d34c4e82a25b353000"
+        }
+      ]
+    },
+    "ceval-valid_middle_school_mathematics": {
+      "source_count": 19,
+      "split": "val",
+      "dataset_fingerprint": "d54b7e7593875d13",
+      "task_config": {
+        "dataset_path": "ceval/ceval-exam",
+        "dataset_name": "middle_school_mathematics",
+        "test_split": null,
+        "validation_split": "val",
+        "doc_to_text": "{{question.strip()}}\nA. {{A}}\nB. {{B}}\nC. {{C}}\nD. {{D}}\n答案：",
+        "doc_to_choice": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "doc_to_target": "{{['A', 'B', 'C', 'D'].index(answer)}}",
+        "description": "以下是中国关于初中数学的单项选择题，请选出其中的正确答案。\n\n",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 2.0
+        }
+      },
+      "records": [
+        {
+          "index": 0,
+          "doc_sha256": "d297815003c251804c0e23f527d37b8cb40d5a13c2afc2d93943f9621314edcc"
+        },
+        {
+          "index": 1,
+          "doc_sha256": "d54a42fe4bae278caf09ef3e4eab6303014e1bf08ea04f0105b9d5246d5f59c9"
+        },
+        {
+          "index": 2,
+          "doc_sha256": "c460dd3f5ecefda0d2ca0f484b0762d30a4123b80f296499dfbc1506b7976d39"
+        },
+        {
+          "index": 3,
+          "doc_sha256": "ed17e2470119e7b19877378e12f5c9d40df83ff308efda83f711114cb76b866e"
+        },
+        {
+          "index": 4,
+          "doc_sha256": "ce38db52d48d0dd50d85cb5ec7f31a927ede538bdef31936b4007a3afa9850ab"
+        },
+        {
+          "index": 5,
+          "doc_sha256": "21bc26314591461539b08526e0c16bf9322d86c1783dbe39bd7ae724d2a2d83d"
+        },
+        {
+          "index": 6,
+          "doc_sha256": "e789b6b2cfd93e7567d46b2c72742babac2684259ae90e6649130fc0d599e7a6"
+        },
+        {
+          "index": 7,
+          "doc_sha256": "9971f3c64a1bdec8d6b4f79f0ceb0c600016a78b7b9e52f5abd873a007736934"
+        },
+        {
+          "index": 8,
+          "doc_sha256": "8bddf429c119a004778c63c998288b823b83dcfffcecf92d6bfecd0789380041"
+        },
+        {
+          "index": 9,
+          "doc_sha256": "63d3f1853f1739d7e8ede928c5d292d77081c903594d2b8d44daa7645c30f8e4"
+        },
+        {
+          "index": 10,
+          "doc_sha256": "e3f26b0cec588c1ef87af8d1c778b5eb73badfba1fa57961fa6328a2f11216ad"
+        },
+        {
+          "index": 11,
+          "doc_sha256": "bb5240bab54acc5b92af3cbd8e6b5d644e51427ea61b252156abc1df82866bfc"
+        },
+        {
+          "index": 12,
+          "doc_sha256": "e855011337969970002d437582e27ad947467e32a014cec17d2ce10a080d9bcb"
+        },
+        {
+          "index": 13,
+          "doc_sha256": "57cfe5b1602073f788b7bb7d3d890ea08abdbe4abed63607d919452b131b6308"
+        },
+        {
+          "index": 14,
+          "doc_sha256": "cc99f8414375d6af6bb190d1e67fcb42398706971d848e46ddaa8ba11261d1a4"
+        },
+        {
+          "index": 15,
+          "doc_sha256": "1754ee2f4ff16e577273e27b859a03fb89708aba4e6eff349dc5b01ec2a398a3"
+        },
+        {
+          "index": 16,
+          "doc_sha256": "ddfb07beb8aae4ce4297cdd515638d6202d2179acc04ecde06c064d1f9f35364"
+        },
+        {
+          "index": 17,
+          "doc_sha256": "e318823a87ac488c51bb888d0448ddf556fd2c3a2d045ab00c0f2659ae940383"
+        },
+        {
+          "index": 18,
+          "doc_sha256": "d0faefa9b1e6ba17be3739ba59dc7e8d99f5adf466b3a492a3ec55b0de793415"
+        }
+      ]
+    },
+    "ceval-valid_middle_school_history": {
+      "source_count": 22,
+      "split": "val",
+      "dataset_fingerprint": "7bce7bfa5a53661c",
+      "task_config": {
+        "dataset_path": "ceval/ceval-exam",
+        "dataset_name": "middle_school_history",
+        "test_split": null,
+        "validation_split": "val",
+        "doc_to_text": "{{question.strip()}}\nA. {{A}}\nB. {{B}}\nC. {{C}}\nD. {{D}}\n答案：",
+        "doc_to_choice": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "doc_to_target": "{{['A', 'B', 'C', 'D'].index(answer)}}",
+        "description": "以下是中国关于初中历史的单项选择题，请选出其中的正确答案。\n\n",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 2.0
+        }
+      },
+      "records": [
+        {
+          "index": 0,
+          "doc_sha256": "34e2f4138ee1754d4a164d8837b3af4ff2741db45194376d5bdc86448e9f5fa3"
+        },
+        {
+          "index": 1,
+          "doc_sha256": "c49a757290af48b90cccfdcdedb45b29437b89e7baa42e0c39118ac06af2a42d"
+        },
+        {
+          "index": 2,
+          "doc_sha256": "8d910aa80f60f1642a0b294c1e60bfed6fa85bcc896dd4c907f36776d744f9e4"
+        },
+        {
+          "index": 3,
+          "doc_sha256": "8eceab2a371c9b8aa2a3023644bc120f0b5c7be33d3121360d36ad6ebc505d25"
+        },
+        {
+          "index": 4,
+          "doc_sha256": "c05127a08383d750978321d2dd8026f0bd18710748aa1ddbe3dbb6e2d39df91b"
+        },
+        {
+          "index": 6,
+          "doc_sha256": "f6d6d06ddf7ce3a562e4cdc80289565f544c9d49015e2a3617a5d5694f5a7def"
+        },
+        {
+          "index": 7,
+          "doc_sha256": "5c011be1474a77b75515cbc55d6afb124ea8c38c6d5a883192f6a48b5f470aa9"
+        },
+        {
+          "index": 8,
+          "doc_sha256": "249f1251b21fb7b97c4a85d5d19ee4225ca653f978e128672396ca5f919f63ea"
+        },
+        {
+          "index": 9,
+          "doc_sha256": "5a817d1f93dd0a426c9b960c92c34f1070a4b556ed3308078186accbccd39b44"
+        },
+        {
+          "index": 10,
+          "doc_sha256": "f3f4978d06f9c316bff7aca682373e0b94941af61629140eba2afbdc8c6c1f88"
+        },
+        {
+          "index": 11,
+          "doc_sha256": "77d22eda2f084695be5c2f8d06d19c380ac00847d5dcce4f32e00d683ad165f9"
+        },
+        {
+          "index": 12,
+          "doc_sha256": "9f45033c538c7a20063aefad8e0c39bccaf21ee83a8e43b123c6eff05936ab92"
+        },
+        {
+          "index": 13,
+          "doc_sha256": "ebc95113179254609c53c6b0918376c97b2adc53086c04339efaf331c666e2d8"
+        },
+        {
+          "index": 14,
+          "doc_sha256": "eabd1083f98e7b5a65a4cbb5ee31e7a74d33c9fc1d95f6913c5030b43ef3c09d"
+        },
+        {
+          "index": 15,
+          "doc_sha256": "c98747ad6332203c6354ccb295c1f0279533559994898b5574157019512d8957"
+        },
+        {
+          "index": 16,
+          "doc_sha256": "09636c13b57e47873cbda94a2b9950a915111cdae44b4aed49e0c46863a9cdcb"
+        },
+        {
+          "index": 17,
+          "doc_sha256": "d9e986e13dbce1639978d5a48eb9e2b84a6897724655d5c54b39f1b3b026e8cf"
+        },
+        {
+          "index": 18,
+          "doc_sha256": "19b02750f9c988159809a4a5151e0eb3363a0e41180b824470cded7d2519e70d"
+        },
+        {
+          "index": 19,
+          "doc_sha256": "d706fd60f4686813aeece0298aa035de90ce9996e11afa671c7fc7dd42a78cf5"
+        },
+        {
+          "index": 20,
+          "doc_sha256": "bd19c692ac3d84ad09a3f510ddb41600e70f696cda685b4cd1ec000cbcd3de46"
+        }
+      ]
+    },
+    "ceval-valid_high_school_geography": {
+      "source_count": 19,
+      "split": "val",
+      "dataset_fingerprint": "2b67eb2de85e30b7",
+      "task_config": {
+        "dataset_path": "ceval/ceval-exam",
+        "dataset_name": "high_school_geography",
+        "test_split": null,
+        "validation_split": "val",
+        "doc_to_text": "{{question.strip()}}\nA. {{A}}\nB. {{B}}\nC. {{C}}\nD. {{D}}\n答案：",
+        "doc_to_choice": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "doc_to_target": "{{['A', 'B', 'C', 'D'].index(answer)}}",
+        "description": "以下是中国关于高中地理的单项选择题，请选出其中的正确答案。\n\n",
+        "target_delimiter": " ",
+        "metric_list": [
+          {
+            "metric": "acc",
+            "aggregation": "mean",
+            "higher_is_better": true
+          },
+          {
+            "metric": "acc_norm",
+            "aggregation": "mean",
+            "higher_is_better": true
+          }
+        ],
+        "metadata": {
+          "version": 2.0
+        }
+      },
+      "records": [
+        {
+          "index": 0,
+          "doc_sha256": "b1a890797500df9edfbdaa0afbd02f45a4c58e48cd2d90f1066b4b2250f0ccff"
+        },
+        {
+          "index": 1,
+          "doc_sha256": "4c9f26bc420d79a97e205c62616a224dee26bbe1ed67fc6fd3080ad2dea67159"
+        },
+        {
+          "index": 2,
+          "doc_sha256": "e100b7ecbff839c9d8b4841d448131332018a6b4dfadfc60b67e6402be882f54"
+        },
+        {
+          "index": 3,
+          "doc_sha256": "3a2a9ba0e662734f63b691e9c849d042a1c178feb36a3373776b180d21fa3a02"
+        },
+        {
+          "index": 4,
+          "doc_sha256": "8fc004a8b153c34381404d41bc395c1de0d56488ccbe0be2def2c4b32a2d6f44"
+        },
+        {
+          "index": 5,
+          "doc_sha256": "7cef8653f4461b2de2ea859c9bb476a88983e18ed5631ae1f8f338dc3c5a85d6"
+        },
+        {
+          "index": 6,
+          "doc_sha256": "dfce37a6b1e328c8b2e5d13d4d6843bce78bccd306b05e1ac7efdedbf9cc6902"
+        },
+        {
+          "index": 7,
+          "doc_sha256": "063e3884fe63965e7d3b66cd4959d7f2ee85133c714d30b32dc4f648cc2e1175"
+        },
+        {
+          "index": 8,
+          "doc_sha256": "cdbb76ea6c64050ca5c8e6eb61242ddaf4a48dedbfcd6a20891e2dd9880ac8b8"
+        },
+        {
+          "index": 9,
+          "doc_sha256": "2505f05c3a9efe66ec07a66e5edbfa57cb48821579bc2b68a8fc0047f1bf9eed"
+        },
+        {
+          "index": 10,
+          "doc_sha256": "777bffb3b8f7dbe58d5498520fc4fee4deb45769d814b081807ee9026704b85d"
+        },
+        {
+          "index": 11,
+          "doc_sha256": "ebc3223d6bda338ff7449472619128ff5a734a4e4a7acb35936714301f70e833"
+        },
+        {
+          "index": 12,
+          "doc_sha256": "d7106202631cf265287308835b3d41eb8118fb330e56de65e2646a03c37a5e17"
+        },
+        {
+          "index": 13,
+          "doc_sha256": "bc4ed1d866ffae0073e48b20e2c761253499d35fae3c09cc95549a0a371f63f9"
+        },
+        {
+          "index": 14,
+          "doc_sha256": "15d8bc6202d572f44d23b7f381f5e4f038eb3e5a2310857e6246d19c9a5715cb"
+        },
+        {
+          "index": 15,
+          "doc_sha256": "d0f6a93cecb90f7dede47b5e86d8f6633904e7bec76f34b624441c7531dc53f6"
+        },
+        {
+          "index": 16,
+          "doc_sha256": "3bd278c5f3c05ed1e092115a1b59c27dac240217bc578eef4b28545ec9766046"
+        },
+        {
+          "index": 17,
+          "doc_sha256": "5c108e90f3d087fcff3857b5738abaff018cfa8e6405ca8e1233625cdb3277c0"
+        },
+        {
+          "index": 18,
+          "doc_sha256": "0b8911c4854c8f4ca1c295ce246f76b453850c086c736703db65907ddd1e959f"
+        }
+      ]
+    }
+  },
+  "shared_sha256": {
+    "Experiment_Settings/evaluation_protocols/shared/standard_mcq.json": "40bddaf6065654b4ea431e932def7aa0c9bde3cac45822fdc05aeb5462e22753",
+    "Experiment_Settings/evaluation_protocols/shared/verifiable_chat.json": "982a04082659235c6aa491ddb5aad410a9bf06bdac741b1eb981ee1ca627fd3f",
+    "Experiment_Settings/evaluation_protocols/shared/inference_benchmark.json": "f0064070cf5217ed04f5328b8c8d99a6e6aa441063af1ad348d28689b6481328",
+    "Experiment_Settings/evaluation_protocols/shared/prompts.jsonl": "03cbff58f75d6291d2565ba14c0d06b10977690d1604b13103e888376c3b7f3a"
+  },
+  "source_sha256": {
+    "Evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Evaluation/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Evaluation/adapters/base.py": "7bdb741dcc2ce015c396642e2574af36388ff40b66d36aae87a6f13e3462b84f",
+    "Evaluation/adapters/lm_eval_adapter.py": "e73ad5241bd3572d28fae44a5d1d110a13671fe7654cf9294da8e7bfbde88c1a",
+    "Evaluation/adapters/minimind.py": "19f1c599cfe2039bd282ebeaf2da4572afff3b78433c8c399e40e6a68e9a26c8",
+    "Evaluation/adapters/mymodel.py": "b1362aa617841ef7e4594388493cde0121455948ce9b885f63ad0564d15c20d0",
+    "Evaluation/adapters/nanochat.py": "1cdc6d0dac2118e25f1fbfddc3fd99291cca44ae9b0889ce2d33643c14b57c2b",
+    "Evaluation/benchmark.py": "85cef4b6e88cb633c98013c8529994c2af84bbe5089a631ae27f875e41570c7a",
+    "Evaluation/chat.py": "57313e62e649d2329903a91fee646bce3c3133c229310485dfdcbaa4bffd99f0",
+    "Evaluation/chat_template.py": "b1efa774ba00d471a577538e9986c43b0f1afca2013515df821bab9ae85d484a",
+    "Evaluation/cross_report.py": "2a33caab9dfbd1064df533df8c8d64c0d61e83186e6537181a8126c8b444f841",
+    "Evaluation/evidence.py": "a32719f2c17dccc2161c7a95dc05da5b9f6a6019af25355a62399fbcf076151a",
+    "Evaluation/experiments.py": "2c7a6b5ca8133e1860f2654773db68450193bfc6b977e8d0607c577754832c00",
+    "Evaluation/model_registry.py": "0280d6031be02629e864e77e5a7cb30758c4b22e22b3ae5f8733b69bf6bd8245",
+    "Evaluation/protocol.py": "339850397b86d900a92062f099fd4d378573e5a5e906cc334bb5f7bad943dcfa",
+    "Evaluation/report.py": "1cf8530513e349bb86816cf8e58503c396d3a3fa99513b68bea71863e4d65f61",
+    "Evaluation/scoring.py": "a4958466cae1fc70d5ccce6f1c4d688b0139d13db5e7c2a1390212974022386e",
+    "Evaluation/standard.py": "2582ef3b00c9c79aad06acf4ef84266288c7f445005fca53c1ec84be823f3dd2",
+    "Workflows/Phase_E_Model_Evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Workflows/Phase_E_Model_Evaluation/exp001_final_acceptance_v2.py": "84cb2413705c365ccbfd65650b804e95597726b5388a803e399167bc1ee19556",
+    "Workflows/Phase_E_Model_Evaluation/workflow00_benchmark_capacity.py": "738214386d8d6cfec182c97feaf90db8a7c25e94eb3f7f158949b1f70aa3bc6e",
+    "Workflows/Phase_E_Model_Evaluation/workflow01_freeze_protocol.py": "b29369dd2bb3a67cc8a02740701d34eefba808ff06780fcfa9ce079c142dc430",
+    "Workflows/Phase_E_Model_Evaluation/workflow02_reference_models.py": "b63b87e697483f73a5808891f71e603ccc4e7bcc08c05b014e5128caf045be6f",
+    "Workflows/Phase_E_Model_Evaluation/workflow03_evaluate_base.py": "fe2d4491adb6940db864ce337c62329a3845a906f08d50f13008c6bcaaa369eb",
+    "Workflows/Phase_E_Model_Evaluation/workflow04_evaluate_chat.py": "b8a5837f476179b1dee3f5d4269786115288d174d2d873bca4b948431b2498dc",
+    "Workflows/Phase_E_Model_Evaluation/workflow05_benchmark_inference.py": "aee74567d3f53ebfcec98a318221d2aba232a27af35e9c1b867972a92a0b58fb",
+    "Workflows/Phase_E_Model_Evaluation/workflow06_report.py": "7af853b270e94c61786aa530a6268f6d04d721d220a2c28ef555ff587f5c7375",
+    "Workflows/Phase_E_Model_Evaluation/workflow07_cross_experiment_report.py": "72ec3aaad08e6e56acaf809bb552157392431b8105b528bcde27cbd346044175",
+    "Step00_corpus/__init__.py": "26f00b2ec2008d0c603996ebdd0876bbb502cd0c9a53f335645a4a3e1a4443fb",
+    "Step00_corpus/corpus00_config.py": "301274c99096f1b44b6d2c3e24bbbe8e88394fb39a1d57a6bdbc7e31988875be",
+    "Step00_corpus/corpus01_sources.py": "82e7bafd031ba2f9227c2cd07d2d5ebe9090d191880614fa475d09e1818cc354",
+    "Step00_corpus/corpus02_reader.py": "d8fcbc96bbf34174a3b9d22a485348f8c2d830f88465e76f6a5429733d9654a9",
+    "Step00_corpus/corpus03_split_train_val.py": "e3dd1d1f7a717a7f705908d0fc5caf5c2f7f896b2847d60e5d1b1a65a9ed5a69",
+    "Step00_corpus/corpus04_parallel_audit.py": "7226a41344a46476620daeb7227a0358c565553933fb80d87cf1f319cd7ce96b",
+    "Step01_tokenizer/__init__.py": "262a96aa032a3767c82fc012f4954f3873ac250017cd21d5c83c7e023a85fdfd",
+    "Step01_tokenizer/tokenizer00_config.py": "b7fee1a57382dfa430eb4d069e9db4062281da76849cb8339f6d265ae0293c8d",
+    "Step01_tokenizer/tokenizer01_bpe_core.py": "9c8368bcd62d799eccfe6649f504261e805d61ac0dfb8a57a8b62e2e2119193a",
+    "Step01_tokenizer/tokenizer02_tokenizer.py": "c2353178d0a1e6754f8988b70c63365510de87085c9595c70f4c298dfd48c8d2",
+    "Step01_tokenizer/tokenizer03_train_bpe.py": "101369ef0b64f084a0e7b03980afcb549544429a21d8e1a26c4a4b46a9ab174f",
+    "Step01_tokenizer/tokenizer04_train_tokenizer.py": "fddf3bcd217688702b54b99904917e45566bc40050106a5a478632510389d238",
+    "Step02_data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step02_data/data00_config.py": "dc65ad757ccaaeba8da08bbea399f51cd40e291582eb5dbfa6c231671fd7eb38",
+    "Step02_data/data01_preparation.py": "243f0da118761ea5cd8210e444407bceb46341053683f8657d1e8619d38a4503",
+    "Step02_data/data02_binary_writer.py": "fd383f82bd586c1a9bd9492c56b06d79322205b22a2e84fd5fd844406d066908",
+    "Step02_data/data03_indexed_corpus.py": "06ccfe88824d94a97d26ef3b8e09159f23b208e2f8e727214257015df54e1312",
+    "Step02_data/data04_index_builder.py": "c76d5b1e50ce7978f99b7be1baf247a3db15d58fabef14d01dda66c0ec7c12c2",
+    "Step02_data/data05_get_dataset.py": "1fbf8f5a7c7f3651e866d91205492bf9ad0046d19ba12966942be18c4562d40f",
+    "Step02_data/data06_data_loader.py": "9e975f5bf1c3fbf7ee2761512a1b634b805ac95ef591bf7dcd0209d5803f32ee",
+    "Step02_data/data07_prepare_dataset.py": "2de596c0e425ee2ee4a825c7cf12f6530948f60dfeef3d45c6524f56499aee1d",
+    "Step02_data/data08_parallel_encoding.py": "b5168cf9bda60fd4881e2a699abb11f8060e8a9c534fcdc2dbe87047edbb4813",
+    "Step03_model/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step03_model/model00_configure/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step03_model/model00_configure/model00_config.py": "40ef57c321bb656b6c61f9c4dbe5877bae65719b5fdb7739b2f69727c6848d5b",
+    "Step03_model/model01_components/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step03_model/model01_components/component01_embedding.py": "13b028aefc5534758eb20824611a0ba325e32d318097084cd3623b67538bb585",
+    "Step03_model/model01_components/component02_norm.py": "5226e34825b2af356b00968bb248963172944223b6702c9d1e5ba788db2b8fa0",
+    "Step03_model/model01_components/component03_rope.py": "ba387973c697122cc8efa8b7d4b1d5ebe19f2896a6100ef38091ca7d67637d53",
+    "Step03_model/model01_components/component04_attention.py": "7e487f770d80af0c7a3796fcbb21e597da7c62d598f2a78a13598fc12eb6b529",
+    "Step03_model/model01_components/component05_mlp.py": "6304cf632699c8eae70c64f81d120ec99441fcc2747c835ca9149ad89b835312",
+    "Step03_model/model01_components/component06_kv_cache.py": "369c9b7a2a0f57b6ca545e5fca2d75cd373718976c664da26e0d3c03c93de229",
+    "Step03_model/model02_transformer_blocks/__init__.py": "9ebac70940f7b600e0b4e76744d1e7bff2a64fb95e67c01ceec09ef6f7ed03d5",
+    "Step03_model/model02_transformer_blocks/transformer_block.py": "9e2807b79c20ea91436360ffabefd81ec26df8eac9c088fc7d33558673cb6fb3",
+    "Step03_model/model03_GPT_model/__init__.py": "1cdaf91e93e2dc3233533accaf3efb550f3785ce5b9317db0740c54b52dcd4ec",
+    "Step03_model/model03_GPT_model/gpt_model.py": "49341364b65b489959df6bb16053a77a521c8ee81f354d540f56ccae6a56d7a9",
+    "Step04_training_pipeline/__init__.py": "d16d32862cb06421d3925cc27fc84a1a00883b1e94e7b0d41dbeee9aeacd83a4",
+    "Step04_training_pipeline/pipeline01_configure.py": "c774858bb0b87abed5e0a9d96e52d21cb3b9523d6f22c23ba7a2ea261f4b33d7",
+    "Step04_training_pipeline/pipeline02_loss.py": "698b4aa84e26aead8a68322ae7f2021a33c74852041c70eaba9557e4f88e7b2a",
+    "Step04_training_pipeline/pipeline03_optimizer.py": "ba2df561533ce8356fa330f12e21a262a0032b8b0295ffd222900f53ab7bcf22",
+    "Step04_training_pipeline/pipeline04_scheduler.py": "e7625ec1cdc9c0afc2919b0d19560c19b093cd24c6c78722c043302edd31b581",
+    "Step04_training_pipeline/pipeline05_checkpoint.py": "18721b4dd6d6e818c9e592a1a5870167e088f6c58e78129350f589ee311250e4",
+    "Step04_training_pipeline/pipeline06_evaluator.py": "db8ed65b576fba3724eafe0608f8140e7acabf708227f61f5e62edebe9302ec3",
+    "Step04_training_pipeline/pipeline07_base_trainer.py": "63aa35af9da89fb57d50e51cca76795559df0799ecdd249130c71be8fe12fd3a",
+    "Step04_training_pipeline/pipeline07_trainer.py": "9d3bfe08b0d1011dd19e5f1c9917a60bf7990618c22e4ed9bd9c563798873869",
+    "Step04_training_pipeline/pipeline08_pretrain.py": "fe42ba817cbd8d9ddb09659bdc859d0ddbd42cf17392ffb4073371433ffa8a2e",
+    "Step04_training_pipeline/pipeline09_parallelism/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step04_training_pipeline/pipeline09_parallelism/parallel01_configure.py": "cddb7ec6e0a10f2f8751a4288bb64309318370291f04368950b733c3399e47d4",
+    "Step04_training_pipeline/pipeline09_parallelism/parallel02_runtime.py": "1bfc1f31b87a40101bf18f4f0d3e19ec9eb92abce8733653760a3bb5a49d0179",
+    "Step04_training_pipeline/pipeline09_parallelism/parallel03_data_parallel.py": "14f014aa98472969798de66e6fd9d4b89bd3c4f5e433f343526800f5305747b2",
+    "Step04_training_pipeline/pipeline10_monitor.py": "48a8c9ed829195a41e6bd1326d3fd6551a1ba5496558c6a86b2c3c7f40a801b7",
+    "Step05_inference_pipeline/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step05_inference_pipeline/inference00_config.py": "82fdc977c3ba067187145ee79b8d857cb976a5e0a87f3183fbf6dbbd627dc1d9",
+    "Step05_inference_pipeline/inference01_loader.py": "c4d1db7c1254a24b9ec3feddb02070bed19978aa81136e06831a01f42f83360f",
+    "Step05_inference_pipeline/inference02_sampling.py": "b7f5d7dffdb0de038bb41094cc202e27bcf30d4930331845cd9305e3f6b1ccae",
+    "Step05_inference_pipeline/inference03_generator.py": "987d48a23f2d7b132b6e81f478e87aba0bec843c301c31577afd63a1b79fc170",
+    "Step05_inference_pipeline/inference04_engine.py": "863b678559d2e94c7f60939fd9175cf3ca161b655c3ec20d92a6572020b68542",
+    "Step05_inference_pipeline/inference05_run.py": "162263d0a61475273f03120b594c07c9b2bfcecf9d89844dc35328f28c2e4b70",
+    "Step06_post_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step06_post_training/post01_conversation.py": "a55532633f09c2c9c356081546342ff022bb7ef5c2adca78e89eef686512eb18",
+    "Step06_post_training/post02_chat_template.py": "b4bf1882596109b4509fc83522a81ceacd39c9b2d2273528c1295bef814f7e79",
+    "Step06_post_training/post03_sft_data.py": "34b3cff28a01385df304427b886fd98e8d238484adc826bafb339efdb488ada8",
+    "Step06_post_training/post04_sft_dataset.py": "0e27e7d8da32936f233809befdea94a58bdc07d13e729b47f7137843a672a835",
+    "Step06_post_training/post05_sft_trainer.py": "0c1d96815ce1b3149e06ef2d3b78522631ccc3f159dac7d12b34e0bf11531c2d",
+    "Step06_post_training/post06_sft_train.py": "6e406af95ad26f935b4ec5e8fdd3249becb149166731e612958d4aadb9c39e79",
+    "Step06_post_training/post07_sft_evaluate.py": "cb3a930e51bb4de64baa588a964edaa0ad4b272eda6b74c54036941e9a85940a",
+    "Step07_chat/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Step07_chat/chat01_engine.py": "e6c233d0baa562b4079b2264f1402f4a46510b87db597d8b276a33a583858792",
+    "Step07_chat/chat02_cli.py": "e990f0716fc7f1afab8089e4f55cabeddb22a3a38b34db4f72e5768da9b946ea",
+    "Step07_chat/chat03_evaluate.py": "7855f0d4b6e7fb115e097cb7b10685886f3ce0a711ea00e84e3766ebebeff60b",
+    "Step07_chat/chat04_context.py": "95a0e9ca44ce93c6be70ffcb9b3acb804295d582ed01b25c3cb3a323ff876179",
+    "Workflows/Phase_D_Chat_Pipeline/workflow02_c09_d06_joint.py": "25080095b23feabdd3d6f4c311f006b6f98691014cff2f19e0383cb181798f3a"
+  },
+  "diagnostic_protocol_sha256": "982a04082659235c6aa491ddb5aad410a9bf06bdac741b1eb981ee1ca627fd3f",
+  "note": "Frozen subset; official task scoring via harness, custom token boundary policy; not full leaderboard. No human or LLM judge."
+}
