@@ -14,18 +14,20 @@ import torch
 from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
-from Step02_data.data00_config import DataConfig
+from Step02_data.data07_prepare_dataset import DataConfig
 from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
-from Step04_training_pipeline.pipeline05_checkpoint import dataset_fingerprint, tokenizer_fingerprint
+from Step04_training_pipeline.pipeline05_checkpoint import tokenizer_fingerprint
+from Step02_data.data09_dataset_manifest import dataset_fingerprint
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import get_device, set_seed
 from Step04_training_pipeline.pipeline08_pretrain import (
-    build_dataloaders, get_device, run_pretraining, set_seed,
+    build_dataloaders, run_pretraining,
 )
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step05_inference_pipeline.inference04_engine import InferenceEngine
@@ -164,10 +166,10 @@ def verify(device_name, version):
                         and checkpoint["training_config"] == asdict(train_config)
                         and checkpoint["tokenizer_sha256"] == tokenizer_hash
                         and checkpoint["dataset_sha256"] == dataset_hash
-                        and checkpoint["data_schedule"] == "infinite_cyclic_v1"
+                        and checkpoint["world_size"] == 1
                         and set(checkpoint["optimizers"]) == {"muon", "adamw"}
                         and all(opt["state"] for opt in checkpoint["optimizers"].values())
-                        and set(checkpoint["rng_state"]) == {"python", "numpy", "torch", "cuda"}
+                        and set(checkpoint["rank_rng_states"][0]) == {"python", "numpy", "torch", "cuda"}
                         and all(torch.isfinite(t).all().item() for t in checkpoint["model"].values()))
         model.load_state_dict(checkpoint["model"], strict=True)
         metrics = evaluate(model, val_loader, device)
@@ -188,7 +190,7 @@ def verify(device_name, version):
     engine = InferenceEngine(InferenceConfig(
         checkpoint_path=str(final_path), tokenizer_path=str(tokenizer_path),
         device=str(device), max_new_tokens=32, greedy=True, seed=SEED,
-        stop_at_eos=False, use_kv_cache=True,
+        stop_at_eos=False,
     ))
     check("Inference loader restores exact final weights and configuration",
           engine.checkpoint_step == MAX_STEPS and engine.model.config == model_config
@@ -202,8 +204,7 @@ def verify(device_name, version):
         text = engine.generate(prompt, include_prompt=False)
         stream = "".join(engine.stream(prompt, include_prompt=False))
         batch = engine.generate_batch(prompt, num_samples=3, include_prompt=False)
-        no_cache = engine.generate(prompt, include_prompt=False, use_kv_cache=False)
-        greedy_ok &= bool(text) and text == stream == no_cache and batch == [text] * 3
+        greedy_ok &= bool(text) and text == stream and batch == [text] * 3
         options = dict(greedy=False, temperature=0.8, top_k=20, seed=SEED, include_prompt=False)
         sampled = engine.generate(prompt, **options)
         sampled_ok &= bool(sampled) and sampled == engine.generate(prompt, **options)

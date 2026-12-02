@@ -13,11 +13,10 @@ from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
-from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import wrap_data_parallel
 
 
 def assert_state_close(actual, expected):
@@ -51,8 +50,8 @@ def verify_resume(runtime, path, precision, deterministic=False):
         set_seed(42 + runtime.rank)
         raw = GPT(model_config).to(runtime.device)
         model = wrap_data_parallel(raw, runtime)
-        loader = build_cyclic_dataloader(dataset, 2, rank=runtime.dp_rank,
-                                        world_size=runtime.config.dp_size)
+        loader = build_cyclic_dataloader(dataset, 2, rank=runtime.rank,
+                                        world_size=runtime.world_size)
         return Trainer(model, loader, None, build_optimizers(raw, config), config,
                        dataset_sha256="synthetic-resume-v1")
 
@@ -83,15 +82,15 @@ def verify_resume(runtime, path, precision, deterministic=False):
     assert checkpoint["global_step"] == 2
     assert set(checkpoint["model"]) == set(interrupted.raw_model.state_dict())
     assert not path.with_suffix(path.suffix + ".tmp").exists()
-    if runtime.config.dp_size > 1:
-        assert checkpoint["parallel_topology"]["dp_size"] == runtime.config.dp_size
-        assert len(checkpoint["rank_rng_states"]) == runtime.config.dp_size
+    if runtime.world_size > 1:
+        assert checkpoint["world_size"] == runtime.world_size
+        assert len(checkpoint["rank_rng_states"]) == runtime.world_size
         assert checkpoint["rank_rng_states"][0]["python"] != checkpoint["rank_rng_states"][1]["python"]
 
     resumed = make_trainer()
     resumed.load_checkpoint(path)
     assert resumed.global_step == 2
-    assert resumed.train_loader.batch_sampler.start_position == 8 * runtime.config.dp_size
+    assert resumed.train_loader.batch_sampler.start_position == 8 * runtime.world_size
     torch.testing.assert_close(resumed.raw_model.state_dict(), interrupted.raw_model.state_dict(), rtol=0, atol=0)
     torch.testing.assert_close(draw_rng(), expected_rng, rtol=0, atol=0)
     actual_metrics, actual_batches = run_steps(resumed, 2)
@@ -114,8 +113,7 @@ def main():
     parser.add_argument("--deterministic", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    config = ParallelConfig(world_size=int(os.environ.get("WORLD_SIZE", "1")))
-    runtime = initialize_parallel(config, args.device, deterministic=args.deterministic)
+    runtime = initialize_parallel(args.device, deterministic=args.deterministic)
     try:
         verify_resume(runtime, args.checkpoint, args.precision, args.deterministic)
     finally:

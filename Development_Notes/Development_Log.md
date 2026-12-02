@@ -1,5 +1,23 @@
 # Development Log — 项目开发过程记录
 
+## 2026-12-02 — Step00–07 核心流水线重构
+
+**验收范围为本机 CPU、两进程 Gloo DDP 和小模型端到端。**
+
+- 本提交合入 revised 工作目录内相互依赖的重构、配置、Workflow 和测试。父提交为 `e134f42`。行数对比使用上传 ZIP 对应的 `53421f6`。
+- Step00–07 生产 Python 由 6,346 行降至 4,511 行，净减 1,835 行（28.9%）。行数包含注释和空行。
+- 下载与编解码继续复用 Hugging Face Hub 和 tiktoken。保留自研 Byte-level BPE、GPT 组件、三种数据索引、循环采样和自回归生成。
+- 审计结果绑定本次语料、划分与读取参数。正式语料准备可复用完整且指纹一致的审计与编码分片。
+- Base、Mid-training 和 SFT 共用 PyTorch DDP、训练循环、优化器装配及续训逻辑。Checkpoint 记录显式阶段和 scope，阶段初始化核对父文件和完成步数。
+- 恢复 Mid-training packing 和流回读，按阶段验证实际监督 mask。恢复 Base 滑窗续写及 KV Cache 对照，Chat 保留完整轮次裁剪和流式输出。
+- Checkpoint 使用 `gpt_checkpoint_v2`，后训练数据使用 `masked_dataset_v1`。旧产物需要重建。
+
+### 本地验证
+
+- 完整 pytest 回归通过 572 项、跳过 5 项。当前 Mac 上 `torchrun --standalone` 超时，测试启动器用显式本地环回地址运行两进程 Gloo。
+- 通过 DDP 梯度与优化器对照、连续训练与断点恢复对照、Rank 0 错误传播、多进程 DataLoader 及 Serving API 测试。
+- 小模型跑通语料 → BPE → Base → Mid-training（含 packing）→ SFT → Chat。CUDA/NCCL 和正式训练仍待验收。
+
 ## 2026-11-30 — Stage07 Minimal Refactor / Cache Only
 
 **状态：`STAGE07_LOCAL_PASS_GPU_PENDING`**

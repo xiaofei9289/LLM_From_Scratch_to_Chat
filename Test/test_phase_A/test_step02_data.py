@@ -48,7 +48,6 @@ def test_binary_writer_and_indexed_corpus(tmp_path):
     assert corpus.offsets.tolist() == [0, 3, 8, 13]
     assert corpus.document_length(1) == 5
     assert corpus.get_document(1).tolist() == [3, 4, 5, 6, 7]
-    assert corpus.get_document_slice(1, 1, 3).tolist() == [4, 5]
 
 
 def test_three_indices(tmp_path):
@@ -106,7 +105,8 @@ def test_infinite_cyclic_batch_sampler(tmp_path):
     assert list(islice(sampler, 3)) == [[0, 1], [2, 0], [1, 2]]
     sampler.start_position = 4
     assert next(iter(sampler)) == [1, 2]
-    assert next(iter(InfiniteCyclicBatchSampler(2, 5))) == [0, 1, 0, 1, 0]
+    with pytest.raises(ValueError, match="global micro-batch"):
+        InfiniteCyclicBatchSampler(2, 5)
 
     dataset = make_dataset(tmp_path)
     loader = build_cyclic_dataloader(dataset, batch_size=2)
@@ -262,7 +262,7 @@ def test_indexed_corpus_checks_offsets_file_size(tmp_path):
 ])
 def test_prepare_dataset_validates_config_before_creating_output(tmp_path, config_values, message):
     from Step00_corpus.corpus00_config import ResolvedSources
-    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import DataConfig
     from Step02_data.data07_prepare_dataset import prepare_dataset
 
     sources = ResolvedSources((), (), "text", "<|endoftext|>", 0.1, 42)
@@ -275,7 +275,7 @@ def test_prepare_dataset_validates_config_before_creating_output(tmp_path, confi
 
 def test_parallel_encoding_requires_explicit_splits(tmp_path):
     from Step00_corpus.corpus00_config import ResolvedSources
-    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import DataConfig
     from Step02_data.data07_prepare_dataset import prepare_dataset
 
     sources = ResolvedSources((tmp_path / "train.jsonl",), None, "text", "<|endoftext|>", 0.1, 42)
@@ -292,9 +292,9 @@ def local_pipeline(tmp_path):
     pytest.importorskip("tiktoken")
     from Step00_corpus.corpus00_config import SourceConfig
     from Step00_corpus.corpus01_sources import resolve_sources
-    from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+    from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
     from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
-    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import DataConfig
 
     train_texts = ["hello world " * 20, "你好，世界 " * 20]
     val_texts = ["validation text " * 20]

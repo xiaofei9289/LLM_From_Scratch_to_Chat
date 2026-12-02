@@ -1,14 +1,19 @@
 """接收训练文档，训练并保存 BPE Tokenizer。"""
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from .tokenizer00_config import TokenizerConfig
 from .tokenizer03_train_bpe import train_bpe
 from .tokenizer02_tokenizer import ByteLevelBPETokenizer
 
 
-# ===== 1. 限制用于训练 Tokenizer 的文本量 =====
+@dataclass
+class TokenizerConfig:
+    max_chars: int = 2_000_000_000
+    doc_cap: int = 10_000
+    vocab_size: int = 32_768
+
 def limited_documents(documents, max_chars, doc_cap):
     used_chars = 0
 
@@ -35,7 +40,7 @@ def train_tokenizer(
     train_texts = limited_documents(documents, config.max_chars, config.doc_cap)
     tables = train_bpe(train_texts, vocab_size=config.vocab_size)
 
-    tokenizer = ByteLevelBPETokenizer(tables)
+    tokenizer = ByteLevelBPETokenizer(tables.vocab, tables.special_token_to_id)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tokenizer.save(output_path)

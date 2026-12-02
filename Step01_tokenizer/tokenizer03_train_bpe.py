@@ -56,21 +56,16 @@ def train_bpe(
     vocab = initialize_vocab()
     merges: dict[TokenPair, int] = {}
 
-    if merges_needed == 0:
-        special_map = _register_special_tokens(vocab, specials)
-        return BpeTables(vocab, merges, special_map)
-
-    state = BpeTrainingState(_count_pre_tokens(texts))
-
-    while merges_needed is None or len(merges) < merges_needed:
-        best = state.pop_best_pair(min_frequency)
-        if best is None:
-            break
-
-        new_id = len(vocab)
-        vocab[new_id] = vocab[best[0]] + vocab[best[1]]
-        merges[best] = new_id
-        state.merge_pair(best, new_id)
+    if merges_needed != 0:
+        state = BpeTrainingState(_count_pre_tokens(texts))
+        while merges_needed is None or len(merges) < merges_needed:
+            best = state.pop_best_pair(min_frequency)
+            if best is None:
+                break
+            new_id = len(vocab)
+            vocab[new_id] = vocab[best[0]] + vocab[best[1]]
+            merges[best] = new_id
+            state.merge_pair(best, new_id)
 
     special_map = _register_special_tokens(vocab, specials)
     return BpeTables(vocab, merges, special_map)

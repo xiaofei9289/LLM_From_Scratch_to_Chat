@@ -7,18 +7,13 @@ import numpy as np
 
 import torch
 import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
 
-from .parallel01_configure import ParallelConfig
-
-
-@dataclass
+@dataclass(frozen=True)
 class ParallelRuntime:
-    config: ParallelConfig
+    world_size: int
     rank: int
     device: torch.device
-    @property
-    def dp_rank(self) -> int:
-        return self.rank
 
     @property
     def is_main(self) -> bool:
@@ -64,15 +59,11 @@ def deterministic_runtime_state() -> dict:
                 cudnn_allow_tf32=torch.backends.cudnn.allow_tf32)
 
 
-def initialize_parallel(config: ParallelConfig, device: str = "auto", *,
-                        deterministic: bool = False) -> ParallelRuntime:
+def initialize_parallel(device: str = "auto", *, deterministic: bool = False) -> ParallelRuntime:
     """每进程绑定设备；多进程时创建真实的 PyTorch 通信组。"""
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
     local_rank = int(os.environ.get("LOCAL_RANK", "0"))
-    if world_size != config.world_size:
-        raise ValueError("Parallel config world_size must match torchrun WORLD_SIZE.")
-
     if not 0 <= rank < world_size or local_rank < 0:
         raise ValueError("Invalid RANK or LOCAL_RANK.")
     configure_deterministic_runtime(deterministic)
@@ -84,7 +75,15 @@ def initialize_parallel(config: ParallelConfig, device: str = "auto", *,
 
     if world_size > 1:
         dist.init_process_group("nccl" if device.type == "cuda" else "gloo")
-    return ParallelRuntime(config, rank, device)
+    return ParallelRuntime(world_size, rank, device)
+
+
+def wrap_data_parallel(model, runtime):
+    if runtime.world_size == 1:
+        return model
+    devices = [runtime.device.index] if runtime.device.type == "cuda" else None
+    # RoPE 的 buffers 由配置生成，每个 Rank 已具有同样的值。
+    return DDP(model, device_ids=devices, forward_sync_buffers=False)
 
 
 def cleanup_parallel() -> None:

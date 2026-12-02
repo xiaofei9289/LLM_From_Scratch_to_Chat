@@ -24,14 +24,14 @@ def test_topology_mismatch(tmp_path):
     topology = {"strategy": "ddp", "dp_size": 2, "tp_size": 1, "pp_size": 1, "device_type": "cpu"}
     path = tmp_path / "ddp.pt"
     save_checkpoint(path, model, optimizers, 0, config,
-                    parallel_topology=topology, rank_rng_states=[capture_rng_state(torch.device("cpu")) for _ in range(2)])
-    for wrong in (None, dict(topology, dp_size=4), dict(topology, device_type="cuda")):
-        with pytest.raises(ValueError, match="并行拓扑"):
-            load_checkpoint(path, model, optimizers, config, parallel_topology=wrong)
+                    rank_rng_states=[capture_rng_state(torch.device("cpu")) for _ in range(2)])
+    for wrong in (1, 4):
+        with pytest.raises(ValueError, match="world_size"):
+            load_checkpoint(path, model, optimizers, config, world_size=wrong)
     single = tmp_path / "single.pt"
     save_checkpoint(single, model, optimizers, 0, config)
-    with pytest.raises(ValueError, match="并行拓扑"):
-        load_checkpoint(single, model, optimizers, config, parallel_topology=topology)
+    with pytest.raises(ValueError, match="world_size"):
+        load_checkpoint(single, model, optimizers, config, world_size=topology["dp_size"])
 
 
 @pytest.mark.parametrize("precision", ["fp32", "bf16"])
@@ -56,6 +56,6 @@ def test_stage04_checkpoint_rank_boundary(tmp_path, rank):
     topology = {"strategy": "ddp", "dp_size": 2, "tp_size": 1, "pp_size": 1, "device_type": "cpu"}
     path = tmp_path / "ddp.pt"
     save_checkpoint(path, model, optimizers, 0, config,
-                    parallel_topology=topology, rank_rng_states=[capture_rng_state(torch.device("cpu")) for _ in range(2)])
+                    rank_rng_states=[capture_rng_state(torch.device("cpu")) for _ in range(2)])
     with pytest.raises(ValueError, match="dp_rank"):
-        load_checkpoint(path, model, optimizers, config, parallel_topology=topology, dp_rank=rank)
+        load_checkpoint(path, model, optimizers, config, world_size=2, dp_rank=rank)

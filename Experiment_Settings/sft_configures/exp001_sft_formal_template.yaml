@@ -4,12 +4,7 @@ device: cuda
 precision: bf16
 deterministic: true
 compile_model: true
-native_gqa: false
-flash_attention: false
-bf16_residual: false
 fused_adamw: false
-gradient_as_bucket_view: false
-gradient_communication: fp32
 pin_memory: false
 persistent_workers: false
 learning_rate: 5.0e-5

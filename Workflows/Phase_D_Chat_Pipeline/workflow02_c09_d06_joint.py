@@ -198,7 +198,7 @@ def main():
             from Evaluation.experiments import profile
             e=profile('exp001')['expected']['own_sft']
             if (policy['checkpoint_sha256'],policy['tokenizer_sha256'],policy['checkpoint_step'])!=(e['weights_sha256'],e['tokenizer_sha256'],e['step']):raise ValueError('EXP001 frozen profile identity mismatch')
-        elif registry['experiment_id']!='exp001':
+        else:
             from Evaluation.model_registry import verify_own_checkpoint
             verify_own_checkpoint(registry,'own_sft')
         if (ch,th,TEMPLATE_VERSION) != (policy['checkpoint_sha256'],policy['tokenizer_sha256'],policy['template_version']):
@@ -206,7 +206,10 @@ def main():
         # 固定 FP32 加载、关闭 TF32；同一 GPU 上串行运行，不修改 checkpoint。
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
-        engine = ChatEngine(InferenceConfig(checkpoint_path=str(args.checkpoint),tokenizer_path=str(args.tokenizer),device=args.device,**policy['generation']))
+        # The published policy records KV cache use, which is built into the generator.
+        generation = {name: value for name, value in policy['generation'].items() if name != 'use_kv_cache'}
+        engine = ChatEngine(InferenceConfig(checkpoint_path=str(args.checkpoint),
+                                            tokenizer_path=str(args.tokenizer), device=args.device, **generation))
         if (engine.checkpoint_step,engine.tokenizer.fingerprint,engine.model.config.context_length) != (policy['checkpoint_step'],th,policy['context_length']):
             raise ValueError('Loaded checkpoint step/tokenizer/context mismatch')
         if registry is not None:

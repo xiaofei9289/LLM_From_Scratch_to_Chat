@@ -8,7 +8,8 @@ from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step06_post_training.post03_sft_data import sha256_file
 from Step06_post_training.post02_chat_template import TEMPLATE_VERSION
 from Step06_post_training.post01_conversation import normalize_messages
-from .chat01_engine import ChatEngine, validate_generation_options
+from Step05_inference_pipeline.inference00_config import validate_generation_options
+from .chat01_engine import ChatEngine
 
 
 def _validate_case(case):
@@ -57,7 +58,7 @@ def main():
     output = Path(args.output)
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
-    validate_generation_options(args.max_new_tokens, True, 0.8, None, 42)
+    validate_generation_options(args.max_new_tokens, True, 0.8, None, 42, minimum=1)
     raw = Path(args.prompts).read_bytes()
     # 同一份字节用于哈希和解析；保留原文本文件的 universal newline 语义。
     cases = [json.loads(line) for line in io.StringIO(raw.decode("utf-8"), newline=None) if line.strip()]

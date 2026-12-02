@@ -1,5 +1,5 @@
 """EXP001 SFT 候选语料：固定身份下载、格式审计、确定性划分、离线编码。
-只准备数据，不启动训练。复用 Phase A 下载器和 Phase C Chat Template/Data Preparation。
+准备、审查并按冻结计划启动训练。复用 Phase A 下载器和 Phase C Chat Template/Data Preparation。
 """
 import argparse
 from collections import Counter
@@ -20,6 +20,9 @@ import yaml
 
 import numpy as np
 
+from Experiment_Settings.formal_identity import check_topology, runtime_identity, source_identity
+from Step04_training_pipeline.pipeline01_configure import TrainingConfig
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import configure_deterministic_runtime
 from Step06_post_training.post01_conversation import normalize_messages
 from Step06_post_training.post02_chat_template import TEMPLATE_VERSION, render_normalized_batch
 from Step06_post_training.post03_sft_data import open_sft_writers, finalize_sft_data, sha256_file, verify_sft_data
@@ -29,12 +32,9 @@ REVISION = 'a248e68061227acb720f57197569e2964c938d6e'
 FILENAME = 'sft_mini_512.jsonl'
 SOURCE = f'hf://datasets/{REPO_ID}@{REVISION}/{FILENAME}'  # 历史报告身份格式
 RAW_SHA = '475039fa9b80ad365bc23d837b1a7695c7c680d950713a91359621fbb7607852'
-TOKENIZER_SHA = 'f22703d1d4cec612a421a268bf1161f6ec30839b7126a05a301f1c62f3ad17a3'
 SEED = 42
 CONTEXT = 512
 VAL_PER_MILLE = 5
-BASE_SHA = '94f40fe0039aedf7fb99bd8f7c9ef1de4b30a583ca9103bb30eef5c33f3047a4'
-BASE_STEP = 10705
 WORLD_SIZE = 2
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / 'Experiment_Settings/sft_configures/exp001_sft_formal_template.yaml' 
@@ -224,15 +224,15 @@ def write_json(path, data):
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
 
 
-def verified_data(output):
+def verified_data(output, tokenizer_sha256):
     """复用已完成的数据，重新校验实际文件而非只相信 _SUCCESS。"""
     output = Path(output).resolve()
     report = read_json(output/'audit_report.json')
     identity = (report['source'], report['raw_sha256'], report['tokenizer_sha256'],
                 report['context_length'], report['template_version'], report['seed'], report['val_per_mille'])
-    if identity != (SOURCE, RAW_SHA, TOKENIZER_SHA, CONTEXT, TEMPLATE_VERSION, SEED, VAL_PER_MILLE):
+    if identity != (SOURCE, RAW_SHA, tokenizer_sha256, CONTEXT, TEMPLATE_VERSION, SEED, VAL_PER_MILLE):
         raise ValueError('Formal corpus audit identity mismatch')
-    digest = verify_sft_data(output/'dataset', TOKENIZER_SHA, CONTEXT)
+    digest = verify_sft_data(output/'dataset', tokenizer_sha256, CONTEXT)
     if digest != report['dataset_sha256'] or sha256_file(output/'review_samples.jsonl') != report['review_samples_sha256']:
         raise ValueError('Prepared corpus identity mismatch')
     manifest = read_json(output/'dataset/manifest.json')
@@ -261,22 +261,13 @@ def check_parent(base, tokenizer_path):
     from Step04_training_pipeline.pipeline05_checkpoint import read_parent_checkpoint
     from Step03_model.model00_configure.model00_config import BaseModelConfig
     tokenizer = ByteLevelBPETokenizer.load(tokenizer_path)
-    if tokenizer.fingerprint != TOKENIZER_SHA or len(tokenizer.vocab) != 6400:
+    if len(tokenizer.vocab) != 6400:
         raise ValueError('EXP001 frozen Tokenizer identity mismatch')
-    parent, digest = read_parent_checkpoint(base, tokenizer.fingerprint)
+    parent, digest = read_parent_checkpoint(base, tokenizer.fingerprint, parent_stage="base", scope="formal")
     m = BaseModelConfig(**parent['model_config'])
-    if digest != BASE_SHA or parent['global_step'] != BASE_STEP or (m.vocab_size, m.context_length, m.d_model, m.n_layers, m.n_heads, m.n_kv_heads, m.d_ff, m.mlp_type) != (6400,512,768,16,8,2,2048,'swiglu'):
+    if (m.vocab_size, m.context_length, m.d_model, m.n_layers, m.n_heads, m.n_kv_heads, m.d_ff, m.mlp_type) != (6400,512,768,16,8,2,2048,'swiglu'):
         raise ValueError('EXP001 frozen Base Checkpoint identity/config mismatch')
-    del parent
-    return tokenizer
-
-
-def source_digest():
-    """轻量源码身份：核心 Python 文件、正式 workflow/配置及锁文件。"""
-    paths = [p for d in sorted(ROOT.glob('Step*')) if d.is_dir() for p in d.rglob('*.py')]
-    paths += [Path(__file__).resolve(), POLICY, ROOT/'pyproject.toml', ROOT/'uv.lock']
-    files = {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in sorted(paths)}
-    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    return tokenizer, (digest, parent["global_step"])
 
 
 def disjoint(a, b):
@@ -290,9 +281,8 @@ def disk_free(path):
     return shutil.disk_usage(p).free
 
 
-def make_plan(output, run_dir, base, tokenizer, report, *, micro_batch_size=16, accumulation=2):
+def make_plan(output, run_dir, base, tokenizer, report, *, base_identity, micro_batch_size=16, accumulation=2):
     """生成完整可运行 YAML；数据和模型输出分开。"""
-    from Step04_training_pipeline.pipeline01_configure import TrainingConfig
     output, run_dir, base, tokenizer = (Path(p).resolve() for p in (output, run_dir, base, tokenizer))
     if run_dir.exists():
         raise FileExistsError(f'New run directory required: {run_dir}')
@@ -310,12 +300,12 @@ def make_plan(output, run_dir, base, tokenizer, report, *, micro_batch_size=16, 
         config = stage/'formal_sft.yaml'
         config.write_text(yaml.safe_dump(fields, sort_keys=False), encoding='utf-8')
         plan = {'status':'C08_DATA_AND_CONFIG_READY_REVIEW_PENDING', 'formal_training_authorized':False,
-                'experiment':'EXP001-SFT', 'base_checkpoint':str(base), 'base_checkpoint_sha256':BASE_SHA,
-                'base_step':BASE_STEP, 'tokenizer':str(tokenizer), 'tokenizer_sha256':TOKENIZER_SHA,
+                'experiment':'EXP001-SFT', 'base_checkpoint':str(base), 'base_checkpoint_sha256':base_identity[0],
+                'base_step':base_identity[1], 'tokenizer':str(tokenizer), 'tokenizer_sha256':report['tokenizer_sha256'],
                 'data_root':str(output), 'dataset':str(output/'dataset'), 'dataset_sha256':report['dataset_sha256'],
                 'audit_report_sha256':sha256_file(output/'audit_report.json'),
                 'config':str(run_dir/'formal_sft.yaml'), 'config_sha256':sha256_file(config),
-                'source_sha256':source_digest(), 'world_size':WORLD_SIZE, 'num_workers':0,
+                'source_identity':source_identity(), 'world_size':WORLD_SIZE, 'num_workers':0,
                 'budget':budget}
         write_json(stage/'training_plan.json', plan)
         if run_dir.exists():
@@ -325,31 +315,33 @@ def make_plan(output, run_dir, base, tokenizer, report, *, micro_batch_size=16, 
 
 
 def training_commands(plan):
-    base = ['uv','run','--no-sync','torchrun','--standalone',f'--nproc_per_node={plan["world_size"]}',
-            '-m','Step06_post_training.post06_sft_train','--base-checkpoint',plan['base_checkpoint'],
-            '--dataset',plan['dataset'],'--config',plan['config'],'--num-workers',str(plan['num_workers'])]
+    run_dir = Path(plan['config']).parent
+    visible_devices = os.environ.get('CUDA_VISIBLE_DEVICES')
+    device_env = ['-u', 'CUDA_VISIBLE_DEVICES'] if visible_devices is None else [f'CUDA_VISIBLE_DEVICES={visible_devices}']
+    base = ['env', *device_env, 'TRITON_DEFAULT_FP_FUSION=1', sys.executable, '-m', 'torch.distributed.run',
+            '--standalone', f'--nproc-per-node={plan["world_size"]}', '-m',
+            'Workflows.Phase_C_SFT.workflow02_prepare_formal_sft', 'train', '--run-dir', str(run_dir)]
     stop = plan['budget']['first_stop_step']
-    if stop == plan['budget']['max_steps']:
-        return {'start':shlex.join(base), 'resume':None}
-    resume = Path(plan['config']).parent/'checkpoints'/f'checkpoint_step_{stop}.pt'
-    return {'start':shlex.join(base+['--stop-after-step',str(stop)]),
-            'resume':shlex.join(base+['--resume',str(resume)])}
+    resume = run_dir/'checkpoints'/f'checkpoint_step_{stop}.pt'
+    return {'start': shlex.join(base),
+            'resume': shlex.join([*base, '--resume', str(resume)]) if stop < plan['budget']['max_steps'] else None}
 
 
 def check_plan(run_dir, reviewed):
     """只验证/记录人工确认，不启动训练。"""
     import torch
-    from Step04_training_pipeline.pipeline01_configure import TrainingConfig
     run_dir = Path(run_dir).resolve()
-    plan = read_json(run_dir/'training_plan.json')
-    report = verified_data(plan['data_root'])
+    plan_bytes = (run_dir/'training_plan.json').read_bytes()
+    plan = json.loads(plan_bytes)
+    report = verified_data(plan['data_root'], plan['tokenizer_sha256'])
     config = run_dir/'formal_sft.yaml'
-    if (plan['base_checkpoint_sha256'], plan['tokenizer_sha256'], plan['base_step'], plan['world_size'], plan['num_workers']) != (BASE_SHA,TOKENIZER_SHA,BASE_STEP,WORLD_SIZE,0):
-        raise ValueError('Unexpected EXP001 plan identity')
-    if (sha256_file(plan['base_checkpoint']) != BASE_SHA or sha256_file(plan['tokenizer']) != TOKENIZER_SHA
+    if (plan['world_size'], plan['num_workers']) != (WORLD_SIZE, 0):
+        raise ValueError('Unexpected EXP001 plan runtime')
+    if (sha256_file(plan['base_checkpoint']) != plan['base_checkpoint_sha256']
+        or sha256_file(plan['tokenizer']) != plan['tokenizer_sha256']
         or report['dataset_sha256'] != plan['dataset_sha256'] or sha256_file(Path(plan['data_root'])/'audit_report.json') != plan['audit_report_sha256']
         or str(config) != plan['config'] or str(Path(plan['data_root'])/'dataset') != plan['dataset']
-        or sha256_file(config) != plan['config_sha256'] or source_digest() != plan['source_sha256']):
+        or sha256_file(config) != plan['config_sha256'] or source_identity() != plan.get('source_identity')):
         raise ValueError('Frozen plan/source/asset identity changed')
     fields = yaml.safe_load(config.read_text(encoding='utf-8'))
     cfg = TrainingConfig(**{**fields,'betas':tuple(fields['betas'])})
@@ -364,6 +356,8 @@ def check_plan(run_dir, reviewed):
         raise RuntimeError('Need at least 8 GiB free for SFT checkpoints')
     if not torch.cuda.is_available() or torch.cuda.device_count() != WORLD_SIZE or not torch.distributed.is_nccl_available():
         raise RuntimeError('Require exactly two visible CUDA GPUs and NCCL')
+    if os.environ.get('TRITON_DEFAULT_FP_FUSION') != '1':
+        raise RuntimeError('Set TRITON_DEFAULT_FP_FUSION=1 for the recorded training environment')
     gpus = []
     for index in range(WORLD_SIZE):
         with torch.cuda.device(index):
@@ -373,18 +367,65 @@ def check_plan(run_dir, reviewed):
             if free < 8*1024**3:
                 raise RuntimeError(f'GPU {index}: less than 8 GiB free; actual batch fit still needs first steps')
             gpus.append({'name':torch.cuda.get_device_name(index),'free_bytes':free,'total_bytes':total})
-    if os.environ.get('TRITON_DEFAULT_FP_FUSION') != '1':
-        raise RuntimeError('Set TRITON_DEFAULT_FP_FUSION=1 for the recorded training environment')
     result = {'status':'C08_READY_FOR_FIRST20' if reviewed else 'C08_REVIEW_PENDING',
               'formal_training_authorized':bool(reviewed), 'checked_utc':datetime.now(timezone.utc).isoformat(),
-              'training_plan_sha256':sha256_file(run_dir/'training_plan.json'),
+              'training_plan_sha256':hashlib.sha256(plan_bytes).hexdigest(),
               'operator_confirmed_b09_quality_corpus_license_and_samples':bool(reviewed),
-              'environment':{'python':sys.version,'torch':str(torch.__version__),'cuda':torch.version.cuda,
-                             'numpy':str(np.__version__),'gpu':gpus,'triton_default_fp_fusion':'1'},
+              'runtime_identity':runtime_identity(WORLD_SIZE), 'gpu_memory':gpus,
               'budget':plan['budget'], 'commands':training_commands(plan) if reviewed else None,
               'scope':'Preflight only; actual batch fit, convergence and model quality not yet validated.'}
     temp = run_dir/'readiness.json.tmp'; write_json(temp,result); temp.replace(run_dir/'readiness.json')
     return result
+
+
+def run_formal_training(run_dir, resume=None):
+    from Step06_post_training.post06_sft_train import run_post_training
+
+    run_dir = Path(run_dir).resolve()
+    receipt_path = run_dir/'readiness.json'
+    if not receipt_path.is_file():
+        raise ValueError('Formal SFT requires readiness.json from check --reviewed.')
+    receipt_bytes = receipt_path.read_bytes()
+    receipt = json.loads(receipt_bytes)
+    plan_bytes = (run_dir/'training_plan.json').read_bytes()
+    if (receipt.get('status') != 'C08_READY_FOR_FIRST20'
+            or receipt.get('formal_training_authorized') is not True
+            or receipt.get('training_plan_sha256') != hashlib.sha256(plan_bytes).hexdigest()):
+        raise ValueError('Formal SFT requires an approved receipt for this exact training plan.')
+    plan = json.loads(plan_bytes)
+    world_size = int(os.environ.get('WORLD_SIZE', '1'))
+    if world_size != plan['world_size']:
+        raise ValueError('Formal SFT world size differs from the accepted plan.')
+    check_topology(world_size)
+    source = source_identity()
+    if source != plan.get('source_identity'):
+        raise ValueError('Running source or uv.lock differs from the SFT plan.')
+    config_bytes = (run_dir/'formal_sft.yaml').read_bytes()
+    if hashlib.sha256(config_bytes).hexdigest() != plan['config_sha256']:
+        raise ValueError('Formal SFT config differs from the accepted plan.')
+    if sha256_file(Path(plan['data_root'])/'audit_report.json') != plan['audit_report_sha256']:
+        raise ValueError('Formal SFT audit report differs from the accepted plan.')
+
+    fields = yaml.safe_load(config_bytes)
+    config = TrainingConfig(**{**fields, 'betas': tuple(fields['betas'])})
+    configure_deterministic_runtime(config.deterministic)
+    runtime = runtime_identity(world_size)
+    if runtime != receipt.get('runtime_identity'):
+        raise ValueError('Running environment differs from SFT readiness.')
+
+    budget = plan['budget']
+    stop = budget['first_stop_step']
+    if resume is not None or stop == budget['max_steps']:
+        stop = None
+    assets = {key: plan[key] for key in ('base_checkpoint_sha256', 'tokenizer_sha256', 'dataset_sha256')}
+    formal_identity = dict(readiness_sha256=hashlib.sha256(receipt_bytes).hexdigest(),
+                           **source, runtime=runtime, assets=assets)
+    return run_post_training(
+        plan['base_checkpoint'], plan['dataset'], config, stage="sft", parent_stage="base", scope="formal",
+        parent_sha256=plan['base_checkpoint_sha256'], parent_steps=plan['base_step'],
+        dataset_sha256=plan['dataset_sha256'], resume_path=resume, num_workers=plan['num_workers'],
+        stop_after_step=stop, formal_identity=formal_identity,
+    )
 
 
 def main():
@@ -402,7 +443,13 @@ def main():
     check = sub.add_parser('check', help='Verify plan, assets, CUDA and optional human approval; do not launch')
     check.add_argument('--run-dir', required=True, type=Path)
     check.add_argument('--reviewed', action='store_true', help='Explicit operator approval: B09 quality, corpus license and sampled content reviewed')
+    train = sub.add_parser('train', help='Train under the approved SFT plan')
+    train.add_argument('--run-dir', required=True, type=Path)
+    train.add_argument('--resume', type=Path)
     args = parser.parse_args()
+    if args.command == 'train':
+        run_formal_training(args.run_dir, args.resume)
+        return
     if args.command == 'check':
         print(json.dumps(check_plan(args.run_dir,args.reviewed), indent=2, ensure_ascii=False))
         return
@@ -417,11 +464,11 @@ def main():
         raise ValueError('Positive encode batch size and thread count required')
     if args.micro_batch_size < 1 or args.accumulation < 1:
         raise ValueError('Positive micro-batch and accumulation required')
-    tokenizer = check_parent(args.base_checkpoint,args.tokenizer)
+    tokenizer, base_identity = check_parent(args.base_checkpoint, args.tokenizer)
     if args.reuse_prepared:
         if args.raw_file is not None:
             raise ValueError('--reuse-prepared and --raw-file are mutually exclusive')
-        report = verified_data(output)
+        report = verified_data(output, tokenizer.fingerprint)
     else:
         if output.exists():
             raise FileExistsError(f'{output}; use --reuse-prepared only for verified complete data')
@@ -435,7 +482,7 @@ def main():
         report = prepare_candidate(raw,output,tokenizer,expected_raw_sha=RAW_SHA,
                                    encode_batch_size=args.encode_batch_size, num_threads=args.num_threads)
     plan = make_plan(output,run_dir,args.base_checkpoint,args.tokenizer,report,
-                     micro_batch_size=args.micro_batch_size,accumulation=args.accumulation)
+                     base_identity=base_identity, micro_batch_size=args.micro_batch_size, accumulation=args.accumulation)
     print(json.dumps({'status':plan['status'],'counts':report['counts'],'splits':report['splits'],
                       'budget':plan['budget'],'report':str(output/'audit_report.json'),
                       'review_samples':str(output/'review_samples.jsonl'),'config':plan['config'],

@@ -1,13 +1,11 @@
 """轻量训练监控：复用 Trainer 指标、PyTorch 显存 API 和标准库 CSV。"""
 import csv
-from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
 import torch
 import torch.distributed as dist
 
-from .pipeline05_checkpoint import preserve_rng_state
 
 
 class TrainingMonitor:
@@ -15,12 +13,10 @@ class TrainingMonitor:
         "step", "event", "session_start_step", "tokens_seen", "train_loss", "grad_norm", "adamw_lr",
         "muon_lr", "val_loss", "perplexity", "window_steps", "step_time_s",
         "tokens_per_s", "peak_allocated_bytes", "peak_reserved_bytes",
-        "session_train_s", "session_wall_s",
+        "session_train_s", "session_wall_s", "supervised_tokens", "supervised_tokens_per_s",
     )
 
     def __init__(self, trainer, path, *, resume=False):
-        if not trainer.cyclic:
-            raise ValueError("训练监控的 Token 计数要求固定长度循环 Batch。")
         self.trainer = trainer
         self.path = Path(path)
         self.tokens_per_step = (trainer.config.micro_batch_size
@@ -29,7 +25,6 @@ class TrainingMonitor:
         self.resume = resume
         self.session_start_step = trainer.global_step
         self.file = None
-        self.run = None
         self.window_steps = 0
         self.window_s = 0.0
         self.session_train_s = 0.0
@@ -57,52 +52,16 @@ class TrainingMonitor:
             if self.file.tell() == 0:
                 self.writer.writeheader()
                 self.file.flush()
-        if self.trainer.config.wandb_project:
-            with preserve_rng_state(self.trainer.device):
-                import wandb
-                # 每次恢复创建独立 session；CSV 是可回滚的完整本地历史。
-                self.run = wandb.init(project=self.trainer.config.wandb_project,
-                                      config={"training": asdict(self.trainer.config),
-                                              "model": asdict(self.trainer.raw_model.config),
-                                              "start_step": self.trainer.global_step,
-                                              "dp_size": self.trainer.dp_size})
-                self.run.define_metric("global_step")
-                self.run.define_metric("*", step_metric="global_step")
-
     def __enter__(self):
-        def open_main():
-            try:
-                self._open()
-            except Exception as exc:
-                try:
-                    self._close(failed=True)
-                except Exception as close_error:
-                    exc.add_note(f"Monitoring cleanup also failed: {close_error}")
-                raise
-        self.trainer.run_on_main(open_main, "Monitoring initialization")
+        self.trainer.run_on_main(self._open, "Monitoring initialization")
         if self.trainer.device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(self.trainer.device)
         self.started = perf_counter()
         return self
 
     def __exit__(self, exc_type, exc, tb):
-        # 异常退出时不再发起 collective，避免部分 Rank 已退出造成死锁。
-        if exc_type is None:
-            self.trainer.run_on_main(self._close, "Monitoring close")
-        elif self.trainer.is_main:
-            try:
-                self._close(failed=True)
-            except Exception as close_error:
-                exc.add_note(f"Monitoring cleanup also failed: {close_error}")
-
-    def _close(self, failed=False):
-        try:
-            if self.run is not None:
-                with preserve_rng_state(self.trainer.device):
-                    self.run.finish(exit_code=int(failed))
-        finally:
-            if self.file is not None:
-                self.file.close()
+        if self.file is not None:
+            self.file.close()
 
     def start_step(self):
         self.step_started = perf_counter()
@@ -166,7 +125,3 @@ class TrainingMonitor:
         if self.file is not None:
             self.writer.writerow(row)
             self.file.flush()
-        if self.run is not None:
-            with preserve_rng_state(self.trainer.device):
-                self.run.log({"global_step": step, "tokens_seen": row["tokens_seen"],
-                              **{key: value for key, value in metrics.items() if value is not None}})

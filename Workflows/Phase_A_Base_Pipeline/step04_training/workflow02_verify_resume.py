@@ -21,8 +21,8 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import configure_deterministic_runtime
 
 SEED = 42
@@ -162,7 +162,7 @@ def verify(device):
             ("Restored model weights", equal(b6["model"], restored["model"])),
             ("Restored Muon + AdamW states", equal(b6["optimizers"], restored["optimizers"])),
             ("Restored Python / NumPy / PyTorch / CUDA RNG state",
-             equal(b6["rng_state"], restored["rng_state"])),
+             equal(b6["rank_rng_states"], restored["rank_rng_states"])),
             ("Restored global step and cyclic sampler position",
              pos == {"step": SPLIT_STEP, "position": expected_position}
              and restored["global_step"] == SPLIT_STEP),
@@ -172,7 +172,7 @@ def verify(device):
             ("Final global step and model weights", a12["global_step"] == b12["global_step"] == TOTAL_STEPS
              and equal(a12["model"], b12["model"])),
             ("Final optimizer states and RNG state",
-             equal(a12["optimizers"], b12["optimizers"]) and equal(a12["rng_state"], b12["rng_state"])),
+             equal(a12["optimizers"], b12["optimizers"]) and equal(a12["rank_rng_states"], b12["rank_rng_states"])),
         ]
         print(f"Restored step: {pos['step']} | sampler position: {pos['position']}")
         print(f"First resumed sample IDs: {b_trace[SPLIT_STEP]['samples']}")
@@ -185,8 +185,8 @@ def verify(device):
         print(f"Final model max absolute difference: {max_diff:.9g}")
         # 分项输出 RNG 诊断，不改变原有 9 项验收条件。
         for title, before, after in (
-            ("Restored RNG", b6["rng_state"], restored["rng_state"]),
-            ("Final RNG", a12["rng_state"], b12["rng_state"]),
+            ("Restored RNG", b6["rank_rng_states"], restored["rank_rng_states"]),
+            ("Final RNG", a12["rank_rng_states"], b12["rank_rng_states"]),
         ):
             details = " | ".join(
                 f"{key}: {'MATCH' if equal(before[key], after[key]) else 'MISMATCH'}"

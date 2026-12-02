@@ -2,7 +2,6 @@
 import hashlib
 from pathlib import Path
 import json
-from zipfile import ZipFile
 
 import pytest
 import yaml
@@ -17,11 +16,21 @@ def inventory_for(root, name='formal/a.bin', data=b'abc'):
             'file_count':1,'total_bytes':len(data)}
 
 
-def test_frozen_evidence():
-    inventory = w.load_inventory()
-    assert inventory['file_count'] == 333
-    assert inventory['total_bytes'] == 62157003149
-    assert len(w.validate_inventory(inventory)) == 333
+def test_freeze_prepared_inventory(tmp_path):
+    run = tmp_path / 'formal_preparation' / 'fresh'
+    prepared = run / 'prepared'
+    prepared.mkdir(parents=True)
+    (prepared / '_SUCCESS').touch()
+    (prepared / 'source_manifest.json').write_text('{"files":[]}')
+    w.write_json(run / 'EXP001_accepted.json', dict(
+        experiment='EXP001', prepared_dir=str(prepared), raw_records=[], evidence=[],
+    ))
+    inventory = w.freeze_inventory(tmp_path, run)
+    path = tmp_path / 'inventory.json'
+    w.write_json(path, inventory)
+    assert w.load_inventory(path) == inventory
+    assert w.verify_inventory(inventory, tmp_path)['inventory_sha256'] == w.inventory_digest(inventory)
+    assert inventory['file_count'] == 3
 
 
 def test_verify_and_corruption(tmp_path):
@@ -76,21 +85,26 @@ def test_rebind_preserves_original(tmp_path):
     assert bound['c'] == original['c']
 
 
-def test_real_prepared_config_rebind(tmp_path):
-    inventory = w.load_inventory()
-    with ZipFile(w.EVIDENCE) as z:
-        for name in z.namelist():
-            if name.startswith('data/') and (name.endswith('_accepted.json') or name.endswith('prepared_experiment.yaml')):
-                out = tmp_path/name.removeprefix('data/')
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_bytes(z.read(name))
-    for exp in w.EXPERIMENTS:
-        settings, accepted, original = w.load_prepared(exp, inventory, tmp_path, 2, tmp_path/'outputs')
-        assert settings['budget']['world_size'] == 2
-        assert settings['budget']['target_tokens'] == accepted['plan']['budget']['target_tokens']
-        assert 2*settings['training']['micro_batch_size']*settings['training']['gradient_accumulation_steps'] == accepted['plan']['budget']['global_batch_size']
-        assert settings['data']['corpus_dir'].startswith(str(tmp_path))
-        assert yaml.safe_load(Path(original).read_text())['budget']['world_size'] == 4
+def test_prepared_config_rebind(tmp_path):
+    run = 'formal_preparation/fresh'
+    inventory = dict(source_root='/data/source', prepared_run=run)
+    (tmp_path / run).mkdir(parents=True)
+    config = tmp_path / run / 'prepared.yaml'
+    config.write_text(yaml.safe_dump(dict(
+        training=dict(micro_batch_size=8, gradient_accumulation_steps=4),
+        data=dict(corpus_dir=f'/data/source/{run}/dataset'),
+        budget=dict(world_size=4, target_tokens=10000),
+        output=dict(root_dir='/data/source/outputs'),
+    )))
+    w.write_json(tmp_path / run / 'EXP001_accepted.json', dict(
+        experiment='EXP001', prepared_config=f'/data/source/{run}/prepared.yaml',
+        plan=dict(budget=dict(global_batch_size=128)),
+    ))
+    settings, accepted, original = w.load_prepared('EXP001', inventory, tmp_path, 2, tmp_path/'outputs')
+    assert settings['budget'] == dict(world_size=2, target_tokens=10000)
+    assert 2*settings['training']['micro_batch_size']*settings['training']['gradient_accumulation_steps'] == 128
+    assert settings['data']['corpus_dir'] == str(tmp_path / run / 'dataset')
+    assert yaml.safe_load(Path(original).read_text())['budget']['world_size'] == 4
     with pytest.raises(ValueError, match='not divisible'):
         w.load_prepared('EXP001', inventory, tmp_path, 3, tmp_path/'outputs')
 
@@ -227,8 +241,10 @@ def test_no_go_on_execute_failure(tmp_path, monkeypatch):
         raise RuntimeError('synthetic Pilot failure')
     monkeypatch.setattr(w.Readiness, 'execute', fail)
     out = tmp_path/'readiness'
+    inventory = tmp_path/'inventory.json'
+    w.write_json(inventory, {**inventory_for(tmp_path), 'prepared_run': 'formal_preparation/fresh'})
     with pytest.raises(RuntimeError, match='synthetic Pilot failure'):
-        w.main(['run','--experiment','EXP001','--data-root',str(tmp_path),'--backup-receipt',str(receipt),
+        w.main(['run','--inventory',str(inventory),'--experiment','EXP001','--data-root',str(tmp_path),'--backup-receipt',str(receipt),
                 '--confirm-independent-backup','--world-size','1','--output-dir',str(out),
                 '--formal-output-root',str(tmp_path/'formal'),'--hourly-price','0','--currency','CNY'])
     report = w.read_json(out/'readiness_report.json')
@@ -242,12 +258,13 @@ def test_execute_only_selected_experiment(tmp_path, monkeypatch, exp):
     import sys
     module = w.MODULE + 'workflow07_check_cloud_readiness'
     monkeypatch.setitem(sys.modules, module, SimpleNamespace(check_devices=lambda dp: {'ok': True, 'devices': [{'memory_bytes': 100}]}))
+    monkeypatch.setattr(w, 'runtime_identity', lambda size: {'size': size})
     obj = w.Readiness.__new__(w.Readiness)
     obj.args = SimpleNamespace(world_size=2, experiment=exp)
     obj.root = obj.out = tmp_path
-    obj.inventory = {}
+    obj.inventory = {'prepared_run': 'formal_preparation/fresh'}
     obj.report = {'experiments': {}, 'backup_receipt': {}, 'formal_training_authorized': False}
-    marker = tmp_path / f'formal_preparation/formal_v002/{exp}_accepted.json'
+    marker = tmp_path / f'formal_preparation/fresh/{exp}_accepted.json'
     marker.parent.mkdir(parents=True)
     w.write_json(marker, {'plan': {'model_parameters': 10}})
     monkeypatch.setattr(w, 'verify_inventory', lambda *args: {'status': 'PASS'})
@@ -288,9 +305,9 @@ def test_independent_performance_search(tmp_path, monkeypatch, exp):
     obj = w.Readiness.__new__(w.Readiness)
     obj.args = SimpleNamespace(world_size=2, formal_output_root=tmp_path)
     obj.root = obj.out = tmp_path
-    obj.inventory = {}
+    obj.inventory = {'prepared_run': 'formal_preparation/fresh'}
     obj.options = yaml.safe_load(w.DEFAULT_CONFIG.read_text())
-    obj.report = {'experiments': {}, 'optional_cuda_tests': {'flash': True, 'compile': True}}
+    obj.report = {'experiments': {}, 'optional_cuda_tests': {'fused': True, 'compile': True}}
     calls = []
     def benchmark(name, config, micro, accumulation, flags, **kw):
         assert micro * accumulation * 2 == 128

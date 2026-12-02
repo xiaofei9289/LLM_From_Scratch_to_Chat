@@ -10,7 +10,7 @@ from Step00_corpus.corpus01_sources import (
     labeled_documents, resolve_sources,
 )
 from Step00_corpus.corpus02_reader import iter_documents
-from Step00_corpus.corpus03_split_train_val import split_documents
+from Step00_corpus.corpus01_sources import split_documents
 
 
 def test_explicit_train_val(tmp_path):

@@ -14,13 +14,14 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline02_loss import compute_loss
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
-from Step04_training_pipeline.pipeline05_checkpoint import save_checkpoint, load_checkpoint, read_parent_checkpoint
+from Step04_training_pipeline.pipeline05_checkpoint import save_checkpoint, load_checkpoint, read_parent_checkpoint, base_task
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step06_post_training.post02_chat_template import render_conversation
 from Step06_post_training.post03_sft_data import prepare_sft_data, verify_sft_data
 from Step06_post_training.post04_sft_dataset import SFTDataset
-from Step06_post_training.post05_sft_trainer import SFTTrainer
-from Step06_post_training.post06_sft_train import run_sft
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step06_post_training.post06_sft_train import run_post_training
+from Step02_data.data09_dataset_manifest import sha256_file
 from Step07_chat.chat01_engine import ChatEngine
 
 
@@ -104,7 +105,7 @@ def assert_global_gradient(rank=0,world_size=1):
     opts=build_optimizers(raw,cfg,adamw_only=True)
     params=[p for group in opts['adamw'].param_groups for p in group['params']]
     assert len(params)==len(set(map(id,params)))==len(list(raw.parameters()))
-    trainer=SFTTrainer(model,loader,None,opts,cfg,'data','tok',{'stage':'sft'})
+    trainer=Trainer(model,loader,None,opts,cfg,'data','tok',task_identity={'stage':'sft'})
     metric=trainer.train_step(); n=2*world_size
     loss=compute_loss(ref(x[:n]),y[:n]); loss.backward()
     assert metric['train_loss']==pytest.approx(loss.item(),rel=1e-5)
@@ -130,8 +131,8 @@ def test_global_gradient_two_rank(tmp_path):
 
 def test_zero_global_tokens():
     model=tiny_model(); cfg=config(); x,y=data(); y.fill_(-100)
-    trainer=SFTTrainer(model,build_cyclic_dataloader(TensorDataset(x,y),1),None,
-        build_optimizers(model,cfg,adamw_only=True),cfg,'data','tok',{'stage':'sft'})
+    trainer=Trainer(model,build_cyclic_dataloader(TensorDataset(x,y),1),None,
+        build_optimizers(model,cfg,adamw_only=True),cfg,'data','tok',task_identity={'stage':'sft'})
     with pytest.raises(ValueError,match='No supervised'): trainer.train_step()
     assert trainer.global_step==0
 
@@ -147,32 +148,43 @@ def assert_tree_equal(a,b):
     else: assert a==b
 
 
+def run_sft_case(parent, root, cfg, *, scope="pilot", **options):
+    manifest = root / "manifest.json"
+    return run_post_training(
+        parent, root, cfg, stage="sft", parent_stage="base", scope=scope,
+        parent_sha256=sha256_file(parent) if parent.is_file() else "0" * 64, parent_steps=3,
+        dataset_sha256=sha256_file(manifest) if manifest.is_file() else "0" * 64,
+        **options,
+    )
+
+
 def test_weight_inheritance_and_resume(tmp_path):
     tok=ByteTokenizer(); train,val,root=[tmp_path/n for n in ('train','val','data')]
     write_jsonl(train,[messages('A','B'),messages('C','DEF'),messages('E','中文')]); write_jsonl(val,[messages('F','G')])
     prepare_sft_data(train,val,root,tok,32)
     parent=tmp_path/'base.pt'; raw=tiny_model(265,32); base_opt=build_optimizers(raw,config(),adamw_only=True)
-    save_checkpoint(parent,raw,base_opt,9,config(),'base-data',tok.fingerprint)
-    _,sha=read_parent_checkpoint(parent,tok.fingerprint)
+    save_checkpoint(parent,raw,base_opt,3,config(),'base-data',tok.fingerprint)
+    _,sha=read_parent_checkpoint(parent,tok.fingerprint,parent_stage="base",scope="pilot")
     cfg=config(checkpoint_dir=str(tmp_path/'full'))
-    assert run_sft(parent,root,cfg,tokenizer=tok)==3
+    assert run_sft_case(parent,root,cfg,tokenizer=tok)==3
     split=replace(cfg,checkpoint_dir=str(tmp_path/'split'))
-    assert run_sft(parent,root,split,stop_after_step=1,tokenizer=tok)==1
+    assert run_sft_case(parent,root,split,stop_after_step=1,tokenizer=tok)==1
     one=Path(split.checkpoint_dir)/'checkpoint_step_1.pt'
-    assert run_sft(parent,root,split,resume_path=one,tokenizer=tok)==3
+    assert run_sft_case(parent,root,split,resume_path=one,tokenizer=tok)==3
     full=torch.load(Path(cfg.checkpoint_dir)/'checkpoint_step_3.pt',weights_only=True)
     resumed=torch.load(Path(split.checkpoint_dir)/'checkpoint_step_3.pt',weights_only=True)
     assert full['global_step']==resumed['global_step']==3
     assert full['task_identity']['parent_checkpoint_sha256']==sha
-    for k in ('model','optimizers','rng_state','task_identity'): assert_tree_equal(full[k],resumed[k])
+    for k in ('model','optimizers','rank_rng_states','task_identity'): assert_tree_equal(full[k],resumed[k])
     with pytest.raises(ValueError,match='阶段'): load_checkpoint(Path(cfg.checkpoint_dir)/'checkpoint_step_3.pt',raw,base_opt)
-    with pytest.raises(ValueError,match='Base Model'): read_parent_checkpoint(Path(cfg.checkpoint_dir)/'checkpoint_step_3.pt',tok.fingerprint)
+    with pytest.raises(ValueError,match='stage, scope or objective'): read_parent_checkpoint(Path(cfg.checkpoint_dir)/'checkpoint_step_3.pt',tok.fingerprint,parent_stage='base',scope='pilot')
 
 
 def test_chat_generation_and_stream():
     engine=ChatEngine.__new__(ChatEngine); engine.config=InferenceConfig(greedy=True,max_new_tokens=4,device='cpu')
     engine.model=tiny_model(265,32).eval(); engine.tokenizer=ByteTokenizer(); prompt=messages()[:-1]
-    ids,options=engine._prepare(prompt)
+    prepared=engine.prepare_chat(prompt)
+    ids, options = prepared.prompt_ids, prepared.options
     assert ids[-1]==259 and options['eos_token_id']==260
     assert 260 not in options['forbidden_token_ids'] and 259 in options['forbidden_token_ids']
     assert engine.chat(prompt)==''.join(engine.stream(prompt))
@@ -182,11 +194,10 @@ def test_chat_generation_and_stream():
 def test_real_tokenizer_if_available(tmp_path):
     pytest.importorskip('tiktoken')
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     vocab={i:bytes([i]) for i in range(256)}; special={s:256+i for i,s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i:s.encode() for s,i in special.items()})
-    tokenizer=ByteLevelBPETokenizer(BpeTables(vocab,{},special))
+    tokenizer=ByteLevelBPETokenizer(vocab, special)
     path=tmp_path/'tokenizer.json'; tokenizer.save(path); loaded=ByteLevelBPETokenizer.load(path)
     ids,mask=render_conversation(loaded,messages('<|assistant_end|>','你好'))
     assert ids.count(special['<|assistant_end|>'])==1
@@ -204,13 +215,13 @@ def ddp_resume_worker(rank, root):
             raw = tiny_model()
             wrapped = DDP(raw, broadcast_buffers=False)
             loader = build_cyclic_dataloader(TensorDataset(x,y),1,rank=rank,world_size=2)
-            return SFTTrainer(wrapped,loader,None,build_optimizers(raw,cfg,adamw_only=True),cfg,
-                              "data","tok",{"stage":"sft"})
+            return Trainer(wrapped,loader,None,build_optimizers(raw,cfg,adamw_only=True),cfg,
+                              "data","tok",task_identity={"stage":"sft"})
         full = make()
         for _ in range(3): full.train_step()
         partial = make(); partial.train_step()
-        path = Path(root)/"ddp_resume.pt"; partial.save(path)
-        resumed = make(); resumed.resume(path)
+        path = Path(root)/"ddp_resume.pt"; partial.save_checkpoint(path)
+        resumed = make(); resumed.load_checkpoint(path)
         for _ in range(2): resumed.train_step()
         assert resumed.global_step == full.global_step
         assert_tree_equal(resumed.raw_model.state_dict(),full.raw_model.state_dict())
@@ -227,21 +238,20 @@ def test_ddp_resume(tmp_path):
 def test_real_tokenizer_end_to_end(tmp_path):
     pytest.importorskip("tiktoken")
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     vocab={i:bytes([i]) for i in range(256)}
     special={s:256+i for i,s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i:s.encode() for s,i in special.items()})
     tok_path=tmp_path/"tokenizer.json"
-    ByteLevelBPETokenizer(BpeTables(vocab,{},special)).save(tok_path)
+    ByteLevelBPETokenizer(vocab, special).save(tok_path)
     tok=ByteLevelBPETokenizer.load(tok_path)
     train,val,root=[tmp_path/n for n in ("train","val","data")]
     write_jsonl(train,[messages("A","你好"),messages("C","D")]); write_jsonl(val,[messages("E","F")])
     prepare_sft_data(train,val,root,tok,32)
     raw=tiny_model(265,32); base=tmp_path/"base.pt"
     cfg=config(tokenizer_path=str(tok_path),checkpoint_dir=str(tmp_path/"sft"))
-    save_checkpoint(base,raw,build_optimizers(raw,cfg,adamw_only=True),9,cfg,"data",tok.fingerprint)
-    run_sft(base,root,cfg)
+    save_checkpoint(base,raw,build_optimizers(raw,cfg,adamw_only=True),cfg.max_steps,cfg,"data",tok.fingerprint)
+    run_sft_case(base,root,cfg)
     inf=InferenceConfig(checkpoint_path=str(Path(cfg.checkpoint_dir)/"checkpoint_step_3.pt"),
                         tokenizer_path=str(tok_path),device="cpu",greedy=True,max_new_tokens=4)
     engine=ChatEngine(inf)
@@ -251,26 +261,8 @@ def test_real_tokenizer_end_to_end(tmp_path):
 
 
 
-def test_sft_trainer_configures_gpt_runtime_through_public_api():
-    model = tiny_model()
-    cfg = config(precision="bf16", native_gqa=True, bf16_residual=True)
-    x, y = data()
-    loader = build_cyclic_dataloader(TensorDataset(x, y), 1)
-    optimizers = build_optimizers(model, cfg, adamw_only=True)
-
-    trainer = SFTTrainer(model, loader, None, optimizers, cfg, "data", "tok", {"stage": "sft"})
-
-    assert trainer.raw_model.bf16_residual is True
-    assert all(block.attention.native_gqa is True for block in trainer.raw_model.blocks)
 
 
-def test_stage04_shared_trainer_infrastructure():
-    from Step04_training_pipeline.pipeline07_base_trainer import BaseTrainer
-    from Step04_training_pipeline.pipeline07_trainer import Trainer
-    assert issubclass(Trainer, BaseTrainer) and issubclass(SFTTrainer, BaseTrainer)
-    assert Trainer.train_step is not SFTTrainer.train_step
-    for name in ('_get_batch', '_sync_context', '_optimizer_step', 'run_on_main', 'save_checkpoint', 'load_checkpoint', '_train_loop'):
-        assert getattr(Trainer, name) is getattr(SFTTrainer, name) is getattr(BaseTrainer, name)
 
 
 def test_v2_sft_entry_with_synthetic_tokenizer(tmp_path):
@@ -282,16 +274,16 @@ def test_v2_sft_entry_with_synthetic_tokenizer(tmp_path):
     raw = tiny_model(265, 32)
     base = tmp_path / 'base.pt'
     cfg = config(checkpoint_dir=str(tmp_path / 'sft'))
-    save_checkpoint(base, raw, build_optimizers(raw, cfg, adamw_only=True), 9, cfg, 'data', tok.fingerprint)
-    assert run_sft(base, dataset, cfg, tokenizer=tok, stop_after_step=1) == 1
+    save_checkpoint(base, raw, build_optimizers(raw, cfg, adamw_only=True), cfg.max_steps, cfg, 'data', tok.fingerprint)
+    assert run_sft_case(base, dataset, cfg, tokenizer=tok, stop_after_step=1) == 1
     resume = Path(cfg.checkpoint_dir) / 'checkpoint_step_1.pt'
-    assert run_sft(base, dataset, cfg, tokenizer=tok, resume_path=resume) == cfg.max_steps
+    assert run_sft_case(base, dataset, cfg, tokenizer=tok, resume_path=resume) == cfg.max_steps
     with pytest.raises(FileExistsError, match='already exists'):
-        run_sft(base, dataset, cfg, tokenizer=tok)
+        run_sft_case(base, dataset, cfg, tokenizer=tok)
     with pytest.raises(ValueError, match='latest checkpoint'):
-        run_sft(base, dataset, cfg, tokenizer=tok, resume_path=resume)
-    with pytest.raises(ValueError, match='differ from Base'):
-        run_sft(base, dataset, replace(cfg, checkpoint_dir=str(tmp_path)), tokenizer=tok)
+        run_sft_case(base, dataset, cfg, tokenizer=tok, resume_path=resume)
+    with pytest.raises(ValueError, match='differ from the parent'):
+        run_sft_case(base, dataset, replace(cfg, checkpoint_dir=str(tmp_path)), tokenizer=tok)
 
 
 @pytest.mark.parametrize('rows', [[], [{'role':'assistant','content':'x'}],
@@ -376,12 +368,12 @@ def test_stage06_manifest_semantics(stage06_data, mutation):
     {'stop_after_step':0},{'stop_after_step':True},{'stop_after_step':3}])
 def test_stage06_entry_preflight(tmp_path, kwargs):
     with pytest.raises(ValueError,match='num_workers|stop_after_step'):
-        run_sft(tmp_path/'missing',tmp_path/'missing',config(),**kwargs)
+        run_sft_case(tmp_path/'missing',tmp_path/'missing',config(),**kwargs)
 
 
-def stage06_parent(root, tok, *, conflict=None):
+def stage06_parent(root, tok, *, conflict=None, scope="pilot"):
     model = tiny_model(265,32); cfg = config(); path = root/'base.pt'
-    save_checkpoint(path,model,build_optimizers(model,cfg,adamw_only=True),9,cfg,'base',tok.fingerprint)
+    save_checkpoint(path,model,build_optimizers(model,cfg,adamw_only=True),cfg.max_steps,cfg,'base',tok.fingerprint,task_identity=base_task(scope))
     if conflict:
         ck = torch.load(path,weights_only=True)
         head = ck['model']['lm_head.weight']
@@ -396,8 +388,37 @@ def test_stage06_parent_tied_conflict(tmp_path, stage06_data, conflict):
     parent = stage06_parent(tmp_path,tok,conflict=conflict)
     out = tmp_path/'out'
     with pytest.raises(ValueError,match='tied weights disagree'):
-        run_sft(parent,root,config(checkpoint_dir=str(out)),tokenizer=tok)
+        run_sft_case(parent,root,config(checkpoint_dir=str(out)),tokenizer=tok)
     assert not out.exists()
+
+
+def test_formal_sft_checks_assets_and_resume(tmp_path, stage06_data):
+    from Step02_data.data09_dataset_manifest import sha256_file
+    from Step04_training_pipeline.pipeline05_checkpoint import read_checkpoint
+
+    root, tok = stage06_data
+    parent = stage06_parent(tmp_path, tok, scope="formal")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "training_plan.json").write_text("{}")
+    cfg = config(checkpoint_dir=str(run / "checkpoints"))
+    assets = dict(base_checkpoint_sha256=sha256_file(parent), tokenizer_sha256=tok.fingerprint,
+                  dataset_sha256=verify_sft_data(root, tok.fingerprint, 32))
+    formal = dict(assets=assets, readiness_sha256="accepted")
+    opts = dict(tokenizer=tok, formal_identity=formal, scope="formal")
+
+    with pytest.raises(ValueError, match="differs from the formal plan"):
+        run_sft_case(parent, root, cfg, tokenizer=tok, scope="formal",
+                formal_identity={"assets": {**assets, "dataset_sha256": "changed"}})
+    assert not Path(cfg.checkpoint_dir).exists()
+
+    assert run_sft_case(parent, root, cfg, stop_after_step=1, **opts) == 1
+    checkpoint = Path(cfg.checkpoint_dir) / "checkpoint_step_1.pt"
+    assert read_checkpoint(checkpoint)["formal_identity"] == formal
+    with pytest.raises(ValueError, match="identity differs from Checkpoint"):
+        run_sft_case(parent, root, cfg, resume_path=checkpoint, tokenizer=tok, scope="formal",
+                formal_identity={**formal, "readiness_sha256": "replaced"})
+    assert run_sft_case(parent, root, cfg, resume_path=checkpoint, **opts) == cfg.max_steps
 
 
 def stage06_validation_worker(rank, root, port):
@@ -411,8 +432,8 @@ def stage06_validation_worker(rank, root, port):
             raise ValueError('injected validation loader failure')
         return original(prefix,*args,**kwargs)
     entry.SFTDataset = inject
-    with pytest.raises(RuntimeError,match='SFT validation loader initialization failed: ValueError: injected validation loader failure'):
-        entry.run_sft(root/'base.pt',root/'data',config(checkpoint_dir=str(root/'ddp')),tokenizer=ByteTokenizer())
+    with pytest.raises(RuntimeError,match='Validation loader initialization failed: ValueError: injected validation loader failure'):
+        run_sft_case(root/'base.pt',root/'data',config(checkpoint_dir=str(root/'ddp')),tokenizer=ByteTokenizer())
     assert not dist.is_initialized()
     (root/f'rank{rank}.ok').touch()
 

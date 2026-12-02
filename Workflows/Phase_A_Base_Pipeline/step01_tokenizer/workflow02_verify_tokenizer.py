@@ -8,7 +8,7 @@ from time import perf_counter
 from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step01_tokenizer.tokenizer04_train_tokenizer import (
@@ -58,18 +58,11 @@ def get_validation_texts(sources):
 # 3. 验证普通词表与 Merge Rules 的对应关系。
 def check_vocabulary(tokenizer):
     vocab = tokenizer.vocab
-    merges = tokenizer.merges
     specials = tokenizer.special_token_to_id
     return (
         set(vocab) == set(range(len(vocab)))
         and all(vocab.get(i) == bytes([i]) for i in range(256))
-        and 0 < len(merges)
-        and len(vocab) == 256 + len(merges) + len(specials)
-        and len(vocab) <= TOKENIZER_CONFIG.vocab_size
-        and list(merges.values()) == list(range(256, 256 + len(merges)))
-        and all(a < new_id and b < new_id
-                and vocab[new_id] == vocab[a] + vocab[b]
-                for (a, b), new_id in merges.items())
+        and 256 + len(specials) < len(vocab) <= TOKENIZER_CONFIG.vocab_size
     )
 
 
@@ -81,7 +74,6 @@ def check_special_tokens(tokenizer):
         and all(
             tokenizer.vocab[token_id] == token.encode("utf-8")
             and tokenizer.encode_special(token) == token_id
-            and tokenizer.encode(token, allow_special=True) == [token_id]
             and token_id not in tokenizer.encode_ordinary(token)
             and tokenizer.decode([token_id]) == token
             for token, token_id in specials.items()
@@ -125,11 +117,8 @@ def main():
 
     # 真实 Val 文档用于统计；额外样例覆盖 Unicode、空文本和特殊 Token 字面量。
     examples = val_texts + ["Hello, world!", "中文分词测试 😊\n", "", "<|bos|>"]
-    single_ids = [loaded.encode(text) for text in examples]
+    single_ids = [loaded.encode_ordinary(text) for text in examples]
     batch_ids = loaded.encode_batch(examples)
-    bos = loaded.encode_special("<|bos|>")
-    end = loaded.encode_special("<|assistant_end|>")
-    wrapped = loaded.encode_batch(examples, prepend="<|bos|>", append="<|assistant_end|>")
 
     # 压缩统计只使用真实 Val 文档，不加入人工样例或特殊 Token。
     val_bytes = sum(len(text.encode("utf-8")) for text in val_texts)
@@ -137,7 +126,6 @@ def main():
 
     print("\n=== Tokenizer Statistics ===")
     print(f"Vocabulary size: {len(loaded.vocab):,}")
-    print(f"Merge rules: {len(loaded.merges):,}")
     print(f"Special tokens: {len(loaded.special_token_to_id):,}")
     print(f"Tokenizer file: {OUTPUT_PATH.resolve()}")
     print(f"Tokenizer file size: {OUTPUT_PATH.stat().st_size:,} bytes")
@@ -169,10 +157,9 @@ def main():
             0 < train_chars <= TOKENIZER_CONFIG.max_chars
             and all(0 < len(text) <= TOKENIZER_CONFIG.doc_cap for text in train_texts)
         ),
-        "Vocabulary and merge rules are consistent": check_vocabulary(loaded),
+        "Vocabulary and byte ranks are consistent": check_vocabulary(loaded),
         "Save/load preserves tokenizer tables and encoding": (
             trained.vocab == loaded.vocab
-            and list(trained.merges.items()) == list(loaded.merges.items())
             and trained.special_token_to_id == loaded.special_token_to_id
             and trained.pat_str == loaded.pat_str
             and trained.encode_batch(examples) == single_ids
@@ -184,14 +171,10 @@ def main():
             batch_ids == single_ids and encoded_val == single_ids[:len(val_texts)]
         ),
         "Special tokens are consistent": check_special_tokens(loaded),
-        "Special token prepend/append is correct": (
-            wrapped == [[bos] + ids + [end] for ids in single_ids]
-        ),
         "Loaded fingerprint matches saved file": loaded.fingerprint == file_fingerprint,
         "Repeated source provides identical training texts": train_texts == repeated_texts,
         "Repeated training produces identical tokenizer": (
             loaded.vocab == repeated.vocab
-            and list(loaded.merges.items()) == list(repeated.merges.items())
             and loaded.special_token_to_id == repeated.special_token_to_id
             and file_fingerprint == repeated_fingerprint
         ),

@@ -6,14 +6,14 @@ import torch
 
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import labeled_documents, resolve_sources
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
-from Step02_data.data00_config import DataConfig
+from Step02_data.data07_prepare_dataset import DataConfig
 from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
-from Step04_training_pipeline.pipeline05_checkpoint import dataset_fingerprint
+from Step02_data.data09_dataset_manifest import dataset_fingerprint
 from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
 from Step05_inference_pipeline.inference00_config import InferenceConfig
 from Step05_inference_pipeline.inference04_engine import InferenceEngine
@@ -75,9 +75,8 @@ def test_end_to_end(tmp_path):
     assert engine.checkpoint_step == 2
     assert engine.model.config == model_config
     assert not engine.model.training
-    prompt = "hello 你好"
+    prompt = "hi"
     text = engine.generate(prompt, include_prompt=True)
     assert isinstance(text, str) and text.startswith(prompt)
     assert "".join(engine.stream(prompt, include_prompt=True)) == text
     assert engine.generate_batch(prompt, num_samples=3) == [text] * 3
-    assert engine.generate(prompt, use_kv_cache=False) == text

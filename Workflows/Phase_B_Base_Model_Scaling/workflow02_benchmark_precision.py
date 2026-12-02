@@ -11,43 +11,40 @@ import torch
 import torch.distributed as dist
 from torch.utils.data import TensorDataset
 
-from Experiment_Settings.config_loader.config_loader import load_experiment, build_model_config, build_parallel_config
+from Experiment_Settings.config_loader.config_loader import load_experiment, build_model_config
 from Step02_data.data06_data_loader import build_cyclic_dataloader
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel, deterministic_runtime_state
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import wrap_data_parallel
 
 
 def benchmark(args, settings, runtime):
     model_config = build_model_config(settings)
     device = runtime.device
-    dp = runtime.config.dp_size
+    dp = runtime.world_size
     config = TrainingConfig(
         micro_batch_size=args.micro_batch_size,
         gradient_accumulation_steps=args.accumulation_steps,
         max_steps=args.warmup + args.steps + int(args.profile), warmup_steps=0,
         precision=args.precision, tokenizer_path=None,
         deterministic=settings["training"].get("deterministic", False),
-        gradient_communication=args.gradient_communication,
         **{name: True for name in args.optimize},
     )
     set_seed(42)
     raw_model = GPT(model_config).to(device)
     if config.compile_model:
         raw_model.compile()
-    model = wrap_data_parallel(raw_model, runtime,
-                               gradient_as_bucket_view=config.gradient_as_bucket_view,
-                               gradient_communication=config.gradient_communication)
+    model = wrap_data_parallel(raw_model, runtime)
     rows = torch.randint(model_config.vocab_size,
                          (max(64, dp * config.micro_batch_size), model_config.context_length + 1),
                          generator=torch.Generator().manual_seed(7))
     dataset = TensorDataset(rows[:, :-1], rows[:, 1:])
     loader = build_cyclic_dataloader(dataset, config.micro_batch_size,
-                                     rank=runtime.dp_rank, world_size=dp,
+                                     rank=runtime.rank, world_size=dp,
                                      num_workers=args.num_workers,
                                      pin_memory=config.pin_memory and device.type == "cuda",
                                      persistent_workers=config.persistent_workers)
@@ -83,7 +80,7 @@ def benchmark(args, settings, runtime):
     elapsed, warmup_seconds, allocated, reserved = stats.tolist()
     tokens = args.steps * dp * args.micro_batch_size * args.accumulation_steps * model_config.context_length
     if runtime.is_main:
-        print(f"Precision={config.precision}; DP={dp}; optimize={args.optimize}; communication={config.gradient_communication}")
+        print(f"Precision={config.precision}; DP={dp}; optimize={args.optimize}")
         print(f"Tokens/s={tokens/elapsed:.2f}; step_ms={elapsed/args.steps*1000:.2f}; loss={metrics['train_loss']:.6f}")
         if device.type == "cuda":
             print(f"Peak allocated GiB={allocated/2**30:.3f}; peak reserved GiB={reserved/2**30:.3f}")
@@ -124,18 +121,15 @@ def main():
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--steps", type=int, default=10)
     parser.add_argument("--num-workers", type=int, default=0)
-    parser.add_argument("--gradient-communication", choices=["fp32", "bf16"], default="fp32")
     parser.add_argument("--optimize", action="append", default=[], choices=[
-        "compile_model", "native_gqa", "flash_attention", "bf16_residual", "fused_adamw",
-        "gradient_as_bucket_view", "pin_memory", "persistent_workers"])
+        "compile_model", "fused_adamw", "pin_memory", "persistent_workers"])
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--result-json")
     args = parser.parse_args()
     if min(args.warmup, args.steps) < 1:
         parser.error("warmup and steps must be positive")
     settings = load_experiment(args.experiment)
-    config = build_parallel_config(settings, int(os.environ.get("WORLD_SIZE", "1")))
-    runtime = initialize_parallel(config, args.device,
+    runtime = initialize_parallel(args.device,
                                   deterministic=settings["training"].get("deterministic", False))
     try:
         benchmark(args, settings, runtime)

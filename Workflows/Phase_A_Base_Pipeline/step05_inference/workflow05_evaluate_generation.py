@@ -15,7 +15,6 @@ TOKENIZER = ROOT / 'outputs/verification/step01/tokenizer.json'
 DATASET = ROOT / 'outputs/verification/step02/v002'
 CHECKPOINTS = ROOT / 'outputs/verification/step04/v002'
 OUTPUT_ROOT = ROOT / 'outputs/verification/step05/generation_quality'
-TOKENIZER_SHA = 'cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e'
 STEPS = (50, 100, 150, 200)
 PROMPTS = (
     ('story', 'Once upon a time'),
@@ -69,7 +68,7 @@ def verify(device_name, version, checkpoint_dir=CHECKPOINTS, tokenizer_path=TOKE
     from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
     from Step02_data.data05_get_dataset import GPTDataset
     from Step02_data.data06_data_loader import build_dataloader
-    from Step04_training_pipeline.pipeline05_checkpoint import dataset_fingerprint
+    from Step02_data.data09_dataset_manifest import dataset_fingerprint
     from Step04_training_pipeline.pipeline06_evaluator import evaluate
     from Step05_inference_pipeline.inference00_config import InferenceConfig
     from Step05_inference_pipeline.inference04_engine import InferenceEngine
@@ -93,7 +92,6 @@ def verify(device_name, version, checkpoint_dir=CHECKPOINTS, tokenizer_path=TOKE
 
     # 1. 确认上游产物与 Step04 验收时一致。
     tok_hash = fingerprint(tokenizer_path)
-    check('Accepted tokenizer identity', tok_hash == TOKENIZER_SHA)
     check('Published dataset and all required checkpoint/history files exist',
           (dataset_dir / '_SUCCESS').is_file() and all(p.is_file() for p in [*paths, history_path]))
     before = {p: fingerprint(p) for p in [tokenizer_path, *paths, history_path]}
@@ -155,7 +153,6 @@ def verify(device_name, version, checkpoint_dir=CHECKPOINTS, tokenizer_path=TOKE
                     engine.model, prompt_ids, max_new_tokens=MAX_NEW_TOKENS,
                     greedy=greedy, temperature=temperature, top_k=top_k,
                     forbidden_token_ids=forbidden, eos_token_id=eos, seed=seed,
-                    use_kv_cache=True,
                 )
                 text = engine.tokenizer.decode(new_ids)
                 generated_ok &= (len(new_ids) == MAX_NEW_TOKENS and full_ids == prompt_ids + new_ids

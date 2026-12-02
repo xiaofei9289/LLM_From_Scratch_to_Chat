@@ -23,7 +23,7 @@ class Worker:
         self.device_initialized = True
         self.config.verify_assets()
         cfg = InferenceConfig(checkpoint_path=self.config.checkpoint, tokenizer_path=self.config.tokenizer,
-                              device=self.device, max_new_tokens=1, greedy=True, use_kv_cache=True)
+                              device=self.device, max_new_tokens=1, greedy=True)
         self.engine = ChatEngine(cfg)
         if (self.engine.checkpoint_step != self.config.expected_step or
                 self.engine.model.config.context_length != self.config.context_length or

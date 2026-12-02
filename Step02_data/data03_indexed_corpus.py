@@ -24,6 +24,7 @@ class IndexedTokenCorpus:
         else:
             raise ValueError("不支持的 Token dtype")
 
+        self.tokenizer_sha256 = meta.get("tokenizer_sha256")
         self.num_tokens = meta["num_tokens"]
         self.num_documents = meta["num_documents"]
         if (type(self.num_tokens) is not int or self.num_tokens < 0
@@ -59,29 +60,15 @@ class IndexedTokenCorpus:
     def __len__(self) -> int:
         return self.num_documents
 
-    def document_length(self, doc_id: int) -> int:
+    def document_bounds(self, doc_id: int) -> tuple[int, int]:
         if not 0 <= doc_id < len(self):
             raise IndexError("文档 ID 超出范围")
+        return int(self.offsets[doc_id]), int(self.offsets[doc_id + 1])
 
-        start = int(self.offsets[doc_id])
-        end = int(self.offsets[doc_id + 1])
+    def document_length(self, doc_id: int) -> int:
+        start, end = self.document_bounds(doc_id)
         return end - start
 
     def get_document(self, doc_id: int) -> np.ndarray:
-        self.document_length(doc_id)
-        start = int(self.offsets[doc_id])
-        end = int(self.offsets[doc_id + 1])
+        start, end = self.document_bounds(doc_id)
         return self.tokens[start:end]
-
-    def get_document_slice(
-        self,
-        doc_id: int,
-        start: int,
-        end: int,
-    ) -> np.ndarray:
-        length = self.document_length(doc_id)
-        if not 0 <= start <= end <= length:
-            raise ValueError("文档切片范围无效")
-
-        doc_start = int(self.offsets[doc_id])
-        return self.tokens[doc_start + start : doc_start + end]

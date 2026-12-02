@@ -1,16 +1,17 @@
-"""分片级语料扫描：标准库进程池、持久化哈希片段和全局审计。"""
+"""分片级语料扫描：标准库进程池、临时哈希片段和全局审计。"""
 from concurrent.futures import ProcessPoolExecutor
-from contextlib import contextmanager, closing
+from contextlib import ExitStack, closing
 import hashlib
 import json
 import multiprocessing as mp
 from pathlib import Path
-import shutil
 import sqlite3
-from tempfile import TemporaryDirectory, mkdtemp
-from itertools import batched
+from tempfile import TemporaryDirectory
+from itertools import batched, chain
 
-from Step00_corpus.corpus02_reader import iter_documents
+from .corpus01_sources import labeled_documents
+from .corpus02_reader import iter_documents
+from .corpus05_shard_cache import build_shard, file_sha256, source_stamp
 
 
 def ordered_map(function, tasks, workers, *, initializer=None, initargs=()):
@@ -27,90 +28,57 @@ def ordered_map(function, tasks, workers, *, initializer=None, initargs=()):
             yield from pool.map(function, tasks)
 
 
-def content_identity(path):
-    path = Path(path)
-    with path.open('rb') as f:
-        return {'bytes': path.stat().st_size, 'sha256': hashlib.file_digest(f, 'sha256').hexdigest()}
-
-
-def source_identity(path):
-    return {**content_identity(path), 'format': Path(path).suffix.lower()}
-
-
-def code_identity(*paths):
-    return [content_identity(p)['sha256'] for p in paths]
-
-
-@contextmanager
-def cache_workspace(cache_dir):
-    if cache_dir is None:
-        with TemporaryDirectory(prefix='shard_parts_') as temp:
-            yield Path(temp)
-    else:
-        path = Path(cache_dir).resolve()
-        path.mkdir(parents=True, exist_ok=True)
-        yield path
-
-
-def cached_part(root, identity, names, build):
-    """单个协调器拥有缓存目录；完整产物先写临时目录，再原子发布。"""
-    root = Path(root)
-    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-    target = root / key
-    marker = target / '_SUCCESS'
-    try:
-        data = json.loads(marker.read_text(encoding='utf-8'))
-        if data['identity'] == identity and data['files'] == {n: content_identity(target/n) for n in names}:
-            return target
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    if target.exists():
-        shutil.rmtree(target)
-    temp = Path(mkdtemp(prefix='.part_', dir=root))
-    try:
-        build(temp)
-        data = {'identity': identity, 'files': {n: content_identity(temp/n) for n in names}}
-        (temp/'_SUCCESS').write_text(json.dumps(data, sort_keys=True), encoding='utf-8')
-        temp.rename(target)
-    finally:
-        if temp.exists():
-            shutil.rmtree(temp)
-    return target
-
-
 def empty_counts():
     return dict(documents=0, characters=0, utf8_bytes=0, whitespace_only=0,
                 min_chars=None, max_chars=0, duplicate_documents=0)
 
 
+def scan_documents(root, groups, documents):
+    """每个集合只暂存文档哈希和统计，聚合时再用 SQLite 查重。"""
+    parts = {group: root / group for group in groups}
+    counts = {group: empty_counts() for group in groups}
+    with ExitStack() as stack:
+        streams = {}
+        for group, part in parts.items():
+            part.mkdir()
+            streams[group] = stack.enter_context((part / 'hashes.bin').open('wb'))
+        for group, text in documents:
+            info = counts[group]
+            raw, length = text.encode('utf-8'), len(text)
+            info['documents'] += 1
+            info['characters'] += length
+            info['utf8_bytes'] += len(raw)
+            info['whitespace_only'] += int(not text.strip())
+            info['min_chars'] = length if info['min_chars'] is None else min(info['min_chars'], length)
+            info['max_chars'] = max(info['max_chars'], length)
+            streams[group].write(hashlib.sha256(raw).digest())
+    for group, part in parts.items():
+        (part / 'stats.json').write_text(json.dumps(counts[group]), encoding='utf-8')
+    return parts
+
+
 def scan_shard(task):
-    path, column, delimiter, root, version, slot = task
-    before = source_identity(path)
-    identity = dict(kind='audit', source=before, column=column, delimiter=delimiter, code=version, slot=slot)
+    path, column, delimiter, root, index, code = task
+    persistent = code is not None
 
-    def build(out):
-        stats = empty_counts()
-        with (out/'hashes.bin').open('wb') as f:
-            for text in iter_documents(path, text_column=column, delimiter=delimiter):
-                raw = text.encode('utf-8'); length = len(text)
-                stats['documents'] += 1
-                stats['characters'] += length
-                stats['utf8_bytes'] += len(raw)
-                stats['whitespace_only'] += int(not text.strip())
-                stats['min_chars'] = length if stats['min_chars'] is None else min(stats['min_chars'], length)
-                stats['max_chars'] = max(stats['max_chars'], length)
-                f.write(hashlib.sha256(raw).digest())
-        if source_identity(path) != before:
-            raise ValueError(f'Source changed: {path}')
-        (out/'stats.json').write_text(json.dumps(stats), encoding='utf-8')
+    def build(folder):
+        texts = iter_documents(path, text_column=column, delimiter=delimiter)
+        scan_documents(folder, ("shard",), (("shard", text) for text in texts))
 
-    part = cached_part(root, identity, ('hashes.bin', 'stats.json'), build)
-    return part
+    shard = build_shard(root if persistent else root / str(index), path,
+                        ("audit", column, delimiter, code), ("shard/hashes.bin", "shard/stats.json"),
+                        build, persistent=persistent)
+    return shard / "shard"
 
 
-def parallel_scan_shards(paths, root, *, workers=1, text_column='text', delimiter='<|endoftext|>'):
-    version = code_identity(Path(__file__), Path(__file__).with_name('corpus02_reader.py'))
-    tasks = [(p, text_column, delimiter, root, version, i) for i,p in enumerate(paths)]
+def parallel_scan_shards(paths, root, *, workers=1, text_column="text", delimiter="<|endoftext|>", cache_dir=None):
+    code = None
+    if cache_dir is not None:
+        root = Path(cache_dir)
+        root.mkdir(parents=True, exist_ok=True)
+        here = Path(__file__)
+        code = [file_sha256(file) for file in (here, here.with_name("corpus02_reader.py"))]
+    tasks = [(p, text_column, delimiter, root, i, code) for i, p in enumerate(paths)]
     yield from ordered_map(scan_shard, tasks, workers)
 
 
@@ -122,7 +90,7 @@ def read_hashes(part):
             yield from (chunk[i:i+32] for i in range(0, len(chunk), 32))
 
 
-def merge_audit_results(groups, parts, db_path):
+def merge_audit_results(groups, parts, db_path, *, benchmark_checked):
     counts = {s: empty_counts() for s in ('train', 'val', 'benchmark')}
     with closing(sqlite3.connect(db_path)) as db:
         db.execute('CREATE TABLE docs (split TEXT, digest BLOB, PRIMARY KEY(split,digest)) WITHOUT ROWID')
@@ -143,19 +111,41 @@ def merge_audit_results(groups, parts, db_path):
             return db.execute('SELECT count(*) FROM docs a JOIN docs b ON a.digest=b.digest WHERE a.split=? AND b.split=?', (left, right)).fetchone()[0]
         return dict(splits=counts, train_val_overlap=overlap('train','val'),
                     train_benchmark_overlap=overlap('train','benchmark'), val_benchmark_overlap=overlap('val','benchmark'),
-                    benchmark_checked='benchmark' in groups,
+                    benchmark_checked=benchmark_checked,
                     scope='exact UTF-8 document hashes; reader-filtered documents; no near-duplicate or substring detection')
 
 
-def parallel_audit(sources, benchmark_files=(), *, workers=1, cache_dir=None):
-    """独立 Train/Val、无限额时才使用；全局统计仍按原定义。"""
-    if sources.val_files is None:
-        raise ValueError('Parallel audit requires explicit validation files')
-    paths = [*sources.train_files, *sources.val_files, *benchmark_files]
-    groups = ['train']*len(sources.train_files) + ['val']*len(sources.val_files) + ['benchmark']*len(benchmark_files)
-    # 相同文件可能在列表重复出现：只调度一次，归并时仍保留每次出现。
-    unique = list(dict.fromkeys(paths))
-    with cache_workspace(cache_dir) as root, TemporaryDirectory(prefix='audit_db_') as tmp:
-        parts = dict(zip(unique, parallel_scan_shards(unique, root, workers=workers,
-                     text_column=sources.text_column, delimiter=sources.txt_delimiter), strict=True))
-        return merge_audit_results(groups, (parts[p] for p in paths), Path(tmp)/'hashes.sqlite')
+def audit_inputs(sources, train_limit, val_limit, benchmark_files):
+    def stamp(paths):
+        return [[str(Path(path).resolve()), *source_stamp(path)] for path in paths]
+
+    return dict(train=stamp(sources.train_files), val=None if sources.val_files is None else stamp(sources.val_files),
+                benchmark=stamp(benchmark_files), train_limit=train_limit, val_limit=val_limit,
+                text_column=sources.text_column, delimiter=sources.txt_delimiter,
+                seed=sources.seed, val_ratio=sources.val_ratio)
+
+
+def audit_corpus(sources, *, train_limit=None, val_limit=None, benchmark_files=(), workers=1, cache_dir=None):
+    """审计实际进入准备流程的文档。并行扫描仅用于已明确划分的完整文件。"""
+    inputs = audit_inputs(sources, train_limit, val_limit, benchmark_files)
+    reader = dict(text_column=sources.text_column, delimiter=sources.txt_delimiter)
+    with TemporaryDirectory(prefix='corpus_audit_') as temp:
+        root = Path(temp)
+        if (workers > 1 or cache_dir is not None) and sources.val_files is not None and train_limit is None and val_limit is None:
+            paths = (*sources.train_files, *sources.val_files, *benchmark_files)
+            groups = (['train'] * len(sources.train_files) + ['val'] * len(sources.val_files)
+                      + ['benchmark'] * len(benchmark_files))
+            unique = list(dict.fromkeys(paths))
+            results = dict(zip(unique, parallel_scan_shards(unique, root, workers=workers, cache_dir=cache_dir, **reader), strict=True))
+            parts = (results[path] for path in paths)
+        else:
+            groups = ('train', 'val', 'benchmark')
+            documents = labeled_documents(train_limit, val_limit, sources=sources)
+            benchmark = (('benchmark', text) for text in iter_documents(benchmark_files, **reader))
+            parts = scan_documents(root, groups, chain(documents, benchmark)).values()
+        report = merge_audit_results(groups, parts, root / 'hashes.sqlite',
+                                     benchmark_checked=bool(benchmark_files))
+    if inputs != audit_inputs(sources, train_limit, val_limit, benchmark_files):
+        raise ValueError("Corpus inputs changed during audit.")
+    report["inputs"] = inputs
+    return report

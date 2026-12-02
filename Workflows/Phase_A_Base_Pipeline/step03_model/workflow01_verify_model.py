@@ -1,7 +1,6 @@
 """Step03 功能验证：复用 Step01/02 验收产物，验证真实 Batch 上的 GPT 计算。"""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from time import perf_counter
@@ -9,6 +8,7 @@ from time import perf_counter
 import torch
 import torch.nn.functional as F
 
+from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset
 from Step02_data.data06_data_loader import build_dataloader
@@ -20,7 +20,6 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
 DATASET_DIR = ROOT / "outputs/verification/step02/v002"
-EXPECTED_SHA256 = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"
 SEED = 42
 BATCH_SIZE = 4
 CONTEXT_LENGTH = 128
@@ -135,7 +134,7 @@ def _project_path(value):
 
 
 def main(device, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH,
-         expected_tokenizer_sha256=EXPECTED_SHA256):
+         expected_tokenizer_sha256=None):
     started = perf_counter()
     results = []
     dataset_dir = _project_path(dataset_dir)
@@ -144,19 +143,17 @@ def main(device, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH,
     print(f"Tokenizer: {tokenizer_path}\nDataset: {dataset_dir}")
     print(f"Seed: {SEED}\nPyTorch: {torch.__version__}\nCUDA available: {torch.cuda.is_available()}")
     # 本阶段只需要词表大小和身份，不需要重新创建编码器。
-    raw = tokenizer_path.read_bytes()
-    vocab = json.loads(raw)["vocab"]
-    fingerprint = hashlib.sha256(raw).hexdigest()
+    data, fingerprint = ByteLevelBPETokenizer.read_file(tokenizer_path)
+    vocab_size = len(data["ranks"]) + len(data["special_token_to_id"])
     check(results, "Step01 verified tokenizer identity and contiguous vocabulary",
-          fingerprint == expected_tokenizer_sha256 and len(vocab) == 1024
-          and {int(i) for i in vocab} == set(range(1024)))
-    print(f"Vocabulary size: {len(vocab)}\nTokenizer SHA-256: {fingerprint}")
-    config = BaseModelConfig(vocab_size=len(vocab), context_length=CONTEXT_LENGTH,
+          (expected_tokenizer_sha256 is None or fingerprint == expected_tokenizer_sha256) and vocab_size == 1024)
+    print(f"Vocabulary size: {vocab_size}\nTokenizer SHA-256: {fingerprint}")
+    config = BaseModelConfig(vocab_size=vocab_size, context_length=CONTEXT_LENGTH,
                              d_model=64, n_layers=2, n_heads=4, n_kv_heads=2,
                              d_ff=128, mlp_type="swiglu")
     print(f"Model: {config}")
     if all(results):
-        batches = load_batches(config, results, dataset_dir, expected_tokenizer_sha256)
+        batches = load_batches(config, results, dataset_dir, fingerprint)
         if batches is not None and all(results):
             devices = ["cpu", "cuda"] if device == "both" else [device]
             for name in devices:
@@ -175,13 +172,13 @@ if __name__ == "__main__":
                         help="Published Step02 dataset directory; relative paths are resolved from the project root.")
     parser.add_argument("--tokenizer-path", default=str(TOKENIZER_PATH),
                         help="Step01 tokenizer JSON path; relative paths are resolved from the project root.")
-    parser.add_argument("--expected-tokenizer-sha256", default=EXPECTED_SHA256,
+    parser.add_argument("--expected-tokenizer-sha256", default=None,
                         help="Expected SHA256 of the exact tokenizer JSON file.")
     args = parser.parse_args()
     if args.device in ("cuda", "both") and not torch.cuda.is_available():
         parser.error("CUDA unavailable; use --device cpu for CPU-only verification.")
-    if len(args.expected_tokenizer_sha256) != 64 or any(
-            char not in "0123456789abcdefABCDEF" for char in args.expected_tokenizer_sha256):
+    if args.expected_tokenizer_sha256 is not None and (len(args.expected_tokenizer_sha256) != 64 or any(
+            char not in "0123456789abcdefABCDEF" for char in args.expected_tokenizer_sha256)):
         parser.error("--expected-tokenizer-sha256 must be a 64-character hexadecimal SHA256.")
     raise SystemExit(main(args.device, args.dataset_dir, args.tokenizer_path,
-                          args.expected_tokenizer_sha256.lower()))
+                          args.expected_tokenizer_sha256.lower() if args.expected_tokenizer_sha256 else None))

@@ -59,7 +59,7 @@ def test_model_config(name, dimensions, expected_parameters):
         logits = model(input_ids)
 
     assert len(model.blocks) == config.n_layers
-    assert model.lm_head.weight is model.embedding.embedding.weight
+    assert model.lm_head.weight is model.embedding
     assert logits.shape == (1, config.context_length, config.vocab_size)
     assert sum(p.numel() for p in model.parameters() if p.requires_grad) == expected_parameters
 
@@ -85,22 +85,22 @@ def test_candidate_budget(name, target, steps, warmup):
         with pytest.raises(ValueError, match='target_tokens'):
             resolve_training_config(settings, 4, mode='formal')
     else:
-        _, config, _, plan = resolve_training_config(settings, 4, mode='formal')
+        _, config, plan = resolve_training_config(settings, 4, mode='formal')
         assert (config.max_steps, config.warmup_steps) == (steps, warmup)
         assert plan['planned_tokens'] == target
     with pytest.raises(ValueError, match='world_size'):
         resolve_training_config(settings, 1, mode='formal')
-    model, config, parallel, plan = resolve_training_config(settings, 1, mode='pilot', pilot_steps=3)
-    assert (config.max_steps, config.warmup_steps, parallel.dp_size) == (3, 0, 1)
+    model, config, plan = resolve_training_config(settings, 1, mode='pilot', pilot_steps=3)
+    assert (config.max_steps, config.warmup_steps) == (3, 0)
     assert plan['planned_tokens'] == 3 * config.micro_batch_size * config.gradient_accumulation_steps * model.context_length
 
 
 @pytest.mark.parametrize("eid", ["exp001", "exp002", "exp003"])
-def test_frozen_pretraining_template_identity(eid):
+def test_evaluation_profile_matches_training_architecture(eid):
     from Evaluation.experiments import profile, ROOT
     from Step00_corpus.corpus00_config import SourceConfig
 
-    p = profile(eid)  # Strict raw-byte SHA256 and model identity check.
+    p = profile(eid)
     path = ROOT / p["pretraining_config"]
     before = path.read_bytes()
     source = load_experiment(path)["preparation"]["source"]
@@ -109,29 +109,10 @@ def test_frozen_pretraining_template_identity(eid):
     assert path.read_bytes() == before
 
 
-@pytest.mark.parametrize("flag", [False, True, None, 0, "false"])
-def test_legacy_source_flag(tmp_path, flag):
-    import yaml
-    from Step00_corpus.corpus00_config import SourceConfig
-
-    path = tmp_path / "legacy.yaml"
-    expected = {"preparation": {"source": {"train_source": "explicit.jsonl"}}}
-    path.write_text(yaml.safe_dump(expected), encoding="utf-8")
-    assert load_experiment(path) == expected  # New config without legacy flag.
-    raw = {"preparation": {"source": {"train_source": "explicit.jsonl", "use_manifest": flag}}}
-    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
-    before = path.read_bytes()
-    if flag is False:
-        assert load_experiment(path) == expected
-        assert SourceConfig(**load_experiment(path)["preparation"]["source"]).train_source == "explicit.jsonl"
-    else:
-        with pytest.raises(ValueError, match="use_manifest must be false"):
-            load_experiment(path)
-    assert path.read_bytes() == before
 
 
 @pytest.mark.parametrize("workflow", ["prepare", "benchmark"])
-def test_legacy_flag_reaches_data_preparation(tmp_path, workflow):
+def test_explicit_source_reaches_data_preparation(tmp_path, workflow):
     import yaml
     from types import SimpleNamespace
 
@@ -142,7 +123,6 @@ def test_legacy_flag_reaches_data_preparation(tmp_path, workflow):
     val.write_bytes(train.read_bytes())
     settings["preparation"]["source"].update(
         train_source=str(train), val_source=str(val) if workflow == "prepare" else None,
-        use_manifest=False,
     )
     path = tmp_path / "legacy.yaml"
     path.write_text(yaml.safe_dump(settings), encoding="utf-8")

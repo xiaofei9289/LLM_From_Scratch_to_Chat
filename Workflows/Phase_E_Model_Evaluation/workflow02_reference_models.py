@@ -7,14 +7,16 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('base','sft','tokenizer','reference-base','reference-tokenizer','reference-config'):p.add_argument('--'+k)
     for k in ('chat','chat-sha','chat-revision','chat-template','chat-template-sha'):p.add_argument('--'+k)
-    p.add_argument('--experiment',choices=('exp001','exp002','exp003'),default='exp001');p.add_argument('--assets',help='Reviewed future asset manifest');p.add_argument('--output',required=True);p.add_argument('--smoke-device');a=p.parse_args();args=vars(a).copy();out=args.pop('output');device=args.pop('smoke_device')
+    p.add_argument('--experiment',choices=('exp001','exp002','exp003'),default='exp001');p.add_argument('--assets',help='Reviewed asset manifest for new checkpoints');p.add_argument('--output',required=True);p.add_argument('--smoke-device');a=p.parse_args();args=vars(a).copy();out=args.pop('output');device=args.pop('smoke_device')
     eid=args.pop('experiment');manifest=args.pop('assets')
-    if eid=='exp001':
-        if manifest or not all(args[k] for k in ('base','sft','tokenizer','reference_base','reference_tokenizer','reference_config')):p.error('EXP001 requires explicit original frozen assets')
-        registry=build_registry(**args)
+    if manifest:
+        if any(value is not None for value in args.values()):
+            p.error('Use either --assets or the frozen historical asset flags')
+        registry = build_registry_from_manifest(eid, manifest)
     else:
-        if not manifest or any(v is not None for v in args.values()):p.error('Future experiments require --assets, not EXP001 asset flags')
-        registry=build_registry_from_manifest(eid,manifest)
+        if eid != 'exp001' or not all(args[key] for key in ('base','sft','tokenizer','reference_base','reference_tokenizer','reference_config')):
+            p.error('Provide --assets for the selected experiment')
+        registry = build_registry(**args)
     if device:
         import gc,torch
         smoke={}

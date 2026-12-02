@@ -16,7 +16,6 @@ device: cpu
 precision: fp32
 deterministic: true
 compile_model: false
-gradient_communication: fp32
 eval_interval: 5
 eval_batches: 10
 eval_batch_size: 2

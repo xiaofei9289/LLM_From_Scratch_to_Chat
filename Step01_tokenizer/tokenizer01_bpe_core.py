@@ -26,10 +26,6 @@ class BpeTables:
     def vocab_size(self) -> int:
         return len(self.vocab)
 
-    @property
-    def num_mergeable_tokens(self) -> int:
-        return len(self.vocab) - len(self.special_token_to_id)
-
 
 # Nanochat 风格的 Special Tokens：训练普通 BPE 后再分配 ID。
 SPECIAL_TOKENS = [

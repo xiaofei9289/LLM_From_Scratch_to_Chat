@@ -8,11 +8,10 @@ import torch
 import torch.nn.functional as F
 
 from Step03_model.model00_configure.model00_config import BaseModelConfig
-from Step03_model.model01_components.component01_embedding import Embedding
 from Step03_model.model01_components.component02_norm import RMSNorm
 from Step03_model.model01_components.component03_rope import RotaryPositionalEmbedding
 from Step03_model.model01_components.component04_attention import CausalSelfAttention
-from Step03_model.model01_components.component05_mlp import MLP
+from Step03_model.model01_components.component05_mlp import ReLUSquaredMLP, SwiGLU
 from Step03_model.model01_components.component06_kv_cache import KVCache
 from Step03_model.model02_transformer_blocks.transformer_block import TransformerBlock
 from Step03_model.model03_GPT_model.gpt_model import GPT
@@ -38,13 +37,13 @@ def test_forward_backward(mlp_type, n_kv_heads):
     logits = model(x)
     assert logits.shape == (2, 4, 32)
     assert torch.isfinite(logits).all()
-    assert model.lm_head.weight is model.embedding.embedding.weight
+    assert model.lm_head.weight is model.embedding
     loss = F.cross_entropy(logits.flatten(0, 1), y.flatten())
     loss.backward()
     for param in model.parameters():
         assert param.grad is not None
         assert torch.isfinite(param.grad).all()
-    assert model.embedding.embedding.weight.grad.abs().sum() > 0
+    assert model.embedding.grad.abs().sum() > 0
 
 
 @torch.inference_mode()
@@ -130,16 +129,6 @@ def test_config_invalid(overrides, message):
         small_config(**overrides)
 
 
-@torch.no_grad()
-def test_embedding_lookup():
-    embedding = Embedding(small_config())
-    # 使用已知权重，直接检查 Token ID 是否映射到正确的行。
-    weight = torch.arange(32 * 32, dtype=torch.float32).reshape(32, 32)
-    embedding.embedding.weight.copy_(weight)
-    ids = torch.tensor([[0, 3, 3], [31, 1, 2]])
-    actual = embedding(ids)
-    assert actual.shape == (2, 3, 32)
-    torch.testing.assert_close(actual, weight[ids])
 
 
 @pytest.mark.parametrize("affine", [True, False])
@@ -219,8 +208,7 @@ def test_attention_against_manual_reference(n_kv_heads):
 def test_mlp_reference(mlp_type):
     torch.manual_seed(42)
     config = small_config(mlp_type=mlp_type)
-    mlp = MLP(config)
-    layer = mlp.mlp
+    layer = SwiGLU(config) if mlp_type == "swiglu" else ReLUSquaredMLP(config)
     x = torch.randn(2, 3, config.d_model)
     up = x @ layer.up_proj.weight.T
     if mlp_type == "swiglu":
@@ -229,7 +217,7 @@ def test_mlp_reference(mlp_type):
     else:
         hidden = up.clamp_min(0).square()
     expected = hidden @ layer.down_proj.weight.T
-    actual = mlp(x)
+    actual = layer(x)
     assert actual.shape == x.shape
     torch.testing.assert_close(actual, expected, atol=1e-6, rtol=1e-5)
 
@@ -247,7 +235,7 @@ def test_transformer_block_residuals():
     torch.testing.assert_close(block(x, rope), expected)
     # 当两个分支的输出都为零时，Block 应退化为恒等映射。
     block.attention.o_proj.weight.zero_()
-    block.mlp.mlp.down_proj.weight.zero_()
+    block.mlp.down_proj.weight.zero_()
     torch.testing.assert_close(block(x, rope), x, atol=0, rtol=0)
 
 
@@ -256,8 +244,8 @@ def test_model_optional_residuals_and_untied_weights():
     config = small_config(tie_weights=False, use_residual_scaling=True,
                           use_embedding_residual=True)
     model = GPT(config)
-    assert model.lm_head.weight is not model.embedding.embedding.weight
-    assert model.lm_head.weight.data_ptr() != model.embedding.embedding.weight.data_ptr()
+    assert model.lm_head.weight is not model.embedding
+    assert model.lm_head.weight.data_ptr() != model.embedding.data_ptr()
     torch.testing.assert_close(model.resid_lambdas, torch.ones(config.n_layers))
     torch.testing.assert_close(model.x0_lambdas, torch.zeros(config.n_layers))
     # 设置非默认系数，防止测试仅验证默认恒等行为。
@@ -265,7 +253,7 @@ def test_model_optional_residuals_and_untied_weights():
         model.resid_lambdas.copy_(torch.tensor([0.8, 1.2]))
         model.x0_lambdas.copy_(torch.tensor([0.3, -0.2]))
     ids = torch.tensor([[1, 2, 3, 4]])
-    x0 = model.embedding(ids)
+    x0 = torch.nn.functional.embedding(ids, model.embedding)
     x = x0
     for i, block in enumerate(model.blocks):
         x = block(model.resid_lambdas[i] * x + model.x0_lambdas[i] * x0, model.rope)
@@ -400,24 +388,3 @@ def test_kv_cache_replicate_requires_positive_integer(num_samples):
     cache.append(k, k.clone())
     with pytest.raises(ValueError, match="num_samples"):
         cache.replicate(num_samples)
-
-
-def test_gpt_runtime_configuration_is_public_and_checkpoint_neutral():
-    model = make_model()
-    state_keys = tuple(model.state_dict())
-    parameter_ids = tuple(id(parameter) for parameter in model.parameters())
-
-    model.configure_runtime(native_gqa=True, bf16_residual=True)
-    assert model.bf16_residual is True
-    assert all(block.attention.native_gqa is True for block in model.blocks)
-
-    model.configure_runtime(native_gqa=False, bf16_residual=False)
-    assert model.bf16_residual is False
-    assert all(block.attention.native_gqa is False for block in model.blocks)
-    assert tuple(model.state_dict()) == state_keys
-    assert tuple(id(parameter) for parameter in model.parameters()) == parameter_ids
-
-    with pytest.raises(ValueError, match="native_gqa"):
-        model.configure_runtime(native_gqa=1, bf16_residual=False)
-    with pytest.raises(ValueError, match="bf16_residual"):
-        model.configure_runtime(native_gqa=False, bf16_residual=1)

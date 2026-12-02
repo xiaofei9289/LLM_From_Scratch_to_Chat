@@ -3,13 +3,6 @@ from functools import cache
 from Step06_post_training.post02_chat_template import render_conversation
 
 
-class _RequestTokenizer:
-    """仅缓存本次请求的普通正文编码，不启动批量编码线程。"""
-    def __init__(self, tokenizer):
-        self.encode_ordinary = cache(tokenizer.encode_ordinary)
-        self.encode_special = tokenizer.encode_special
-
-
 def prepare_chat_context(tokenizer, messages, context_length, max_new_tokens, *, trim_history=True):
     """返回 (prompt_ids, dropped_turns)，不修改调用方的原始 Messages。
 
@@ -22,8 +15,8 @@ def prepare_chat_context(tokenizer, messages, context_length, max_new_tokens, *,
         raise ValueError("trim_history must be bool")
     if type(max_new_tokens) is not int or not 0 < max_new_tokens < context_length:
         raise ValueError("Prompt + max_new_tokens exceeds context or invalid generation budget")
-    request_tokenizer = _RequestTokenizer(tokenizer)
-    ids, _ = render_conversation(request_tokenizer, messages, for_generation=True)
+    encode_body = cache(tokenizer.encode_ordinary)
+    ids, _ = render_conversation(tokenizer, messages, for_generation=True, encode_body=encode_body)
     limit = context_length - max_new_tokens
     if len(ids) <= limit:
         return ids, 0
@@ -35,7 +28,7 @@ def prepare_chat_context(tokenizer, messages, context_length, max_new_tokens, *,
         while len(messages) - start - 2 * dropped > 1:
             dropped += 1
             retained = system + messages[start + 2 * dropped:]
-            ids, _ = render_conversation(request_tokenizer, retained, for_generation=True)
+            ids, _ = render_conversation(tokenizer, retained, for_generation=True, encode_body=encode_body)
             if len(ids) <= limit:
                 return ids, dropped
     raise ValueError("Prompt + max_new_tokens exceeds context; reduce budget or shorten current input/history")

@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer01_bpe_core import (
     BpeTables,
     BpeTrainingState,
@@ -37,10 +37,8 @@ def test_train_save_load(tmp_path):
     path = tmp_path / "tokenizer.json"
     tokenizer = train_tokenizer(TokenizerConfig(vocab_size=280), iter(documents), path)
     restored = ByteLevelBPETokenizer.load(path)
-    assert tokenizer.merges
     assert 265 < len(tokenizer.vocab) <= 280
     assert restored.vocab == tokenizer.vocab
-    assert restored.merges == tokenizer.merges
     assert restored.fingerprint is not None
     texts = ["hello world", "你好，世界 🌍", "<|bos|>"]
     batch = restored.encode_batch(texts)
@@ -48,7 +46,6 @@ def test_train_save_load(tmp_path):
     assert batch == tokenizer.encode_batch(texts)
     assert [restored.decode(ids) for ids in batch] == texts
     bos = restored.encode_special("<|bos|>")
-    assert restored.encode("<|bos|>", allow_special=True) == [bos]
     assert bos not in restored.encode_ordinary("<|bos|>")
 
 
@@ -60,7 +57,7 @@ def test_step01_without_other_steps(tmp_path):
 import sys
 sys.path.insert(0, sys.argv[1])
 from pathlib import Path
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 path = Path(sys.argv[1]) / 'tokenizer.json'
@@ -212,7 +209,6 @@ def test_vocab_size_and_min_frequency():
     tables = train_bpe(["abc"] * 3, vocab_size=base)
     assert tables.vocab_size == base
     assert tables.merges == {}
-    assert tables.num_mergeable_tokens == 256
 
     tables = train_bpe(["abc"] * 3, vocab_size=base + 1)
     assert tables.vocab_size == base + 1
@@ -231,7 +227,8 @@ def test_vocab_size_and_min_frequency():
 
 # ===== 3. 编解码、特殊 Token 与产物身份 =====
 def test_unicode_roundtrip():
-    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello 你好 🌍"] * 3, vocab_size=280))
+    tables = train_bpe(["hello 你好 🌍"] * 3, vocab_size=280)
+    tokenizer = ByteLevelBPETokenizer(tables.vocab, tables.special_token_to_id)
     for text in ("", "hello world", "你好，世界", "🌍🙂", "a\n\r\t  b", "é e\u0301", "\x00"):
         ids = tokenizer.encode_ordinary(text)
         assert tokenizer.decode(ids) == text
@@ -240,30 +237,23 @@ def test_unicode_roundtrip():
 
 
 def test_special_tokens_and_batch():
-    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello 你好"] * 3, vocab_size=280))
+    tables = train_bpe(["hello 你好"] * 3, vocab_size=280)
+    tokenizer = ByteLevelBPETokenizer(tables.vocab, tables.special_token_to_id)
     for token in SPECIAL_TOKENS:
         token_id = tokenizer.encode_special(token)
-        assert tokenizer.encode(token, allow_special=True) == [token_id]
         assert tokenizer.decode([token_id]) == token
         assert token_id not in tokenizer.encode_ordinary(token)
 
     texts = ["hello", "你好", "", "<|bos|>hello<|user_end|>"]
-    bos = tokenizer.encode_special("<|bos|>")
-    end = tokenizer.encode_special("<|assistant_end|>")
-    for allow_special in (False, True):
-        batch = tokenizer.encode_batch(texts, prepend="<|bos|>", append="<|assistant_end|>",
-                                       num_threads=2, allow_special=allow_special)
-        expected = [tokenizer.encode(text, prepend="<|bos|>", append="<|assistant_end|>",
-                                     allow_special=allow_special) for text in texts]
-        assert batch == expected
-        assert all(ids[0] == bos and ids[-1] == end for ids in batch)
-        assert batch[2] == [bos, end]
-        assert [tokenizer.decode(ids[1:-1]) for ids in batch] == texts
+    batch = tokenizer.encode_batch(texts, num_threads=2)
+    assert batch == [tokenizer.encode_ordinary(text) for text in texts]
+    assert tokenizer.decode_batch(batch) == texts
     assert tokenizer.encode_batch([]) == []
 
 
 def test_tokenizer_fingerprint(tmp_path):
-    tokenizer = ByteLevelBPETokenizer(train_bpe(["hello"] * 3, vocab_size=280))
+    tables = train_bpe(["hello"] * 3, vocab_size=280)
+    tokenizer = ByteLevelBPETokenizer(tables.vocab, tables.special_token_to_id)
     path = tmp_path / "tokenizer.json"
     tokenizer.save(path)
     first = ByteLevelBPETokenizer.load(path)
@@ -274,24 +264,23 @@ def test_tokenizer_fingerprint(tmp_path):
     path.write_bytes(path.read_bytes() + b"\n")
     second = ByteLevelBPETokenizer.load(path)
     assert second.vocab == first.vocab
-    assert second.merges == first.merges
     assert second.fingerprint == hashlib.sha256(path.read_bytes()).hexdigest()
     assert second.fingerprint != first.fingerprint
 
 
-@pytest.mark.parametrize('threads', [1, 2, 8])
-def test_native_batch_decode(tmp_path, threads):
-    tokenizer = ByteLevelBPETokenizer(train_bpe(['hello 你好🙂'] * 3, vocab_size=280))
+def test_native_batch_decode(tmp_path):
+    tables = train_bpe(['hello 你好🙂'] * 3, vocab_size=280)
+    tokenizer = ByteLevelBPETokenizer(tables.vocab, tables.special_token_to_id)
     path = tmp_path / 'tokenizer.json'
     tokenizer.save(path)
     original = path.read_bytes()
     tokenizer = ByteLevelBPETokenizer.load(path)
-    rows = [tokenizer.encode(text) for text in ('', 'hello', '你好', '🙂', 'a\n\x00')]
+    rows = [tokenizer.encode_ordinary(text) for text in ('', 'hello', '你好', '🙂', 'a\n\x00')]
     # 单个非法 UTF-8 字节的 replace 语义，以及特殊 Token。
     rows += [[next(i for i, b in tokenizer.vocab.items() if b == b'\xe4')],
              [tokenizer.encode_special('<|bos|>')], []]
-    assert tokenizer.decode_batch(rows, num_threads=threads) == [tokenizer.decode(row) for row in rows]
-    assert tokenizer.decode_batch([], num_threads=threads) == []
+    assert tokenizer.decode_batch(rows) == [tokenizer.decode(row) for row in rows]
+    assert tokenizer.decode_batch([]) == []
     assert tokenizer.fingerprint == hashlib.sha256(original).hexdigest()
     tokenizer.save(path)
     assert path.read_bytes() == original

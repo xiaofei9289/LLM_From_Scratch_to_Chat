@@ -20,57 +20,24 @@ def evaluate(
     """计算验证集的平均 Loss 和 Perplexity。"""
 
     device = torch.device(device)
-
-    # 1. 保存原来的模型模式，并切换到评估模式
     was_training = model.training
     model.eval()
-
     total_loss = 0.0
     total_tokens = 0
-
     try:
-        # 2. 遍历验证集
         for input_ids, labels in islice(dataloader, max_batches):
-
-            # 统计有效 Token 数量
-            num_tokens = (labels != ignore_index).sum().item()
-
-            if num_tokens == 0:
+            count = (labels != ignore_index).sum().item()
+            if count == 0:
                 continue
-
-            input_ids = input_ids.to(device)
-            labels = labels.to(device)
-
-            # 3. Forward + Cross-Entropy Loss
-            with torch.autocast(
-                device_type=device.type,
-                dtype=amp_dtype,
-                enabled=amp_dtype is not None,
-            ):
-                logits = model(input_ids)
-
-                loss = compute_loss(
-                    logits,
-                    labels,
-                    ignore_index=ignore_index,
-                )
-
-            # 4. 按有效 Token 数量累计 Loss
-            total_loss += loss.item() * num_tokens
-            total_tokens += num_tokens
-
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+                logits = model(input_ids.to(device))
+                loss = compute_loss(logits, labels.to(device), ignore_index=ignore_index, reduction="sum")
+            total_loss += loss.item()
+            total_tokens += count
     finally:
-        # 5. 恢复原来的模型模式
         model.train(was_training)
 
     if total_tokens == 0:
         raise ValueError("No valid tokens for evaluation.")
-
-    # 6. 计算整个验证集的平均 Loss
     val_loss = total_loss / total_tokens
-
-    # 7. 返回评估结果
-    return {
-        "val_loss": val_loss,
-        "perplexity": math.exp(val_loss),
-    }
+    return {"val_loss": val_loss, "perplexity": math.exp(val_loss)}

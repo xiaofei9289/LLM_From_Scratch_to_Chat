@@ -1,18 +1,37 @@
 """准备 GPT 预训练数据：文本 -> Token IDs -> .bin -> 训练索引。"""
 
+from dataclasses import dataclass
 from pathlib import Path
 import time
+from tempfile import TemporaryDirectory
 
 from Step00_corpus.corpus00_config import ResolvedSources
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
-from Step02_data.data00_config import DataConfig
+from Step00_corpus.corpus04_parallel_audit import audit_corpus, audit_inputs
 from Step02_data.data01_preparation import encode_split_documents
 from Step02_data.data02_binary_writer import TokenBinWriter
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
+from Step02_data.data09_dataset_manifest import publish_pretraining
 from Step02_data.data04_index_builder import build_and_save_indices
 
 
-def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = None):
+@dataclass
+class DataConfig:
+    train_limit: int | None = None  # 最多处理多少篇训练文档；None 表示全部
+    val_limit: int | None = None    # 最多处理多少篇验证文档；None 表示全部
+    context_length: int = 256      # GPT 每个训练样本的输入长度
+    output_dir: str | Path = "outputs/data/v001"  # 每次准备新数据时使用新版本目录
+    tokenizer_path: str | Path = "outputs/tokenizer.json"  # 本次编码使用的词表
+
+    # 仅控制数据编码；PyTorch DataLoader 的 num_workers 单独配置。
+    encoding_workers: int = 1
+    encoding_threads: int = 8
+    encode_batch_size: int = 256
+    shard_cache_dir: str | Path | None = None
+
+
+def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = None,
+                    audit=None, benchmark_files=()):
     # 在下载、加载 Tokenizer 或创建输出目录前检查配置。
     if config.context_length <= 0:
         raise ValueError("context_length 必须大于 0")
@@ -41,18 +60,38 @@ def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = Non
 
     output_dir = Path(config.output_dir).resolve()
     tokenizer = ByteLevelBPETokenizer.load(config.tokenizer_path)
-    tokenizer_sha256 = tokenizer.fingerprint
     bos_id = tokenizer.encode_special("<|bos|>")
     dtype = "uint16" if len(tokenizer.vocab) <= 65536 else "uint32"
 
-    # 每次构建独立版本；已存在目录不得覆盖。
-    try:
-        output_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError:
-        raise FileExistsError(
-            f"Dataset 版本目录已存在：{output_dir}，请指定新的版本目录。"
-        ) from None
+    if output_dir.exists():
+        raise FileExistsError(f"Dataset 版本目录已存在：{output_dir}")
+    inputs = audit_inputs(sources, config.train_limit, config.val_limit, benchmark_files)
+    if audit is None and (sources.val_files is not None or benchmark_files):
+        cache = Path(config.shard_cache_dir) / "audit" if config.shard_cache_dir else None
+        audit = audit_corpus(sources, train_limit=config.train_limit, val_limit=config.val_limit,
+                             benchmark_files=benchmark_files, cache_dir=cache)
+    if audit is not None:
+        if audit.get("inputs") != inputs:
+            raise ValueError("Corpus audit does not match these sources, splits or reader settings.")
+        if audit["train_val_overlap"] or audit["train_benchmark_overlap"] or audit["val_benchmark_overlap"]:
+            raise ValueError("Exact train/validation or benchmark overlap.")
 
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output_dir.parent, prefix=".dataset-") as temp:
+        staged = Path(temp) / "dataset"
+        staged.mkdir()
+        timings = build_dataset(config, sources, tokenizer, bos_id, dtype, staged, parallel_requested)
+        if inputs != audit_inputs(sources, config.train_limit, config.val_limit, benchmark_files):
+            raise ValueError("Corpus inputs changed during dataset preparation.")
+        if output_dir.exists():
+            raise FileExistsError(output_dir)
+        staged.rename(output_dir)
+    print(f"数据准备完成：{output_dir}")
+    return timings
+
+
+def build_dataset(config, sources, tokenizer, bos_id, dtype, output_dir, parallel_requested):
+    tokenizer_sha256 = tokenizer.fingerprint
     index_dir = output_dir / "indices"
     started = time.perf_counter()
     if parallel_requested:
@@ -96,7 +135,7 @@ def prepare_dataset(config: DataConfig, *, sources: ResolvedSources | None = Non
             shuffle=(split == "train"),
         )
 
-    # 所需索引全部构建成功后才发布完成标记。
-    (output_dir / "_SUCCESS").touch()
-    print(f"数据准备完成：{output_dir}")
+    del corpus
+    publish_pretraining(output_dir, tokenizer_sha256, config.context_length,
+                        validation=(index_dir / "val_shuffle_idx.npy").exists())
     return {**timings, "index_seconds": time.perf_counter() - started}

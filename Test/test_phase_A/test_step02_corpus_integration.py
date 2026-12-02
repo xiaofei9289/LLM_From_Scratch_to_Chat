@@ -4,10 +4,10 @@ import json
 
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import labeled_documents, resolve_sources
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
-from Step02_data.data00_config import DataConfig
+from Step02_data.data07_prepare_dataset import DataConfig
 from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset

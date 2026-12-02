@@ -9,10 +9,10 @@ export PATH="$HOME/.local/bin:$PATH"
 export CUDA_VISIBLE_DEVICES=0,1
 export TRITON_DEFAULT_FP_FUSION=1
 
-CKPT="$BASE/experiments/exp001_minimind_104m/EXP001_B0614_formal_001/checkpoints/checkpoint_step_10705.pt"
-TOKENIZER="$BASE/b08_exp001/results/run_tokenizer.json"
-DATA="${DATA:-$BASE/sft_datasets/exp001_minimind2_mini512_v001}"
-RUN="${RUN:-$BASE/experiments/exp001_minimind_104m/EXP001_SFT_formal_001}"
+CKPT="${CKPT:?Set CKPT to the new Base checkpoint}"
+TOKENIZER="${TOKENIZER:?Set TOKENIZER to the corresponding new tokenizer}"
+DATA="${DATA:-$BASE/sft_datasets/exp001_minimind2_mini512_revised}"
+RUN="${RUN:-$BASE/experiments/exp001_minimind_104m/EXP001_SFT_revised}"
 ENCODE_BATCH_SIZE="${ENCODE_BATCH_SIZE:-1024}"
 NUM_THREADS="${NUM_THREADS:-8}"
 MODULE=Workflows.Phase_C_SFT.workflow02_prepare_formal_sft
@@ -68,14 +68,14 @@ fi
 run "${PY[@]}" -c '
 import json, sys
 from pathlib import Path
-from Workflows.Phase_C_SFT.workflow02_prepare_formal_sft import source_digest
+from Experiment_Settings.formal_identity import source_identity
 run, data, base, tok = map(lambda s: Path(s).resolve(), sys.argv[1:])
 p = json.loads((run / "training_plan.json").read_text())
 for key, expected in {"base_checkpoint":base, "tokenizer":tok, "data_root":data,
                       "dataset":data/"dataset", "config":run/"formal_sft.yaml"}.items():
     if Path(p[key]).resolve() != expected:
         raise SystemExit(f"Plan path mismatch: {key}")
-if p["source_sha256"] != source_digest():
+if p.get("source_identity") != source_identity():
     raise SystemExit("Old plan source identity differs. Keep existing assets; use a new RUN path and reuse verified DATA if no training has started.")
 print("Selected plan paths and source identity match")
 ' "$RUN" "$DATA" "$CKPT" "$TOKENIZER"

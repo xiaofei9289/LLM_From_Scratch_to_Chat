@@ -6,8 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 class ByteTokenizer(SingleByteTokenizer):
-    def encode_batch(self, texts, *, num_threads, allow_special):
-        assert allow_special is False
+    def encode_batch(self, texts, *, num_threads):
         with ThreadPoolExecutor(max_workers=num_threads) as pool:
             return list(pool.map(self.encode_ordinary, texts))
 
@@ -45,7 +44,10 @@ def test_hash_split_stable():
     assert split_for(identity) == split_for(identity)
 
 
-def test_budget_and_commands(tmp_path):
+def test_budget_and_commands(tmp_path, monkeypatch):
+    import shlex
+    import sys
+
     from Workflows.Phase_C_SFT.workflow02_prepare_formal_sft import budget_for, training_commands
     b = budget_for(1281, 2000)
     assert (b['max_steps'], b['global_batch_size'], b['cyclic_wrap_samples']) == (21,64,63)
@@ -55,14 +57,18 @@ def test_budget_and_commands(tmp_path):
     assert budget_for(1281,2000,8,4) == b
     with pytest.raises(ValueError): budget_for(1,0)
     plan={'world_size':2,'base_checkpoint':str(tmp_path/'base with spaces.pt'),'dataset':str(tmp_path/'data'),
-          'config':str(tmp_path/'run/formal_sft.yaml'),'num_workers':0,'budget':b}
-    cmds=training_commands(plan)
-    import shlex
-    assert shlex.split(cmds['start'])[-2:] == ['--stop-after-step','20']
-    assert shlex.split(cmds['resume'])[-2:] == ['--resume',str(tmp_path/'run/checkpoints/checkpoint_step_20.pt')]
-    assert plan['base_checkpoint'] in shlex.split(cmds['start'])
+          'config':str(tmp_path/'run with spaces/formal_sft.yaml'),'num_workers':0,'budget':b}
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '2,3')
+    cmds = training_commands(plan)
+    start, resume = map(shlex.split, (cmds['start'], cmds['resume']))
+    assert start[:7] == ['env', 'CUDA_VISIBLE_DEVICES=2,3', 'TRITON_DEFAULT_FP_FUSION=1',
+                         sys.executable, '-m', 'torch.distributed.run', '--standalone']
+    assert start[-3:] == ['train', '--run-dir', str(tmp_path/'run with spaces')]
+    assert resume == [*start, '--resume', str(tmp_path/'run with spaces/checkpoints/checkpoint_step_20.pt')]
+    monkeypatch.delenv('CUDA_VISIBLE_DEVICES')
+    assert shlex.split(training_commands(plan)['start'])[:4] == [
+        'env', '-u', 'CUDA_VISIBLE_DEVICES', 'TRITON_DEFAULT_FP_FUSION=1']
     plan['budget']=budget_for(64,128)
-    assert '--stop-after-step' not in training_commands(plan)['start']
     assert training_commands(plan)['resume'] is None
 
 
@@ -72,19 +78,19 @@ def test_prepare_plan_check_and_tamper(tmp_path, monkeypatch):
     from Workflows.Phase_C_SFT import workflow02_prepare_formal_sft as wf
     import torch
     import yaml
+    from Step04_training_pipeline.pipeline01_configure import TrainingConfig
+    from Step06_post_training import post06_sft_train as sft
     raw=tmp_path/'raw.jsonl'; raw.write_text('\n'.join(json.dumps({'conversations':messages(f'q{i}','A')}) for i in range(100))+'\n')
     base=tmp_path/'base/checkpoint.pt'; base.parent.mkdir(); base.write_bytes(b'fake base')
     tokenizer=tmp_path/'tokenizer.json'; tokenizer.write_bytes(b'fake tokenizer')
     tok=ByteTokenizer(); tok.fingerprint=sha256_file(tokenizer)
     monkeypatch.setattr(wf,'RAW_SHA',sha256_file(raw))
-    monkeypatch.setattr(wf,'BASE_SHA',sha256_file(base))
-    monkeypatch.setattr(wf,'TOKENIZER_SHA',tok.fingerprint)
     monkeypatch.setattr(wf,'VAL_PER_MILLE',300)
     output=tmp_path/'prepared'; run=tmp_path/'run'
     r=wf.prepare_candidate(raw,output,tok,expected_raw_sha=wf.RAW_SHA,val_per_mille=300)
-    assert wf.verified_data(output)==r
+    assert wf.verified_data(output, tok.fingerprint)==r
     assert len((output/'review_samples.jsonl').read_text().splitlines())==20
-    plan=wf.make_plan(output,run,base,tokenizer,r)
+    plan=wf.make_plan(output,run,base,tokenizer,r,base_identity=(sha256_file(base), 12))
     config=yaml.safe_load((run/'formal_sft.yaml').read_text())
     assert config['max_steps']==plan['budget']['max_steps']
     assert config['device']=='cuda' and config['precision']=='bf16' and config['compile_model'] is True
@@ -99,18 +105,60 @@ def test_prepare_plan_check_and_tamper(tmp_path, monkeypatch):
     monkeypatch.setattr(torch.cuda,'mem_get_info',lambda: (40*1024**3,48*1024**3))
     monkeypatch.setattr(torch.cuda,'get_device_name',lambda i: 'test GPU')
     monkeypatch.setenv('TRITON_DEFAULT_FP_FUSION','1')
+    runtime = {'torch': str(torch.__version__)}
+    monkeypatch.setattr(wf, 'runtime_identity', lambda _: runtime)
+    monkeypatch.setattr(wf, 'configure_deterministic_runtime', lambda _: None)
+    with pytest.raises(ValueError, match='readiness.json'):
+        wf.run_formal_training(run)
+    with pytest.raises(ValueError, match='workflow02_prepare_formal_sft train'):
+        sft.run_post_training(base, output/'dataset', TrainingConfig(**config), stage="sft",
+                              parent_stage="base", scope="formal", parent_sha256=plan["base_checkpoint_sha256"],
+                              parent_steps=plan["base_step"], dataset_sha256=plan["dataset_sha256"])
+
     assert wf.check_plan(run,False)['commands'] is None
+    with pytest.raises(ValueError, match='approved receipt'):
+        wf.run_formal_training(run)
     ready=wf.check_plan(run,True)
     assert ready['status']=='C08_READY_FOR_FIRST20' and ready['formal_training_authorized']
-    with pytest.raises(FileExistsError): wf.make_plan(output,run,base,tokenizer,r)
+    with pytest.raises(ValueError, match='world size'):
+        wf.run_formal_training(run)
+    monkeypatch.setenv('WORLD_SIZE', '2')
+    with pytest.raises(ValueError, match='single-node'):
+        wf.run_formal_training(run)
+    monkeypatch.setenv('LOCAL_WORLD_SIZE', '2')
+    with monkeypatch.context() as patch:
+        patch.setattr(wf, 'runtime_identity', lambda _: {'torch': 'changed'})
+        with pytest.raises(ValueError, match='environment'):
+            wf.run_formal_training(run)
+    plan_path = run/'training_plan.json'
+    plan_bytes = plan_path.read_bytes()
+    plan_path.write_bytes(plan_bytes + b'\n')
+    with pytest.raises(ValueError, match='exact training plan'):
+        wf.run_formal_training(run)
+    plan_path.write_bytes(plan_bytes)
+
+    launches = []
+    monkeypatch.setattr(sft, 'run_post_training', lambda *args, **kwargs: launches.append((args, kwargs)))
+    wf.run_formal_training(run)
+    resume = run/'checkpoints/checkpoint_step_1.pt'
+    wf.run_formal_training(run, resume)
+    args, launch = launches[0]
+    assert args[:2] == (str(base), str(output/'dataset'))
+    assert launch['resume_path'] is None
+    assert launch['formal_identity']['assets']['dataset_sha256'] == r['dataset_sha256']
+    assert launches[1][1]['resume_path'] == resume
+    assert launches[1][1]['formal_identity'] == launch['formal_identity']
+    with pytest.raises(FileExistsError): wf.make_plan(output,run,base,tokenizer,r,base_identity=(sha256_file(base), 12))
     (run/'formal_sft.yaml').write_text('bad: true\n')
     with pytest.raises(ValueError,match='identity changed'): wf.check_plan(run,True)
+    with pytest.raises(ValueError, match='config differs'):
+        wf.run_formal_training(run)
 
 
 def test_prepare_rejects_overlapping_output(tmp_path):
     from Workflows.Phase_C_SFT import workflow02_prepare_formal_sft as wf
     with pytest.raises(ValueError,match='separate'):
-        wf.make_plan(tmp_path/'data',tmp_path/'data/run',tmp_path/'base/checkpoint.pt',tmp_path/'tok.json',{})
+        wf.make_plan(tmp_path/'data',tmp_path/'data/run',tmp_path/'base/checkpoint.pt',tmp_path/'tok.json',{},base_identity=('hash', 12))
 
 
 class CountingBatchTokenizer(ByteTokenizer):
@@ -118,8 +166,7 @@ class CountingBatchTokenizer(ByteTokenizer):
         self.calls = []
     def encode_ordinary(self, text):
         raise AssertionError('unexpected second/single encoding')
-    def encode_batch(self, texts, *, num_threads, allow_special):
-        assert allow_special is False
+    def encode_batch(self, texts, *, num_threads):
         self.calls.append((list(texts), num_threads))
         with ThreadPoolExecutor(max_workers=num_threads) as pool:
             return list(pool.map(lambda t: list(t.encode()), texts))
@@ -190,7 +237,6 @@ def test_batch_failure_no_publish(tmp_path):
 def test_real_batch_tokenizer_equivalence(tmp_path):
     pytest.importorskip('tiktoken')
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     from Step06_post_training.post01_conversation import normalize_messages
     from Step06_post_training.post02_chat_template import render_conversation, render_normalized_batch
@@ -200,7 +246,7 @@ def test_real_batch_tokenizer_equivalence(tmp_path):
     specials={s:257+i for i,s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i:s.encode() for s,i in specials.items()})
     path=tmp_path/'tokenizer.json'
-    ByteLevelBPETokenizer(BpeTables(vocab,{(97,98):256},specials)).save(path)
+    ByteLevelBPETokenizer(vocab, specials).save(path)
     tok=ByteLevelBPETokenizer.load(path)
     rows=[messages(f'ab {i} <|assistant_end|>', '你好🙂 ab') for i in range(60)]
     rows += [[{'role':'system','content':'system'},*messages('ab','ab'),*messages('a','b')]]
@@ -237,8 +283,11 @@ def test_stage06_writer_rejects_invalid(tmp_path,ids,mask):
 def test_stage06_prepublication_validation(tmp_path):
     from Step06_post_training.post03_sft_data import open_sft_writers, finalize_sft_data
     tok=ByteTokenizer(); root=tmp_path/'data'
+    from Step06_post_training.post02_chat_template import render_conversation
+    ids, mask = render_conversation(tok, messages())
     with open_sft_writers(root,tok,32) as writers:
-        for writer in writers.values(): writer.append([256,260],[0,1])
+        for writer in writers.values():
+            writer.append(ids, mask)
     (root/'val.mask.bin').write_bytes(b'')
     with pytest.raises(ValueError,match='mask length'):
         finalize_sft_data(root,tok,32,writers,{'train':'a','val':'b'})

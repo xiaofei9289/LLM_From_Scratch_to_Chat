@@ -8,10 +8,6 @@ model:
   n_heads: 4
   n_kv_heads: 2
   d_ff: 128
-parallelism:
-  dp_strategy: ddp
-  tp_size: 1
-  pp_size: 1
 training:
   precision: fp32
   device: cpu

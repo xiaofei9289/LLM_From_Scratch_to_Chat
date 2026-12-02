@@ -4,7 +4,7 @@ from pathlib import Path
 
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources, labeled_documents
-from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
 from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
 
 

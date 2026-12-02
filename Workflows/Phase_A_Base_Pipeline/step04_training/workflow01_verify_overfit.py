@@ -12,8 +12,8 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 
 
 def verify(device):

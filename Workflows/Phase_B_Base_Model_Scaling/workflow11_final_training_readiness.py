@@ -14,18 +14,16 @@ from datetime import datetime, timezone
 import re
 import subprocess
 import sys
-from zipfile import ZipFile
 
 import yaml
 
+from Experiment_Settings.formal_identity import runtime_identity, source_identity
+
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = 'Workflows.Phase_B_Base_Model_Scaling.'
-EVIDENCE = ROOT / 'Verification_Evidence/B07_A3_Final_Acceptance/B07_A3_final_evidence_20261126T145820Z.zip'
-EVIDENCE_SHA = 'b02025cf424ba1fdebc97996dc1ddac3e0bc277b70440cd5cfca288793356ae4'
-INVENTORY_SHA = '0f741fe7ecf9a836a27b2d6498f92a784f326efdfe605962ce9ac7b26d069129'
 DEFAULT_CONFIG = ROOT / 'Experiment_Settings/pretraining_configures/final_training_readiness.yaml'
 EXPERIMENTS = ('EXP001', 'EXP002', 'EXP003')
-OPTIMIZATIONS = ('native_gqa', 'flash_attention', 'fused_adamw', 'compile_model')
+OPTIMIZATIONS = ('fused_adamw', 'compile_model')
 
 
 def sha256(path):
@@ -78,14 +76,41 @@ def validate_inventory(inventory):
     return names
 
 
-def load_inventory(evidence=EVIDENCE):
-    if sha256(evidence) != EVIDENCE_SHA:
-        raise ValueError('Final evidence ZIP SHA256 mismatch.')
-    with ZipFile(evidence) as archive:
-        raw = archive.read('migration_inventory.json')
-    if hashlib.sha256(raw).hexdigest() != INVENTORY_SHA:
-        raise ValueError('Migration inventory SHA256 mismatch.')
-    inventory = json.loads(raw)
+def inventory_digest(inventory):
+    return hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+
+
+def load_inventory(path):
+    inventory = read_json(path)
+    validate_inventory(inventory)
+    relative_path(inventory['prepared_run'])
+    return inventory
+
+
+def accepted_marker(root, inventory, experiment):
+    return local_path(root, f"{inventory['prepared_run']}/{experiment}_accepted.json")
+
+
+def freeze_inventory(data_root, prepared_run):
+    """记录当次已验收语料、词表、索引和准备证据的实际字节。"""
+    root = Path(data_root).resolve()
+    run = Path(prepared_run).resolve()
+    relative_run = run.relative_to(root).as_posix()
+    files = set()
+    for marker in sorted(run.glob('EXP*_accepted.json')):
+        accepted = read_json(marker)
+        prepared = Path(accepted['prepared_dir'])
+        if accepted['experiment'] not in EXPERIMENTS or not (prepared / '_SUCCESS').is_file():
+            raise ValueError(f'Incomplete preparation: {marker}')
+        files.add(marker)
+        files.update(path for path in prepared.rglob('*') if path.is_file())
+        files.update(Path(record['path']) for record in [*accepted['raw_records'], *accepted['evidence']])
+        source_manifest = read_json(prepared / 'source_manifest.json')
+        files.update(Path(record['path']) for record in source_manifest['files'])
+    records = [dict(path=path.relative_to(root).as_posix(), bytes=path.stat().st_size, sha256=sha256(path))
+               for path in sorted({file.resolve() for file in files})]
+    inventory = dict(source_root=str(root), prepared_run=relative_run, files=records,
+                     file_count=len(records), total_bytes=sum(record['bytes'] for record in records))
     validate_inventory(inventory)
     return inventory
 
@@ -96,12 +121,12 @@ def verify_inventory(inventory, root):
         p = local_path(root, item['path'])
         if not p.is_file() or p.stat().st_size != item['bytes'] or sha256(p) != item['sha256']:
             raise ValueError(f'Missing or damaged file: {p}')
-    return dict(status='PASS', inventory_sha256=INVENTORY_SHA, root=str(Path(root).resolve()),
+    return dict(status='PASS', inventory_sha256=inventory_digest(inventory), root=str(Path(root).resolve()),
                 hostname=platform.node(), verified_utc=datetime.now(timezone.utc).isoformat(), file_count=inventory['file_count'], total_bytes=inventory['total_bytes'])
 
 
 def check_backup_receipt(receipt, inventory, target):
-    expected = dict(status='PASS', inventory_sha256=INVENTORY_SHA,
+    expected = dict(status='PASS', inventory_sha256=inventory_digest(inventory),
                     file_count=inventory['file_count'], total_bytes=inventory['total_bytes'])
     if any(receipt.get(k) != v for k, v in expected.items()) or not receipt.get('hostname') or not receipt.get('root'):
         raise ValueError('Independent backup verification receipt does not match inventory.')
@@ -130,7 +155,7 @@ def rebind(value, inventory, root):
 
 
 def load_prepared(exp, inventory, root, world_size, output_root):
-    marker = local_path(root, f'formal_preparation/formal_v002/{exp}_accepted.json')
+    marker = accepted_marker(root, inventory, exp)
     accepted = read_json(marker)
     if accepted['experiment'] != exp:
         raise ValueError('Accepted experiment identity mismatch.')
@@ -145,7 +170,7 @@ def load_prepared(exp, inventory, root, world_size, output_root):
                  if global_batch % (m * world_size) == 0)
     settings['budget']['world_size'] = world_size
     settings['training'].update(micro_batch_size=micro, gradient_accumulation_steps=global_batch//(micro*world_size),
-                                precision='bf16', device='cuda', bf16_residual=False, gradient_communication='fp32',
+                                precision='bf16', device='cuda',
                                 **dict.fromkeys(OPTIMIZATIONS, False))
     settings['output']['root_dir'] = str(output_root)
     return settings, accepted, str(config)
@@ -217,7 +242,7 @@ class Readiness:
         self.out = Path(args.output_dir).resolve()
         self.out.mkdir(parents=True, exist_ok=False)
         self.report = {'status': 'RUNNING', 'formal_training_authorized': False,
-                       'inventory_sha256': INVENTORY_SHA, 'world_size': args.world_size,
+                       'inventory_sha256': inventory_digest(inventory), 'world_size': args.world_size,
                        'selected_experiment': args.experiment, 'scope': 'single_experiment',
                        'readiness_config_sha256': sha256(args.config),
                        'commands': [], 'experiments': {}, 'options': options,
@@ -225,8 +250,7 @@ class Readiness:
                        'backup_verified': False, 'gpu_only': args.gpu_only,
                        'deterministic': options.get('deterministic', False), 'node_hourly_price': args.hourly_price,
                        'currency': args.currency, 'tf32_override': '0', 'python': sys.version,
-                       'source_files': {str(p.relative_to(ROOT)): sha256(p) for d in ('Step00_corpus','Step01_tokenizer','Step02_data','Step03_model','Step04_training_pipeline','Step05_inference_pipeline','Experiment_Settings','Workflows','Test') for p in sorted((ROOT/d).rglob('*.py'))},
-                       'uv_lock_sha256': sha256(ROOT/'uv.lock')}
+                       'source_identity': source_identity()}
         self.flush()
 
     def flush(self):
@@ -298,7 +322,7 @@ class Readiness:
         steps = self.options['pilot_steps']
         pause = self.options['pilot_pause_step']
         config = copy.deepcopy(settings)
-        config['training'].update(log_interval=1, log_csv=True, wandb_project=None, eval_interval=steps,
+        config['training'].update(log_interval=1, log_csv=True, eval_interval=steps,
                                   eval_batches=self.options['pilot_eval_batches'], checkpoint_interval=steps,
                                   keep_last_n_checkpoints=2)
         path = self.out/f'{exp}_{name}_pilot.yaml'
@@ -356,7 +380,7 @@ class Readiness:
                 continue
             if 'compile_model' in flags and not self.report['optional_cuda_tests']['compile']:
                 continue
-            if set(flags) & {'flash_attention','native_gqa','fused_adamw'} and not self.report['optional_cuda_tests']['flash']:
+            if 'fused_adamw' in flags and not self.report['optional_cuda_tests']['fused']:
                 continue
             candidates.append(self.benchmark(f'{exp}_opt{i}', path, baseline['micro_batch_size'], baseline['accumulation_steps'], flags))
             self.flush()
@@ -461,16 +485,17 @@ class Readiness:
         self.flush()
         if not devices['ok']:
             raise RuntimeError('Target CUDA/NCCL/native BF16 unavailable.')
+        self.report['runtime_identity'] = runtime_identity(self.args.world_size)
         # 预留连续、暂停、恢复及可选参考组 checkpoint 的磁盘空间；保守估计。
         exp = self.args.experiment
-        params = read_json(local_path(self.root, f'formal_preparation/formal_v002/{exp}_accepted.json'))['plan']['model_parameters']
+        params = read_json(accepted_marker(self.root, self.inventory, exp))['plan']['model_parameters']
         # 最多 3 个候选；保留连续、重复、暂停、恢复、参考 checkpoint 证据。
         pilot_disk_estimate = params * 12 * (15 if self.report.get('deterministic', False) else 5)
         if shutil.disk_usage(self.out).free < pilot_disk_estimate:
             raise RuntimeError(f'Insufficient Pilot disk space: conservative estimate {pilot_disk_estimate} bytes.')
         self.report['pilot_disk_estimate_bytes'] = pilot_disk_estimate
         self.run('environment', 'Workflows.Phase_A_Base_Pipeline.environment_validation.workflow01_check_environment', ['--step', 5])
-        self.run('regression', 'pytest', ['Test', '-q', '-k', 'not test_cuda_flash_gqa_fused_adamw and not test_cuda_compile_preserves_parameter_identity', f'--junitxml={self.out}/regression.xml'])
+        self.run('regression', 'pytest', ['Test', '-q', '-k', 'not test_cuda_fused_adamw and not test_cuda_compile_preserves_parameter_identity', f'--junitxml={self.out}/regression.xml'])
         self.run('ddp_fp32', MODULE+'workflow01_verify_ddp', ['--device', 'cuda', '--precision', 'fp32'], distributed=True)
         self.run('ddp_bf16', MODULE+'workflow01_verify_ddp', ['--device', 'cuda', '--precision', 'bf16'], distributed=True)
         resume_args = ['--device', 'cuda', '--precision', 'bf16', '--checkpoint', self.out/'tiny_resume.pt']
@@ -480,7 +505,7 @@ class Readiness:
         # GPU 专项测试：必须实际通过而不是 pytest skip；未通过的可选优化不参与筛选。
         test = 'Test/test_phase_B/test_phaseb04_mixed_precision.py'
         self.report['optional_cuda_tests'] = {}
-        for name, case in [('flash','test_cuda_flash_gqa_fused_adamw'), ('compile','test_cuda_compile_preserves_parameter_identity')]:
+        for name, case in [('fused','test_cuda_fused_adamw'), ('compile','test_cuda_compile_preserves_parameter_identity')]:
             xml = self.out/f'cuda_{name}.xml'
             ok = self.run(f'cuda_{name}', 'pytest', [f'{test}::{case}', '-q', f'--junitxml={xml}'], optional=True)
             if ok:
@@ -554,8 +579,8 @@ def compare_pilots(reference, actual, *, strict, rtol=1e-4, atol=1e-5):
         return  # 优化对照只声明短程 loss 稳定，不声称逐参数等价。
     a = torch.load(reference['checkpoint'], map_location='cpu', weights_only=True, mmap=True)
     b = torch.load(actual['checkpoint'], map_location='cpu', weights_only=True, mmap=True)
-    for key in ('global_step','dataset_sha256','tokenizer_sha256','data_schedule','model_config',
-                'parallel_topology','rank_rng_states','rng_state'):
+    for key in ('global_step','dataset_sha256','tokenizer_sha256','format','model_config',
+                'world_size','rank_rng_states','task_identity'):
         if key in a or key in b:
             try:
                 assert_state_close(a[key], b[key])
@@ -573,7 +598,11 @@ def compare_pilots(reference, actual, *, strict, rtol=1e-4, atol=1e-5):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
-    files = sub.add_parser('list-files', help='Generate rsync --files-from list from frozen evidence')
+    freeze = sub.add_parser('freeze-data', help='Freeze a verified preparation run for backup and GPU readiness')
+    freeze.add_argument('--data-root', required=True, type=Path)
+    freeze.add_argument('--prepared-run', required=True, type=Path)
+    freeze.add_argument('--output', required=True, type=Path)
+    files = sub.add_parser('list-files', help='Generate rsync --files-from list from the new inventory')
     files.add_argument('--output', required=True, type=Path)
     verify = sub.add_parser('verify-data', help='Full SHA256 verify on backup or target host')
     verify.add_argument('--data-root', required=True, type=Path)
@@ -591,8 +620,16 @@ def main(argv=None):
     run.add_argument('--hourly-price', required=True, type=float, help='Total node price/hour, not per GPU')
     run.add_argument('--currency', required=True)
     run.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
+    for action in (files, verify, run):
+        action.add_argument('--inventory', required=True, type=Path)
     args = parser.parse_args(argv)
-    inventory = load_inventory()
+    if args.action == 'freeze-data':
+        inventory = freeze_inventory(args.data_root, args.prepared_run)
+        with args.output.open('x', encoding='utf-8') as stream:
+            json.dump(inventory, stream, indent=2, ensure_ascii=False)
+        print(f"Frozen {inventory['file_count']} files: {args.output}")
+        return 0
+    inventory = load_inventory(args.inventory)
     if args.action == 'list-files':
         with args.output.open('x', encoding='utf-8') as f:
             f.write(''.join(item['path']+'\n' for item in inventory['files']))

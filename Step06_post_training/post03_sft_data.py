@@ -10,12 +10,14 @@ import numpy as np
 
 from Step02_data.data02_binary_writer import TokenBinWriter
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
+from Step02_data.data09_dataset_manifest import (
+    check_dataset_files, read_dataset_manifest, sha256_file, write_dataset_manifest,
+)
 from .post02_chat_template import TEMPLATE_VERSION, render_conversation
 
 
-def sha256_file(path):
-    with open(path, "rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+MASKED_FORMAT = "masked_dataset_v1"
+POST_TRAINING_STAGES = ("mid_training", "sft")
 
 
 class SFTSplitWriter:
@@ -37,8 +39,8 @@ class SFTSplitWriter:
         if (flags.ndim != 1 or flags.dtype.kind not in "biu" or flags[0] != 0
                 or not np.any(flags[1:]) or np.any((flags != 0) & (flags != 1))):
             raise ValueError("Invalid supervision mask")
-        self.writer.append_document(ids)
-        np.asarray(mask, dtype=np.uint8).tofile(self.mask_file)
+        self.writer.append_document(tokens)
+        flags.astype(np.uint8, copy=False).tofile(self.mask_file)
         self.stats["retained"] += 1
         self.stats["tokens"] += len(ids)
         self.stats["supervised_tokens"] += int(flags[1:].sum())
@@ -67,10 +69,9 @@ def open_sft_writers(root, tokenizer, context_length):
 
 def _verify_split(root, split, tokenizer_sha256, context_length, stats):
     prefix = root / split
-    meta = json.loads(Path(f"{prefix}.meta.json").read_text(encoding="utf-8"))
-    if meta.get("tokenizer_sha256") != tokenizer_sha256:
-        raise ValueError(f"SFT split Tokenizer identity mismatch: {split}")
     corpus = IndexedTokenCorpus(prefix)
+    if corpus.tokenizer_sha256 != tokenizer_sha256:
+        raise ValueError(f"SFT split Tokenizer identity mismatch: {split}")
     if (not len(corpus) or stats.get("retained") != len(corpus)
             or stats.get("tokens") != corpus.num_tokens):
         raise ValueError(f"SFT split metadata/statistics mismatch: {split}")
@@ -79,33 +80,34 @@ def _verify_split(root, split, tokenizer_sha256, context_length, stats):
         raise ValueError(f"Invalid SFT conversation length: {split}")
     if Path(f"{prefix}.mask.bin").stat().st_size != corpus.num_tokens:
         raise ValueError(f"SFT mask length mismatch: {split}")
+    return corpus
 
 
-def finalize_sft_data(root, tokenizer, context_length, writers, source_hashes):
-    """所有文件关闭后发布 manifest；格式及字段顺序与原 sft_v1 相同。"""
+def finalize_sft_data(root, tokenizer, context_length, writers, source_hashes, *, stage="sft"):
+    """所有文件关闭后发布带模板身份的 manifest。"""
     root = Path(root)
-    manifest = {"format": "sft_v1", "template_version": TEMPLATE_VERSION,
-                "tokenizer_sha256": tokenizer.fingerprint, "context_length": context_length,
-                "files": {}, "splits": {}}
+    if stage not in POST_TRAINING_STAGES:
+        raise ValueError("Invalid post-training stage")
+    manifest = {"format": MASKED_FORMAT, "stage": stage, "template_version": TEMPLATE_VERSION,
+                "tokenizer_sha256": tokenizer.fingerprint, "context_length": context_length, "splits": {}}
     for split in ("train", "val"):
         stats = dict(writers[split].stats)
         if not stats["retained"]:
             raise ValueError(f"No retained conversations in {split}")
-        _verify_split(root, split, tokenizer.fingerprint, context_length, stats)
+        corpus = _verify_split(root, split, tokenizer.fingerprint, context_length, stats)
+        _verify_objective(corpus, tokenizer, stage, stats, split)
         stats["source_sha256"] = source_hashes[split]
         slots = stats["retained"] * context_length
         stats["padding_ratio"] = 1 - (stats["tokens"] - stats["retained"]) / slots
         stats["supervised_ratio"] = stats["supervised_tokens"] / slots
         manifest["splits"][split] = stats
-    for path in sorted(root.iterdir()):
-        manifest["files"][path.name] = sha256_file(path)
-    (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    (root / "_SUCCESS").write_text("SFT_DATA_READY\n", encoding="utf-8")
-    return manifest
+    return write_dataset_manifest(root, manifest, (path.name for path in root.iterdir()))
 
 
-def prepare_sft_data(train_path, val_path, output_dir, tokenizer, context_length):
-    """原独立 train/val JSONL 接口保留；和正式 workflow 共用写入及发布逻辑。"""
+def prepare_sft_data(train_path, val_path, output_dir, tokenizer, context_length, *, stage="sft"):
+    """Encode separate conversation splits for either post-training objective."""
+    if stage not in POST_TRAINING_STAGES:
+        raise ValueError("Invalid post-training stage")
     output = Path(output_dir).resolve()
     if output.exists():
         raise FileExistsError(output)
@@ -137,38 +139,91 @@ def prepare_sft_data(train_path, val_path, output_dir, tokenizer, context_length
                             writer.stats["duplicates"] += 1
                             continue
                         seen.add(identity)
+                        if stage == "mid_training":
+                            mask = [0] + [1] * (len(ids) - 1)
                         writer.append(ids, mask)
                 if split == "train":
                     train_hashes = seen
                 source_hashes[split] = source_hash.hexdigest()
-        manifest = finalize_sft_data(root, tokenizer, context_length, writers, source_hashes)
+        manifest = finalize_sft_data(root, tokenizer, context_length, writers, source_hashes, stage=stage)
         if output.exists():
             raise FileExistsError(output)
         root.rename(output)
     return manifest
 
 
-def verify_sft_data(root, tokenizer_sha256, context_length):
+def _verify_objective(corpus, tokenizer, stage, stats, split):
+    bos = tokenizer.encode_special("<|bos|>")
+    mask = np.memmap(f"{corpus.prefix}.mask.bin", dtype=np.uint8, mode="r")
+    roles = None
+    if stage == "sft":
+        roles = [tokenizer.encode_special(f"<|{name}|>") for name in
+                 ("user_start", "user_end", "assistant_start", "assistant_end")]
+
+    total = 0
+    for index in range(len(corpus)):
+        start, end = corpus.document_bounds(index)
+        ids, actual = corpus.tokens[start:end], mask[start:end]
+        if ids.max() >= len(tokenizer.vocab):
+            raise ValueError(f"Token outside vocabulary: {split}/{index}")
+        if roles is None:
+            expected = ids != bos
+            expected[0] = False
+        else:
+            positions = np.flatnonzero(np.isin(ids, [bos, *roles]))
+            markers = ids[positions].tolist()
+            turns, remainder = divmod(len(markers) - 1, 4)
+            if (turns < 1 or remainder or positions[0] != 0 or positions[-1] != len(ids) - 1
+                    or markers != [bos] + roles * turns):
+                raise ValueError(f"Invalid SFT template: {split}/{index}")
+            expected = np.zeros(len(ids), dtype=bool)
+            for assistant_start, assistant_end in zip(positions[3::4], positions[4::4], strict=True):
+                expected[assistant_start + 1:assistant_end + 1] = True
+
+        if not np.array_equal(actual, expected) or not expected.any():
+            raise ValueError(f"Objective mask mismatch: {split}/{index}")
+        total += int(expected.sum())
+    if total != stats["supervised_tokens"]:
+        raise ValueError(f"Supervised token count mismatch: {split}")
+
+
+def _verify_data(root, tokenizer_sha256, context_length, stage, *, tokenizer=None, expected_sha256=None):
     root = Path(root)
-    if not (root / "_SUCCESS").is_file():
-        raise ValueError("Incomplete SFT dataset")
-    raw = (root / "manifest.json").read_bytes()
-    manifest = json.loads(raw)
-    if (manifest.get("format"), manifest.get("template_version"), manifest.get("tokenizer_sha256"),
-            manifest.get("context_length")) != ("sft_v1", TEMPLATE_VERSION, tokenizer_sha256, context_length):
+    manifest, fingerprint = read_dataset_manifest(root, MASKED_FORMAT)
+    if expected_sha256 is not None and fingerprint != expected_sha256:
+        raise ValueError("Post-training dataset SHA256 mismatch.")
+    if (manifest.get("stage"), manifest.get("template_version"),
+        manifest.get("tokenizer_sha256"), manifest.get("context_length")) != (
+        stage, TEMPLATE_VERSION, tokenizer_sha256, context_length,
+    ):
         raise ValueError("SFT dataset identity/config mismatch")
     expected = {f"{split}{suffix}" for split in ("train", "val")
                 for suffix in (".bin", ".offsets.bin", ".meta.json", ".mask.bin")}
     if set(manifest["files"]) != expected:
         raise ValueError("Incomplete SFT file manifest")
-    for name, digest in manifest["files"].items():
-        if sha256_file(root / name) != digest:
-            raise ValueError(f"SFT dataset fingerprint mismatch: {name}")
+    check_dataset_files(root, manifest, expected)
     if set(manifest["splits"]) != {"train", "val"}:
         raise ValueError("Incomplete SFT split manifest")
-    for split in ("train", "val"):
-        _verify_split(root, split, tokenizer_sha256, context_length, manifest["splits"][split])
-    return hashlib.sha256(raw).hexdigest()
+    for split, stats in manifest["splits"].items():
+        corpus = _verify_split(root, split, tokenizer_sha256, context_length, stats)
+        if tokenizer is not None:
+            _verify_objective(corpus, tokenizer, stage, stats, split)
+    return fingerprint
+
+
+def verify_sft_data(root, tokenizer_sha256, context_length):
+    """Verify a published SFT artifact against a Tokenizer identity."""
+    return _verify_data(root, tokenizer_sha256, context_length, "sft")
+
+
+def verify_post_training_data(root, tokenizer, context_length, *, stage, expected_sha256):
+    """Verify both the pinned artifact and the actual training objective."""
+    if stage not in POST_TRAINING_STAGES:
+        raise ValueError("Invalid post-training stage")
+    if not expected_sha256:
+        raise ValueError("Expected post-training dataset SHA256 is required.")
+    return _verify_data(root, tokenizer.fingerprint, context_length, stage,
+                        tokenizer=tokenizer, expected_sha256=expected_sha256)
 
 
 def main():
@@ -177,9 +232,10 @@ def main():
     for name in ("train", "val", "output", "tokenizer"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--context-length", type=int, required=True)
+    parser.add_argument("--stage", choices=POST_TRAINING_STAGES, default="sft")
     args = parser.parse_args()
     print(json.dumps(prepare_sft_data(args.train, args.val, args.output,
-        ByteLevelBPETokenizer.load(args.tokenizer), args.context_length), indent=2))
+        ByteLevelBPETokenizer.load(args.tokenizer), args.context_length, stage=args.stage), indent=2))
 
 
 if __name__ == "__main__":

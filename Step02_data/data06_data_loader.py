@@ -37,6 +37,9 @@ class InfiniteCyclicBatchSampler(Sampler):
         if not 0 <= rank < world_size:
             raise ValueError("Invalid data-parallel rank or size.")
 
+        if num_samples < batch_size * world_size:
+            raise ValueError("Training requires at least one complete global micro-batch.")
+
         self.num_samples = num_samples
         self.rank = rank
         self.world_size = world_size
@@ -56,7 +59,7 @@ class InfiniteCyclicBatchSampler(Sampler):
 
 def build_cyclic_dataloader(dataset, batch_size=8, num_workers=0, seed=42, rank=0, world_size=1,
                             pin_memory=False, persistent_workers=False):
-    """按 DP Rank 分配全局样本序列；TP/PP 同组应使用相同 DP Rank。"""
+    """按 DDP Rank 分配全局样本序列。"""
     batch_sampler = InfiniteCyclicBatchSampler(len(dataset), batch_size, rank, world_size)
     generator = torch.Generator().manual_seed(seed)
 

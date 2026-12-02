@@ -32,7 +32,7 @@ reports.mkdir(parents=True, exist_ok=True)
 target = reports / f"raw_corpus_{batch}_verified.json"
 if target.exists():
     raise FileExistsError(f"Preserve existing manifest: {target}; choose a new preparation root")
-# The project downloader keeps files under storage_dir/huggingface/<repo-revision hash>.
+
 selected = [("minimind", x, "unsplit") for x in REMOTE["minimind"]["files"]]
 for entry in REMOTE["fineweb"]["files"]:
     index = int(entry["path"].split("_")[1].split(".")[0])

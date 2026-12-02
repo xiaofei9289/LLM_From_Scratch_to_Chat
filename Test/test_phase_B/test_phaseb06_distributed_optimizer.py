@@ -11,7 +11,7 @@ from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline02_loss import compute_loss
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
-from Step04_training_pipeline.pipeline07_trainer import Trainer
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
 from Workflows.Phase_B_Base_Model_Scaling.workflow01_verify_ddp import assert_state_equal
 
 
@@ -38,8 +38,8 @@ def test_optimizer_coverage_with_frozen_parameter(tie_weights):
     assert {id(p) for p in groups["muon"]} == expected_muon
     assert all(group["weight_decay"] == (config.weight_decay if p.ndim >= 2 else 0.0)
                for group in optimizers["adamw"].param_groups for p in group["params"])
-    assert (model.lm_head.weight is model.embedding.embedding.weight) == tie_weights
-    assert ids.count(id(model.embedding.embedding.weight)) == 1
+    assert (model.lm_head.weight is model.embedding) == tie_weights
+    assert ids.count(id(model.embedding)) == 1
 
 
 @pytest.mark.parametrize("precision", ["fp32", "bf16"])
@@ -110,9 +110,7 @@ def test_optimizer_step_matches_manual_reference(precision):
             torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-7)
         for name, optimizer in trainer.optimizers.items():
             expected = ref_opts[name]
-            for group_a, group_b in zip(optimizer.param_groups, expected.param_groups):
-                assert group_a["lr"] == pytest.approx(group_b["lr"])
-            # 仅比较实际优化器持久状态；浮点 LR 比较已单独完成。
+            # 参数组此时保存下一步 LR。上面检查了本次实际使用的 LR。
             states = optimizer.state_dict()["state"]
             ref_states = expected.state_dict()["state"]
             assert states and states.keys() == ref_states.keys()

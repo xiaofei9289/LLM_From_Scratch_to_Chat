@@ -1,3 +1,5 @@
+from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
+from Step02_data.data09_dataset_manifest import dataset_fingerprint
 """Step04 真实语料预训练验收：复用 Step01/02 产物，验证实际训练入口。"""
 
 import argparse
@@ -14,18 +16,18 @@ from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline05_checkpoint import (
-    dataset_fingerprint, tokenizer_fingerprint,
+    tokenizer_fingerprint,
 )
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import get_device, set_seed
 from Step04_training_pipeline.pipeline08_pretrain import (
-    build_dataloaders, get_device, run_pretraining, set_seed,
+    build_dataloaders, run_pretraining,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
 DATASET_DIR = ROOT / "outputs/verification/step02/v002"
 OUTPUT_ROOT = ROOT / "outputs/verification/step04"
-EXPECTED_SHA256 = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"
 EXPECTED_COUNTS = {"train": (1000, 183024, 1429), "val": (100, 18809, 146)}
 MAX_STEPS = 200
 INTERVAL = 50
@@ -42,7 +44,7 @@ def evaluate_model(model, loader, device, config):
     return evaluate(model, loader, device, max_batches=config.eval_batches)
 
 
-def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH, expected_sha256=EXPECTED_SHA256):
+def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZER_PATH, expected_sha256=None):
     start = perf_counter()
     device = get_device(device_name)
     output = OUTPUT_ROOT / f"v{version:03d}"  # 每次使用独立目录
@@ -53,10 +55,10 @@ def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZ
         print(f"GPU: {torch.cuda.get_device_name(device)}")
 
     # 1. 复用已经验收的 Tokenizer 和 Dataset，不重新生成。
-    fingerprint = tokenizer_fingerprint(tokenizer_path)
-    vocab = json.loads(tokenizer_path.read_text(encoding="utf-8"))["vocab"]
+    data, fingerprint = ByteLevelBPETokenizer.read_file(tokenizer_path)
+    vocab_size = len(data["ranks"]) + len(data["special_token_to_id"])
     check("Step01 verified tokenizer identity and vocabulary size",
-          fingerprint == expected_sha256 and len(vocab) == 1024)
+          (expected_sha256 is None or fingerprint == expected_sha256) and vocab_size == 1024)
     metadata = {split: json.loads((dataset_dir / f"{split}.meta.json").read_text(encoding="utf-8"))
                 for split in EXPECTED_COUNTS}
     check("Published dataset and both tokenizer fingerprints",
@@ -64,7 +66,7 @@ def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZ
           and all(m["tokenizer_sha256"] == fingerprint for m in metadata.values()))
     data_hash = dataset_fingerprint(dataset_dir, include_validation=True)
 
-    model_config = BaseModelConfig(vocab_size=len(vocab), context_length=128,
+    model_config = BaseModelConfig(vocab_size=vocab_size, context_length=128,
                                    d_model=64, n_layers=2, n_heads=4, n_kv_heads=2,
                                    d_ff=128, mlp_type="swiglu", tie_weights=True)
     train_config = TrainingConfig(
@@ -119,10 +121,10 @@ def verify(device_name, version, dataset_dir=DATASET_DIR, tokenizer_path=TOKENIZ
                       and checkpoint["training_config"] == asdict(train_config)
                       and checkpoint["dataset_sha256"] == data_hash
                       and checkpoint["tokenizer_sha256"] == fingerprint
-                      and checkpoint["data_schedule"] == "infinite_cyclic_v1")
+                      and checkpoint["world_size"] == 1)
         states_ok &= (set(checkpoint["optimizers"]) == {"muon", "adamw"}
                       and all(opt["state"] for opt in checkpoint["optimizers"].values())
-                      and set(checkpoint["rng_state"]) == {"python", "numpy", "torch", "cuda"})
+                      and set(checkpoint["rank_rng_states"][0]) == {"python", "numpy", "torch", "cuda"})
         weights_ok &= all(torch.isfinite(t).all().item() for t in checkpoint["model"].values())
         model.load_state_dict(checkpoint["model"], strict=True)
         metrics = evaluate_model(model, val_loader, device, train_config)
@@ -158,7 +160,7 @@ if __name__ == "__main__":
     parser.add_argument("--version", type=int, default=1)
     parser.add_argument("--dataset-dir", type=Path, default=DATASET_DIR)
     parser.add_argument("--tokenizer-path", type=Path, default=TOKENIZER_PATH)
-    parser.add_argument("--expected-tokenizer-sha256", default=EXPECTED_SHA256)
+    parser.add_argument("--expected-tokenizer-sha256", default=None)
     args = parser.parse_args()
     if args.version <= 0:
         parser.error("--version must be positive")

@@ -1,0 +1,77 @@
+{
+  "experiment_id": "exp001",
+  "status": "pending",
+  "provenance": "REPLACE with the reviewed Base/SFT run and acceptance references",
+  "models": {
+    "own_base": {
+      "kind": "own",
+      "stage": "base",
+      "step": 0,
+      "weights": {
+        "path": "REPLACE_WITH_ABSOLUTE_BASE_CHECKPOINT_PATH",
+        "sha256": "REPLACE_WITH_BASE_CHECKPOINT_SHA256"
+      },
+      "tokenizer": {
+        "path": "REPLACE_WITH_ABSOLUTE_TOKENIZER_JSON_PATH",
+        "sha256": "REPLACE_WITH_TOKENIZER_SHA256"
+      },
+      "context": 512,
+      "model_config": {
+        "vocab_size": 6400,
+        "context_length": 512,
+        "d_model": 768,
+        "n_layers": 16,
+        "n_heads": 8,
+        "n_kv_heads": 2,
+        "qk_norm_scale": 1.0,
+        "mlp_type": "swiglu",
+        "d_ff": 2048,
+        "norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "tie_weights": true,
+        "use_residual_scaling": false,
+        "use_embedding_residual": false
+      }
+    },
+    "own_sft": {
+      "kind": "own",
+      "stage": "sft",
+      "step": 0,
+      "weights": {
+        "path": "REPLACE_WITH_ABSOLUTE_SFT_CHECKPOINT_PATH",
+        "sha256": "REPLACE_WITH_SFT_CHECKPOINT_SHA256"
+      },
+      "tokenizer": {
+        "path": "REPLACE_WITH_ABSOLUTE_TOKENIZER_JSON_PATH",
+        "sha256": "REPLACE_WITH_TOKENIZER_SHA256"
+      },
+      "context": 512,
+      "model_config": {
+        "vocab_size": 6400,
+        "context_length": 512,
+        "d_model": 768,
+        "n_layers": 16,
+        "n_heads": 8,
+        "n_kv_heads": 2,
+        "qk_norm_scale": 1.0,
+        "mlp_type": "swiglu",
+        "d_ff": 2048,
+        "norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "tie_weights": true,
+        "use_residual_scaling": false,
+        "use_embedding_residual": false
+      },
+      "dataset_sha256": "REPLACE_WITH_SFT_CHECKPOINT_DATASET_SHA256"
+    },
+    "reference_base": {
+      "status": "unavailable",
+      "reason": "Reference model not selected for this deployment"
+    },
+    "reference_chat": {
+      "status": "unavailable",
+      "reason": "Reference model not selected for this deployment"
+    }
+  },
+  "historical": {}
+}

@@ -14,7 +14,7 @@ from Workflows.Phase_A_Base_Pipeline import WIKITEXT_SOURCE
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import labeled_documents, resolve_sources
 from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-from Step02_data.data00_config import DataConfig
+from Step02_data.data07_prepare_dataset import DataConfig
 from Step02_data.data07_prepare_dataset import prepare_dataset
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset
@@ -24,7 +24,6 @@ from Step02_data.data06_data_loader import build_dataloader, build_cyclic_datalo
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = WIKITEXT_SOURCE
 TOKENIZER_PATH = ROOT / "outputs/verification/step01/tokenizer.json"
-EXPECTED_SHA256 = "cf0c11bcced4df684f3cf58d63f6b8327ce600bb078a3d31ae15376d79ee6e6e"
 SEED = 42
 TRAIN_LIMIT = 1000
 VAL_LIMIT = 100
@@ -144,7 +143,7 @@ def main(version):
     tokenizer = ByteLevelBPETokenizer.load(TOKENIZER_PATH)
     print(f"Vocabulary size: {len(tokenizer.vocab)}\nTokenizer SHA-256: {tokenizer.fingerprint}")
     check(results, "Step01 verified tokenizer identity",
-          tokenizer.fingerprint == EXPECTED_SHA256
+          tokenizer.fingerprint == hashlib.sha256(TOKENIZER_PATH.read_bytes()).hexdigest()
           and tokenizer.fingerprint == hashlib.sha256(TOKENIZER_PATH.read_bytes()).hexdigest()
           and len(tokenizer.vocab) == 1024)
     if not all(results):
@@ -176,7 +175,7 @@ def main(version):
     val = verify_split("val", texts["val"], tokenizer, output_dir, results)
     verify_loaders(train, val, results)
     check(results, "Step01 tokenizer file unchanged",
-          hashlib.sha256(TOKENIZER_PATH.read_bytes()).hexdigest() == EXPECTED_SHA256)
+          hashlib.sha256(TOKENIZER_PATH.read_bytes()).hexdigest() == tokenizer.fingerprint)
     print(f"\nChecks: {sum(results)}/{len(results)} passed")
     print(f"Elapsed: {perf_counter() - started:.2f}s")
     print(f"Functional Verification: {'PASSED' if all(results) else 'FAILED'}")

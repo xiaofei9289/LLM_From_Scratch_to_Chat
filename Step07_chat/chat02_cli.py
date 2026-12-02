@@ -1,8 +1,8 @@
 """最小多轮终端 Chat，自动裁剪旧完整轮次，不引入 Session Manager。"""
 import argparse
 from contextlib import closing
-from Step05_inference_pipeline.inference00_config import InferenceConfig
-from .chat01_engine import ChatEngine, validate_generation_options
+from Step05_inference_pipeline.inference00_config import InferenceConfig, validate_generation_options
+from .chat01_engine import ChatEngine
 
 
 def main():
@@ -23,7 +23,7 @@ def main():
         parser.error("--system must be nonempty")
     seed = None if args.random_seed else args.seed
     try:
-        validate_generation_options(args.max_new_tokens, args.greedy, args.temperature, args.top_k, seed)
+        validate_generation_options(args.max_new_tokens, args.greedy, args.temperature, args.top_k, seed, minimum=1)
     except ValueError as exc:
         parser.error(str(exc))
     engine = ChatEngine(InferenceConfig(checkpoint_path=args.checkpoint, tokenizer_path=args.tokenizer,

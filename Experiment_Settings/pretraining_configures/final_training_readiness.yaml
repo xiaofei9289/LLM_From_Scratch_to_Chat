@@ -9,9 +9,9 @@ final_benchmark_steps: 10
 micro_batch_candidates: [2, 4, 8, 16, 32, 64]  # 如均不满足余量，自动尝试 1
 # 当前实验独立搜索 baseline micro batch 与下列组合，不依赖其他实验；不做全排列。
 optimization_candidates:
-  - [native_gqa, flash_attention, fused_adamw]
+  - [fused_adamw]
   - [compile_model]
-  - [native_gqa, flash_attention, fused_adamw, compile_model]
+  - [fused_adamw, compile_model]
 # 保留至少 10% 显存余量；合成短测后再跑真实数据。
 max_reserved_fraction: 0.90
 pilot_steps: 8

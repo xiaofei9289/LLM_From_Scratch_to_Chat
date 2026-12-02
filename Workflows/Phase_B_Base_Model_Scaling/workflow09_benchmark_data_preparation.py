@@ -26,10 +26,10 @@ def run_worker(args):
     from Experiment_Settings.config_loader.config_loader import load_experiment, build_model_config
     from Step00_corpus.corpus00_config import SourceConfig
     from Step00_corpus.corpus01_sources import resolve_sources, get_source_files
-    from Step02_data.data00_config import DataConfig
+    from Step02_data.data07_prepare_dataset import DataConfig
     from Step02_data.data07_prepare_dataset import prepare_dataset
     from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
-    from Step04_training_pipeline.pipeline05_checkpoint import dataset_fingerprint
+    from Step02_data.data09_dataset_manifest import dataset_fingerprint
     import hashlib
     settings = load_experiment(args.config)
     prep = settings['preparation']
@@ -39,7 +39,7 @@ def run_worker(args):
         raise ValueError('Benchmark requires explicit unlimited train/val sources')
     sources = replace(sources, train_files=sources.train_files[:args.max_train_shards])
     benchmark = tuple(p for item in prep.get('benchmark_sources', [])
-                      for p in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark', download=source.download))
+                      for p in get_source_files(item, storage_dir=Path(source.download_dir)/'benchmark'))
     paths = list(dict.fromkeys([*sources.train_files, *sources.val_files, *benchmark, Path(args.tokenizer)]))
     before = [file_identity(p) for p in paths]
     workers, threads = args.profiles[0]

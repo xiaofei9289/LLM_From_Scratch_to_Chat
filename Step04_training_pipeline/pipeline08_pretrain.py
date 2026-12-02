@@ -1,318 +1,164 @@
-
+"""Pretraining data entry and shared single-device/DDP training setup."""
 from contextlib import nullcontext
-
-import hashlib
-import json
-import os
 from pathlib import Path
 
 import torch
 import torch.distributed as dist
 
+from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
 from Step02_data.data05_get_dataset import GPTDataset
-from Step02_data.data06_data_loader import build_dataloader, build_cyclic_dataloader
-
-from Step03_model.model00_configure.model00_config import BaseModelConfig
+from Step02_data.data06_data_loader import build_cyclic_dataloader, build_dataloader
+from Step02_data.data09_dataset_manifest import dataset_fingerprint
 from Step03_model.model03_GPT_model.gpt_model import GPT
 
-from .pipeline01_configure import TrainingConfig
-from .pipeline05_checkpoint import dataset_fingerprint, validate_training_output
 from .pipeline03_optimizer import build_optimizers
-from .pipeline07_trainer import Trainer
-from .pipeline10_monitor import TrainingMonitor
-from .pipeline09_parallelism.parallel01_configure import ParallelConfig
+from .pipeline05_checkpoint import base_task, validate_training_output
+from .pipeline07_base_trainer import Trainer
 from .pipeline09_parallelism.parallel02_runtime import (
-    initialize_parallel, cleanup_parallel, ParallelRuntime, get_device, deterministic_runtime_state,
-    set_seed, run_on_main,
+    cleanup_parallel, deterministic_runtime_state, initialize_parallel, run_on_main,
+    set_seed, wrap_data_parallel,
 )
-from .pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from .pipeline10_monitor import TrainingMonitor
 
 
-def build_dataloaders(
-    corpus_dir: Path,
-    index_dir: Path,
-    model_config: BaseModelConfig,
-    train_config: TrainingConfig,
-    num_workers: int = 0,
-    use_validation: bool = True,
-    rank: int = 0,
-    world_size: int = 1,
-    pin_memory: bool = False,
-):
-    """创建训练集和验证集 DataLoader。"""
+def build_training_loaders(dataset, config, num_workers, rank, world_size, pin_memory, use_validation=True):
+    options = dict(num_workers=num_workers, seed=config.seed, pin_memory=pin_memory,
+                   persistent_workers=config.persistent_workers)
+    train = build_cyclic_dataloader(dataset("train"), config.micro_batch_size,
+                                    rank=rank, world_size=world_size, **options)
+    validation = None
 
-    # 1. Training Corpus
-    train_corpus = IndexedTokenCorpus(corpus_dir / "train")
+    def load_validation():
+        nonlocal validation
+        validation = build_dataloader(dataset("val"), config.eval_batch_size or config.micro_batch_size, **options)
 
-    # 2. Training Dataset
-    train_dataset = GPTDataset(
-        corpus=train_corpus,
-        index_dir=index_dir,
-        context_length=model_config.context_length,
-        prefix="train",
+    if use_validation:
+        run_on_main(load_validation, "Validation loader initialization",
+                    distributed=world_size > 1, return_result=False)
+    return train, validation
+
+
+def _pretraining_dataset(corpus_dir, index_dir, context_length, split):
+    corpus = IndexedTokenCorpus(corpus_dir / split)
+    if split == "val" and corpus.num_tokens <= context_length:
+        raise ValueError("Requested validation has no usable samples.")
+    return GPTDataset(corpus, index_dir, context_length, prefix=split)
+
+
+def build_dataloaders(corpus_dir, index_dir, model_config, train_config, num_workers=0,
+                      use_validation=True, rank=0, world_size=1, pin_memory=False):
+    """Build pretraining loaders for direct inspection and evaluation."""
+    def dataset(split):
+        return _pretraining_dataset(Path(corpus_dir), index_dir, model_config.context_length, split)
+
+    return build_training_loaders(dataset, train_config, num_workers, rank, world_size, pin_memory, use_validation)
+
+
+def run_training(raw_model, config, runtime, train, val, *, data_sha, tokenizer_sha, task, resume_path=None,
+                 save_checkpoints=True, stop_after_step=None, formal_identity=None, on_ready=None):
+    """Assemble the same training runtime for Base, Mid-training and SFT."""
+    raw_model.to(runtime.device)
+    if config.compile_model:
+        raw_model.compile()
+    model = wrap_data_parallel(raw_model, runtime)
+    optimizers = build_optimizers(raw_model, config, adamw_only=task["stage"] != "base")
+    trainer = Trainer(model, train, val, optimizers, config, data_sha, tokenizer_sha,
+                      task_identity=task, formal_identity=formal_identity)
+    if resume_path is not None:
+        trainer.load_checkpoint(resume_path)
+
+    if stop_after_step is not None and (
+        not save_checkpoints or type(stop_after_step) is not int
+        or not trainer.global_step < stop_after_step < config.max_steps
+    ):
+        raise ValueError("Invalid stop_after_step for this training session.")
+
+    tokens_per_step = (config.micro_batch_size * config.gradient_accumulation_steps
+                       * raw_model.config.context_length * runtime.world_size)
+    if runtime.is_main:
+        print(f"DP Size: {runtime.world_size} | Device: {runtime.device} | "
+              f"Stage: {task['stage']} | Precision: {config.precision} | "
+              f"Tokens per Step: {tokens_per_step} | Start Step: {trainer.global_step}", flush=True)
+    if on_ready is not None:
+        trainer.run_on_main(lambda: on_ready(_training_info(trainer, runtime, tokens_per_step)),
+                            "Experiment setup")
+    monitor = (
+        TrainingMonitor(trainer, Path(config.checkpoint_dir) / "training_metrics.csv", resume=resume_path is not None)
+        if save_checkpoints and config.log_csv else nullcontext()
     )
-
-    # 3. Training DataLoader
-    train_loader = build_cyclic_dataloader(
-        dataset=train_dataset,
-        batch_size=train_config.micro_batch_size,
-        num_workers=num_workers,
-        seed=train_config.seed,
-        rank=rank,
-        world_size=world_size,
-        pin_memory=pin_memory,
-        persistent_workers=train_config.persistent_workers,
-    )
-
-    # 4. Validation DataLoader
-    val_loader = build_validation_loader(
-        corpus_dir, index_dir, model_config, train_config, num_workers, pin_memory,
-    ) if use_validation else None
-
-    return train_loader, val_loader
+    with monitor as active:
+        trainer.train(save_checkpoints=save_checkpoints, monitor=active, stop_after_step=stop_after_step)
+    return trainer.global_step
 
 
-def build_validation_loader(
-    corpus_dir: Path,
-    index_dir: Path,
-    model_config: BaseModelConfig,
-    train_config: TrainingConfig,
-    num_workers: int = 0,
-    pin_memory: bool = False,
-):
-    val_corpus = IndexedTokenCorpus(corpus_dir / "val")
-    if val_corpus.num_tokens <= model_config.context_length:
-        print("验证集 Token 不足，跳过验证。")
-        return None
-
-    val_dataset = GPTDataset(
-        corpus=val_corpus,
-        index_dir=index_dir,
-        context_length=model_config.context_length,
-        prefix="val",
-    )
-    return build_dataloader(
-        dataset=val_dataset,
-        batch_size=train_config.eval_batch_size or train_config.micro_batch_size,
-        num_workers=num_workers,
-        drop_last=False,
-        pin_memory=pin_memory,
-        persistent_workers=train_config.persistent_workers,
+def _training_info(trainer, runtime, tokens_per_step):
+    model, config, dataset = trainer.raw_model, trainer.config, trainer.train_loader.dataset
+    context = model.config.context_length
+    parameters = list(model.parameters())
+    device = runtime.device
+    return dict(
+        dataset_sha256=trainer.dataset_sha256, tokenizer_sha256=trainer.tokenizer_sha256,
+        model_parameters=sum(p.numel() for p in parameters),
+        trainable_parameters=sum(p.numel() for p in parameters if p.requires_grad),
+        training_samples=len(dataset), train_documents=dataset.corpus.num_documents,
+        train_tokens=dataset.corpus.num_tokens, usable_train_tokens=len(dataset) * context,
+        validation_enabled=trainer.val_loader is not None, dp_size=runtime.world_size,
+        tokens_per_step=tokens_per_step,
+        max_steps=config.max_steps, start_step=trainer.global_step, device=str(device),
+        device_name=torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
+        torch_version=str(torch.__version__), cuda_version=torch.version.cuda,
+        backend=str(dist.get_backend()) if dist.is_initialized() else None,
+        runtime_policy=deterministic_runtime_state(),
     )
 
 
 def run_pretraining(
-    model_config: BaseModelConfig,
-    train_config: TrainingConfig,
-    corpus_dir: str | Path,
-    resume_path: str | Path | None = None,
-    num_workers: int = 0,
-    use_validation: bool = True,
-    parallel_config: ParallelConfig | None = None,
-    save_checkpoints: bool = True,
-    on_ready=None,
-    stop_after_step: int | None = None,
+    model_config, train_config, corpus_dir, resume_path=None, num_workers=0,
+    use_validation=True, save_checkpoints=True, on_ready=None, stop_after_step=None,
+    formal_identity=None, *, scope="pilot",
 ):
-    """统一单设备与 DDP 入口，支持保存与严格续训。"""
     if type(num_workers) is not int or num_workers < 0:
         raise ValueError("num_workers must be a nonnegative integer.")
     if type(use_validation) is not bool or type(save_checkpoints) is not bool:
         raise ValueError("use_validation and save_checkpoints must be boolean.")
-    parallel_config = parallel_config or ParallelConfig(
-        world_size=int(os.environ.get("WORLD_SIZE", "1"))
-    )
+    task = base_task(scope)
+    corpus_dir = Path(corpus_dir).resolve()
+    index_dir = corpus_dir / "indices"
+    context = model_config.context_length
 
-    runtime = initialize_parallel(parallel_config, train_config.device,
-                                  deterministic=train_config.deterministic)
+    def dataset(split):
+        return _pretraining_dataset(corpus_dir, index_dir, context, split)
+
+    def tokenizer_identity():
+        if train_config.tokenizer_path is None:
+            return None  # Synthetic tests and benchmark datasets.
+        data, fingerprint = ByteLevelBPETokenizer.read_file(train_config.tokenizer_path)
+        vocab_size = len(data["ranks"]) + len(data["special_token_to_id"])
+        if model_config.vocab_size != vocab_size:
+            raise ValueError(f"模型 vocab_size={model_config.vocab_size} 与 Tokenizer vocab_size={vocab_size} 不一致。")
+        return fingerprint
+
+    runtime = initialize_parallel(train_config.device, deterministic=train_config.deterministic)
     try:
-        _run_pretraining(
-            model_config, train_config, corpus_dir, resume_path,
-            num_workers, use_validation, runtime, save_checkpoints, on_ready, stop_after_step,
+        distributed = runtime.world_size > 1
+        if save_checkpoints:
+            run_on_main(lambda: validate_training_output(train_config.checkpoint_dir, resume_path),
+                        "Training output check", distributed=distributed)
+        if not (corpus_dir / "_SUCCESS").is_file():
+            raise ValueError(f"Incomplete dataset: {corpus_dir}")
+        tokenizer_sha = run_on_main(tokenizer_identity, "Tokenizer verification", distributed=distributed)
+        set_seed(train_config.seed)
+        train, val = build_training_loaders(
+            dataset, train_config, num_workers, runtime.rank, runtime.world_size,
+            train_config.pin_memory and runtime.device.type == "cuda", use_validation,
         )
+        data_sha = run_on_main(lambda: dataset_fingerprint(
+            corpus_dir, include_validation=use_validation, tokenizer_sha256=tokenizer_sha, context_length=context,
+        ), "Dataset fingerprint", distributed=distributed)
+        return run_training(GPT(model_config), train_config, runtime, train, val, data_sha=data_sha,
+                            tokenizer_sha=tokenizer_sha, task=task, resume_path=resume_path,
+                            save_checkpoints=save_checkpoints,
+                            on_ready=on_ready, stop_after_step=stop_after_step, formal_identity=formal_identity)
     finally:
         cleanup_parallel()
-
-
-def _run_pretraining(
-    model_config: BaseModelConfig,
-    train_config: TrainingConfig,
-    corpus_dir: str | Path,
-    resume_path: str | Path | None,
-    num_workers: int,
-    use_validation: bool,
-    runtime: ParallelRuntime,
-    save_checkpoints: bool,
-    on_ready=None,
-    stop_after_step: int | None = None,
-):
-    if save_checkpoints:
-        run_on_main(lambda: validate_training_output(train_config.checkpoint_dir, resume_path),
-                    "Training output check", distributed=runtime.config.dp_size > 1)
-    # 固定本次训练使用的 Dataset 版本，Worker 也会使用这个绝对路径。
-    corpus_dir = Path(corpus_dir).resolve()
-    if not (corpus_dir / "_SUCCESS").is_file():
-        raise ValueError(f"Dataset 尚未准备完成：{corpus_dir}，请先运行 Stage 2。")
-    index_dir = corpus_dir / "indices"
-
-    # 检查训练数据是否由当前 Tokenizer 编码，防止 Token ID 含义发生变化。
-    # tokenizer_path=None 专用于不依赖真实 Tokenizer 的合成测试。
-    current_hash = None
-    if train_config.tokenizer_path is not None:
-        # 一次读取，同时获得词表大小与指纹，无需初始化编码器。
-        raw_bytes = Path(train_config.tokenizer_path).read_bytes()
-        vocab_size = len(json.loads(raw_bytes)["vocab"])
-        current_hash = hashlib.sha256(raw_bytes).hexdigest()
-        if model_config.vocab_size != vocab_size:
-            raise ValueError(
-                f"模型 vocab_size={model_config.vocab_size} 与 "
-                f"Tokenizer vocab_size={vocab_size} 不一致。"
-            )
-
-        splits = ("train", "val") if use_validation else ("train",)
-        for split in splits:
-            with open(corpus_dir / f"{split}.meta.json", encoding="utf-8") as file:
-                saved_hash = json.load(file).get("tokenizer_sha256")
-            if saved_hash != current_hash:
-                raise ValueError(
-                    f"{split} 数据与当前 Tokenizer 不一致，或缺少 Tokenizer 指纹。"
-                    "请重新运行 Stage 2 准备数据。"
-                )
-
-    # 1. Runtime Setup
-
-    set_seed(train_config.seed)
-
-    device = runtime.device
-
-    # 2. Build DataLoaders
-
-    train_loader, _ = build_dataloaders(
-        corpus_dir=corpus_dir,
-        index_dir=index_dir,
-        model_config=model_config,
-        train_config=train_config,
-        num_workers=num_workers,
-        use_validation=False,
-        rank=runtime.dp_rank,
-        world_size=runtime.config.dp_size,
-        pin_memory=train_config.pin_memory and device.type == "cuda",
-    )
-
-    # 所有 Rank 进入同一错误传播边界，验证 Loader 只保留在 Rank 0。
-    val_loader = None
-
-    def initialize_validation():
-        nonlocal val_loader
-        val_loader = build_validation_loader(
-            corpus_dir, index_dir, model_config, train_config, num_workers,
-            train_config.pin_memory and device.type == "cuda",
-        )
-
-    if use_validation:
-        run_on_main(initialize_validation, "Validation loader initialization",
-                    distributed=runtime.config.dp_size > 1, return_result=False)
-
-    # 仅计算一次数据指纹，Checkpoint 保存时直接复用。
-    # 验证集确实参与评估时，才将其文件纳入指纹。
-    # 单节点 DDP 使用共享的不可变 Dataset；仅 Rank 0 扫描，包含实际验证集。
-    data_hash = None
-    if save_checkpoints or resume_path is not None:
-        data_hash = run_on_main(lambda: dataset_fingerprint(
-            corpus_dir, include_validation=val_loader is not None),
-            "Dataset fingerprint", distributed=runtime.config.dp_size > 1)
-
-    # 3. Build GPT Model
-
-    raw_model = GPT(model_config).to(device)
-    if train_config.compile_model:
-        # 原地编译，保留原始参数对象及 state_dict 命名。
-        raw_model.compile()
-    model = wrap_data_parallel(
-        raw_model, runtime,
-        gradient_as_bucket_view=train_config.gradient_as_bucket_view,
-        gradient_communication=train_config.gradient_communication,
-    )
-
-    # 4. Build Optimizers
-
-    optimizers = build_optimizers(raw_model, train_config)
-
-    # 5. Build Trainer
-
-    trainer = Trainer(
-        model=model,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        optimizers=optimizers,
-        config=train_config,
-        dataset_sha256=data_hash,
-        tokenizer_sha256=current_hash,
-    )
-
-    # 6. Resume Training
-    if resume_path is not None:
-        trainer.load_checkpoint(resume_path)
-
-    if stop_after_step is not None and (not save_checkpoints or type(stop_after_step) is not int
-                                       or not trainer.global_step < stop_after_step < train_config.max_steps):
-        raise ValueError("Invalid stop_after_step for this training session.")
-
-    # 7. Print Training Information
-
-    num_parameters = sum(p.numel() for p in model.parameters())
-
-    tokens_per_step = (
-        train_config.micro_batch_size
-        * train_config.gradient_accumulation_steps
-        * model_config.context_length
-        * runtime.config.dp_size
-    )
-
-    if runtime.is_main:
-        print(f"DP Size: {runtime.config.dp_size}")
-        print(f"Device: {device}")
-        print(f"Precision: {train_config.precision}; compile: {train_config.compile_model}; deterministic: {train_config.deterministic}")
-        print(f"Vocabulary Size: {model_config.vocab_size:,}")
-        print(f"Model Parameters: {num_parameters:,}")
-        print(f"Training Samples: {len(train_loader.dataset):,}")
-        print(f"Tokens per Step: {tokens_per_step:,}")
-        print(f"Max Steps: {train_config.max_steps:,}")
-        print(f"Start Step: {trainer.global_step:,}")
-
-    # 可选实验记录：复用已校验的身份和实际运行信息，只由 Rank 0 落盘。
-    if on_ready is not None:
-        trainer.run_on_main(lambda: on_ready({
-            "dataset_sha256": data_hash,
-            "tokenizer_sha256": current_hash,
-            "model_parameters": num_parameters,
-            "trainable_parameters": sum(p.numel() for p in raw_model.parameters() if p.requires_grad),
-            "training_samples": len(train_loader.dataset),
-            "train_documents": train_loader.dataset.corpus.num_documents,
-            "train_tokens": train_loader.dataset.corpus.num_tokens,
-            "usable_train_tokens": len(train_loader.dataset) * model_config.context_length,
-            "validation_enabled": val_loader is not None,
-            "dp_size": runtime.config.dp_size,
-            "tokens_per_step": tokens_per_step,
-            "max_steps": train_config.max_steps,
-            "start_step": trainer.global_step,
-            "device": str(device),
-            "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
-            "torch_version": str(torch.__version__),
-            "cuda_version": torch.version.cuda,
-            "backend": str(dist.get_backend()) if dist.is_initialized() else None,
-            "runtime_policy": deterministic_runtime_state(),
-        }), "Experiment setup")
-
-    # 8. Start Training
-
-    # 合成 benchmark 禁用 checkpoint 时默认不落盘；正式训练记录本地 CSV。
-    monitor = (
-        TrainingMonitor(trainer, Path(train_config.checkpoint_dir) / "training_metrics.csv",
-                        resume=resume_path is not None)
-        if (save_checkpoints and train_config.log_csv) or train_config.wandb_project
-        else nullcontext()
-    )
-    with monitor as active_monitor:
-        trainer.train(save_checkpoints=save_checkpoints, monitor=active_monitor, stop_after_step=stop_after_step)
-

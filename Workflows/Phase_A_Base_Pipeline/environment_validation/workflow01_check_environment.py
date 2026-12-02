@@ -13,7 +13,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[3]
 # 累积检查：每个阶段在上游阶段基础上新增所需依赖。
-PACKAGES = {"requests": "requests", "pyarrow": "pyarrow.parquet", "pytest": "pytest"}
+PACKAGES = {"pyarrow": "pyarrow.parquet", "pytest": "pytest"}
 TOKENIZER_PACKAGES = {"regex": "regex", "tiktoken": "tiktoken"}
 DATA_PACKAGES = {"numpy": "numpy", "torch": "torch"}
 
@@ -141,11 +141,10 @@ def check_imports(step):
         "Step00_corpus.corpus00_config",
         "Step00_corpus.corpus01_sources",
         "Step00_corpus.corpus02_reader",
-        "Step00_corpus.corpus03_split_train_val",
     ]
     if step >= 1:
         modules += [
-            "Step01_tokenizer.tokenizer00_config",
+            "Step01_tokenizer.tokenizer04_train_tokenizer",
             "Step01_tokenizer.tokenizer01_bpe_core",
             "Step01_tokenizer.tokenizer02_tokenizer",
             "Step01_tokenizer.tokenizer03_train_bpe",
@@ -153,7 +152,7 @@ def check_imports(step):
         ]
     if step >= 2:
         modules += [
-            "Step02_data.data00_config",
+            "Step02_data.data07_prepare_dataset",
             "Step02_data.data01_preparation",
             "Step02_data.data02_binary_writer",
             "Step02_data.data03_indexed_corpus",
@@ -165,7 +164,6 @@ def check_imports(step):
     if step >= 3:
         modules += [
             "Step03_model.model00_configure.model00_config",
-            "Step03_model.model01_components.component01_embedding",
             "Step03_model.model01_components.component02_norm",
             "Step03_model.model01_components.component03_rope",
             "Step03_model.model01_components.component04_attention",
@@ -182,7 +180,6 @@ def check_imports(step):
             "Step04_training_pipeline.pipeline04_scheduler",
             "Step04_training_pipeline.pipeline05_checkpoint",
             "Step04_training_pipeline.pipeline06_evaluator",
-            "Step04_training_pipeline.pipeline07_trainer",
             "Step04_training_pipeline.pipeline08_pretrain",
         ]
     if step >= 5:

@@ -18,9 +18,10 @@ def _assemble(tokenizer, messages, bodies, *, for_generation=False):
     return ids, mask
 
 
-def render_conversation(tokenizer, messages, *, for_generation=False):
+def render_conversation(tokenizer, messages, *, for_generation=False, encode_body=None):
     messages = normalize_messages(messages, for_generation=for_generation)
-    bodies = (tokenizer.encode_ordinary(m["content"]) for m in messages)
+    encode_body = encode_body or tokenizer.encode_ordinary
+    bodies = (encode_body(m["content"]) for m in messages)
     return _assemble(tokenizer, messages, bodies, for_generation=for_generation)
 
 
@@ -29,7 +30,7 @@ def render_normalized_batch(tokenizer, conversations, *, num_threads=8):
     if not conversations:
         return []
     texts = [m["content"] for messages in conversations for m in messages]
-    encoded = tokenizer.encode_batch(texts, num_threads=num_threads, allow_special=False)
+    encoded = tokenizer.encode_batch(texts, num_threads=num_threads)
     if len(encoded) != len(texts):
         raise ValueError("Encoded message count mismatch")
     bodies = iter(encoded)

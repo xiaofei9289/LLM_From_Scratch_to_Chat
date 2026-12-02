@@ -13,6 +13,7 @@ from Step04_training_pipeline.pipeline10_monitor import TrainingMonitor
 from Step04_training_pipeline.pipeline08_pretrain import build_dataloaders, run_pretraining
 from Step02_data.data02_binary_writer import TokenBinWriter
 from Step02_data.data03_indexed_corpus import IndexedTokenCorpus
+from Step02_data.data09_dataset_manifest import publish_pretraining
 from Step02_data.data04_index_builder import build_and_save_indices
 from Workflows.Phase_B_Base_Model_Scaling.workflow03_verify_distributed_resume import assert_state_close
 
@@ -68,14 +69,14 @@ def test_resume_without_old_csv(tmp_path):
     assert int(rows[0]['tokens_seen']) == 64
 
 
-def test_eval_batch_and_legacy_checkpoint(tmp_path):
+def test_eval_batch_and_checkpoint_config_guard(tmp_path):
     trainer = make_trainer()
     corpus = tmp_path/'corpus'
     for split in ('train','val'):
         with TokenBinWriter(corpus/split, dtype='uint16') as writer:
             writer.append_document([i % 32 for i in range(137)])
         build_and_save_indices(IndexedTokenCorpus(corpus/split), corpus/'indices', 8, prefix=split, shuffle=False)
-    (corpus/'_SUCCESS').touch()
+    publish_pretraining(corpus, None, 8, validation=True)
     config = replace(trainer.config, eval_batch_size=3, checkpoint_dir=str(tmp_path/'run'),
                      eval_batches=1, log_interval=2)
     train, val = build_dataloaders(corpus, corpus/'indices', trainer.raw_model.config, config)
@@ -87,37 +88,13 @@ def test_eval_batch_and_legacy_checkpoint(tmp_path):
     path = tmp_path/'legacy.pt'
     trainer.save_checkpoint(path)
     payload = torch.load(path, weights_only=True)
-    payload['training_config'].pop('eval_batch_size')
-    torch.save(payload,path)
     resumed = make_trainer()
-    resumed.config = replace(resumed.config, eval_batch_size=2)
     resumed.load_checkpoint(path)
     resumed.config = replace(resumed.config, eval_batch_size=3)
     with pytest.raises(ValueError, match='eval_batch_size'):
         resumed.load_checkpoint(path)
 
 
-def test_optional_wandb_rng_and_metrics(tmp_path, monkeypatch):
-    trainer = make_trainer()
-    trainer.config = replace(trainer.config, log_interval=1, wandb_project='test')
-    logs = []
-    def disturb(*args, **kwargs):
-        random.random()
-        torch.rand(1)
-    run = SimpleNamespace(define_metric=disturb, log=lambda row: (logs.append(row), disturb()), finish=disturb)
-    def init(**kwargs):
-        disturb()
-        return run
-    monkeypatch.setitem(sys.modules,'wandb',SimpleNamespace(init=init))
-    state = random.getstate(), torch.get_rng_state()
-    with TrainingMonitor(trainer,tmp_path/'wandb.csv') as monitor:
-        monitor.start_step()
-        trainer.global_step = 1
-        monitor.end_step({'train_loss': 1.0}, True)
-    assert random.getstate() == state[0]
-    assert torch.equal(torch.get_rng_state(), state[1])
-    assert logs[0]['global_step'] == 1
-    assert logs[0]['train_loss'] == 1.0
 
 
 def test_stage04_direct_entry_protects_existing_output(tmp_path):
@@ -127,7 +104,7 @@ def test_stage04_direct_entry_protects_existing_output(tmp_path):
         with TokenBinWriter(corpus / split, dtype='uint16') as writer:
             writer.append_document([i % 32 for i in range(137)])
         build_and_save_indices(IndexedTokenCorpus(corpus / split), corpus / 'indices', 8, prefix=split, shuffle=False)
-    (corpus / '_SUCCESS').touch()
+    publish_pretraining(corpus, None, 8, validation=True)
     output = tmp_path / 'run'
     output.mkdir()
     checkpoint = output / 'checkpoint_step_1.pt'

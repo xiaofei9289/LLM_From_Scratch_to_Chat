@@ -41,7 +41,6 @@ def registry_experiment(registry):
 
 def build_registry_from_manifest(experiment_id,manifest_path):
     """Future formal assets are operator-authorized and hash-locked, not auto-discovered."""
-    if experiment_id=='exp001':raise ValueError('Use existing EXP001 frozen-asset CLI')
     m=read(manifest_path);p=profile(experiment_id)
     if m.get('experiment_id')!=experiment_id or m.get('status')!='reviewed_formal_assets' or not isinstance(m.get('provenance'),str) or not m['provenance'].strip() or 'REPLACE' in m['provenance']:raise ValueError('Manifest pending: require explicit reviewed formal assets and provenance')
     if set(m['models'])!=set(IDS):raise ValueError('Manifest must explicitly name all four model roles')
@@ -71,12 +70,13 @@ def verify_entry(registry,model_id):
     for key in ('weights','tokenizer'):
         asset(r[key]['path'],r[key]['sha256'])
     if own:
+        manifest_bound = isinstance(registry.get('provenance'), dict) and 'manifest_sha256' in registry['provenance']
         positive(r['step'])
         if r['model_config']!=p['own_model_config'] or r['context']!=p['own_model_config']['context_length']:raise ValueError('Own architecture/profile mismatch')
         if stage=='sft':
             sha_value(r['dataset_sha256'])
-            if eid!='exp001' and registry['models']['own_base'].get('status')=='unavailable':raise ValueError('SFT requires its own Base parent identity')
-        expected=p['expected'].get(model_id)
+            if manifest_bound and registry['models']['own_base'].get('status')=='unavailable':raise ValueError('SFT requires its own Base parent identity')
+        expected = None if manifest_bound else p['expected'].get(model_id)
         if expected and (r['weights']['sha256'],r['tokenizer']['sha256'],r['step'],r.get('dataset_sha256'))!=(expected['weights_sha256'],expected['tokenizer_sha256'],expected['step'],expected.get('dataset_sha256')):raise ValueError('Own asset identity mismatch')
         other=registry['models']['own_sft' if stage=='base' else 'own_base']
         if other.get('status')!='unavailable' and (r['weights']['sha256']==other['weights']['sha256'] or r['tokenizer']['sha256']!=other['tokenizer']['sha256']):raise ValueError('Own Base/SFT identity mismatch')
@@ -104,15 +104,22 @@ def verify_entry(registry,model_id):
 
 def verify_own_checkpoint(registry,model_id):
     """Check actual metadata before using an operator-supplied future checkpoint."""
-    import torch
+    from Step04_training_pipeline.pipeline05_checkpoint import read_checkpoint
     e=verify_entry(registry,model_id)
     if e['kind']!='own':raise ValueError('Expected own checkpoint')
-    c=torch.load(e['weights']['path'],map_location='cpu',weights_only=True)
+    c = read_checkpoint(e['weights']['path'])
     if (c.get('global_step'),c.get('tokenizer_sha256'),c.get('model_config'))!=(e['step'],e['tokenizer']['sha256'],e['model_config']):raise ValueError('Checkpoint metadata differs from registry')
     task=c.get('task_identity') or {}
     if e['stage']=='sft':
-        if (task.get('stage'),task.get('template_version'),task.get('parent_checkpoint_sha256'),c.get('dataset_sha256'))!=('sft','messages_v1_system_into_user_assistant_end',registry['models']['own_base']['weights']['sha256'],e['dataset_sha256']):raise ValueError('SFT checkpoint task/parent/dataset mismatch')
-    elif task.get('stage') not in (None,'base','pretrain'):raise ValueError('Base checkpoint task mismatch')
+        parent_stage = task.get('parent_stage')
+        base_sha = (task.get('parent_checkpoint_sha256') if parent_stage == 'base'
+                    else task.get('parent_base_sha256') if parent_stage == 'mid_training' else None)
+        expected = ('sft', 'messages_v1_system_into_user_assistant_end',
+                    registry['models']['own_base']['weights']['sha256'], e['dataset_sha256'])
+        if (task.get('stage'), task.get('template_version'), base_sha, c.get('dataset_sha256')) != expected:
+            raise ValueError('SFT checkpoint task/parent/dataset mismatch')
+    elif task.get('stage') != 'base':
+        raise ValueError('Base checkpoint task mismatch')
     del c
     return e
 
@@ -122,7 +129,7 @@ def load_adapter(registry,model_id,device):
     import torch
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     if entry['kind']=='own':
-        if registry['experiment_id']!='exp001':verify_own_checkpoint(registry,model_id)
+        verify_own_checkpoint(registry, model_id)
         from .adapters.mymodel import OwnAdapter
         adapter=OwnAdapter(entry,device)
     elif entry['family']=='minimind':

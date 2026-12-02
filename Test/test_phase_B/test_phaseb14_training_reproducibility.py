@@ -76,7 +76,8 @@ def test_checkpoint_flag_and_legacy(tmp_path, restore_runtime, monkeypatch):
     torch.save(state, path)
     with pytest.raises(ValueError, match='deterministic'):
         make_trainer(deterministic=True).load_checkpoint(path)
-    make_trainer().load_checkpoint(path)
+    with pytest.raises(ValueError, match="deterministic"):
+        make_trainer().load_checkpoint(path)
     state['training_config']['deterministic'] = False
     torch.save(state, path)
     with pytest.raises(ValueError, match='deterministic'):
@@ -113,7 +114,7 @@ def test_yaml_pretraining_and_resume(experiment, restore_runtime, monkeypatch):
     a = torch.load(root/'continuous_det/checkpoints/checkpoint_step_3.pt', weights_only=True)
     b = torch.load(run/'checkpoints/checkpoint_step_3.pt', weights_only=True)
     assert b['training_config']['deterministic'] is True
-    for key in ('model','optimizers','rng_state'):
+    for key in ('model','optimizers','rank_rng_states','task_identity'):
         assert_state_close(a[key], b[key])
 
 
@@ -156,11 +157,12 @@ def test_gpu_only_report_never_authorizes(tmp_path, monkeypatch):
     from types import SimpleNamespace
     module = w.MODULE+'workflow07_check_cloud_readiness'
     monkeypatch.setitem(sys.modules,module,SimpleNamespace(check_devices=lambda dp:{'ok':True,'devices':[{'memory_bytes':100}]}))
+    monkeypatch.setattr(w, 'runtime_identity', lambda size: {'size': size})
     obj=w.Readiness.__new__(w.Readiness)
     obj.args=SimpleNamespace(world_size=2,experiment='EXP001',gpu_only=True)
-    obj.root=obj.out=tmp_path; obj.inventory={}
+    obj.root=obj.out=tmp_path; obj.inventory={'prepared_run':'formal_preparation/fresh'}
     obj.report={'experiments':{},'backup_receipt':None,'backup_verified':False,'formal_training_authorized':False}
-    marker=tmp_path/'formal_preparation/formal_v002/EXP001_accepted.json'
+    marker=tmp_path/'formal_preparation/fresh/EXP001_accepted.json'
     marker.parent.mkdir(parents=True); w.write_json(marker,{'plan':{'model_parameters':10}})
     monkeypatch.setattr(w,'verify_inventory',lambda *a:{'status':'PASS'})
     def unexpected(*a): raise AssertionError('backup check must not pretend to verify')

@@ -52,16 +52,6 @@ def test_checkpoint_retention(tmp_path):
     assert {p.name for p in (tmp_path/'run').glob('*.pt')} == {'checkpoint_step_3.pt','checkpoint_step_4.pt'}
 
 
-def test_wandb_only_no_csv(tmp_path,monkeypatch):
-    trainer=make_trainer()
-    trainer.config=replace(trainer.config,log_csv=False,wandb_project='test')
-    logs=[]
-    run=SimpleNamespace(define_metric=lambda *a,**kw:None, log=logs.append, finish=lambda **kw:None)
-    monkeypatch.setitem(sys.modules,'wandb',SimpleNamespace(init=lambda **kw:run))
-    with TrainingMonitor(trainer,tmp_path/'metrics.csv') as monitor:
-        trainer.train(save_checkpoints=False,monitor=monitor)
-    assert not (tmp_path/'metrics.csv').exists()
-    assert logs and logs[-1]['global_step']==trainer.global_step
 
 
 def test_pause_resume_snapshot_and_manifest(experiment):
@@ -120,7 +110,7 @@ def test_real_tokenizer_dataset_pilot(tmp_path):
 
 
 def test_cloud_plan_without_gpu(experiment, tmp_path):
-    from Step04_training_pipeline.pipeline05_checkpoint import dataset_fingerprint
+    from Step02_data.data09_dataset_manifest import dataset_fingerprint
     from Workflows.Phase_B_Base_Model_Scaling.workflow05_prepare_experiment_data import file_identity
     from Workflows.Phase_B_Base_Model_Scaling.workflow07_check_cloud_readiness import check_plan
     path,settings,_,digest=experiment

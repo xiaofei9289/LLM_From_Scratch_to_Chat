@@ -23,7 +23,7 @@ class TinyAdapter(ModelAdapter):
     def logits(self,ids):return self.model(ids)
     def stream_ids(self,ids,budget,stop=False):
         from Step05_inference_pipeline.inference03_generator import stream_token_ids
-        return stream_token_ids(self.model,ids,max_new_tokens=budget,greedy=True,forbidden_token_ids=list(range(256,265)),use_kv_cache=True)
+        return stream_token_ids(self.model,ids,max_new_tokens=budget,greedy=True,forbidden_token_ids=list(range(256,265)))
 
 
 def test_conditional_multitoken_alignment_against_manual():

@@ -18,8 +18,8 @@ def _entry(path):return {'path':str(path),'sha256':sha(path)}
 def future_manifest(tmp,eid):
     cfg=profile(eid)['own_model_config'];tok=tmp/'tokenizer.json';tok.write_text('{}')
     b=tmp/'base.pt';s=tmp/'sft.pt';data='d'*64
-    torch.save({'model':{'dummy':torch.zeros(1)},'global_step':100,'model_config':cfg,'tokenizer_sha256':sha(tok)},b)
-    torch.save({'model':{'dummy':torch.ones(1)},'global_step':200,'model_config':cfg,'tokenizer_sha256':sha(tok),'dataset_sha256':data,'task_identity':{'stage':'sft','template_version':'messages_v1_system_into_user_assistant_end','parent_checkpoint_sha256':sha(b)}},s)
+    torch.save({'format':'gpt_checkpoint_v2','model':{'dummy':torch.zeros(1)},'global_step':100,'model_config':cfg,'tokenizer_sha256':sha(tok),'task_identity':{'stage':'base'}},b)
+    torch.save({'format':'gpt_checkpoint_v2','model':{'dummy':torch.ones(1)},'global_step':200,'model_config':cfg,'tokenizer_sha256':sha(tok),'dataset_sha256':data,'task_identity':{'stage':'sft','parent_stage':'base','template_version':'messages_v1_system_into_user_assistant_end','parent_checkpoint_sha256':sha(b)}},s)
     models={m:{'status':'unavailable','reason':'not available'} for m in IDS}
     models['own_base']=dict(kind='own',stage='base',step=100,weights=_entry(b),tokenizer=_entry(tok),context=cfg['context_length'],model_config=cfg)
     models['own_sft']=dict(kind='own',stage='sft',step=200,weights=_entry(s),tokenizer=_entry(tok),context=cfg['context_length'],model_config=cfg,dataset_sha256=data)
@@ -34,24 +34,44 @@ def test_profiles_match_candidate_architecture(eid,depth,width,ctx):
     assert CONTEXT==512
 
 
-@pytest.mark.parametrize('eid',['exp002','exp003'])
+@pytest.mark.parametrize('eid',['exp001','exp002','exp003'])
 def test_pending_asset_templates_rejected(eid):
     with pytest.raises(ValueError,match='Manifest pending'):build_registry_from_manifest(eid,CONFIG_ROOT/eid/'assets.template.json')
 
 
-@pytest.mark.parametrize('eid',['exp002','exp003'])
+@pytest.mark.parametrize('eid',['exp001','exp002','exp003'])
 def test_generic_registry_and_joint_and_serving(tmp_path,eid):
     mp,m=future_manifest(tmp_path,eid);reg=build_registry_from_manifest(eid,mp)
     assert registry_experiment(reg)==eid;assert verify_own_checkpoint(reg,'own_base')['step']==100;assert verify_own_checkpoint(reg,'own_sft')['step']==200
     p,c=joint.load_protocol(reg);old,oldc=joint.load_protocol()
-    assert p['experiment_id']==eid and p['context_length']==2048 and p['checkpoint_step']==200 and p['prompts_sha256']==old['prompts_sha256'] and c==oldc
+    context = profile(eid)['own_model_config']['context_length']
+    assert p['experiment_id']==eid and p['context_length']==context and p['checkpoint_step']==200 and p['prompts_sha256']==old['prompts_sha256'] and c==oldc
     from Serving.config import ServingConfig
     rp=tmp_path/'registry.json';write_new(rp,reg)
-    cfg=ServingConfig.from_registry(rp,['cpu']);assert cfg.model_id==eid+'-sft' and cfg.context_length==2048 and cfg.expected_step==200
+    cfg=ServingConfig.from_registry(rp,['cpu'])
+    assert cfg.model_id == ('exp001-sft-104m' if eid == 'exp001' else eid+'-sft')
+    assert cfg.context_length == context and cfg.expected_step == 200
     other='exp003' if eid=='exp002' else 'exp002'
     with pytest.raises(ValueError,match='Manifest pending'):build_registry_from_manifest(other,mp)
     reg['experiment_id']=other
     with pytest.raises(ValueError,match='Registry/profile'):verify_entry(reg,'own_base')
+
+
+def test_exp001_asset_template_registers_new_checkpoints(tmp_path):
+    _, reviewed = future_manifest(tmp_path, 'exp001')
+    template = read(CONFIG_ROOT/'exp001'/'assets.template.json')
+    template.update(status=reviewed['status'], provenance=reviewed['provenance'])
+    for role in ('own_base', 'own_sft'):
+        entry = reviewed['models'][role]
+        row = template['models'][role]
+        assert row['model_config'] == entry['model_config']
+        row.update({key: entry[key] for key in ('step', 'weights', 'tokenizer')})
+        if role == 'own_sft':
+            row['dataset_sha256'] = entry['dataset_sha256']
+    assets = tmp_path/'reviewed_assets.json'
+    write_new(assets, template)
+    registry = build_registry_from_manifest('exp001', assets)
+    assert verify_own_checkpoint(registry, 'own_sft')['step'] == 200
 
 
 def test_checkpoint_metadata_must_match_manifest(tmp_path):

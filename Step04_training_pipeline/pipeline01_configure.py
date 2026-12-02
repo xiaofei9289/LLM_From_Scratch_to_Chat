@@ -33,12 +33,7 @@ class TrainingConfig:
 
     # 5.1 Performance：默认保留 Phase A 路径，逐项启用并验证。
     compile_model: bool = False
-    native_gqa: bool = False
-    flash_attention: bool = False
-    bf16_residual: bool = False
     fused_adamw: bool = False
-    gradient_as_bucket_view: bool = False
-    gradient_communication: str = "fp32"
     pin_memory: bool = False
     persistent_workers: bool = False
 
@@ -56,12 +51,9 @@ class TrainingConfig:
     # 8. Logging
     log_interval: int = 10
     log_csv: bool = True  # 正式 pretraining 默认记录 CSV
-    wandb_project: str | None = None  # 可选；不安装或不配置则不导入 WandB
 
     def __post_init__(self):
-        for name in ("deterministic", "compile_model", "native_gqa", "flash_attention",
-                     "bf16_residual", "fused_adamw", "gradient_as_bucket_view",
-                     "pin_memory", "persistent_workers", "log_csv"):
+        for name in ("deterministic", "compile_model", "fused_adamw", "pin_memory", "persistent_workers", "log_csv"):
             if type(getattr(self, name)) is not bool:
                 raise ValueError(f"{name} must be a boolean.")
         for name in ("grad_clip", "learning_rate", "muon_learning_rate", "muon_momentum",
@@ -77,6 +69,7 @@ class TrainingConfig:
                 or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v < 1
                        for v in self.betas)):
             raise ValueError("betas must contain two finite numbers in [0, 1).")
+        self.betas = tuple(self.betas)
         for name in ("micro_batch_size", "gradient_accumulation_steps", "max_steps",
                      "eval_interval", "eval_batches", "checkpoint_interval", "log_interval", "warmup_steps", "seed"):
             if type(getattr(self, name)) is not int:
@@ -108,7 +101,3 @@ class TrainingConfig:
 
         if self.precision not in ("fp32", "bf16"):
             raise ValueError("Training supports fp32 and bf16 only.")
-        if self.gradient_communication not in ("fp32", "bf16"):
-            raise ValueError("Gradient communication supports fp32 and bf16 only.")
-        if self.precision != "bf16" and (self.flash_attention or self.bf16_residual):
-            raise ValueError("flash_attention and bf16_residual require bf16 precision.")

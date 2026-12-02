@@ -36,10 +36,12 @@ class SFTDataset(Dataset):
     def __getstate__(self):
         state = self.__dict__.copy()
         state.pop("mask")
+        state.pop("corpus")
         return state
 
     def __setstate__(self, state):
         self.__dict__.update(state)
+        self.corpus = IndexedTokenCorpus(self.prefix)
         self.mask = self._open_mask()
 
     def __len__(self):
@@ -49,8 +51,8 @@ class SFTDataset(Dataset):
         if isinstance(index, bool) or not isinstance(index, Integral) or not 0 <= index < len(self):
             raise IndexError("SFT sample index out of range or invalid type")
         doc_id = int(self.order[index]) if self.order is not None else int(index)
-        ids = self.corpus.get_document(doc_id)
-        start, end = map(int, self.corpus.offsets[doc_id:doc_id + 2])
+        start, end = self.corpus.document_bounds(doc_id)
+        ids = self.corpus.tokens[start:end]
         mask = self.mask[start:end]
         n = len(ids) - 1
         if (not 0 < n <= self.context_length or len(mask) != len(ids) or mask[0] != 0

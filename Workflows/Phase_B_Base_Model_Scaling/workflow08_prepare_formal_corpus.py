@@ -10,12 +10,12 @@ import time
 import zipfile
 from contextlib import ExitStack
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory, mkdtemp
 
 import yaml
 from Step00_corpus.corpus02_reader import iter_documents
 from .workflow05_prepare_experiment_data import file_identity, prepare_experiment_data
-from Step00_corpus.corpus04_parallel_audit import ordered_map, cache_workspace, parallel_scan_shards, read_hashes
+from Step00_corpus.corpus04_parallel_audit import ordered_map, parallel_scan_shards, read_hashes
 
 SPLITS = ('train', 'validation', 'calibration', 'test')
 MODELS = {'EXP001': 'exp001_minimind_104m', 'EXP002': 'exp002_nanochat_185m', 'EXP003': 'exp003_nanochat_d20_561m'}
@@ -102,27 +102,14 @@ def fine_split(paths, out, *, workers=1, cache_dir=None):
     eval_hashes = {digest(t) for name in EVAL.values() for t in iter_documents(paths[name]) if t.strip()}
     contamination = set()
     train_stats = []
-    if workers > 1 or cache_dir is not None:
-        # Cache raw hashes, not evaluation-specific matches: changed evaluation always recomputes intersection.
-        with cache_workspace(cache_dir) as cache:
-            for i, (p, part) in enumerate(zip(train, parallel_scan_shards(train, cache, workers=workers), strict=True)):
-                stats = read(part/'stats.json')
-                train_stats.append(dict(path=str(p), documents=stats['documents'], characters=stats['characters'],
-                                        whitespace_only=stats['whitespace_only']))
-                contamination.update(h for h in read_hashes(part) if h in eval_hashes)
-                if i%10 == 9 or i==len(train)-1:
-                    print(f'[SCAN] FineWeb train {i+1}/{len(train)}', flush=True)
-    else:
-        for i,p in enumerate(train):
-            docs = chars = blanks = 0
-            for t in iter_documents(p):
-                docs += 1; chars += len(t); blanks += int(not t.strip())
-                key = digest(t)
-                if key in eval_hashes:
-                    contamination.add(key)
-            train_stats.append(dict(path=str(p), documents=docs, characters=chars, whitespace_only=blanks))
-            if i%10 == 9 or i==239:
-                print(f'[SCAN] FineWeb train {i+1}/240', flush=True)
+    with TemporaryDirectory(prefix='fineweb_hashes_', dir=out) as tmp:
+        for i, (path, part) in enumerate(zip(train, parallel_scan_shards(train, Path(tmp), workers=workers, cache_dir=cache_dir), strict=True), 1):
+            info = read(part / 'stats.json')
+            train_stats.append(dict(path=str(path), documents=info['documents'], characters=info['characters'],
+                                    whitespace_only=info['whitespace_only']))
+            contamination.update(value for value in read_hashes(part) if value in eval_hashes)
+            if i % 10 == 0 or i == len(train):
+                print(f'[SCAN] FineWeb train {i}/{len(train)}', flush=True)
     seen = set()
     heldout = {}
     stats = {}
@@ -187,7 +174,7 @@ def sample_files(train, out, budgets, cap, *, workers=1):
 
 def train_worker(args):
     import resource  # formal BPE worker runs on Linux
-    from Step01_tokenizer.tokenizer00_config import TokenizerConfig
+    from Step01_tokenizer.tokenizer04_train_tokenizer import TokenizerConfig
     from Step01_tokenizer.tokenizer04_train_tokenizer import train_tokenizer
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
     start=time.monotonic()
@@ -227,7 +214,7 @@ def verify_accepted(marker):
 
 
 def prepare_one(root, run, exp, train, heldout, raw_records, split_report, budgets, *,
-                audit_workers=1, encoding_workers=1, encoding_threads=8, sampling_workers=1, shard_cache_dir=None):
+                audit_workers=1, encoding_workers=1, encoding_threads=8, sampling_workers=1):
     from .workflow07_check_cloud_readiness import check_plan
     from Experiment_Settings.config_loader.config_loader import resolve_training_config
     from Step04_training_pipeline.pipeline05_checkpoint import tokenizer_fingerprint
@@ -263,7 +250,8 @@ def prepare_one(root, run, exp, train, heldout, raw_records, split_report, budge
     prepared=work/'prepared'
     candidate=prepare_experiment_data(input_yaml,prepared,existing_tokenizer=frozen,
                                       audit_workers=audit_workers, encoding_workers=encoding_workers,
-                                      encoding_threads=encoding_threads, shard_cache_dir=shard_cache_dir)
+                                      encoding_threads=encoding_threads,
+                                      shard_cache_dir=run / "shards" if exp != "EXP001" else None)
     # Independent audit of eval/val intersection (workflow05 already rejects train contamination).
     audit=read(prepared/'corpus_audit.json')
     if audit['val_benchmark_overlap'] or audit['splits']['benchmark']['duplicate_documents']:
@@ -304,21 +292,19 @@ def main():
     p.add_argument('--encoding-workers', type=int, default=1)
     p.add_argument('--encoding-threads', type=int, default=8)
     p.add_argument('--sampling-workers', type=int, default=1)
-    p.add_argument('--resume-shards', action='store_true')
     args=p.parse_args()
     if min(args.audit_workers,args.encoding_workers,args.encoding_threads,args.sampling_workers)<1:
         p.error('Worker and thread counts must be positive')
     if not args.run_id or Path(args.run_id).name!=args.run_id or args.run_id in ('.','..'): raise ValueError('Invalid run id')
     root=Path(os.environ['LLM_CORPUS_ROOT']).resolve(); run=root/'formal_preparation'/args.run_id;run.mkdir(parents=True,exist_ok=True)
-    cache = run/'shard_cache' if args.resume_shards else None
     options = dict(audit_workers=args.audit_workers, encoding_workers=args.encoding_workers,
-                   encoding_threads=args.encoding_threads, sampling_workers=args.sampling_workers,
-                   shard_cache_dir=cache)
+                   encoding_threads=args.encoding_threads, sampling_workers=args.sampling_workers)
     # Configuration changes require a new run id to avoid mixing accepted artifacts.
-    policy=dict(parallel={**options, 'shard_cache_dir':str(cache) if cache else None}, mini_budgets=args.mini_budgets,fine_budgets=args.fine_budgets,seed=42,
+    policy=dict(parallel=options, mini_budgets=args.mini_budgets,fine_budgets=args.fine_budgets,seed=42,
                 scripts=[file_identity(p) for p in (Path(__file__),Path(__file__).with_name('workflow05_prepare_experiment_data.py'),Path('download_formal_corpus.sh'),
                          Path('Step00_corpus/corpus04_parallel_audit.py'),Path('Step00_corpus/corpus02_reader.py'),
-                         Path('Step02_data/data00_config.py'),Path('Step02_data/data07_prepare_dataset.py'),
+                         Path('Step00_corpus/corpus05_shard_cache.py'),Path('Step02_data/data09_dataset_manifest.py'),
+                         Path('Step02_data/data07_prepare_dataset.py'),
                          Path('Step02_data/data08_parallel_encoding.py'),Path('Step02_data/data01_preparation.py'),
                          Path('Step02_data/data02_binary_writer.py'),Path('Step02_data/data04_index_builder.py'),
                          Path('Step01_tokenizer/tokenizer02_tokenizer.py'),Path('Step01_tokenizer/tokenizer03_train_bpe.py'),Path('Step01_tokenizer/tokenizer01_bpe_core.py'),
@@ -329,7 +315,8 @@ def main():
     marker=run/'EXP001_accepted.json'
     if marker.exists(): results['EXP001']=verify_accepted(marker)
     else:
-        subprocess.run(['bash','download_formal_corpus.sh','first'],check=True)
+        if not (root / 'reports/raw_corpus_first_verified.json').is_file():
+            subprocess.run(['bash', 'download_formal_corpus.sh', 'first'], check=True)
         paths,records=verify_raw(root,'first')
         split=Path(mkdtemp(prefix='minimind_split_',dir=run))
         train,held=mini_split(paths['pretrain_hq.jsonl'],split)
@@ -338,10 +325,11 @@ def main():
         results['EXP001']=prepare_one(root,run,'EXP001',train,held,mini,split/'split_report.json',args.mini_budgets,**options)
     if not args.only_minimind:
         if not all((run/f'{e}_accepted.json').exists() for e in ('EXP002','EXP003')):
-            subprocess.run(['bash','download_formal_corpus.sh','exp003'],check=True)
+            if not (root / 'reports/raw_corpus_exp003_verified.json').is_file():
+                subprocess.run(['bash', 'download_formal_corpus.sh', 'exp003'], check=True)
             paths,records=verify_raw(root,'exp003')
             split=Path(mkdtemp(prefix='fineweb_split_',dir=run))
-            train,held=fine_split(paths,split,workers=args.audit_workers,cache_dir=None if cache is None else cache/'audit')
+            train,held=fine_split(paths,split,workers=args.audit_workers,cache_dir=run / "shards" / "audit")
             for r in records:
                 if file_identity(r['path'])!={k:r[k] for k in ('path','bytes','sha256')}: raise ValueError('Raw source changed during split')
             for e,n in [('EXP002',80),('EXP003',240)]:

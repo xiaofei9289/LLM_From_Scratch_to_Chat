@@ -71,13 +71,14 @@ def test_request_overrides_do_not_mutate_config(monkeypatch):
     engine = make_engine(); original = replace(engine.config)
     captured = []
     def generate(model, ids, **options):
-        captured.append(options); return ids+[65], [65]
-    monkeypatch.setattr(chat01_engine, "generate_token_ids", generate)
+        captured.append(options)
+        yield 65
+    monkeypatch.setattr(chat01_engine, "stream_token_ids", generate)
     assert engine.chat([msg("user", "Q")], greedy=False, temperature=.5, top_k=None, seed=None, max_new_tokens=7) == "A"
     opts = captured[-1]
     assert (opts["greedy"], opts["temperature"], opts["top_k"], opts["seed"], opts["max_new_tokens"]) == (False, .5, None, None, 7)
     assert engine.config == original
-    _, default = engine._prepare([msg("user", "Q")])
+    default = engine.prepare_chat([msg("user", "Q")]).options
     assert (default["top_k"], default["seed"], default["greedy"]) == (5, 42, True)
     assert default["eos_token_id"] not in default["forbidden_token_ids"]
 
@@ -85,13 +86,13 @@ def test_request_overrides_do_not_mutate_config(monkeypatch):
 @pytest.mark.parametrize("kwargs", [{"temperature": float("nan")}, {"temperature":0}, {"top_k":0}, {"top_k":1.5}, {"seed":True}, {"seed":2**64}, {"greedy":"yes"}, {"max_new_tokens":0}])
 def test_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
-        make_engine()._prepare([msg("user", "Q")], **kwargs)
+        make_engine().prepare_chat([msg("user", "Q")], **kwargs)
 
 
 def test_real_gpt_stream_matches_chat_after_trim():
     engine = make_engine()
     messages = [msg("system", "S"), msg("user", "old"), msg("assistant", "A"*40), msg("user", "Q")]
-    ids, _ = engine._prepare(messages)
+    ids = list(engine.prepare_chat(messages).prompt_ids)
     assert ids == render([messages[0], messages[-1]])
     for greedy in (True, False):
         options = dict(greedy=greedy, seed=9, top_k=3)
@@ -224,11 +225,11 @@ def test_stage07_legacy_cache():
 def test_stage07_native_tiktoken_cache(monkeypatch):
     pytest.importorskip('tiktoken')
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables, SPECIAL_TOKENS
+    from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     vocab = {i:bytes([i]) for i in range(256)}
     special = {s:256+i for i,s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i:s.encode() for s,i in special.items()})
-    tok = ByteLevelBPETokenizer(BpeTables(vocab,{},special))
+    tok = ByteLevelBPETokenizer(vocab, special)
     rows = [msg('system','规则'),msg('user','old <|bos|>'),msg('assistant','🙂'),msg('user','你好')]
     expected = render_conversation(tok,[rows[0],rows[-1]],for_generation=True)[0]
     calls = []; ordinary = tok.encode_ordinary
@@ -237,7 +238,7 @@ def test_stage07_native_tiktoken_cache(monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('online chat must not call batch encoding')
     monkeypatch.setattr(tok, 'encode_ordinary', spy)
-    monkeypatch.setattr(type(tok.enc), 'encode_ordinary_batch', forbidden)
+    monkeypatch.setattr(type(tok.encoding), 'encode_ordinary_batch', forbidden)
     assert prepare_chat_context(tok,rows,len(expected)+4,4) == (expected,1)
     assert len(calls) == len(set(calls)) == 4
     assert expected.count(special['<|bos|>'])==1

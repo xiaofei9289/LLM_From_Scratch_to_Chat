@@ -1,8 +1,6 @@
 
 import math
 
-import torch
-
 from .pipeline01_configure import TrainingConfig
 
 
@@ -42,30 +40,10 @@ def get_lr_multiplier(
     )
 
 
-def update_learning_rates(
-    optimizers: dict[str, torch.optim.Optimizer],
-    step: int,
-    config: TrainingConfig,
-) -> dict[str, float]:
-    """更新 AdamW 和 Muon 的学习率。"""
-
+def set_learning_rates(optimizers, config, step):
+    """Set the rate for the update after the last completed step."""
     multiplier = get_lr_multiplier(step, config)
-
-    # 两个优化器的基础学习率
-    base_lrs = {
-        "adamw": config.learning_rate,
-        "muon": config.muon_learning_rate,
-    }
-
-    learning_rates = {}
-
+    base_rates = {"adamw": config.learning_rate, "muon": config.muon_learning_rate}
     for name, optimizer in optimizers.items():
-
-        lr = base_lrs[name] * multiplier
-
         for group in optimizer.param_groups:
-            group["lr"] = lr
-
-        learning_rates[name] = lr
-
-    return learning_rates
+            group["lr"] = base_rates[name] * multiplier

@@ -63,10 +63,9 @@ def compare_checkpoints(left, right, step, rtol, atol):
     require(a['global_step'] == b['global_step'] == step, 'wrong final step')
     for k in ('model', 'optimizers'):
         tree_compare(a[k], b[k], rtol, atol, k)
-    for k in ('task_identity', 'model_config', 'dataset_sha256', 'tokenizer_sha256', 'data_schedule', 'parallel_topology'):
+    for k in ('task_identity', 'model_config', 'dataset_sha256', 'tokenizer_sha256', 'format', 'world_size'):
         tree_compare(a.get(k), b.get(k), 0, 0, k)
-    for k in ('rank_rng_states', 'rng_state'):
-        tree_compare(a.get(k), b.get(k), 0, 0, k)
+    tree_compare(a['rank_rng_states'], b['rank_rng_states'], 0, 0, 'rank_rng_states')
     cfg1, cfg2 = dict(a['training_config']), dict(b['training_config'])
     cfg1.pop('checkpoint_dir'); cfg2.pop('checkpoint_dir')
     tree_compare(cfg1, cfg2, 0, 0, 'training_config')
@@ -92,7 +91,6 @@ def tiny(out):
     from dataclasses import replace
     from Step01_tokenizer.tokenizer01_bpe_core import SPECIAL_TOKENS
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
-    from Step01_tokenizer.tokenizer01_bpe_core import BpeTables
     from Step03_model.model00_configure.model00_config import BaseModelConfig
     from Step03_model.model03_GPT_model.gpt_model import GPT
     from Step04_training_pipeline.pipeline01_configure import TrainingConfig
@@ -103,7 +101,7 @@ def tiny(out):
     from Step06_post_training.post02_chat_template import render_conversation
     from Step06_post_training.post03_sft_data import prepare_sft_data, verify_sft_data
     from Step06_post_training.post04_sft_dataset import SFTDataset
-    from Step06_post_training.post06_sft_train import run_sft
+    from Step06_post_training.post06_sft_train import run_post_training
     from Step05_inference_pipeline.inference00_config import InferenceConfig
     from Step07_chat.chat01_engine import ChatEngine
     torch.set_num_threads(1)
@@ -112,7 +110,7 @@ def tiny(out):
     special = {s: 256+i for i, s in enumerate(SPECIAL_TOKENS)}
     vocab.update({i: s.encode() for s, i in special.items()})
     tokenpath = out/'tokenizer.json'
-    ByteLevelBPETokenizer(BpeTables(vocab, {}, special)).save(tokenpath)
+    ByteLevelBPETokenizer(vocab, special).save(tokenpath)
     tok = ByteLevelBPETokenizer.load(tokenpath)
     def msg(q, a): return [{'role':'user','content':q}, {'role':'assistant','content':a}]
     train = [msg('A','X'), msg('B','Y')]
@@ -132,10 +130,13 @@ def tiny(out):
     model = GPT(BaseModelConfig(vocab_size=len(tok.vocab), context_length=context,d_model=32,n_layers=1,n_heads=4,n_kv_heads=2,d_ff=64))
     cfg = TrainingConfig(device='cpu',precision='fp32',seed=42,deterministic=True,micro_batch_size=2,gradient_accumulation_steps=1,max_steps=120,warmup_steps=0,learning_rate=.005,weight_decay=0.,min_lr_ratio=.5,eval_interval=120,eval_batches=1,checkpoint_interval=120,log_interval=10,tokenizer_path=str(tokenpath),checkpoint_dir=str(out/'overfit'),log_csv=True)
     base = out/'base.pt'
-    save_checkpoint(base, model, build_optimizers(model,cfg,adamw_only=True),0,cfg,'synthetic-only',tok.fingerprint)
+    base_cfg = replace(cfg, max_steps=1)
+    save_checkpoint(base, model, build_optimizers(model,base_cfg,adamw_only=True),1,base_cfg,'synthetic-only',tok.fingerprint)
     loader = build_dataloader(dataset,2)
     before = evaluate(model,loader,'cpu')['val_loss']
-    require(run_sft(base,out/'data',cfg)==120,'tiny steps')
+    require(run_post_training(base, out/'data', cfg, stage='sft', parent_stage='base', scope='pilot',
+                              parent_sha256=sha(base), parent_steps=1,
+                              dataset_sha256=sha(out/'data'/'manifest.json')) == 120, 'tiny steps')
     ck = out/'overfit'/'checkpoint_step_120.pt'
     engine = ChatEngine(InferenceConfig(checkpoint_path=str(ck),tokenizer_path=str(tokenpath),device='cpu',greedy=True,max_new_tokens=4))
     after = evaluate(engine.model,loader,'cpu')['val_loss']
@@ -167,7 +168,7 @@ def inspect_real(args):
             if precision=='bf16': require(torch.cuda.is_bf16_supported(including_emulation=False),f'GPU {i} lacks native BF16')
             p=torch.cuda.get_device_properties(i)
             devices.append({'index':i,'name':p.name,'memory_bytes':p.total_memory,'capability':list(torch.cuda.get_device_capability(i))})
-    tok=ByteLevelBPETokenizer.load(tokenizer); ck, digest=read_parent_checkpoint(base,tok.fingerprint)
+    tok=ByteLevelBPETokenizer.load(tokenizer); ck, digest=read_parent_checkpoint(base,tok.fingerprint,parent_stage='base',scope='formal',expected_steps=expected)
     cfg=BaseModelConfig(**ck['model_config'])
     require(ck['global_step']==expected, f'Base step {ck["global_step"]} != {expected}')
     require(cfg.vocab_size==len(tok.vocab),'Base vocabulary mismatch')
@@ -320,15 +321,19 @@ def main():
             # JSON is valid YAML; derive isolated short-run configs from explicit fixed fields.
             def config(name,steps,precision,compile_model=False):
                 d=real/name; d.mkdir()
-                cfg={'tokenizer_path':tokenizer,'checkpoint_dir':str(d/'checkpoints'),'device':'cuda','precision':precision,'deterministic':True,'compile_model':compile_model,'gradient_communication':'fp32','micro_batch_size':a.micro_batch_size,'gradient_accumulation_steps':a.accumulation,'max_steps':steps,'warmup_steps':0,'learning_rate':.0001,'weight_decay':.01,'betas':[.9,.95],'grad_clip':1.,'seed':42,'eval_interval':2,'eval_batches':2,'eval_batch_size':1,'checkpoint_interval':2,'keep_last_n_checkpoints':1,'log_interval':1,'log_csv':True}
+                cfg={'tokenizer_path':tokenizer,'checkpoint_dir':str(d/'checkpoints'),'device':'cuda','precision':precision,'deterministic':True,'compile_model':compile_model,'micro_batch_size':a.micro_batch_size,'gradient_accumulation_steps':a.accumulation,'max_steps':steps,'warmup_steps':0,'learning_rate':.0001,'weight_decay':.01,'betas':[.9,.95],'grad_clip':1.,'seed':42,'eval_interval':2,'eval_batches':2,'eval_batch_size':1,'checkpoint_interval':2,'keep_last_n_checkpoints':1,'log_interval':1,'log_csv':True}
                 path=d/'pilot.yaml'; write(path,cfg); return path,d/'checkpoints'/f'checkpoint_step_{steps}.pt'
             # Four retained full checkpoints + temporary atomic save space; no deletion of input assets.
             # Estimate 104M FP32 params + two FP32 AdamW moments (12 bytes/param).
             require(shutil.disk_usage(real).free>=8*1024**3,'reserve at least 8 GiB free for short pilot checkpoints')
             module='Step06_post_training.post06_sft_train'
+            pins=json.loads((real/'assets.json').read_bytes())
             def training(name,conf,gpus,*extra):
                 launch=['python'] if gpus==1 else ['torchrun','--standalone',f'--nproc_per_node={gpus}']
-                run(name,UV+launch+['-m',module,'--base-checkpoint',base,'--dataset',str(real/'data'),'--config',str(conf)]+list(map(str,extra)))
+                run(name, UV+launch+['-m', module, '--stage', 'sft', '--parent-stage', 'base',
+                    '--scope', 'formal', '--parent-checkpoint', base, '--parent-sha256', pins['base_sha256'],
+                    '--parent-steps', str(pins['base_step']), '--dataset', str(real/'data'),
+                    '--dataset-sha256', pins['dataset_sha256'], '--config', str(conf)]+list(map(str,extra)))
             single,single_ck=config('single',2,'fp32'); training('C06_single_gpu_FP32',single,1)
             require(single_ck.is_file(),'single GPU final checkpoint absent')
             full,full_ck=config('continuous',4,a.precision,a.compile_model)

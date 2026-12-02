@@ -1,64 +1,66 @@
-# C-Lite+ Serving — 使用说明
+# C-Lite+ Serving
 
-**Universal update (2026-11-28):** old EXP001 CLI remains supported; `workflow02_launch_server --registry /actual/frozen_registry.json` and `workflow01_verify_serving --registry ...` select the experiment's verified `own_sft`. Future EXP002/003 reviewed asset registry required; no training authorization inferred. UI discovers the one served model from authenticated `/v1/models`; `workflow03_benchmark_serving --model-id exp002-sft` selects the corresponding model. Browser smoke fixture now uses synthetic `exp003-sft`; re-run it locally. HTTP FakeWorker wire and JS syntax PASS; current Chromium container blocked navigation, so prior MacBook browser evidence is historical. Common API Top-K 6400 and 128 max generated tokens remain service limits, not model vocab/context. See E07 contract for all future asset constraints.
+Serving 从已冻结的模型 registry 读取 `own_sft`，按设备加载 FP32 模型。验收和启动使用同一份 registry。
 
-本目录实现 EXP001 私有实验服务候选。Phase D C-Lite 保持原名；Serving 复用 Step03/05/06/07，单 ASGI 进程、每设备完整 FP32 模型副本、每 Worker 专用执行线程、一个有界 FIFO 等待队列。没有 DDP、vLLM、TP、跨请求动态批处理或持久服务器会话。
+## 1. 安装
 
-## 1. 安装：独立环境，不污染训练环境
+在修订版项目根目录执行。使用独立的 Serving 环境。
 
-从最新维护源码的项目根目录运行（不是历史训练源码归档）。先完成夸克异地备份与历史训练源码身份核验；本次 Step05/07 扩展改变 C08 源码摘要，不重写旧 plan、不重新 prepare/check、不重训。MacBook 本地可先安装与测试。
-
-```bash
-cd /Users/xiaofei/01-LLM/project/LLM_From_Scratch_to_Chat
+```sh
 export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/llm-serving"
 uv sync --locked --group dev --no-install-project
-uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" -r Serving/requirements.txt
-uv pip check --python "$UV_PROJECT_ENVIRONMENT/bin/python"
 PY="$UV_PROJECT_ENVIRONMENT/bin/python"
-"$PY" -m Workflows.Phase_F_Deployment.workflow01_verify_serving
+uv pip install --python "$PY" -r Serving/requirements.txt
+uv pip check --python "$PY"
 ```
 
-`requirements.txt` 是本次交付环境已装的 Serving 直接/传递依赖精确版本清单（Windows 条件项除外）；并非重新求解的跨平台带哈希 uv.lock。训练 `pyproject.toml` 与 `uv.lock` 原样保留，基础依赖由原 lock 安装，Serving pins 通过 `uv pip install` 在独立环境安装；不要在这个环境再 `uv sync`，否则可能移除 Serving 依赖。新平台安装及兼容性需用户实测；不能安装时保存解析错误，不要修改冻结训练环境。Serving 从源码根目录执行，未配置 wheel 发布。可选浏览器测试依赖 Playwright，不纳入必需运行环境。
+## 2. 登记重训后的 Base、SFT 和 Tokenizer
 
-验收 Workflow 覆盖 Phase A Step03/05、C/D、F；正常生成报告和 JUnit。交付侧 25 项新增 F 测试通过，联合回归 124 pass / 15 skip；真实 tiktoken 相关 15 项在交付环境无法执行，MacBook 预期收集 139 项，以实际输出为准。只运行 F 专项：`"$PY" -m pytest Test/test_phase_F -q`。若想在现有训练环境只回归 C/D，仍可使用原来的 `uv run --no-sync python -m pytest Test/test_phase_C Test/test_phase_D -q`；无需安装 Serving 包。
+复制 [EXP001 资产清单模板](../Experiment_Settings/evaluation_protocols/exp001/assets.template.json) 到本次部署目录。
 
-## 2. 云端真实模型接口 Smoke
-
-必须先完成异地备份、历史源码冻结和当前维护源码同步；云端另建 Serving 环境（与训练隔离）：
-
-```bash
-cd /root/LLM_From_Scratch_to_Chat
-export PATH="$HOME/.local/bin:$PATH"
-export UV_PROJECT_ENVIRONMENT=/root/rivermind-data/venvs/llm_serving
-uv sync --locked --group dev --no-install-project
-uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" -r Serving/requirements.txt
-uv pip check --python "$UV_PROJECT_ENVIRONMENT/bin/python"
-PY="$UV_PROJECT_ENVIRONMENT/bin/python"
-BASE=/root/rivermind-data
-CKPT="$BASE/experiments/exp001_minimind_104m/EXP001_SFT_formal_001/checkpoints/checkpoint_step_18262.pt"
-TOKENIZER="$BASE/b08_exp001/results/run_tokenizer.json"
-CUDA_VISIBLE_DEVICES=0 "$PY" -m Workflows.Phase_F_Deployment.workflow01_verify_serving \
-  --checkpoint "$CKPT" --tokenizer "$TOKENIZER" --devices cuda:0 \
-  --output-root "$BASE/sft_verification/Phase_F_Deployment"
-CUDA_VISIBLE_DEVICES=0,1 "$PY" -m Workflows.Phase_F_Deployment.workflow01_verify_serving \
-  --checkpoint "$CKPT" --tokenizer "$TOKENIZER" --devices cuda:0,cuda:1 \
-  --output-root "$BASE/sft_verification/Phase_F_Deployment"
+```sh
+RUN_DIR="$PWD/outputs/serving_exp001"
+mkdir -p "$RUN_DIR"
+cp -n Experiment_Settings/evaluation_protocols/exp001/assets.template.json "$RUN_DIR/assets.json"
+REGISTRY="$RUN_DIR/model_registry.json"
 ```
 
-先单卡通过再双卡；Workflow 不会自动宣布质量或生产部署通过。正式 smoke 绑定现有 C09/D06 protocol SHA256、step18262、context512、SFT template。每个 worker 读回原 checkpoint/tokenizer，检查 dtype/设备和预热；模型加载仍使用现有 loader，完整 checkpoint 在 CPU 反序列化，不将优化器移动到 GPU。实际 GPU kernel 并行、跨卡输出容差、显存稳定、重启与正式用户质量审核均需实测。Workflow 是 ASGI 进程内 smoke，不等于外部 HTTP 访问验收。
+填入 Base 和 SFT Checkpoint 的绝对路径、SHA256 和 `global_step`，以及同一个 Tokenizer 的绝对路径和 SHA256。将 SFT Checkpoint 中的 `dataset_sha256` 填入 `own_sft`。模板中的模型结构和上下文窗口来自 EXP001 评估配置。如果本次只部署自己的 SFT，可以保留两个参考模型的 `unavailable` 标记。
 
-## 3. 启动私有服务（C09/D06 与 E06 操作者放行之后）
+用 `shasum -a 256` 查询文件哈希。把下面示例的路径换成实际 SFT Checkpoint，可读取所需的训练元数据；Base Checkpoint 的步数用同样的方法读取。
 
-默认只接受显式 loopback IP；不要在公网直接开放。建议设置 Bearer key（交互输入不回显，不写入文件）。使用单 Uvicorn worker，不使用 `--workers 2` 复制服务。双卡仅更改 `CUDA_VISIBLE_DEVICES` 和 `--devices`。
+```sh
+"$PY" - /path/to/sft_checkpoint.pt <<'PYTHON'
+import sys
+import torch
 
-```bash
-read -rsp 'Serving API key: ' LLM_SERVING_API_KEY; echo
-export LLM_SERVING_API_KEY
-CUDA_VISIBLE_DEVICES=0 "$PY" -m Workflows.Phase_F_Deployment.workflow02_launch_server \
-  --checkpoint "$CKPT" --tokenizer "$TOKENIZER" --devices cuda:0 --port 8000
+checkpoint = torch.load(sys.argv[1], map_location="cpu", weights_only=True)
+for key in ("global_step", "dataset_sha256", "tokenizer_sha256"):
+    print(key, checkpoint.get(key))
+PYTHON
 ```
 
-停止后可使用 `CUDA_VISIBLE_DEVICES=0,1` 和 `--devices cuda:0,cuda:1` 启动双 Worker。另一个终端 `curl -fsS http://127.0.0.1:8000/readyz`，应看到 ready=true。通过现有云端 SSH 连接建立本地端口转发，例如将原 SSH 命令加上 `-N -L 8000:127.0.0.1:8000`（使用实际主机、端口、认证）；Mac 浏览器打开 `http://127.0.0.1:8000/`，输入服务端设置的 API key。不要将 Cookie/API key 写入笔记、Git 或备份；不用时在 shell `unset LLM_SERVING_API_KEY`。
+核对实际训练和验收记录后，填写 `provenance` 并将状态改为 `reviewed_formal_assets`。用新路径输出 registry。登记时的 CPU 加载检查会核对权重、词表和 SFT 的父 Checkpoint。
+
+```sh
+"$PY" -m Workflows.Phase_E_Model_Evaluation.workflow02_reference_models \
+  --experiment exp001 --assets "$RUN_DIR/assets.json" \
+  --smoke-device cpu --output "$REGISTRY"
+```
+
+## 3. 验证并启动
+
+先在 CPU 上检查加载、预热、完整 JSON 响应和 SSE 响应，再使用同一份 registry 启动。
+
+```sh
+"$PY" -m Workflows.Phase_F_Deployment.workflow01_verify_serving \
+  --registry "$REGISTRY" --devices cpu --output-root "$RUN_DIR/serving_check"
+
+"$PY" -m Workflows.Phase_F_Deployment.workflow02_launch_server \
+  --registry "$REGISTRY" --devices cpu --port 8000
+```
+
+在目标 CUDA 主机上先用 `CUDA_VISIBLE_DEVICES=0` 和 `--devices cuda:0` 做接口检查，再按实际可见设备启动，例如 `CUDA_VISIBLE_DEVICES=0,1` 和 `--devices cuda:0,cuda:1`。服务默认绑定 `127.0.0.1`。使用 Bearer key 时，在服务端进程的环境中设置 `LLM_SERVING_API_KEY`，客户端用相同的 key。用 `curl -fsS http://127.0.0.1:8000/readyz` 检查就绪状态。
 
 支持 `/healthz`、`/readyz`、`/v1/models`、`/v1/chat/completions` 及同源静态 UI。健康检查不披露密钥或资产绝对路径。API 请求只接受 JSON，严格字段与角色检查；默认最大 64 新 token，硬上限128，context512，完整轮次裁剪，输入正文限制65536 bytes、消息数128、等待容量4、排队30s、从入队至响应的总预算120s（不含收 body；body 另设超时），输出缓冲16事件、停滞15s。时间限制为协作取消，不能抢占 GPU kernel。认证仅在配置 key 时启用，建议总是启用。未认证401、无效400、未知模型404、过大413、非 JSON 415、满队列429、服务失败503、超时504/408，断连/取消内部499。生成开始后错误走 SSE error/断开，不能伪装成功。
 
@@ -72,11 +74,11 @@ CUDA_VISIBLE_DEVICES=0 "$PY" -m Workflows.Phase_F_Deployment.workflow02_launch_s
 
 ## 4. HTTP 性能评估
 
-正式 F04 性能测试不与训练/备份并行；E05 仍单卡引擎直接测试。服务已 ready、无其他请求时，在另一终端运行以下命令（设置同一环境变量 key，不在命令行写 key）。
+正式 F04 性能测试不与训练/备份并行；E05 仍单卡引擎直接测试。服务已 ready、无其他请求时，在另一终端运行以下命令（设置同一环境变量 key，并通过 `/v1/models` 确认模型 ID）。
 
 ```bash
 "$PY" -m Workflows.Phase_F_Deployment.workflow03_benchmark_serving \
-  --workers 1 --concurrency 1 2 4 --requests 16 --max-tokens 64 \
+  --model-id exp001-sft-104m --workers 1 --concurrency 1 2 4 --requests 16 --max-tokens 64 \
   --output /tmp/exp001_serving_n1.json
 ```
 

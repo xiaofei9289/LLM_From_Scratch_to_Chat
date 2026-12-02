@@ -2,7 +2,7 @@
 
 from Step00_corpus.corpus00_config import SourceConfig
 from Step00_corpus.corpus01_sources import resolve_sources
-from Step02_data.data00_config import DataConfig
+from Step02_data.data07_prepare_dataset import DataConfig
 from Step02_data.data07_prepare_dataset import prepare_dataset
 
 

@@ -1,3 +1,4 @@
+from Step02_data.data09_dataset_manifest import dataset_fingerprint
 """Step04 验收：人工训练 Batch、小模型、真实 Muon + AdamW。"""
 
 import math
@@ -16,8 +17,8 @@ from Step04_training_pipeline.pipeline02_loss import compute_loss
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline04_scheduler import get_lr_multiplier
 from Step04_training_pipeline.pipeline06_evaluator import evaluate
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 
 
 def make_trainer(max_steps=4):
@@ -113,9 +114,9 @@ def test_checkpoint_resume(tmp_path):
 from dataclasses import asdict, replace
 import hashlib
 from Step04_training_pipeline.pipeline03_optimizer import get_parameter_groups
-from Step04_training_pipeline.pipeline04_scheduler import update_learning_rates
+from Step04_training_pipeline.pipeline04_scheduler import set_learning_rates
 from Step04_training_pipeline.pipeline05_checkpoint import (
-    dataset_fingerprint, tokenizer_fingerprint, capture_rng_state, restore_rng_state, load_checkpoint,
+    tokenizer_fingerprint, capture_rng_state, restore_rng_state, load_checkpoint,
 )
 from Step04_training_pipeline.pipeline08_pretrain import run_pretraining
 
@@ -164,9 +165,11 @@ def test_scheduler_updates_all_groups():
     trainer = make_trainer()
     config = replace(trainer.config, max_steps=8, warmup_steps=2,
                      learning_rate=0.02, muon_learning_rate=0.04)
-    result = update_learning_rates(trainer.optimizers, 0, config)
+    optimizers = build_optimizers(trainer.raw_model, config)
+    set_learning_rates(optimizers, config, step=0)
+    result = {name: optimizer.param_groups[0]["lr"] for name, optimizer in optimizers.items()}
     assert result == pytest.approx({'adamw': 0.01, 'muon': 0.02})
-    for name, optimizer in trainer.optimizers.items():
+    for name, optimizer in optimizers.items():
         assert all(group['lr'] == pytest.approx(result[name]) for group in optimizer.param_groups)
 
 
@@ -185,7 +188,7 @@ def test_optimizer_parameter_groups(tie_weights):
     for group in adamw:
         for p in group['params']:
             assert group['weight_decay'] == (0.1 if p.ndim >= 2 else 0.0)
-    assert id(model.embedding.embedding.weight) not in linear_ids
+    assert id(model.embedding) not in linear_ids
     assert id(model.lm_head.weight) not in linear_ids
 
 
@@ -268,8 +271,8 @@ def test_checkpoint_contents_and_optimizer_state(tmp_path):
     assert saved['model_config'] == asdict(trainer.model.config)
     assert saved['training_config'] == asdict(trainer.config)
     assert saved['dataset_sha256'] == trainer.dataset_sha256
-    assert saved['data_schedule'] == 'infinite_cyclic_v1'
-    assert set(saved['rng_state']) == {'python', 'numpy', 'torch', 'cuda'}
+    assert saved['world_size'] == 1
+    assert set(saved['rank_rng_states'][0]) == {'python', 'numpy', 'torch', 'cuda'}
     assert not path.with_suffix('.pt.tmp').exists()
     restored = make_trainer()
     restored.load_checkpoint(path)
@@ -288,7 +291,7 @@ def test_checkpoint_contents_and_optimizer_state(tmp_path):
 
 
 @pytest.mark.parametrize('change,message', [
-    ('dataset', '训练数据'), ('tokenizer', 'Tokenizer'), ('schedule', '调度策略'),
+    ('dataset', '训练数据'), ('tokenizer', 'Tokenizer'),
     ('model', '模型配置'), ('max_steps', 'max_steps'), ('learning_rate', 'learning_rate'),
     ('gradient_accumulation_steps', 'gradient_accumulation_steps'),
 ])
@@ -301,13 +304,11 @@ def test_checkpoint_rejects_mismatch(tmp_path, change, message):
     target = make_trainer()
     kwargs = dict(path=path, model=target.model, optimizers=target.optimizers,
                   train_config=target.config, dataset_sha256=trainer.dataset_sha256,
-                  tokenizer_sha256='tokenizer-A', data_schedule=trainer.data_schedule)
+                  tokenizer_sha256='tokenizer-A')
     if change == 'dataset':
         kwargs['dataset_sha256'] = 'different-dataset'
     elif change == 'tokenizer':
         kwargs['tokenizer_sha256'] = 'tokenizer-B'
-    elif change == 'schedule':
-        kwargs['data_schedule'] = 'fixed_epoch_v1'
     elif change == 'model':
         target.model.config = replace(target.model.config, rope_theta=20000.)
     else:
@@ -326,13 +327,17 @@ def test_dataset_fingerprint_includes_indices_and_validation(tmp_path):
             (tmp_path / (split + suffix)).write_bytes(b'data')
         for suffix in ('document_idx.npy', 'sample_idx.npy', 'shuffle_idx.npy', 'index_meta.json'):
             (tmp_path / 'indices' / f'{split}_{suffix}').write_bytes(b'index')
+    from Step02_data.data09_dataset_manifest import publish_pretraining
+    publish_pretraining(tmp_path, None, 8, validation=True)
     train_hash = dataset_fingerprint(tmp_path)
-    full_hash = dataset_fingerprint(tmp_path, include_validation=True)
+    assert dataset_fingerprint(tmp_path, include_validation=True) != train_hash
     (tmp_path / 'val.bin').write_bytes(b'different')
     assert dataset_fingerprint(tmp_path) == train_hash
-    assert dataset_fingerprint(tmp_path, include_validation=True) != full_hash
+    with pytest.raises(ValueError, match="fingerprint"):
+        dataset_fingerprint(tmp_path, include_validation=True)
     (tmp_path / 'indices/train_shuffle_idx.npy').write_bytes(b'other')
-    assert dataset_fingerprint(tmp_path) != train_hash
+    with pytest.raises(ValueError, match="fingerprint"):
+        dataset_fingerprint(tmp_path)
 
 
 def test_tokenizer_fingerprint(tmp_path):
@@ -347,7 +352,7 @@ def test_tokenizer_fingerprint(tmp_path):
 
 def test_pretraining_rejects_unpublished_dataset(tmp_path):
     trainer = make_trainer()
-    with pytest.raises(ValueError, match='Dataset 尚未准备完成'):
+    with pytest.raises(ValueError, match='Incomplete dataset'):
         run_pretraining(trainer.model.config, trainer.config, tmp_path)
 
 
@@ -402,7 +407,7 @@ def test_stage04_checkpoint_preflight_does_not_mutate(tmp_path, corruption):
         key = next(iter(saved["model"]))
         saved["model"][key] = torch.zeros(1)
     else:
-        saved["rng_state"].pop("numpy")
+        saved["rank_rng_states"][0].pop("numpy")
     torch.save(saved, path)
     target = make_trainer()
     before = {name: value.clone() for name, value in target.raw_model.state_dict().items()}
@@ -421,18 +426,6 @@ def test_stage04_entry_validation(tmp_path, kwargs):
     trainer = make_trainer()
     with pytest.raises(ValueError):
         run_pretraining(trainer.raw_model.config, trainer.config, tmp_path, **kwargs)
-
-
-def test_shared_rng_context_restores_after_failure():
-    from Step04_training_pipeline.pipeline05_checkpoint import capture_rng_state, preserve_rng_state
-    before = capture_rng_state(torch.device('cpu'))
-    with pytest.raises(RuntimeError, match='injected'):
-        with preserve_rng_state(torch.device('cpu')):
-            random.random(); np.random.rand(); torch.rand(4)
-            raise RuntimeError('injected')
-    after = capture_rng_state(torch.device('cpu'))
-    assert before['python'] == after['python'] and before['numpy'] == after['numpy']
-    assert torch.equal(before['torch'], after['torch'])
 
 
 def test_shared_checkpoint_scan_and_output(tmp_path):

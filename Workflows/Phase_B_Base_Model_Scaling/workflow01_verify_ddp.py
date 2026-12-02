@@ -1,6 +1,5 @@
 """B06.3 / B06.10：微型 GPT 的 DDP 与优化器语义验证。"""
 import argparse
-import os
 from dataclasses import replace
 
 import torch
@@ -10,14 +9,13 @@ from torch.utils.data import TensorDataset
 from Step02_data.data06_data_loader import build_cyclic_dataloader
 from Step03_model.model00_configure.model00_config import BaseModelConfig
 from Step03_model.model03_GPT_model.gpt_model import GPT
-from Step04_training_pipeline.pipeline09_parallelism.parallel01_configure import ParallelConfig
 from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import initialize_parallel, cleanup_parallel
-from Step04_training_pipeline.pipeline09_parallelism.parallel03_data_parallel import wrap_data_parallel
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import wrap_data_parallel
 from Step04_training_pipeline.pipeline01_configure import TrainingConfig
 from Step04_training_pipeline.pipeline03_optimizer import build_optimizers
 from Step04_training_pipeline.pipeline04_scheduler import get_lr_multiplier
-from Step04_training_pipeline.pipeline07_trainer import Trainer
-from Step04_training_pipeline.pipeline08_pretrain import set_seed
+from Step04_training_pipeline.pipeline07_base_trainer import Trainer
+from Step04_training_pipeline.pipeline09_parallelism.parallel02_runtime import set_seed
 
 
 def cpu_state(value):
@@ -64,37 +62,34 @@ def assert_optimizer_replicas(trainer, group, dp):
                 assert_state_equal(local, peer)
 
 
-def verify_ddp(runtime, precision="fp32", bucket_view=False, gradient_communication="fp32"):
-    dp = runtime.config.dp_size
+def verify_ddp(runtime, precision="fp32"):
+    dp = runtime.world_size
     model_config = BaseModelConfig(vocab_size=32, context_length=8,
                                   d_model=32, n_layers=2, n_heads=4,
                                   n_kv_heads=2, d_ff=64)
     config = TrainingConfig(micro_batch_size=2, gradient_accumulation_steps=2,
                             max_steps=3, warmup_steps=1, tokenizer_path=None, grad_clip=0.05,
-                            precision=precision, gradient_as_bucket_view=bucket_view,
-                            gradient_communication=gradient_communication)
+                            precision=precision)
     rows = torch.randint(32, (19, 9), generator=torch.Generator().manual_seed(7))
     dataset = TensorDataset(rows[:, :-1], rows[:, 1:])
 
     # 单设备基准消费同一个全局样本序列。
     set_seed(42)
     reference = GPT(model_config).to(runtime.device)
-    ref_config = replace(config, gradient_accumulation_steps=2 * dp,
-                         gradient_communication="fp32")
+    ref_config = replace(config, gradient_accumulation_steps=2 * dp)
     baseline = Trainer(reference, build_cyclic_dataloader(dataset, 2), None,
                        build_optimizers(reference, ref_config), ref_config)
 
     # 故意使用不同初始化种子，检验 DDP 广播。
     set_seed(42 + runtime.rank)
     raw_model = GPT(model_config).to(runtime.device)
-    model = wrap_data_parallel(raw_model, runtime, gradient_as_bucket_view=bucket_view,
-                               gradient_communication=gradient_communication)
+    model = wrap_data_parallel(raw_model, runtime)
     for actual, expected in zip(raw_model.parameters(), reference.parameters()):
         torch.testing.assert_close(actual, expected, rtol=0, atol=0)
-    assert raw_model.lm_head.weight is raw_model.embedding.embedding.weight
+    assert raw_model.lm_head.weight is raw_model.embedding
 
     trainer = Trainer(model, build_cyclic_dataloader(dataset, 2,
-                      rank=runtime.dp_rank, world_size=dp), None,
+                      rank=runtime.rank, world_size=dp), None,
                       build_optimizers(raw_model, config), config)
     sync_flags = []
     if dp > 1:
@@ -114,9 +109,6 @@ def verify_ddp(runtime, precision="fp32", bucket_view=False, gradient_communicat
     # BF16 与不同累积顺序存在舍入差异；同一 DDP 组仍要求完全一致。
     grad_rtol, grad_atol = (2e-2, 3e-4) if precision == "bf16" else (2e-3, 2e-5)
     param_rtol, param_atol = (3e-2, 5e-4) if precision == "bf16" else (2e-2, 3e-4)
-    if gradient_communication == "bf16":
-        grad_rtol, grad_atol = 3e-2, 5e-4
-        param_rtol, param_atol = 4e-2, 7e-4
     for step in range(config.max_steps):
         expected = baseline.train_step()
         actual = trainer.train_step()
@@ -164,14 +156,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="auto")
     parser.add_argument("--precision", choices=["fp32", "bf16"], default="fp32")
-    parser.add_argument("--bucket-view", action="store_true")
-    parser.add_argument("--gradient-communication", choices=["fp32", "bf16"], default="fp32")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    config = ParallelConfig(world_size=int(os.environ.get("WORLD_SIZE", "1")))
-    runtime = initialize_parallel(config, args.device)
+    runtime = initialize_parallel(args.device)
     try:
-        verify_ddp(runtime, args.precision, args.bucket_view, args.gradient_communication)
+        verify_ddp(runtime, args.precision)
     finally:
         cleanup_parallel()
 
