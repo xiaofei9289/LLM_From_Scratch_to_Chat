@@ -1,5 +1,13 @@
 # Development Log — 项目开发过程记录
 
+## 历史归档
+
+- [原项目 README](History/Project_README_before_20261202.md) 保留早期架构和使用示例。
+- [原项目路线图](History/Project_Roadmap_before_20261202.md) 和 [原验收清单](History/Pending_Verification_before_20261202.md) 保留各轮决策与历史状态。
+- [训练前验收交付说明](History/Training_Readiness_20261127.md) 和 [SFT D++ 交付说明](History/SFT_DPP/README_SFT_DPP.md) 保留当时的步骤与文件清单。
+
+当前运行命令见 [运行指南](Runbook.md)。
+
 ## 2026-12-01 — Stage00–07 Cloud Technical Acceptance Closeout
 
 **状态：`CLOUD_TECHNICAL_ACCEPTANCE_PASS` / `CLOUD_FINAL_INDEPENDENT_EVIDENCE_PASS`**
@@ -1213,7 +1221,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - EXP001（104M）采用方案 A 系统级对比，保持自主模型、Tokenizer、Packing、Muon+AdamW、Global Batch 128、Seed 42、原候选预算。仅实测调整计算效率配置。
 - 完整备份和迁移 333 项冻结数据。Workflow11 每次显式指定单一 EXP001/002/003，独立搜索、Pilot、Resume、候选配置及报告；取消 EXP003 优先搜索及三组统一放行。
 - 先 EXP001 在 2×RTX 4090 48GB 候选环境验收、人工冻结配置、正式训练、质量和产物验收；用户确认通过才启动 EXP002，之后 EXP003。GPU 环境和改装显存稳定性待验证。
-- `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见 README_Final_Training_Readiness.md 与本轮执行手册。
+- `PASS_PENDING_MANUAL_FREEZE` 只覆盖当前 selected_experiment，非正式授权；`formal_training_authorized=false`。旧三组执行示例及 Windows 验收要求仅为历史。详见[当时的训练前验收说明](History/Training_Readiness_20261127.md) 与本轮执行手册。
 
 
 ## 2026-11-27 — B06.14 训练可复现性（本轮增量）
@@ -1279,7 +1287,7 @@ MacBook 是唯一源码维护与发布端；Windows/Linux 同步同一 Git commi
 - 用户补充：EXP001 正式预训练完成，尚无最终训练日志/指标/权重备份证据。此前 RUNNING 记录仅历史状态。
 - 基于 201721 完整维护快照及用户提出的四项问题：独立 SFT Loop、Global Token Mean、共享 Checkpoint、独立 ChatEngine。新增 Step06/07、SFT pilot YAML 和专项测试。原 Step04 Pretrain Trainer/入口、Step03 GPT、Step05 Generator 字节不变；公共 loss/optimizer/checkpoint/inference loader 向后兼容扩展，pyproject 添加包发现/数据配置。
 - 本次容器实际运行：72 passed、2 skipped（CPU PyTorch 2.10.0，2 项真实 tiktoken 测试跳过）；63 项原 Step03/04 测试通过，SFT 9/11 通过含双进程 Gloo 梯度与 resume。未执行全量项目、uv lock/sync、真实 CUDA/正式词表/训练验收。源码候选未获用户合并确认，不编造 commit。
-- 详见 `README_SFT_DPP.md`、`Phase_C_SFT/C00_overview.md`、`Phase_C_SFT/C01_C07_sft_implementation.md` 和 `Phase_D_Chat_Pipeline/D00_chat_engine.md`。
+- 详见 [SFT D++ 交付说明](History/SFT_DPP/README_SFT_DPP.md)、`Phase_C_SFT/C00_overview.md`、`Phase_C_SFT/C01_C07_sft_implementation.md` 和 `Phase_D_Chat_Pipeline/D00_chat_engine.md`。
 
 ### MacBook 合并与本地验证（后续）
 

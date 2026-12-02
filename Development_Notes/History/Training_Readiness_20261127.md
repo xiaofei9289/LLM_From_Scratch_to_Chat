@@ -14,7 +14,7 @@ uv run --no-sync python -m Workflows.Phase_B_Base_Model_Scaling.workflow11_final
 
 `--gpu-only` 和备份凭证参数互斥。没有独立备份时成功报告 `GPU_PASS_BACKUP_REQUIRED`，`backup_verified=false`，正式训练仍 No-Go。已有实际独立备份时使用 `--backup-receipt <真实凭证> --confirm-independent-backup` 代替 `--gpu-only`；验收成功 `PASS_PENDING_MANUAL_FREEZE`，仍需人工核对。不要伪造凭证。当前默认验收在确定性模式下复测最多两个最快候选加基线，尝试未改变的严格比较、独立重复及暂停恢复、Loss 对照、显存余量和 Inference；失败不生成通过报告。新发布应在目标 GPU 重新验收，旧结果不自动继承。只在真实独立备份和人工冻结完成后才使用 `--confirm-formal`，不自动启动 B08。
 
-详细理论见 [B06.14](Development_Notes/Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)，配套补丁内有一键更新及部署操作说明。
+详细理论见 [B06.14](../Phase_B_Base_Model_Scaling/B06_Training_System/B06_14_training_reproducibility.md)，配套补丁内有一键更新及部署操作说明。
 
 ---
 

@@ -1,5 +1,7 @@
 # C00 — SFT 总体架构（D++ 独立任务流水线 + 公共基础设施）
 
+本页介绍 SFT 数据准备、训练和评估。Base、Mid 和 SFT 的阶段衔接见 [后训练总览](../Phase_C_Post_Training/C00_overview.md)。
+
 ## 2026-11-30 — Stage06 Minimal Refactor A–H
 
 当前开发版本继续采用 D++ 独立 SFT 任务流水线与公共训练基础设施。
