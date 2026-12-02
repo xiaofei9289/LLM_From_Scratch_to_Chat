@@ -1,4 +1,4 @@
-"""SFT: Assistant-only Cross Entropy + Global Token Mean."""
+"""Shared masked Cross Entropy + Global Token Mean for post-training."""
 from time import perf_counter
 
 import torch
@@ -70,11 +70,17 @@ class SFTTrainer(BaseTrainer):
         self.load_checkpoint(path)
 
     def _print_training(self, step, metrics):
-        print(f"SFT Step {step}/{self.config.max_steps} | Loss {metrics['train_loss']:.4f} | "
+        stage = "Mid-training" if self.task_identity.get("stage") == "mid_training" else "SFT"
+        print(f"{stage} Step {step}/{self.config.max_steps} | Loss {metrics['train_loss']:.4f} | "
               f"Supervised tokens {metrics['supervised_tokens']} | LR {metrics['adamw_lr']:.2e}", flush=True)
 
     def _print_validation(self, step, metrics):
-        print(f"SFT validation step {step}: {metrics}", flush=True)
+        stage = "Mid-training" if self.task_identity.get("stage") == "mid_training" else "SFT"
+        print(f"{stage} validation step {step}: {metrics}", flush=True)
 
     def train(self, *, stop_after_step=None, monitor=None):
         self._train_loop(stop_after_step=stop_after_step, monitor=monitor)
+
+
+PostTrainingTrainer = SFTTrainer
+PostTrainingMonitor = SFTMonitor

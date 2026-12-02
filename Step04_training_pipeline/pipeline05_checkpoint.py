@@ -373,16 +373,68 @@ def prune_checkpoints(directory: str | Path, keep_last: int | None) -> None:
         path.unlink()
 
 
-def read_parent_checkpoint(path: str | Path, tokenizer_sha256: str) -> tuple[dict, str]:
-    """新训练任务只继承模型权重；用同一打开文件计算父身份并读取。"""
+def _require_sha256(value, label):
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise ValueError(f"Invalid {label} SHA256")
+
+
+def read_parent_checkpoint(path: str | Path, tokenizer_sha256: str, *,
+                           target_stage=None, parent_stage=None, scope=None,
+                           expected_parent_sha256=None, expected_parent_steps=None,
+                           expected_parent_dataset_sha256=None,
+                           expected_parent_base_sha256=None,
+                           expected_parent_template_version=None) -> tuple[dict, str]:
+    """New task initialization, not resume. Default preserves legacy Base-only path."""
+    legacy = target_stage is None
+    pins = (parent_stage, scope, expected_parent_sha256, expected_parent_steps,
+            expected_parent_dataset_sha256, expected_parent_base_sha256,
+            expected_parent_template_version)
+    if legacy:
+        if any(v is not None for v in pins):
+            raise ValueError("Explicit parent pins require target_stage")
+    else:
+        if (parent_stage, target_stage) not in {("base", "mid_training"),
+                                                ("base", "sft"), ("mid_training", "sft")}:
+            raise ValueError("Illegal parent stage transition")
+        if scope not in ("pilot", "formal"):
+            raise ValueError("Invalid training scope")
+        _require_sha256(expected_parent_sha256, "parent")
+        if type(expected_parent_steps) is not int or expected_parent_steps <= 0:
+            raise ValueError("Expected parent step budget must be positive")
+        if parent_stage == "mid_training":
+            _require_sha256(expected_parent_dataset_sha256, "parent dataset")
+            _require_sha256(expected_parent_base_sha256, "parent Base")
+            if not isinstance(expected_parent_template_version, str) or not expected_parent_template_version:
+                raise ValueError("Missing parent template identity")
+        elif any(v is not None for v in pins[-3:]):
+            raise ValueError("Mid lineage pins apply only to a Mid-training parent")
     with open(path, "rb") as file:
         fingerprint = hashlib.file_digest(file, "sha256").hexdigest()
+        if not legacy and fingerprint != expected_parent_sha256:
+            raise ValueError("Parent SHA256 mismatch")
         file.seek(0)
         checkpoint = torch.load(file, map_location="cpu", weights_only=True)
-    if checkpoint.get("task_identity") is not None:
-        raise ValueError("SFT 初始化要求 Base Model Checkpoint。")
+    task = checkpoint.get("task_identity")
+    if legacy or parent_stage == "base":
+        if task is not None:
+            raise ValueError("SFT 初始化要求 Base Model Checkpoint。")
+    else:
+        if (not isinstance(task, dict) or task.get("stage") != "mid_training"
+                or task.get("scope") != scope
+                or task.get("objective") != "all_nonpadding_next_token_except_bos"
+                or task.get("template_version") != expected_parent_template_version
+                or task.get("parent_checkpoint_sha256") != expected_parent_base_sha256
+                or checkpoint.get("dataset_sha256") != expected_parent_dataset_sha256):
+            raise ValueError("Mid-training parent stage/scope/objective/lineage mismatch")
     if not tokenizer_sha256 or checkpoint.get("tokenizer_sha256") != tokenizer_sha256:
         raise ValueError("Base Checkpoint Tokenizer 身份不一致或缺失。")
     if not checkpoint.get("model_config") or "model" not in checkpoint:
         raise ValueError("Base Checkpoint 缺少模型配置或权重。")
+    if not legacy:
+        cfg = checkpoint.get("training_config")
+        step = checkpoint.get("global_step")
+        if (not isinstance(cfg, dict) or type(step) is not int
+                or type(cfg.get("max_steps")) is not int
+                or step != expected_parent_steps or cfg["max_steps"] != step):
+            raise ValueError("Parent checkpoint has not completed its expected budget")
     return checkpoint, fingerprint

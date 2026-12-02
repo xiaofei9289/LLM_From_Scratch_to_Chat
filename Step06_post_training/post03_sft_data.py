@@ -171,6 +171,49 @@ def verify_sft_data(root, tokenizer_sha256, context_length):
     return hashlib.sha256(raw).hexdigest()
 
 
+
+def verify_post_training_data(root, tokenizer, context_length, *, stage, expected_sha256):
+    """Verify pinned sft_v1 storage and actual mask objective; not just a name."""
+    if stage not in ("mid_training", "sft"):
+        raise ValueError("Invalid post-training stage")
+    root = Path(root)
+    digest = verify_sft_data(root, tokenizer.fingerprint, context_length)
+    if digest != expected_sha256:
+        raise ValueError("Dataset SHA256 mismatch")
+    manifest = json.loads((root / "manifest.json").read_bytes())
+    bos = tokenizer.encode_special("<|bos|>")
+    roles = [tokenizer.encode_special(f"<|{name}|>") for name in
+             ("user_start", "user_end", "assistant_start", "assistant_end")]
+    for split in ("train", "val"):
+        corpus = IndexedTokenCorpus(root / split)
+        mask = np.memmap(root / f"{split}.mask.bin", dtype=np.uint8, mode="r")
+        total = 0
+        for index in range(len(corpus)):
+            a, b = map(int, corpus.offsets[index:index + 2])
+            ids, actual = corpus.tokens[a:b], mask[a:b]
+            if ids.max() >= len(tokenizer.vocab):
+                raise ValueError(f"Token outside vocabulary: {split}/{index}")
+            if stage == "mid_training":
+                expected = (ids != bos).astype(np.uint8)
+                expected[0] = 0
+            else:
+                positions = np.flatnonzero(np.isin(ids, [bos, *roles]))
+                markers = ids[positions].tolist()
+                if (len(positions) < 5 or positions[0] != 0 or positions[-1] != len(ids)-1
+                        or markers[0] != bos or (len(markers)-1) % 4
+                        or markers[1:] != roles * ((len(markers)-1)//4)):
+                    raise ValueError(f"Invalid SFT template: {split}/{index}")
+                expected = np.zeros(len(ids), dtype=np.uint8)
+                for k in range(1, len(positions), 4):
+                    expected[positions[k+2]+1:positions[k+3]+1] = 1
+            if not np.array_equal(actual, expected) or not expected[1:].any():
+                raise ValueError(f"Objective mask mismatch: {split}/{index}")
+            total += int(expected.sum())
+        if total != manifest["splits"][split]["supervised_tokens"]:
+            raise ValueError(f"Supervised token count mismatch: {split}")
+    return digest
+
+
 def main():
     from Step01_tokenizer.tokenizer02_tokenizer import ByteLevelBPETokenizer
     parser = argparse.ArgumentParser(description=__doc__)

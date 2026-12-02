@@ -1,4 +1,4 @@
-"""每条对话一个样本，右填充、next-token shift、Assistant-only labels。"""
+"""通用 Masked next-token Dataset：支持对话及 packed blocks，兼容 sft_v1。"""
 from pathlib import Path
 from numbers import Integral
 
@@ -63,3 +63,6 @@ class SFTDataset(Dataset):
         targets = torch.from_numpy(ids[1:].astype(np.int64))
         y[:n] = targets.masked_fill(~torch.from_numpy(mask[1:].astype(bool)), -100)
         return x, y
+
+
+PostTrainingDataset = SFTDataset
