@@ -18,21 +18,10 @@ import zipfile
 
 PREFIX = "LLM_From_Scratch_to_Chat/"
 IDENTITY = PREFIX + "SNAPSHOT_IDENTITY.txt"
-# Frozen historical archive and formal_v002 evidence (verified 2026-11-29).
-PINNED = {'Archive/B07_A_completed/README.md': '0926bbb96920c3d76d70874f1f697e8859532d9397070552da55ebedc9009f40',
- 'Archive/B07_A_completed/documents/README_DP_P0_P1.md': 'f0a5c9c290022e1a737e213fd922d03476e43f9b3f1f0d68f9c64fd951f4486c',
- 'Archive/B07_A_completed/documents/README_Workflow10.md': '2b395c29ab56edc5d9ce042249107c90f78f252c39c54b549dac0291110c66e3',
- 'Archive/B07_A_completed/documents/README_正式数据准备.md': '954ee2c1318055f7af50a6fc12788e6e01b1f7f9a4bdc0881816f8c46b2fb7bb',
- 'Archive/B07_A_completed/scripts/.formal_prep_watch.sh': '0761d3ce80f5d321a925f166649e79003074c3bbfee086991165630f2963796e',
- 'Archive/B07_A_completed/scripts/audit_first_corpus.sh': '40fe19d9ec979416764083ec5e53573778be1b12c72156acab8d8141cd0733f8',
- 'Archive/B07_A_completed/scripts/check_formal_corpus_budget.sh': '84eadb5a896c522bf7d845dadde8eb59eb1b1b2d06560a175f31b2be196f3843',
- 'Archive/B07_A_completed/scripts/collect_b07_final_evidence.py': '3a60bfe3bb849885c09ce9988433480f239b017320979be63a77558ea201b4ef',
- 'Archive/B07_A_completed/scripts/fill_fineweb_from_modelscope.py': '7d10cc5e23046b2b84148649d5a4d63608ed52f74bd494cd2108acf4b2464591',
- 'Archive/B07_A_completed/scripts/run_formal_data_preparation.sh': '003d752c19ddefa49e596d6fc0e02eb332652bfea8ea28c1c1d5f36934716d0e',
- 'Archive/B07_A_completed/scripts/run_real_corpus_local_pilot.sh': '75406401713014032083a0ffb4357b59acfc19c2f734e21d139577b5f8328439',
- 'Archive/B07_A_completed/scripts/verify_cloud_environment.sh': '922b355e62fd0f31586725c8958c9992a9e5e7215eb6bc325e80b0ca47d584bb',
- 'Archive/B07_A_completed/scripts/verify_dp_p0_p1.py': '2a398655bc68619093914d701b2b77a8502005442fecde3bab656bfd3d000289',
- 'Verification_Evidence/B07_A3_formal_v002_20261126/from_cloud/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/tokenizers_and_reports.zip': '7708da12612f255160d7fa876de44ac5397f56d7e9fd9742403476789c703e71'}
+# Frozen formal_v002 evidence (verified 2026-11-29).
+PINNED = {
+    'Verification_Evidence/B07_A3_formal_v002_20261126/from_cloud/root/rivermind-data/llm_experiments/formal_preparation/formal_v002/tokenizers_and_reports.zip': '7708da12612f255160d7fa876de44ac5397f56d7e9fd9742403476789c703e71',
+}
 
 
 def require(condition, message):

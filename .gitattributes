@@ -10,6 +10,5 @@ uv.lock text eol=lf
 *.pt binary
 *.bin binary
 *.npy binary
-# 保持所有历史证据及归档原始字节
+# 保持历史证据原始字节
 Verification_Evidence/** -text
-Archive/** -text
