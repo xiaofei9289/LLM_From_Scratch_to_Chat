@@ -47,7 +47,9 @@ CUDA_VISIBLE_DEVICES=0,1 "$PY" -m Workflows.Phase_F_Deployment.workflow01_verify
 
 先单卡通过再双卡；Workflow 不会自动宣布质量或生产部署通过。正式 smoke 绑定现有 C09/D06 protocol SHA256、step18262、context512、SFT template。每个 worker 读回原 checkpoint/tokenizer，检查 dtype/设备和预热；模型加载仍使用现有 loader，完整 checkpoint 在 CPU 反序列化，不将优化器移动到 GPU。实际 GPU kernel 并行、跨卡输出容差、显存稳定、重启与正式用户质量审核均需实测。Workflow 是 ASGI 进程内 smoke，不等于外部 HTTP 访问验收。
 
-## 3. 启动私有服务（C09/D06 与 E06 操作者放行之后）
+## 3. 启动私有服务
+
+EXP001 依照 C09/D06 与 E06 的操作者放行记录执行。
 
 默认只接受显式 loopback IP；不要在公网直接开放。建议设置 Bearer key（交互输入不回显，不写入文件）。使用单 Uvicorn worker，不使用 `--workers 2` 复制服务。双卡仅更改 `CUDA_VISIBLE_DEVICES` 和 `--devices`。
 
@@ -69,6 +71,12 @@ CUDA_VISIBLE_DEVICES=0 "$PY" -m Workflows.Phase_F_Deployment.workflow02_launch_s
 ```
 
 `temperature=0` 映射 greedy；省略 seed/显式 null 随机；top_k 可选。只支持 n=1，不支持 top_p、tools、任意 stop strings、logprobs、multimodal 等；未知字段拒绝。`prompt_tokens` 为实际模板渲染/裁剪后的 token 数，`completion_tokens` 为真实采样数（**包含 assistant_end 若采样到**），不可见停止 token 不出现在文本。`finish_reason` 为真实 stop/length；取消不发布正常 finish。SSE 先 role、后 content、finish、可选 usage 空 choices chunk、最后 `[DONE]`；usage chunk 附非标准扩展 `serving_metrics`（设备、排队/生成时间、裁剪、峰值 allocated 显存等）。计时包含缓冲等待，不等同纯模型 decode。无持久请求日志、没有完整 OpenAI SDK/OpenWebUI/Dify 兼容性承诺。
+
+### EXP002
+
+2026-12-02 决定取消 EXP002 的部署质量门槛。部署放行依据目标环境的技术验收。[五模型评估归档](../Verification_Evidence/EXP002/English_Candidate_V001/Cloud_Sync/EXP002_Mac_Sync_20261202T101108_531122Z/payload/archives/EXP002_formal_sft640_dual_gpu_evaluation_20261202T054137_y42celf3_dual_gpu_v2.tar.gz)中的质量结论 `FAIL` 继续作为实验记录。
+
+English SFT 640 的直接父权重是 Mid-training 685。当前 [registry 校验](../Evaluation/model_registry.py)要求 SFT 的直接父权重为 Base。技术验收需先支持并核验 Base → Mid → SFT 的权重身份，再在目标 GPU 上验证加载、`/readyz`、JSON/SSE 请求和重启恢复。
 
 ## 4. HTTP 性能评估
 
